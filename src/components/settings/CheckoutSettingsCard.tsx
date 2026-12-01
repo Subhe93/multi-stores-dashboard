@@ -7,6 +7,8 @@ import { api } from '@/lib/api';
 import { useApiError } from '@/lib/useApiError';
 import {
   AFTER_ADD_TO_CART,
+  CHECKOUT_BADGES,
+  MAX_CHECKOUT_NOTE,
   MAX_PAY_BUTTON_LABEL,
   NAMEZ_RECOMMENDED,
   RETURN_MODES,
@@ -16,6 +18,8 @@ import {
   toCheckoutBody,
   toCheckoutForm,
   sameCheckoutForm,
+  withCheckoutBadge,
+  withCheckoutNote,
   withExternalFocus,
   withNoCustomerAccounts,
   withReturnLabel,
@@ -161,6 +165,8 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
     const body = toCheckoutBody(form, saved.external_site_url.trim() !== '', saved.external_focus === true, {
       noCustomerAccounts: saved.no_customer_accounts === true,
       returnLabel: Boolean(saved.return_label),
+      checkoutBadge: Boolean(saved.checkout_badge),
+      checkoutNote: Boolean(saved.checkout_note),
     });
     await api('/stores/my/store', {
       method: 'PUT',
@@ -228,6 +234,8 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
       ...(f.external_focus ? { external_focus: true } : {}),
       ...(f.no_customer_accounts ? { no_customer_accounts: true } : {}),
       ...(f.return_label ? { return_label: f.return_label } : {}),
+      ...(f.checkout_badge ? { checkout_badge: f.checkout_badge } : {}),
+      ...(f.checkout_note ? { checkout_note: f.checkout_note } : {}),
     }));
   };
 
@@ -281,6 +289,76 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
             }}
             label={t('noAccounts')}
           />
+        </div>
+
+        {/* Kustom checkout heading: Klarna logo (default), Swish logo, or the
+            plain word "Betalning", plus an optional line under it. */}
+        <div className="space-y-3 border-t pt-4">
+          <div className="space-y-0.5">
+            <p className="text-sm font-medium">{t('heading.label')}</p>
+            <p className="text-[11px] text-muted-foreground">{t('heading.hint')}</p>
+          </div>
+          <div role="radiogroup" aria-label={t('heading.label')} className="grid gap-2 sm:grid-cols-3">
+            {CHECKOUT_BADGES.map((badge) => {
+              const active = (form.checkout_badge ?? 'klarna') === badge;
+              return (
+                <button
+                  key={badge}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setMsg(null);
+                    setForm((f) => withCheckoutBadge(f, badge));
+                  }}
+                  className={`flex min-h-16 flex-col items-start justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-start transition ${
+                    active ? 'border-primary ring-1 ring-primary bg-primary/5' : 'hover:bg-muted/50'
+                  }`}
+                >
+                  <span className="flex h-6 items-center gap-1.5 text-sm font-semibold text-gray-900">
+                    {badge === 'none' ? (
+                      t('heading.plainPreview')
+                    ) : (
+                      <>
+                        {t('heading.withPreview')}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`/payment-badges/${badge}.svg`}
+                          alt={badge === 'swish' ? 'Swish' : 'Klarna'}
+                          className="h-5 w-auto"
+                        />
+                      </>
+                    )}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">{t(`heading.${badge}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="space-y-2">
+            <div className="space-y-0.5">
+              <p className="text-xs font-medium">{t('heading.noteLabel')}</p>
+              <p className="text-[11px] text-muted-foreground">{t('heading.noteHint', { max: MAX_CHECKOUT_NOTE })}</p>
+            </div>
+            {locales.map((locale) => (
+              <div key={locale} className="space-y-1">
+                <Label htmlFor={`ck_note_${locale}`} className="text-xs">
+                  {locale.toUpperCase()}
+                </Label>
+                <Input
+                  id={`ck_note_${locale}`}
+                  value={form.checkout_note?.[locale] ?? ''}
+                  maxLength={MAX_CHECKOUT_NOTE}
+                  placeholder={t('heading.notePlaceholder')}
+                  onChange={(e) => {
+                    const text = e.target.value;
+                    setMsg(null);
+                    setForm((f) => withCheckoutNote(f, locale, text));
+                  }}
+                />
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Pay button label per locale, with a preview */}

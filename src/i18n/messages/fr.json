@@ -2756,6 +2756,18 @@
         "phoneRequiredOff": "Facultatif — les clients peuvent laisser le champ vide (standard).",
         "noAccounts": "Boutique sans comptes clients",
         "noAccountsHint": "Aucun e-mail de création de compte après une première commande et aucun lien « Voir votre commande » dans les e-mails de commande ni sur la page de confirmation. Les données des clients restent enregistrées.",
+        "heading": {
+          "label": "Titre du paiement",
+          "hint": "Affiché au-dessus du formulaire de paiement Kustom.",
+          "withPreview": "Payer avec",
+          "plainPreview": "Paiement",
+          "klarna": "Logo Klarna (par défaut)",
+          "swish": "Logo Swish",
+          "none": "Sans logo : « Paiement » seulement",
+          "noteLabel": "Ligne sous le titre (facultative)",
+          "noteHint": "Une phrase courte, {max} caractères au maximum. Laissez vide pour aucune ligne.",
+          "notePlaceholder": "Payez par carte ou en plusieurs fois avec Resurs Bank."
+        },
         "payLabel": "Texte du bouton de paiement",
         "payLabelHint": "Texte du bouton de paiement par carte pour chaque langue de la boutique ({max} caractères max). Laissez vide pour le texte standard. L’aperçu montre ce que voient les clients.",
         "payLabelTooLong": "{max} caractères max.",

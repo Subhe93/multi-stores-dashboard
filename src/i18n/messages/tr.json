@@ -2756,6 +2756,18 @@
         "phoneRequiredOff": "İsteğe bağlı — müşteriler telefon alanını boş bırakabilir (standart).",
         "noAccounts": "Müşteri hesabı olmayan mağaza",
         "noAccountsHint": "İlk siparişten sonra hesap e-postası gönderilmez; sipariş e-postalarında ve onay sayfasında \"siparişinizi görüntüleyin\" bağlantısı yer almaz. Müşteri bilgileri yine kaydedilir.",
+        "heading": {
+          "label": "Ödeme sayfası başlığı",
+          "hint": "Kustom ödeme formunun üstünde gösterilir.",
+          "withPreview": "Şununla öde",
+          "plainPreview": "Ödeme",
+          "klarna": "Klarna logosu (varsayılan)",
+          "swish": "Swish logosu",
+          "none": "Logo yok: yalnızca \"Ödeme\"",
+          "noteLabel": "Başlığın altındaki satır (isteğe bağlı)",
+          "noteHint": "En fazla {max} karakterlik kısa bir cümle. Satır istemiyorsanız boş bırakın.",
+          "notePlaceholder": "Kartla ödeyin veya Resurs Bank ile taksitlendirin."
+        },
         "payLabel": "Ödeme düğmesi metni",
         "payLabelHint": "Her mağaza dili için kartla ödeme düğmesinin metni (en fazla {max} karakter). Standart metin için boş bırakın. Önizleme müşterilerin göreceğini gösterir.",
         "payLabelTooLong": "En fazla {max} karakter.",

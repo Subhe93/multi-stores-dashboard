@@ -2756,6 +2756,18 @@
         "phoneRequiredOff": "Optional — customers may leave the phone field empty (standard).",
         "noAccounts": "Store without customer accounts",
         "noAccountsHint": "No account email after a first order and no \"view your order\" link in order emails or on the confirmation page. Customer details are still saved.",
+        "heading": {
+          "label": "Checkout heading",
+          "hint": "Shown above the Kustom payment form.",
+          "withPreview": "Pay with",
+          "plainPreview": "Payment",
+          "klarna": "Klarna logo (default)",
+          "swish": "Swish logo",
+          "none": "No logo: \"Payment\" only",
+          "noteLabel": "Line under the heading (optional)",
+          "noteHint": "One short sentence, up to {max} characters. Leave empty for no line.",
+          "notePlaceholder": "Pay by card or in instalments with Resurs Bank."
+        },
         "payLabel": "Pay button text",
         "payLabelHint": "Text of the card payment button per store language (max {max} characters). Leave empty to use the standard text. The preview shows what customers see.",
         "payLabelTooLong": "Max {max} characters.",

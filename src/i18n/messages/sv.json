@@ -2756,6 +2756,18 @@
         "phoneRequiredOff": "Valfritt — kunderna kan lämna telefonfältet tomt (standard).",
         "noAccounts": "Butik utan kundkonton",
         "noAccountsHint": "Inget kontomejl efter en första beställning och ingen länk \"visa din beställning\" i ordermejl eller på bekräftelsesidan. Kunduppgifterna sparas fortfarande.",
+        "heading": {
+          "label": "Rubrik i kassan",
+          "hint": "Visas ovanför Kustoms betalformulär.",
+          "withPreview": "Betala med",
+          "plainPreview": "Betalning",
+          "klarna": "Klarna-logga (standard)",
+          "swish": "Swish-logga",
+          "none": "Ingen logga: bara \"Betalning\"",
+          "noteLabel": "Rad under rubriken (valfri)",
+          "noteHint": "En kort mening, högst {max} tecken. Lämna tomt för ingen rad.",
+          "notePlaceholder": "Betala med kort eller delbetala med Resurs Bank."
+        },
         "payLabel": "Text på betalknappen",
         "payLabelHint": "Text på kortbetalningsknappen per butiksspråk (max {max} tecken). Lämna tomt för standardtexten. Förhandsvisningen visar vad kunderna ser.",
         "payLabelTooLong": "Max {max} tecken.",

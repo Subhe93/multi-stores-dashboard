@@ -30,7 +30,17 @@ export interface CheckoutSettings {
   // Label of the "return to the website after payment" button per locale.
   // Sent only next to a site; null only to clear a stored one.
   return_label?: Record<string, string> | null;
+  // Kustom checkout heading logo. Sent as swish / none when chosen, and as
+  // 'klarna' only to reset a stored choice (omitted = the API keeps it).
+  checkout_badge?: CheckoutBadge;
+  // One line under that heading per locale; null only to clear a stored one.
+  checkout_note?: Record<string, string> | null;
 }
+
+/** Logo in the heading of the Kustom checkout ("Betala med [logo]"). */
+export const CHECKOUT_BADGES = ['klarna', 'swish', 'none'] as const;
+export type CheckoutBadge = (typeof CHECKOUT_BADGES)[number];
+export const MAX_CHECKOUT_NOTE = 140;
 
 export const DEFAULT_CHECKOUT_SETTINGS: Readonly<CheckoutSettings> = Object.freeze({
   after_add_to_cart: 'stay',
@@ -64,6 +74,10 @@ export interface CheckoutSettingsForm {
   /** Label of the return button on the paid confirmation page per store
    *  locale: present only while at least one locale has text. */
   return_label?: Record<string, string>;
+  /** Heading logo: present only as swish / none (absent = Klarna). */
+  checkout_badge?: Exclude<CheckoutBadge, 'klarna'>;
+  /** Line under the heading per store locale: present only with text. */
+  checkout_note?: Record<string, string>;
 }
 
 const COUPON_PARAM_RE = /^[A-Za-z0-9_-]{1,32}$/;
@@ -112,7 +126,36 @@ export function toCheckoutForm(raw: unknown): CheckoutSettingsForm {
     ...(site && s.external_focus === true ? { external_focus: true } : {}),
     ...(s.no_customer_accounts === true ? { no_customer_accounts: true } : {}),
     ...(site && hasLabelText(returnLabel) ? { return_label: returnLabel } : {}),
+    ...headingKeys(
+      s.checkout_badge === 'swish' || s.checkout_badge === 'none' ? s.checkout_badge : undefined,
+      labelMap(s.checkout_note),
+    ),
   };
+}
+
+/** The heading keys of the form, in their fixed place at the end. */
+function headingKeys(
+  badge: CheckoutSettingsForm['checkout_badge'],
+  note: Record<string, string> | undefined,
+): Pick<CheckoutSettingsForm, 'checkout_badge' | 'checkout_note'> {
+  return {
+    ...(badge ? { checkout_badge: badge } : {}),
+    ...(note && hasLabelText(note) ? { checkout_note: note } : {}),
+  };
+}
+
+/** The form with the checkout heading logo set (Klarna = key absent). */
+export function withCheckoutBadge(form: CheckoutSettingsForm, badge: CheckoutBadge): CheckoutSettingsForm {
+  const rest: CheckoutSettingsForm = { ...form };
+  delete rest.checkout_badge;
+  delete rest.checkout_note;
+  return { ...rest, ...headingKeys(badge === 'klarna' ? undefined : badge, form.checkout_note) };
+}
+
+/** The form with the heading note of one locale set (no text left = key absent). */
+export function withCheckoutNote(form: CheckoutSettingsForm, locale: string, text: string): CheckoutSettingsForm {
+  const { checkout_badge, checkout_note, ...rest } = form;
+  return { ...rest, ...headingKeys(checkout_badge, { ...(checkout_note ?? {}), [locale]: text }) };
 }
 
 /**
@@ -124,12 +167,16 @@ function withOptionalKeys(
   form: CheckoutSettingsForm,
   patch: Pick<CheckoutSettingsForm, 'external_focus' | 'no_customer_accounts' | 'return_label'>,
 ): CheckoutSettingsForm {
-  const { external_focus, no_customer_accounts, return_label, ...rest } = { ...form, ...patch };
+  const { external_focus, no_customer_accounts, return_label, checkout_badge, checkout_note, ...rest } = {
+    ...form,
+    ...patch,
+  };
   return {
     ...rest,
     ...(external_focus === true ? { external_focus: true } : {}),
     ...(no_customer_accounts === true ? { no_customer_accounts: true } : {}),
     ...(return_label && hasLabelText(return_label) ? { return_label } : {}),
+    ...headingKeys(checkout_badge, checkout_note),
   };
 }
 
@@ -362,7 +409,7 @@ export function toCheckoutBody(
   form: CheckoutSettingsForm,
   hadExternalSite = false,
   hadExternalFocus = false,
-  had: { noCustomerAccounts?: boolean; returnLabel?: boolean } = {},
+  had: { noCustomerAccounts?: boolean; returnLabel?: boolean; checkoutBadge?: boolean; checkoutNote?: boolean } = {},
 ): CheckoutSettings | null {
   const params = parseCouponParams(form.coupon_param_text);
   const settings: CheckoutSettings = {
@@ -390,6 +437,12 @@ export function toCheckoutBody(
   // Independent of the website address.
   if (form.no_customer_accounts === true) settings.no_customer_accounts = true;
   else if (had.noCustomerAccounts) settings.no_customer_accounts = false;
+  // Checkout heading: sent when chosen; a stored choice is reset explicitly.
+  if (form.checkout_badge) settings.checkout_badge = form.checkout_badge;
+  else if (had.checkoutBadge) settings.checkout_badge = 'klarna';
+  const note = trimmedLabels(form.checkout_note ?? {});
+  if (note) settings.checkout_note = note;
+  else if (had.checkoutNote) settings.checkout_note = null;
   return isDefaultCheckoutSettings(settings) ? null : settings;
 }
 
@@ -402,6 +455,8 @@ export function isDefaultCheckoutSettings(s: CheckoutSettings): boolean {
     s.pay_button_label === null &&
     !s.external_site_url &&
     s.no_customer_accounts !== true &&
+    (!s.checkout_badge || s.checkout_badge === 'klarna') &&
+    !s.checkout_note &&
     s.coupon_param.length === d.coupon_param.length &&
     s.coupon_param.every((k, i) => k === d.coupon_param[i])
   );

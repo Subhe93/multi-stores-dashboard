@@ -2756,6 +2756,18 @@
         "phoneRequiredOff": "Optional — Kunden können das Telefonfeld leer lassen (Standard).",
         "noAccounts": "Shop ohne Kundenkonten",
         "noAccountsHint": "Keine Konto-E-Mail nach der ersten Bestellung und kein Link „Bestellung ansehen“ in Bestell-E-Mails oder auf der Bestätigungsseite. Kundendaten werden weiterhin gespeichert.",
+        "heading": {
+          "label": "Überschrift im Checkout",
+          "hint": "Wird über dem Kustom-Zahlungsformular angezeigt.",
+          "withPreview": "Bezahlen mit",
+          "plainPreview": "Zahlung",
+          "klarna": "Klarna-Logo (Standard)",
+          "swish": "Swish-Logo",
+          "none": "Kein Logo: nur \"Zahlung\"",
+          "noteLabel": "Zeile unter der Überschrift (optional)",
+          "noteHint": "Ein kurzer Satz, höchstens {max} Zeichen. Leer lassen für keine Zeile.",
+          "notePlaceholder": "Mit Karte bezahlen oder in Raten mit Resurs Bank."
+        },
         "payLabel": "Text des Bezahl-Buttons",
         "payLabelHint": "Text des Kartenzahlungs-Buttons je Shopsprache (max. {max} Zeichen). Leer lassen für den Standardtext. Die Vorschau zeigt, was Kunden sehen.",
         "payLabelTooLong": "Max. {max} Zeichen.",
