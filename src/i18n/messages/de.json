@@ -2756,6 +2756,8 @@
         "phoneRequiredOff": "Optional — Kunden können das Telefonfeld leer lassen (Standard).",
         "noAccounts": "Shop ohne Kundenkonten",
         "noAccountsHint": "Keine Konto-E-Mail nach der ersten Bestellung und kein Link „Bestellung ansehen“ in Bestell-E-Mails oder auf der Bestätigungsseite. Kundendaten werden weiterhin gespeichert.",
+        "shippingEarly": "Versandkosten auf der Produktseite anzeigen",
+        "shippingEarlyHint": "Zeigt \"+ Versand\" oder \"Kostenloser Versand\" bei jeder Option und neben dem Kaufbutton, für das Standardland des Shops.",
         "heading": {
           "label": "Überschrift im Checkout",
           "hint": "Wird über dem Kustom-Zahlungsformular angezeigt.",

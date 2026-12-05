@@ -22,6 +22,7 @@ import {
   withCheckoutNote,
   withExternalFocus,
   withNoCustomerAccounts,
+  withShippingEarly,
   withReturnLabel,
   type AfterAddToCart,
   type CheckoutSettings,
@@ -164,6 +165,7 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
   const persist = async (credentials?: ReauthCredentials) => {
     const body = toCheckoutBody(form, saved.external_site_url.trim() !== '', saved.external_focus === true, {
       noCustomerAccounts: saved.no_customer_accounts === true,
+      shippingEarly: saved.show_shipping_early === true,
       returnLabel: Boolean(saved.return_label),
       checkoutBadge: Boolean(saved.checkout_badge),
       checkoutNote: Boolean(saved.checkout_note),
@@ -233,6 +235,7 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
       back_label: f.back_label,
       ...(f.external_focus ? { external_focus: true } : {}),
       ...(f.no_customer_accounts ? { no_customer_accounts: true } : {}),
+      ...(f.show_shipping_early ? { show_shipping_early: true } : {}),
       ...(f.return_label ? { return_label: f.return_label } : {}),
       ...(f.checkout_badge ? { checkout_badge: f.checkout_badge } : {}),
       ...(f.checkout_note ? { checkout_note: f.checkout_note } : {}),
@@ -288,6 +291,24 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
               setForm((f) => withNoCustomerAccounts(f, checked));
             }}
             label={t('noAccounts')}
+          />
+        </div>
+
+        {/* Shipping cost on the product page ("+ shipping X" / "Free shipping"). */}
+        <div className="flex items-center justify-between gap-4 border-t pt-4">
+          <div className="space-y-0.5">
+            <p className="text-sm font-medium">{t('shippingEarly')}</p>
+            <p className="text-[11px] text-muted-foreground">{t('shippingEarlyHint')}</p>
+          </div>
+          <ToggleSwitch
+            id="ck_show_shipping_early"
+            checked={form.show_shipping_early === true}
+            onChange={(checked) => {
+              setMsg(null);
+              setUrlRejection(null);
+              setForm((f) => withShippingEarly(f, checked));
+            }}
+            label={t('shippingEarly')}
           />
         </div>
 

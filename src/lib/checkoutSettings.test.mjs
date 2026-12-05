@@ -16,6 +16,7 @@ import {
   withExternalFocus,
   withNoCustomerAccounts,
   withReturnLabel,
+  withShippingEarly,
 } from './checkoutSettings.ts';
 
 test('toCheckoutForm: null / garbage → defaults; stored value → form', () => {
@@ -244,6 +245,40 @@ test('no accounts: turning a stored one off sends false, or null when all is def
   });
   const withSiteOff = withNoCustomerAccounts(toCheckoutForm({ external_site_url: SITE, no_customer_accounts: true }), false);
   assert.equal(toCheckoutBody(withSiteOff, true, false, { noCustomerAccounts: true }).no_customer_accounts, false);
+});
+
+// ── Shipping cost on the product page (show_shipping_early) ────────────────
+
+test('shipping early: absent unless literally true; former form and body unchanged', () => {
+  for (const v of [undefined, false, 'yes', 1]) {
+    assert.equal('show_shipping_early' in toCheckoutForm({ show_shipping_early: v }), false);
+  }
+  assert.equal('show_shipping_early' in toCheckoutForm(null), false);
+  assert.equal(toCheckoutForm({ show_shipping_early: true }).show_shipping_early, true);
+  assert.equal(toCheckoutBody(toCheckoutForm(null), false, false, {}), null);
+  const body = toCheckoutBody({ ...toCheckoutForm(null), phone_required: true }, false, false, { shippingEarly: false });
+  assert.equal('show_shipping_early' in body, false);
+});
+
+test('shipping early: on sends the key; off sends false only when stored', () => {
+  const on = withShippingEarly(toCheckoutForm(null), true);
+  assert.deepEqual(toCheckoutBody(on), { ...DEFAULT_CHECKOUT_SETTINGS, show_shipping_early: true });
+  const off = withShippingEarly(toCheckoutForm({ show_shipping_early: true }), false);
+  assert.equal('show_shipping_early' in off, false);
+  assert.equal(toCheckoutBody(off, false, false, { shippingEarly: true }), null);
+  assert.deepEqual(toCheckoutBody({ ...off, phone_required: true }, false, false, { shippingEarly: true }), {
+    ...DEFAULT_CHECKOUT_SETTINGS,
+    phone_required: true,
+    show_shipping_early: false,
+  });
+  assert.equal('show_shipping_early' in toCheckoutBody({ ...off, phone_required: true }), false);
+});
+
+test('shipping early: toggling on and off keeps the saved form shape', () => {
+  const saved = toCheckoutForm({ no_customer_accounts: true });
+  const round = withShippingEarly(withShippingEarly(saved, true), false);
+  assert.equal(sameCheckoutForm(saved, round), true);
+  assert.equal(sameCheckoutForm(saved, withShippingEarly(saved, true)), false);
 });
 
 // ── Button text after payment (return_label) ────────────────────────────────

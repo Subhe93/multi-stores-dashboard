@@ -2756,6 +2756,8 @@
         "phoneRequiredOff": "Facultatif — les clients peuvent laisser le champ vide (standard).",
         "noAccounts": "Boutique sans comptes clients",
         "noAccountsHint": "Aucun e-mail de création de compte après une première commande et aucun lien « Voir votre commande » dans les e-mails de commande ni sur la page de confirmation. Les données des clients restent enregistrées.",
+        "shippingEarly": "Afficher les frais de livraison sur la page produit",
+        "shippingEarlyHint": "Ajoute « + livraison » ou « Livraison gratuite » à chaque option et près du bouton d'achat, pour le pays par défaut de la boutique.",
         "heading": {
           "label": "Titre du paiement",
           "hint": "Affiché au-dessus du formulaire de paiement Kustom.",

@@ -27,6 +27,9 @@ export interface CheckoutSettings {
   // Store without customer accounts: sent as true when on, and as false only
   // to turn a stored one off (omitted = the API keeps the stored value).
   no_customer_accounts?: boolean;
+  // Show the shipping cost on the product page: sent as true when on, and as
+  // false only to turn a stored one off (omitted = the API keeps it).
+  show_shipping_early?: boolean;
   // Label of the "return to the website after payment" button per locale.
   // Sent only next to a site; null only to clear a stored one.
   return_label?: Record<string, string> | null;
@@ -71,6 +74,8 @@ export interface CheckoutSettingsForm {
   /** Store without customer accounts: present (true) only when on. Does not
    *  need a website address. */
   no_customer_accounts?: boolean;
+  /** Shipping cost on the product page: present (true) only when on. */
+  show_shipping_early?: boolean;
   /** Label of the return button on the paid confirmation page per store
    *  locale: present only while at least one locale has text. */
   return_label?: Record<string, string>;
@@ -125,6 +130,7 @@ export function toCheckoutForm(raw: unknown): CheckoutSettingsForm {
     back_label: site ? labelMap(s.back_label) : {},
     ...(site && s.external_focus === true ? { external_focus: true } : {}),
     ...(s.no_customer_accounts === true ? { no_customer_accounts: true } : {}),
+    ...(s.show_shipping_early === true ? { show_shipping_early: true } : {}),
     ...(site && hasLabelText(returnLabel) ? { return_label: returnLabel } : {}),
     ...headingKeys(
       s.checkout_badge === 'swish' || s.checkout_badge === 'none' ? s.checkout_badge : undefined,
@@ -165,9 +171,9 @@ export function withCheckoutNote(form: CheckoutSettingsForm, locale: string, tex
  */
 function withOptionalKeys(
   form: CheckoutSettingsForm,
-  patch: Pick<CheckoutSettingsForm, 'external_focus' | 'no_customer_accounts' | 'return_label'>,
+  patch: Pick<CheckoutSettingsForm, 'external_focus' | 'no_customer_accounts' | 'show_shipping_early' | 'return_label'>,
 ): CheckoutSettingsForm {
-  const { external_focus, no_customer_accounts, return_label, checkout_badge, checkout_note, ...rest } = {
+  const { external_focus, no_customer_accounts, show_shipping_early, return_label, checkout_badge, checkout_note, ...rest } = {
     ...form,
     ...patch,
   };
@@ -175,6 +181,7 @@ function withOptionalKeys(
     ...rest,
     ...(external_focus === true ? { external_focus: true } : {}),
     ...(no_customer_accounts === true ? { no_customer_accounts: true } : {}),
+    ...(show_shipping_early === true ? { show_shipping_early: true } : {}),
     ...(return_label && hasLabelText(return_label) ? { return_label } : {}),
     ...headingKeys(checkout_badge, checkout_note),
   };
@@ -188,6 +195,11 @@ export function withExternalFocus(form: CheckoutSettingsForm, on: boolean): Chec
 /** The form with "store without customer accounts" on or off (off = key absent). */
 export function withNoCustomerAccounts(form: CheckoutSettingsForm, on: boolean): CheckoutSettingsForm {
   return withOptionalKeys(form, { no_customer_accounts: on });
+}
+
+/** The form with "show shipping cost early" on or off (off = key absent). */
+export function withShippingEarly(form: CheckoutSettingsForm, on: boolean): CheckoutSettingsForm {
+  return withOptionalKeys(form, { show_shipping_early: on });
 }
 
 /**
@@ -409,7 +421,7 @@ export function toCheckoutBody(
   form: CheckoutSettingsForm,
   hadExternalSite = false,
   hadExternalFocus = false,
-  had: { noCustomerAccounts?: boolean; returnLabel?: boolean; checkoutBadge?: boolean; checkoutNote?: boolean } = {},
+  had: { shippingEarly?: boolean; noCustomerAccounts?: boolean; returnLabel?: boolean; checkoutBadge?: boolean; checkoutNote?: boolean } = {},
 ): CheckoutSettings | null {
   const params = parseCouponParams(form.coupon_param_text);
   const settings: CheckoutSettings = {
@@ -437,6 +449,8 @@ export function toCheckoutBody(
   // Independent of the website address.
   if (form.no_customer_accounts === true) settings.no_customer_accounts = true;
   else if (had.noCustomerAccounts) settings.no_customer_accounts = false;
+  if (form.show_shipping_early === true) settings.show_shipping_early = true;
+  else if (had.shippingEarly) settings.show_shipping_early = false;
   // Checkout heading: sent when chosen; a stored choice is reset explicitly.
   if (form.checkout_badge) settings.checkout_badge = form.checkout_badge;
   else if (had.checkoutBadge) settings.checkout_badge = 'klarna';
@@ -455,6 +469,7 @@ export function isDefaultCheckoutSettings(s: CheckoutSettings): boolean {
     s.pay_button_label === null &&
     !s.external_site_url &&
     s.no_customer_accounts !== true &&
+    s.show_shipping_early !== true &&
     (!s.checkout_badge || s.checkout_badge === 'klarna') &&
     !s.checkout_note &&
     s.coupon_param.length === d.coupon_param.length &&

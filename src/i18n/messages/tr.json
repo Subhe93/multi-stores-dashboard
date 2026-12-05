@@ -2756,6 +2756,8 @@
         "phoneRequiredOff": "İsteğe bağlı — müşteriler telefon alanını boş bırakabilir (standart).",
         "noAccounts": "Müşteri hesabı olmayan mağaza",
         "noAccountsHint": "İlk siparişten sonra hesap e-postası gönderilmez; sipariş e-postalarında ve onay sayfasında \"siparişinizi görüntüleyin\" bağlantısı yer almaz. Müşteri bilgileri yine kaydedilir.",
+        "shippingEarly": "Kargo ücretini ürün sayfasında göster",
+        "shippingEarlyHint": "Her seçeneğe ve satın alma düğmesinin yanına, mağazanın varsayılan ülkesi için \"+ kargo\" veya \"Ücretsiz kargo\" ekler.",
         "heading": {
           "label": "Ödeme sayfası başlığı",
           "hint": "Kustom ödeme formunun üstünde gösterilir.",

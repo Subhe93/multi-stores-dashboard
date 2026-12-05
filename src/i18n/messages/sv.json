@@ -2756,6 +2756,8 @@
         "phoneRequiredOff": "Valfritt — kunderna kan lämna telefonfältet tomt (standard).",
         "noAccounts": "Butik utan kundkonton",
         "noAccountsHint": "Inget kontomejl efter en första beställning och ingen länk \"visa din beställning\" i ordermejl eller på bekräftelsesidan. Kunduppgifterna sparas fortfarande.",
+        "shippingEarly": "Visa fraktkostnad på produktsidan",
+        "shippingEarlyHint": "Lägger till \"+ frakt\" eller \"Fri frakt\" på varje alternativ och vid köpknappen, för butikens standardland.",
         "heading": {
           "label": "Rubrik i kassan",
           "hint": "Visas ovanför Kustoms betalformulär.",

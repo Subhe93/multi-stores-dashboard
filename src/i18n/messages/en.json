@@ -2756,6 +2756,8 @@
         "phoneRequiredOff": "Optional — customers may leave the phone field empty (standard).",
         "noAccounts": "Store without customer accounts",
         "noAccountsHint": "No account email after a first order and no \"view your order\" link in order emails or on the confirmation page. Customer details are still saved.",
+        "shippingEarly": "Show shipping cost on the product page",
+        "shippingEarlyHint": "Adds \"+ shipping\" or \"Free shipping\" to each option and next to the buy button, for the store's default country.",
         "heading": {
           "label": "Checkout heading",
           "hint": "Shown above the Kustom payment form.",
