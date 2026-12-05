@@ -8840,5 +8840,77 @@
       "ungated": "“Çerez onayı iste” kapalı olduğu için onay olmadan yüklenir: {vendors}.",
       "externalHint": "Videolar ve haritalar mağaza sayfalarında görünebileceği için harici medya çerez ayarlarında her zaman listelenir. “Tümünü kabul et” bunlara da izin verir."
     }
+  },
+  "media": {
+    "title": "Medya kitaplığı",
+    "tabs": {
+      "product": "Bu ürün",
+      "all": "Tüm medya",
+      "upload": "Yeni yükle"
+    },
+    "search": {
+      "placeholder": "Dosya adı, ürün veya SKU ile arayın",
+      "clear": "Aramayı temizle"
+    },
+    "source": {
+      "label": "Kaynak",
+      "all": "Tüm kaynaklar",
+      "products": "Ürün görselleri",
+      "content": "Açıklama görselleri",
+      "imports": "İçe aktarılanlar",
+      "store": "Mağaza ve sayfalar"
+    },
+    "sort": {
+      "label": "Sıralama",
+      "newest": "Önce en yeniler",
+      "oldest": "Önce en eskiler"
+    },
+    "loadMore": "Daha fazla yükle",
+    "insert": "Ekle",
+    "insertCount": "Ekle ({count})",
+    "cancel": "İptal",
+    "selectedCount": "{count, plural, =0 {Hiçbir şey seçilmedi} one {# görsel seçildi} other {# görsel seçildi}}",
+    "resultCount": "{count, plural, =0 {Görsel bulunamadı} one {# görsel gösteriliyor} other {# görsel gösteriliyor}}",
+    "maxReached": "Tek seferde en fazla {max} görsel seçebilirsiniz.",
+    "badge": {
+      "inProduct": "Bu üründe",
+      "inGallery": "Galeride"
+    },
+    "caption": {
+      "noName": "{source} · {date}"
+    },
+    "size": {
+      "pixels": "{width} × {height} piksel"
+    },
+    "warn": {
+      "lowRes": "Seçilen bazı görseller 600 pikselden küçük ve galeride bulanık görünebilir."
+    },
+    "empty": {
+      "product": "Bu ürünün henüz görseli yok. Tüm medyadan seçin veya yeni bir görsel yükleyin.",
+      "productNew": "Bu ürün yeni ve henüz görseli yok. Tüm medyadan seçin veya yeni bir görsel yükleyin.",
+      "all": "Medya kitaplığınız boş. İlk görselinizi yükleyin.",
+      "search": "Aramanızla eşleşen görsel yok."
+    },
+    "error": {
+      "load": "Medya yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+      "retry": "Tekrar dene"
+    },
+    "upload": {
+      "drop": "Görselleri buraya bırakın",
+      "choose": "Dosya seç",
+      "hint": "PNG, JPEG, WebP veya SVG; dosya başına en fazla {max} MB.",
+      "hintContent": "PNG, JPEG veya WebP; dosya başına en fazla {max} MB.",
+      "uploading": "Yükleniyor…",
+      "failedFile": "“{name}” yüklenemedi.",
+      "partial": "{total} dosyadan {done} tanesi yüklendi."
+    },
+    "gallery": {
+      "chooseFromLibrary": "Kitaplıktan seç",
+      "alreadyAdded": "{count, plural, one {# görsel zaten galeride ve tekrar eklenmedi.} other {# görsel zaten galeride ve tekrar eklenmedi.}}"
+    },
+    "a11y": {
+      "grid": "Medya",
+      "tile": "{name}, {size}"
+    }
   }
 }

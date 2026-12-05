@@ -8840,5 +8840,77 @@
       "ungated": "Laddas utan samtycke eftersom ”Be om samtycke till cookies” är avstängt: {vendors}.",
       "externalHint": "Externa medier finns alltid med i cookieinställningarna, eftersom videor och kartor kan visas på butikens sidor. ”Acceptera alla” tillåter även dem."
     }
+  },
+  "media": {
+    "title": "Mediebibliotek",
+    "tabs": {
+      "product": "Den här produkten",
+      "all": "All media",
+      "upload": "Ladda upp nytt"
+    },
+    "search": {
+      "placeholder": "Sök på filnamn, produkt eller SKU",
+      "clear": "Rensa sökningen"
+    },
+    "source": {
+      "label": "Källa",
+      "all": "Alla källor",
+      "products": "Produktbilder",
+      "content": "Bilder i beskrivningar",
+      "imports": "Importerade",
+      "store": "Butik och sidor"
+    },
+    "sort": {
+      "label": "Sortering",
+      "newest": "Nyast först",
+      "oldest": "Äldst först"
+    },
+    "loadMore": "Visa fler",
+    "insert": "Infoga",
+    "insertCount": "Infoga ({count})",
+    "cancel": "Avbryt",
+    "selectedCount": "{count, plural, =0 {Inget valt} one {# vald} other {# valda}}",
+    "resultCount": "{count, plural, =0 {Inga bilder hittades} one {# bild visas} other {# bilder visas}}",
+    "maxReached": "Du kan välja högst {max} bilder åt gången.",
+    "badge": {
+      "inProduct": "I den här produkten",
+      "inGallery": "I galleriet"
+    },
+    "caption": {
+      "noName": "{source} · {date}"
+    },
+    "size": {
+      "pixels": "{width} × {height} px"
+    },
+    "warn": {
+      "lowRes": "Några av de valda bilderna är mindre än 600 px och kan se suddiga ut i galleriet."
+    },
+    "empty": {
+      "product": "Den här produkten har inga bilder ännu. Välj bland all media eller ladda upp en ny bild.",
+      "productNew": "Den här produkten är ny och har inga bilder ännu. Välj bland all media eller ladda upp en ny bild.",
+      "all": "Ditt mediebibliotek är tomt. Ladda upp din första bild.",
+      "search": "Inga bilder matchar din sökning."
+    },
+    "error": {
+      "load": "Det gick inte att läsa in media. Kontrollera anslutningen och försök igen.",
+      "retry": "Försök igen"
+    },
+    "upload": {
+      "drop": "Släpp bilder här",
+      "choose": "Välj filer",
+      "hint": "PNG, JPEG, WebP eller SVG, högst {max} MB per fil.",
+      "hintContent": "PNG, JPEG eller WebP, högst {max} MB per fil.",
+      "uploading": "Laddar upp…",
+      "failedFile": "”{name}” kunde inte laddas upp.",
+      "partial": "{done} av {total} filer laddades upp."
+    },
+    "gallery": {
+      "chooseFromLibrary": "Välj från biblioteket",
+      "alreadyAdded": "{count, plural, one {# bild finns redan i galleriet och lades inte till igen.} other {# bilder finns redan i galleriet och lades inte till igen.}}"
+    },
+    "a11y": {
+      "grid": "Media",
+      "tile": "{name}, {size}"
+    }
   }
 }

@@ -8840,5 +8840,77 @@
       "ungated": "Se charge sans consentement, car « Demander le consentement aux cookies » est désactivé : {vendors}.",
       "externalHint": "Les médias externes figurent toujours dans les paramètres cookies, car des vidéos et des cartes peuvent apparaître sur les pages de la boutique. « Tout accepter » les autorise aussi."
     }
+  },
+  "media": {
+    "title": "Médiathèque",
+    "tabs": {
+      "product": "Ce produit",
+      "all": "Tous les médias",
+      "upload": "Nouvel envoi"
+    },
+    "search": {
+      "placeholder": "Rechercher par nom de fichier, produit ou SKU",
+      "clear": "Effacer la recherche"
+    },
+    "source": {
+      "label": "Source",
+      "all": "Toutes les sources",
+      "products": "Images de produits",
+      "content": "Images de description",
+      "imports": "Importées",
+      "store": "Boutique et pages"
+    },
+    "sort": {
+      "label": "Ordre de tri",
+      "newest": "Les plus récentes d’abord",
+      "oldest": "Les plus anciennes d’abord"
+    },
+    "loadMore": "Afficher plus",
+    "insert": "Insérer",
+    "insertCount": "Insérer ({count})",
+    "cancel": "Annuler",
+    "selectedCount": "{count, plural, =0 {Aucune sélection} one {# sélectionnée} other {# sélectionnées}}",
+    "resultCount": "{count, plural, =0 {Aucune image trouvée} one {# image affichée} other {# images affichées}}",
+    "maxReached": "Vous pouvez choisir jusqu’à {max} images à la fois.",
+    "badge": {
+      "inProduct": "Dans ce produit",
+      "inGallery": "Dans la galerie"
+    },
+    "caption": {
+      "noName": "{source} · {date}"
+    },
+    "size": {
+      "pixels": "{width} × {height} px"
+    },
+    "warn": {
+      "lowRes": "Certaines images sélectionnées font moins de 600 px et peuvent paraître floues dans la galerie."
+    },
+    "empty": {
+      "product": "Ce produit n’a pas encore d’images. Choisissez parmi tous les médias ou téléversez une nouvelle image.",
+      "productNew": "Ce produit est nouveau et n’a pas encore d’images. Choisissez parmi tous les médias ou téléversez une nouvelle image.",
+      "all": "Votre médiathèque est vide. Téléversez votre première image.",
+      "search": "Aucune image ne correspond à votre recherche."
+    },
+    "error": {
+      "load": "Impossible de charger les médias. Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer"
+    },
+    "upload": {
+      "drop": "Déposez des images ici",
+      "choose": "Choisir des fichiers",
+      "hint": "PNG, JPEG, WebP ou SVG, jusqu’à {max} Mo par fichier.",
+      "hintContent": "PNG, JPEG ou WebP, jusqu’à {max} Mo par fichier.",
+      "uploading": "Téléversement en cours…",
+      "failedFile": "« {name} » n’a pas pu être téléversé.",
+      "partial": "{done} fichiers sur {total} ont été téléversés."
+    },
+    "gallery": {
+      "chooseFromLibrary": "Choisir dans la médiathèque",
+      "alreadyAdded": "{count, plural, one {# image est déjà dans la galerie et n’a pas été ajoutée de nouveau.} other {# images sont déjà dans la galerie et n’ont pas été ajoutées de nouveau.}}"
+    },
+    "a11y": {
+      "grid": "Médias",
+      "tile": "{name}, {size}"
+    }
   }
 }

@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Upload, Trash2, Loader2, ImageIcon, Star, Plus, Video, Link2, ChevronDown } from 'lucide-react';
+import { Upload, Trash2, Loader2, ImageIcon, Star, Plus, Video, Link2, ChevronDown, FolderOpen } from 'lucide-react';
 import {
   DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent,
 } from '@dnd-kit/core';
@@ -28,6 +28,8 @@ import {
   failureOf, useVideoUpload, videoFeatureFlags, type VideoLinkResult, type VideoUploadConfig,
 } from '@/lib/useVideoUpload';
 import type { VideoFailure } from '@/lib/uploadError';
+import { uploadKeyOf } from '@/lib/mediaLibrary';
+import { mediaOwnOrigins } from '@/lib/mediaLibraryConfig';
 import { VideoTile } from './VideoTile';
 import { VideoLinkDialog } from './VideoLinkDialog';
 
@@ -44,6 +46,11 @@ interface ImageGalleryProps<I extends ProductImage> {
   images: I[];
   onChange: (images: I[]) => void;
   onPickAndUpload: (multiple?: boolean) => Promise<UploadedImage[]>;
+  /**
+   * Opens the media library (M179) and resolves with the chosen images.
+   * Omitted = library off: no "Choose from library" button, nothing else changes.
+   */
+  onPickFromLibrary?: () => Promise<UploadedImage[]>;
   /** Picks and uploads a video cover image (poster folder); defaults to onPickAndUpload. */
   onPickPoster?: () => Promise<UploadedImage[]>;
   uploading?: boolean;
@@ -108,7 +115,7 @@ function SortableImage({ img, onSetFeatured, onDelete, t }: {
  * first (index 0); otherwise videos never take index 0.
  */
 export function ImageGallery<I extends ProductImage>({
-  images, onChange, onPickAndUpload, onPickPoster, uploading = false,
+  images, onChange, onPickAndUpload, onPickFromLibrary, onPickPoster, uploading = false,
   videos, onVideosChange, videoConfig = null, token = null, mediaError,
 }: ImageGalleryProps<I>) {
   const t = useTranslations();
@@ -123,6 +130,8 @@ export function ImageGallery<I extends ProductImage>({
   const [videoNotice, setVideoNotice] = useState('');
   const [linkOpen, setLinkOpen] = useState(false);
   const [posterBusyId, setPosterBusyId] = useState<string | null>(null);
+  const [libraryBusy, setLibraryBusy] = useState(false);
+  const [libraryNotice, setLibraryNotice] = useState('');
 
   const videoUi = !!videoConfig && !!onVideosChange;
   const maxVideos = videoConfig?.max_videos_per_product || MAX_VIDEOS_PER_PRODUCT;
@@ -152,6 +161,40 @@ export function ImageGallery<I extends ProductImage>({
     }));
     // The first image of the grid becomes the featured one (splitMedia).
     commit([...mergeMedia(cur, curVideos, mediaOpts), ...added]);
+  };
+
+  // "Choose from library": existing files are added by URL (no new upload).
+  // A file the gallery already holds is skipped; files are compared by their
+  // upload key, since stored URLs can be relative or absolute.
+  const handleLibrary = async () => {
+    if (!onPickFromLibrary || libraryBusy) return;
+    setLibraryBusy(true);
+    setLibraryNotice('');
+    try {
+      const picked = await onPickFromLibrary();
+      if (picked.length === 0) return;
+      const { images: cur, videos: curVideos } = latest.current;
+      // Every own host, as the API names them: a legacy absolute URL of
+      // another of our hosts is the same file as its relative form.
+      const origins = mediaOwnOrigins();
+      const keyOf = (url: string) => uploadKeyOf(url, origins) ?? url;
+      const have = new Set(cur.map(img => keyOf(img.url)));
+      const added: MediaItem<I>[] = [];
+      let skipped = 0;
+      for (const img of picked) {
+        const key = keyOf(img.url);
+        if (have.has(key)) {
+          skipped += 1;
+          continue;
+        }
+        have.add(key);
+        added.push({ type: 'image', id: img.id, image: { id: img.id, url: img.url, is_featured: false } as I });
+      }
+      if (skipped > 0) setLibraryNotice(t('media.gallery.alreadyAdded', { count: skipped }));
+      if (added.length > 0) commit([...mergeMedia(cur, curVideos, mediaOpts), ...added]);
+    } finally {
+      setLibraryBusy(false);
+    }
   };
 
   const handleDelete = (id: string) => {
@@ -291,12 +334,19 @@ export function ImageGallery<I extends ProductImage>({
     </Button>
   );
 
+  const libraryButton = onPickFromLibrary ? (
+    <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => void handleLibrary()} disabled={uploading || libraryBusy}>
+      <FolderOpen className="w-3 h-3 me-1" />
+      {t('media.gallery.chooseFromLibrary')}
+    </Button>
+  ) : null;
+
   const showVideoWithoutImage = videoList.length > 0 && images.length === 0;
 
   return (
     <Card className="shadow-none">
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <CardTitle className="text-sm font-semibold">{t('image.media')}</CardTitle>
             <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -306,7 +356,12 @@ export function ImageGallery<I extends ProductImage>({
               <p className="text-[10px] text-muted-foreground mt-0.5">{t('image.videoUploadHint')}</p>
             )}
           </div>
-          {addMenu}
+          {libraryButton ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {libraryButton}
+              {addMenu}
+            </div>
+          ) : addMenu}
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -443,6 +498,9 @@ export function ImageGallery<I extends ProductImage>({
         )}
         {videoNotice && (
           <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{videoNotice}</p>
+        )}
+        {libraryNotice && (
+          <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{libraryNotice}</p>
         )}
       </CardContent>
 

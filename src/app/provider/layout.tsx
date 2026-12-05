@@ -4,6 +4,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { UnverifiedBanner, VerifyEmailDialog } from '@/components/auth/UnverifiedBanner';
 import { ProviderUnverifiedBanner } from '@/components/auth/ProviderUnverifiedBanner';
+import { MediaLibraryHost } from '@/components/media/MediaLibraryHost';
 import type { ShellNav } from '@/components/layout/nav-types';
 import { useAuth } from '@/lib/auth';
 import { usePlatformName } from '@/lib/usePlatformName';
@@ -66,6 +67,8 @@ export default function ProviderLayout({ children }: { children: React.ReactNode
         <UnverifiedBanner />
         <ProviderUnverifiedBanner />
         <VerifyEmailDialog />
+        {/* Media library dialog (M179); stays closed while the API switch is off for providers. */}
+        <MediaLibraryHost />
         {children}
       </AppShell>
     </ProtectedRoute>

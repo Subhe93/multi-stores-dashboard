@@ -8840,5 +8840,77 @@
       "ungated": "Lädt ohne Einwilligung, weil „Cookie-Zustimmung einholen“ ausgeschaltet ist: {vendors}.",
       "externalHint": "Externe Medien stehen immer in den Cookie-Einstellungen, da Videos und Karten auf den Shopseiten erscheinen können. „Alle akzeptieren“ erlaubt auch sie."
     }
+  },
+  "media": {
+    "title": "Medienbibliothek",
+    "tabs": {
+      "product": "Dieses Produkt",
+      "all": "Alle Medien",
+      "upload": "Neu hochladen"
+    },
+    "search": {
+      "placeholder": "Nach Dateiname, Produkt oder SKU suchen",
+      "clear": "Suche zurücksetzen"
+    },
+    "source": {
+      "label": "Quelle",
+      "all": "Alle Quellen",
+      "products": "Produktbilder",
+      "content": "Beschreibungsbilder",
+      "imports": "Importiert",
+      "store": "Shop und Seiten"
+    },
+    "sort": {
+      "label": "Sortierung",
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst"
+    },
+    "loadMore": "Mehr laden",
+    "insert": "Einfügen",
+    "insertCount": "Einfügen ({count})",
+    "cancel": "Abbrechen",
+    "selectedCount": "{count, plural, =0 {Nichts ausgewählt} one {# ausgewählt} other {# ausgewählt}}",
+    "resultCount": "{count, plural, =0 {Keine Bilder gefunden} one {# Bild angezeigt} other {# Bilder angezeigt}}",
+    "maxReached": "Sie können höchstens {max} Bilder auf einmal auswählen.",
+    "badge": {
+      "inProduct": "In diesem Produkt",
+      "inGallery": "In der Galerie"
+    },
+    "caption": {
+      "noName": "{source} · {date}"
+    },
+    "size": {
+      "pixels": "{width} × {height} px"
+    },
+    "warn": {
+      "lowRes": "Einige ausgewählte Bilder sind kleiner als 600 px und können in der Galerie unscharf wirken."
+    },
+    "empty": {
+      "product": "Dieses Produkt hat noch keine Bilder. Wählen Sie aus allen Medien oder laden Sie ein neues Bild hoch.",
+      "productNew": "Dieses Produkt ist neu und hat noch keine Bilder. Wählen Sie aus allen Medien oder laden Sie ein neues Bild hoch.",
+      "all": "Ihre Medienbibliothek ist leer. Laden Sie Ihr erstes Bild hoch.",
+      "search": "Keine Bilder entsprechen Ihrer Suche."
+    },
+    "error": {
+      "load": "Die Medien konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "retry": "Erneut versuchen"
+    },
+    "upload": {
+      "drop": "Bilder hier ablegen",
+      "choose": "Dateien auswählen",
+      "hint": "PNG, JPEG, WebP oder SVG, jeweils bis {max} MB.",
+      "hintContent": "PNG, JPEG oder WebP, jeweils bis {max} MB.",
+      "uploading": "Wird hochgeladen…",
+      "failedFile": "„{name}“ konnte nicht hochgeladen werden.",
+      "partial": "{done} von {total} Dateien wurden hochgeladen."
+    },
+    "gallery": {
+      "chooseFromLibrary": "Aus Bibliothek wählen",
+      "alreadyAdded": "{count, plural, one {# Bild ist bereits in der Galerie und wurde nicht erneut hinzugefügt.} other {# Bilder sind bereits in der Galerie und wurden nicht erneut hinzugefügt.}}"
+    },
+    "a11y": {
+      "grid": "Medien",
+      "tile": "{name}, {size}"
+    }
   }
 }

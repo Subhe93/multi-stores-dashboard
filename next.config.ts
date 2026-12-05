@@ -44,10 +44,45 @@ const securityHeaders = [
   ...cspHeaderList,
 ];
 
+// Thumbnails of the media library dialog (M179, src/components/media/MediaThumb.tsx).
+// The optimizer is unauthenticated, so it is kept narrow: the API host's
+// /uploads/** only, one tile size (256) plus its 2x (640), one quality, WebP.
+// Same default as src/lib/api.ts, and the same anchored strip of the /api suffix.
+const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api').replace(/\/api\/?$/, '');
+
+function uploadsRemotePatterns(origin: string): NonNullable<NonNullable<NextConfig['images']>['remotePatterns']> {
+  try {
+    const url = new URL(origin);
+    return [
+      {
+        protocol: url.protocol === 'http:' ? 'http' : 'https',
+        hostname: url.hostname,
+        port: url.port,
+        pathname: '/uploads/**',
+      },
+    ];
+  } catch {
+    // No usable API origin: no remote image is optimized (tiles show the full file).
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,
   poweredByHeader: false,
+  images: {
+    remotePatterns: uploadsRemotePatterns(apiOrigin),
+    imageSizes: [256],
+    deviceSizes: [640],
+    qualities: [70],
+    formats: ['image/webp'],
+    // 30 days. Upload URLs are immutable; a shorter life only bounds the disk cache.
+    minimumCacheTTL: 2592000,
+    // The optimizer refuses upstreams on private / loopback IPs (SSRF guard).
+    // In development the API serves uploads from localhost, so allow it there only.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
+  },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },

@@ -9,6 +9,7 @@ import { useMyStore } from '@/lib/useMyStore';
 import type { NavItem, ShellNav } from '@/components/layout/nav-types';
 import { StoreLinkButton } from '@/components/creator/StoreLinkButton';
 import { StorefrontEditHandoff } from '@/components/creator/StorefrontEditHandoff';
+import { MediaLibraryHost } from '@/components/media/MediaLibraryHost';
 import { useAuth } from '@/lib/auth';
 import { usePlatformName } from '@/lib/usePlatformName';
 import { useStoreType } from '@/lib/useStoreType';
@@ -227,6 +228,8 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
         <StorefrontEditHandoff />
         <UnverifiedBanner />
         <VerifyEmailDialog />
+        {/* Media library dialog (M179); opened by pickMedia from any creator page. */}
+        <MediaLibraryHost />
         {storeMissing && !onboarding ? null : children}
       </AppShell>
     </ProtectedRoute>

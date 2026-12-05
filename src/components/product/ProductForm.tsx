@@ -37,7 +37,11 @@ import {
   storiesPayload, storyFromServer, type EditorStory, type ProductStoryOut,
 } from '@/lib/productStories';
 import { useAuth } from '@/lib/auth';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, API_ORIGIN } from '@/lib/api';
+import { pickMedia } from '@/components/media/MediaPicker';
+import { useMediaScope } from '@/components/media/mediaLibraryStore';
+import { collectLocalItems, toUploadedImage, type MediaTab } from '@/lib/mediaLibrary';
+import { getMediaLibraryEnabled, mediaOwnOrigins, useMediaLibraryEnabled } from '@/lib/mediaLibraryConfig';
 import { useApiError } from '@/lib/useApiError';
 import { isAppEnabled, useStoreApps } from '@/lib/useStoreApps';
 import { flattenFieldTree, readConfigIssues, readErrorParamList } from '@/lib/personalization';
@@ -375,6 +379,46 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
   const { productUrl, baseUrl } = useStorefrontUrl();
 
   const { pickAndUpload, uploading } = useImageUpload(token);
+
+  // Media library (M179). Off (older API, store not in the rollout list, the
+  // config request failed): every image button below behaves exactly as before.
+  // The value follows the switch: when the listing reports the library off
+  // during a session, the library buttons go away.
+  const libraryEnabled = useMediaLibraryEnabled(!!token);
+  // "This product" tab of the dialog: the images this form holds right now,
+  // saved or not. The description editor gets its product context from here too.
+  useMediaScope({
+    productId: mode === 'edit' ? productId : undefined,
+    getLocalItems: () =>
+      collectLocalItems(
+        {
+          images,
+          variants,
+          options: variantOptions,
+          descriptions: Object.values(translations).map((tr) => tr?.description),
+        },
+        // Every own host, as the API names them (legacy absolute rows).
+        mediaOwnOrigins(),
+      ),
+  });
+  /** A library pick in the shape the gallery and the variants take from an upload. */
+  const pickFromLibrary = async (opts: { source: string; multiple: boolean; defaultTab: MediaTab; max?: number }) => {
+    const picked = await pickMedia({
+      kind: 'image',
+      folder: 'products',
+      multiple: opts.multiple,
+      max: opts.max,
+      defaultTab: opts.defaultTab,
+      forceLibrary: true,
+      context: { source: opts.source, ...(mode === 'edit' && productId ? { productId } : {}) },
+    });
+    return picked.map((item) => toUploadedImage(item, API_ORIGIN, mediaOwnOrigins()));
+  };
+  /** Variant, bulk variant and option value image: the dialog when the library is on, else the file picker. */
+  const pickVariantImage = async () => {
+    if (!libraryEnabled || !(await getMediaLibraryEnabled())) return pickAndUpload('products', false);
+    return pickFromLibrary({ source: 'product-variant', multiple: false, defaultTab: 'product' });
+  };
   const uiLocale = useLocale();
 
   // ── Helpers ───────────────────────────────────────────────
@@ -1596,6 +1640,10 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
               images={images}
               onChange={setImages}
               onPickAndUpload={(multiple) => pickAndUpload('products', multiple)}
+              // Second button beside the upload; only with the media library on (M179).
+              onPickFromLibrary={libraryEnabled
+                ? () => pickFromLibrary({ source: 'product-gallery', multiple: true, max: 20, defaultTab: 'all' })
+                : undefined}
               // Video covers live in the poster folder the API sweeps when unused.
               onPickPoster={() => pickAndUpload('video-posters', false)}
               uploading={uploading}
@@ -1629,7 +1677,9 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
               variants={variants}
               onVariantsChange={setVariants}
               basePrice={parseFloat(basePrice) || 0}
-              onPickImage={() => pickAndUpload('products', false)}
+              onPickImage={libraryEnabled ? pickVariantImage : () => pickAndUpload('products', false)}
+              // The nested value dialog keeps the file picker (M179).
+              onPickImageUpload={() => pickAndUpload('products', false)}
               uploading={uploading}
               personalization={personalizationOn}
               locales={allLocales}

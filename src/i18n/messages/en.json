@@ -8840,5 +8840,77 @@
       "ungated": "Loads without consent because “Ask for cookie consent” is off: {vendors}.",
       "externalHint": "External media is always listed in the cookie settings, since videos and maps can appear on the store’s pages. “Accept all” allows them too."
     }
+  },
+  "media": {
+    "title": "Media library",
+    "tabs": {
+      "product": "This product",
+      "all": "All media",
+      "upload": "Upload new"
+    },
+    "search": {
+      "placeholder": "Search by file name, product or SKU",
+      "clear": "Clear search"
+    },
+    "source": {
+      "label": "Source",
+      "all": "All sources",
+      "products": "Product images",
+      "content": "Description images",
+      "imports": "Imported",
+      "store": "Store and pages"
+    },
+    "sort": {
+      "label": "Sort order",
+      "newest": "Newest first",
+      "oldest": "Oldest first"
+    },
+    "loadMore": "Load more",
+    "insert": "Insert",
+    "insertCount": "Insert ({count})",
+    "cancel": "Cancel",
+    "selectedCount": "{count, plural, =0 {Nothing selected} one {# selected} other {# selected}}",
+    "resultCount": "{count, plural, =0 {No images found} one {# image shown} other {# images shown}}",
+    "maxReached": "You can choose up to {max} images at a time.",
+    "badge": {
+      "inProduct": "In this product",
+      "inGallery": "In gallery"
+    },
+    "caption": {
+      "noName": "{source} · {date}"
+    },
+    "size": {
+      "pixels": "{width} × {height} px"
+    },
+    "warn": {
+      "lowRes": "Some selected images are smaller than 600 px and may look blurry in the gallery."
+    },
+    "empty": {
+      "product": "This product has no images yet. Choose from all media or upload a new image.",
+      "productNew": "This product is new and has no images yet. Choose from all media or upload a new image.",
+      "all": "Your media library is empty. Upload your first image.",
+      "search": "No images match your search."
+    },
+    "error": {
+      "load": "The media could not be loaded. Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "upload": {
+      "drop": "Drop images here",
+      "choose": "Choose files",
+      "hint": "PNG, JPEG, WebP or SVG, up to {max} MB each.",
+      "hintContent": "PNG, JPEG or WebP, up to {max} MB each.",
+      "uploading": "Uploading…",
+      "failedFile": "“{name}” could not be uploaded.",
+      "partial": "{done} of {total} files were uploaded."
+    },
+    "gallery": {
+      "chooseFromLibrary": "Choose from library",
+      "alreadyAdded": "{count, plural, one {# image is already in the gallery and was not added again.} other {# images are already in the gallery and were not added again.}}"
+    },
+    "a11y": {
+      "grid": "Media",
+      "tile": "{name}, {size}"
+    }
   }
 }

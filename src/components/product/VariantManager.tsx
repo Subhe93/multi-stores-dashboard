@@ -97,6 +97,12 @@ interface VariantManagerProps {
   onVariantsChange: (variants: GeneratedVariant[]) => void;
   basePrice?: number;
   onPickImage?: () => Promise<UploadedImage[]>;
+  /**
+   * Always the plain file picker and upload. Used by the nested value dialog,
+   * which must not open the media library on top of itself (M179); defaults
+   * to `onPickImage`.
+   */
+  onPickImageUpload?: () => Promise<UploadedImage[]>;
   uploading?: boolean;
   /** Personalization app on for this product: card style and value details. */
   personalization?: boolean;
@@ -351,7 +357,7 @@ function ColorEditorPopover({
   );
 }
 
-export function VariantManager({ options, onOptionsChange, variants, onVariantsChange, basePrice = 0, onPickImage, uploading = false, personalization = false, locales, primaryLocale }: VariantManagerProps) {
+export function VariantManager({ options, onOptionsChange, variants, onVariantsChange, basePrice = 0, onPickImage, onPickImageUpload, uploading = false, personalization = false, locales, primaryLocale }: VariantManagerProps) {
   const t = useTranslations();
   // Option whose value details dialog is open (personalization app).
   const [metaOption, setMetaOption] = useState<number | null>(null);
@@ -1321,7 +1327,11 @@ export function VariantManager({ options, onOptionsChange, variants, onVariantsC
           locales={locales}
           primaryLocale={primaryLocale}
           preview={metaPreview}
-          onPickImage={onPickImage ? async () => (await onPickImage())[0]?.url ?? null : undefined}
+          onPickImage={(() => {
+            // Nested dialog: the file picker, never the media library (M179).
+            const pick = onPickImageUpload ?? onPickImage;
+            return pick ? async () => (await pick())[0]?.url ?? null : undefined;
+          })()}
           onSave={({ valueMeta, swatchMap }) => {
             if (metaOption === null || !options[metaOption]) return;
             const u = [...options];
