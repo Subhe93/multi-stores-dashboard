@@ -1,6 +1,10 @@
 // Shared types for the builder UI. Mirror of the storefront's SectionInstance,
 // plus dashboard-only state shape (which locale is being edited, etc.).
 
+import type { BuilderPageType } from '@/lib/sectionAvailability';
+
+export type { BuilderPageType };
+
 export interface SectionInstance {
   id: string;
   section_key: string;
@@ -17,7 +21,7 @@ export interface SectionInstance {
 
 export interface BuilderPage {
   id: string;
-  type: 'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE' | 'CATALOG_TEMPLATE' | 'COLLECTION_TEMPLATE' | 'HEADER' | 'FOOTER';
+  type: BuilderPageType;
   slug: string | null;
   static_kind: string | null;
   status: 'DRAFT' | 'PUBLISHED';
@@ -25,6 +29,20 @@ export interface BuilderPage {
   published_version_id?: string | null;
   seo: Record<string, unknown>;
   translations: PageTranslationRow[];
+  /**
+   * M180: the product a PRODUCT_CONTENT page belongs to (GET /v2/pages/:id).
+   * Absent on every other page type.
+   */
+  product?: BuilderPageProduct | null;
+}
+
+/** Owner of a PRODUCT_CONTENT page, as the API returns it. */
+export interface BuilderPageProduct {
+  kind: 'product' | 'custom_product';
+  id: string;
+  /** Storefront slug in the store's primary locale (else the first one). */
+  slug: string | null;
+  titles: { locale: string; title: string }[];
 }
 
 export interface PageTranslationRow {

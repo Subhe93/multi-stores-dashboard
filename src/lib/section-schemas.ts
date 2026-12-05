@@ -53,8 +53,12 @@ export interface FieldDefinition {
   // also applies it to top-level fields, read against the section settings.
   showIf?: { key: string; in: string[] };
   // Page types where the inspector offers this field (the dynamic source
-  // fields: PRODUCT_TEMPLATE only). Omitted = every page type.
+  // fields: PRODUCT_TEMPLATE only; the image source also on PRODUCT_CONTENT).
+  // Omitted = every page type.
   pageTypes?: SectionSchema['pageTypes'];
+  // Rich text fields only: the editor hides its Heading 1 button. Set by
+  // lib/inspectorFields.ts on a PRODUCT_CONTENT page (M180), never in a schema.
+  noH1?: boolean;
   // Link fields (`type: 'url'`) only, M165. 'off' = plain URL input (media
   // URLs); 'prefer' = the field opens in Product mode when empty (picked-
   // product fields). Omitted = both modes, Custom URL first. Product mode
@@ -78,7 +82,15 @@ export interface SectionSchema {
   // Chrome-only sections set pageTypes: ['HEADER'] or ['FOOTER'] to avoid
   // polluting the regular HOME / LANDING / STATIC palettes.
   pageTypes?: Array<
-    'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE' | 'CATALOG_TEMPLATE' | 'COLLECTION_TEMPLATE' | 'HEADER' | 'FOOTER'
+    | 'HOME'
+    | 'STATIC'
+    | 'LANDING'
+    | 'PRODUCT_TEMPLATE'
+    | 'CATALOG_TEMPLATE'
+    | 'COLLECTION_TEMPLATE'
+    | 'PRODUCT_CONTENT'
+    | 'HEADER'
+    | 'FOOTER'
   >;
   // Also allowed in the HEADER and FOOTER builders, on top of the page types
   // above (or of the default when `pageTypes` is omitted). Mirrors the web
@@ -454,6 +466,10 @@ export const CHILD_LAYOUT_FIELDS: FieldDefinition[] = [
 // A missing source means static, so existing sections are unchanged.
 
 const PRODUCT_TEMPLATE_ONLY: FieldDefinition['pageTypes'] = ['PRODUCT_TEMPLATE'];
+// M180: the image source also works on a product's own content page, which
+// renders inside the same product state (reuse the product's photos without
+// uploading them again). Text sources stay template-only.
+const PRODUCT_PAGES: FieldDefinition['pageTypes'] = ['PRODUCT_TEMPLATE', 'PRODUCT_CONTENT'];
 
 /** The static field (html / image) shows only while the source is static. */
 export const STATIC_CONTENT_SHOW_IF = { key: 'content_source', in: ['', 'static'] };
@@ -506,7 +522,7 @@ export const IMAGE_SOURCE_FIELDS: FieldDefinition[] = [
     type: 'select',
     label: { en: 'Image source', ar: 'مصدر الصورة', tr: 'Görsel kaynağı', de: 'Bildquelle', fr: 'Source de l’image', sv: 'Bildkälla' },
     defaultValue: 'static',
-    pageTypes: PRODUCT_TEMPLATE_ONLY,
+    pageTypes: PRODUCT_PAGES,
     options: [
       { value: 'static', label: { en: 'Uploaded image', ar: 'صورة مرفوعة', tr: 'Yüklenen görsel', de: 'Hochgeladenes Bild', fr: 'Image importée', sv: 'Uppladdad bild' } },
       { value: 'product_featured', label: { en: 'Product featured image', ar: 'الصورة الرئيسية للمنتج', tr: 'Ürünün ana görseli', de: 'Hauptbild des Produkts', fr: 'Image principale du produit', sv: 'Produktens huvudbild' } },
@@ -521,7 +537,7 @@ export const IMAGE_SOURCE_FIELDS: FieldDefinition[] = [
     min: 1,
     max: 20,
     defaultValue: 2,
-    pageTypes: PRODUCT_TEMPLATE_ONLY,
+    pageTypes: PRODUCT_PAGES,
     showIf: { key: 'image_source', in: ['product_image_n'] },
   },
 ];
@@ -3857,6 +3873,37 @@ const BASE_SECTION_SCHEMAS: SectionSchema[] = [
       button_style: 'solid',
       gallery_aspect: 'square',
     },
+  },
+  // M180: where a product's own page content (its PRODUCT_CONTENT page) is
+  // rendered inside the shared product template. No settings; the storefront
+  // prints nothing for a product without content. At most one per template,
+  // at the page root (the API refuses anything else). The key is
+  // PRODUCT_CONTENT_SLOT_KEY of @multi-stores/core/product-content.
+  {
+    id: 'product-content',
+    label: L(
+      'Product page content',
+      'محتوى صفحة المنتج',
+      'Ürün sayfası içeriği',
+      'Inhalte der Produktseite',
+      'Contenu de page produit',
+      'Innehåll på produktsidan',
+    ),
+    icon: 'layout-list',
+    category: 'commerce',
+    description: L(
+      'Marks where the page content built for a single product appears. Keep it below the product area. Products without content show nothing here.',
+      'يحدّد مكان ظهور محتوى الصفحة الذي تبنيه لمنتج واحد. أبقِه أسفل منطقة المنتج. المنتجات التي ليس لها محتوى لا تعرض شيئاً هنا.',
+      'Tek bir ürün için oluşturulan sayfa içeriğinin görüneceği yeri belirler. Ürün alanının altında tutun. İçeriği olmayan ürünler burada hiçbir şey göstermez.',
+      'Markiert die Stelle, an der der für ein einzelnes Produkt erstellte Seiteninhalt erscheint. Unterhalb des Produktbereichs platzieren. Produkte ohne Inhalt zeigen hier nichts an.',
+      'Indique où apparaît le contenu de page créé pour un seul produit. Gardez-le sous la zone produit. Les produits sans contenu n’affichent rien ici.',
+      'Markerar var sidinnehållet som byggts för en enskild produkt visas. Håll det under produktområdet. Produkter utan innehåll visar ingenting här.',
+    ),
+    pageTypes: ['PRODUCT_TEMPLATE'],
+    translatable: [],
+    schema: [],
+    defaultSettings: {},
+    defaultContent: {},
   },
   {
     id: 'product-listing',

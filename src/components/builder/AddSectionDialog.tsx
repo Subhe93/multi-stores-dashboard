@@ -22,7 +22,8 @@ import { canDropInto, flattenTree } from '@/lib/sectionTree';
 import { cn } from '@/lib/utils';
 import { SectionPreview } from './SectionPreviews';
 import { useUiLabel } from './useUiLabel';
-import type { SectionInstance } from './types';
+import { isProductContentSlot } from '@/lib/productContentBuilder';
+import type { BuilderPageType, SectionInstance } from './types';
 
 /** Where a new section goes: under `parentId` (null = page root) at sibling `index`. */
 export interface SectionInsertTarget {
@@ -33,7 +34,7 @@ export interface SectionInsertTarget {
 // Every label here (section names, descriptions, presets) is dashboard chrome
 // and resolves in the dashboard UI locale, never the store-content locale.
 interface AddSectionDialogProps {
-  pageType: 'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE' | 'CATALOG_TEMPLATE' | 'COLLECTION_TEMPLATE' | 'HEADER' | 'FOOTER';
+  pageType: BuilderPageType;
   // `target` is the insert target the dialog was opened for (absent = the
   // classic "append at the end of the page").
   onAdd: (sectionKey: string, target?: SectionInsertTarget) => Promise<void> | void;
@@ -132,10 +133,14 @@ export function AddSectionDialog({
   // - Containers (gate 'layout-containers') only when enabled; inside a
   //   container, only sections allowed at that depth (never a container where
   //   canDropInto fails, e.g. a container at the deepest level).
+  // - PRODUCT_CONTENT (M180): only the shared allow-list of content sections
+  //   (isAvailableForPageType), never a container.
   const visible = SECTION_SCHEMAS.filter((s) => {
     if (!isAvailableForPageType(s, pageType, { layoutContainers: containersOn })) return false;
     // Product blocks (category 'product') need the product context too.
     if (!isProductTemplate && (MAGIC_SECTION_KEYS.has(s.id) || s.category === 'product')) return false;
+    // The product content slot (M180) only sits at the page root.
+    if (intoContainer && isProductContentSlot(s.id)) return false;
     return canDropInto(s.id, targetParent, insertDepth, 1);
   });
 

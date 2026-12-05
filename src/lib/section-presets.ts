@@ -11,6 +11,7 @@ import {
   type PresetNodeBody,
 } from './productBlocksPreset';
 import { buildEditorialPresets } from './editorialPresets';
+import { presetFitsProductContent } from './productContentBuilder';
 
 export interface PresetSection {
   section_key: string;
@@ -34,7 +35,10 @@ export interface SectionPreset {
   i18n?: { name: string; description: string };
   // Lucide icon name hint for the picker card.
   icon?: string;
-  // Page types the preset is offered on (no chrome).
+  // Page types the preset is offered on (no chrome). A product's content
+  // page (PRODUCT_CONTENT) is not listed here: it takes any ungated preset
+  // whose sections are all on the product content allow-list (see
+  // presetsForPageType).
   pageTypes: Array<'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE'>;
   // Feature gate, as on section schemas: offered only when enabled.
   gate?: 'layout-containers';
@@ -174,6 +178,12 @@ export function presetsForPageType(
   pageType: string,
   options: { layoutContainers?: boolean } = {},
 ): SectionPreset[] {
+  // M180: a product's content page takes root sections of the allow-list
+  // only, so the preset's own page types do not apply; it is offered when
+  // every one of its sections fits (today none does).
+  if (pageType === 'PRODUCT_CONTENT') {
+    return SECTION_PRESETS.filter((p) => !p.gate && presetFitsProductContent(p));
+  }
   return SECTION_PRESETS.filter(
     (p) =>
       (p.pageTypes as string[]).includes(pageType) &&

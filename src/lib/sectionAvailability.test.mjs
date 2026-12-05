@@ -67,3 +67,72 @@ test('the other sections keep their previous availability', () => {
     }
   }
 });
+
+// ── M180: a product's own content page (PRODUCT_CONTENT) ──────────────────
+const {
+  PRODUCT_CONTENT_ALLOWED_KEYS,
+  PRODUCT_CONTENT_EXCLUDED_KEYS,
+  PRODUCT_CONTENT_SLOT_KEY,
+} = await import('@multi-stores/core/product-content');
+
+test('the PRODUCT_CONTENT palette is exactly the shared allow-list', () => {
+  const offered = SECTION_SCHEMAS.filter((s) => isAvailableForPageType(s, 'PRODUCT_CONTENT')).map((s) => s.id);
+  assert.deepEqual([...offered].sort(), [...PRODUCT_CONTENT_ALLOWED_KEYS].sort());
+  // Every allowed key has a dashboard schema, so none is silently missing.
+  for (const key of PRODUCT_CONTENT_ALLOWED_KEYS) assert.ok(SECTION_SCHEMAS.some((s) => s.id === key), key);
+});
+
+test('PRODUCT_CONTENT ignores pageTypes, chrome and the container option', () => {
+  // No key, no offer: the rule is an allow-list of section keys.
+  assert.equal(isAvailableForPageType({}, 'PRODUCT_CONTENT'), false);
+  assert.equal(isAvailableForPageType({ pageTypes: ['PRODUCT_CONTENT'] }, 'PRODUCT_CONTENT'), false);
+  assert.equal(isAvailableForPageType({ id: 'embed-code', chrome: true }, 'PRODUCT_CONTENT'), false);
+  assert.equal(isAvailableForPageType({ id: 'rich-text', pageTypes: ['HOME'] }, 'PRODUCT_CONTENT'), true);
+  for (const schema of SECTION_SCHEMAS.filter((s) => s.gate === 'layout-containers')) {
+    assert.equal(isAvailableForPageType(schema, 'PRODUCT_CONTENT', { layoutContainers: true }), false, schema.id);
+  }
+  for (const id of ['hero-banner', 'layout-columns', 'embed-code', 'featured-products', 'product-page', 'sticky-cta-bar']) {
+    const schema = SECTION_SCHEMAS.find((s) => s.id === id);
+    assert.ok(schema, id);
+    assert.equal(isAvailableForPageType(schema, 'PRODUCT_CONTENT'), false, id);
+  }
+});
+
+test('the product content slot is offered on the product template only', () => {
+  assert.equal(PRODUCT_CONTENT_SLOT_KEY, 'product-content');
+  const slot = SECTION_SCHEMAS.find((s) => s.id === PRODUCT_CONTENT_SLOT_KEY);
+  assert.ok(slot, 'slot schema exists');
+  assert.equal(slot.category, 'commerce');
+  assert.deepEqual(slot.pageTypes, ['PRODUCT_TEMPLATE']);
+  assert.deepEqual(slot.schema, []);
+  assert.deepEqual(slot.translatable, []);
+  // No M91 gate: the slot needs no product_layout app.
+  assert.equal(slot.gate, undefined);
+  assert.equal(isAvailableForPageType(slot, 'PRODUCT_TEMPLATE'), true);
+  assert.equal(isAvailableForPageType(slot, 'PRODUCT_TEMPLATE', { layoutContainers: false }), true);
+  for (const type of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'PRODUCT_CONTENT', 'HEADER', 'FOOTER']) {
+    assert.equal(isAvailableForPageType(slot, type), false, type);
+  }
+  for (const loc of ['en', 'ar', 'tr', 'de', 'fr', 'sv']) {
+    assert.ok(slot.label[loc], `label ${loc}`);
+    assert.ok(slot.description[loc], `description ${loc}`);
+  }
+});
+
+test('every dashboard section is classified for product content', () => {
+  const allowed = new Set(PRODUCT_CONTENT_ALLOWED_KEYS);
+  const excluded = new Set(PRODUCT_CONTENT_EXCLUDED_KEYS);
+  const unclassified = SECTION_SCHEMAS.map((s) => s.id).filter(
+    (id) => id !== PRODUCT_CONTENT_SLOT_KEY && !allowed.has(id) && !excluded.has(id),
+  );
+  // A new section must be put on one of the two lists in
+  // @multi-stores/core/product-content before it ships.
+  assert.deepEqual(unclassified, []);
+  assert.ok(!allowed.has(PRODUCT_CONTENT_SLOT_KEY) && !excluded.has(PRODUCT_CONTENT_SLOT_KEY));
+});
+
+test('the other page types do not see PRODUCT_CONTENT in a pageTypes list', () => {
+  for (const schema of SECTION_SCHEMAS) {
+    assert.ok(!(schema.pageTypes || []).includes('PRODUCT_CONTENT'), schema.id);
+  }
+});

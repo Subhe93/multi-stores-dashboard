@@ -3145,6 +3145,10 @@
         "reviews": {
           "name": "Produktbewertungen",
           "description": "Verifizierte Käufer bewerten die Produkte, die sie gekauft haben. Hier geben Sie frei, antworten und löschen; freigegebene Bewertungen erscheinen auf der Produktseite und als Sterne in den Google-Ergebnissen."
+        },
+        "product_content": {
+          "name": "Inhalte der Produktseite",
+          "description": "Erstelle im Seiten-Builder zusätzliche Inhalte für ein einzelnes Produkt: Text, Bilder, Video, Fragen und Antworten. Sie erscheinen auf der Seite dieses Produkts innerhalb deiner Produktvorlage. Wenn du die App ausschaltest, werden die Inhalte im Shop ausgeblendet, bleiben aber gespeichert."
         }
       },
       "b2b": {
@@ -6609,7 +6613,16 @@
     "REVIEW_NOT_FOUND": "Diese Bewertung existiert nicht mehr.",
     "REVIEW_REPLY_INVALID": "Die Antwort muss zwischen 1 und 1000 Zeichen lang sein.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "Die Bestellung dieser Bewertung ist kein abgeschlossener, echter Kauf (unbezahlt, storniert, erstattet, Test oder gelöscht), daher kann die Bewertung nicht veröffentlicht werden.",
-    "REVIEW_CHANGED": "Diese Bewertung wurde geändert, nachdem Sie sie geöffnet haben. Bitte lesen Sie sie erneut, bevor Sie entscheiden."
+    "REVIEW_CHANGED": "Diese Bewertung wurde geändert, nachdem Sie sie geöffnet haben. Bitte lesen Sie sie erneut, bevor Sie entscheiden.",
+    "PRODUCT_CONTENT_APP_DISABLED": "Die App „Inhalte der Produktseite“ ist ausgeschaltet. Schalten Sie sie zuerst unter Apps ein.",
+    "PRODUCT_CONTENT_SECTION_NOT_ALLOWED": "Dieser Abschnitt kann im Inhalt der Produktseite nicht verwendet werden. Wählen Sie einen aus der Liste „Abschnitt hinzufügen“; Abschnitte lassen sich hier nicht verschachteln.",
+    "PRODUCT_CONTENT_TOO_MANY_SECTIONS": "Der Inhalt der Produktseite fasst höchstens 30 Abschnitte. Entfernen Sie einen, bevor Sie einen weiteren hinzufügen.",
+    "PRODUCT_CONTENT_EMPTY": "Es gibt noch nichts zu veröffentlichen: Fügen Sie mindestens einen sichtbaren Abschnitt hinzu. Um den Inhalt aus dem Shop zu nehmen, verwenden Sie beim Produkt „Von der Live-Seite entfernen“.",
+    "PRODUCT_CONTENT_SLOT_NOT_ALLOWED": "Der Block „Inhalte der Produktseite“ kann nur einmal und nur auf der obersten Ebene der Produktvorlage verwendet werden.",
+    "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Der Inhalt der Produktseite hat keinen eigenen Titel, keine eigene URL und keine eigenen SEO-Einstellungen; sie stammen vom Produkt. Verwenden Sie hier „Veröffentlichen“ oder beim Produkt „Von der Live-Seite entfernen“.",
+    "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Seiteninhalt ist für Marktplatzprodukte noch nicht verfügbar, nur für Ihre eigenen Produkte.",
+    "PRODUCT_CONTENT_USE_ENSURE": "Der Inhalt der Produktseite wird vom Produkt aus angelegt: Öffnen Sie das Produkt und wählen Sie „Seiteninhalt erstellen“.",
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Nur der Inhalt einer Produktseite kann auf diese Weise aus dem Shop genommen werden."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -6652,7 +6665,8 @@
       "RETURN_POLICY": "Rückgaberichtlinie",
       "CUSTOM": "Benutzerdefiniert",
       "HEADER": "Kopfzeile",
-      "FOOTER": "Fußzeile"
+      "FOOTER": "Fußzeile",
+      "PRODUCT_CONTENT": "Inhalte der Produktseite"
     },
     "unknownSectionType": "Unbekannter Abschnittstyp",
     "tabContent": "Inhalt",
@@ -7089,6 +7103,11 @@
       "missingBody": "Besucher werden zur Produktliste geleitet. Wählen Sie ein anderes Produkt oder eine eigene URL.",
       "pickAnother": "Anderes Produkt wählen",
       "useCustom": "Eigene URL verwenden"
+    },
+    "productContent": {
+      "emptyTitle": "Fügen Sie Ihren ersten Abschnitt hinzu",
+      "emptyHint": "Erstellen Sie den Seiteninhalt dieses Produkts aus Text, Bildern, Videos und mehr. Im Shop erscheint nichts, bevor Sie veröffentlichen.",
+      "publishFailed": "Der Inhalt konnte nicht veröffentlicht werden. Bitte versuchen Sie es erneut."
     }
   },
   "product": {
@@ -7227,7 +7246,47 @@
     "priceHelpProvider": "Dein Basispreis pro Einheit (ohne MwSt.). Du erhältst ihn abzüglich der Plattformprovision ({percent} %) pro Verkauf.",
     "seoNeedsTitle": "Fügen Sie auch einen Titel in dieser Sprache hinzu – SEO-Felder werden nur für Sprachen mit Titel gespeichert.",
     "errSeoNeedsTitle": "Füge einen Titel auf {locale} hinzu — die SEO-Felder werden nur mit einem Titel gespeichert.",
-    "priceHelpProviderNoPercent": "Dein Basispreis pro Einheit (ohne MwSt.). Du erhältst ihn abzüglich der Plattformprovision pro Verkauf."
+    "priceHelpProviderNoPercent": "Dein Basispreis pro Einheit (ohne MwSt.). Du erhältst ihn abzüglich der Plattformprovision pro Verkauf.",
+    "pageContent": {
+      "title": "Seiteninhalt",
+      "headerAction": "Seiteninhalt",
+      "description": "Erstellen Sie im Seiten-Builder zusätzliche Abschnitte für die Seite dieses Produkts: Text, Bilder, Videos, Fragen und Antworten. Sie erscheinen nur bei diesem Produkt.",
+      "saveFirst": "Speichern Sie zuerst das Produkt. Danach können Sie seinen Seiteninhalt erstellen.",
+      "loading": "Seiteninhalt wird geladen…",
+      "loadFailed": "Der Seiteninhalt konnte nicht geladen werden.",
+      "statusPublished": "Live im Shop",
+      "statusDraft": "Entwurf",
+      "statusAppOff": "App ausgeschaltet",
+      "appOffNotice": "Die App „Inhalte der Produktseite“ ist ausgeschaltet, deshalb wird dieser Inhalt im Shop nicht angezeigt. Schalten Sie die App ein, um ihn wieder anzuzeigen und zu bearbeiten, oder entfernen Sie den Inhalt hier.",
+      "appsLink": "Apps öffnen",
+      "noTemplateNotice": "Der Seiteninhalt wird innerhalb Ihrer Produktvorlage angezeigt. Veröffentlichen Sie zuerst die Produktvorlage; bis dahin erscheint dieser Inhalt nicht im Shop.",
+      "templateLink": "Zu den Shop-Seiten",
+      "noneHint": "Noch kein Inhalt. Dieses Produkt zeigt nur die gemeinsame Produktvorlage.",
+      "sectionCount": "{count, plural, =0 {Keine Abschnitte} one {# Abschnitt} other {# Abschnitte}}",
+      "draftHint": "Noch nicht im Shop. Öffnen Sie den Builder und veröffentlichen Sie, damit der Inhalt auf der Produktseite erscheint.",
+      "publishedAt": "Veröffentlicht am {date}",
+      "positionHint": "Er erscheint am Block „Inhalte der Produktseite“ Ihrer Produktvorlage oder unterhalb des Produktbereichs, wenn die Vorlage keinen solchen Block enthält.",
+      "build": "Seiteninhalt erstellen",
+      "edit": "Seiteninhalt bearbeiten",
+      "opening": "Wird geöffnet…",
+      "unpublish": "Von der Live-Seite entfernen",
+      "delete": "Inhalt löschen",
+      "working": "Bitte warten…",
+      "unpublished": "Der Inhalt wurde von der Live-Seite entfernt. Ihr Entwurf bleibt erhalten.",
+      "deleted": "Der Seiteninhalt wurde gelöscht.",
+      "gone": "Dieser Seiteninhalt existiert nicht mehr. Er wurde bereits gelöscht, zum Beispiel in einem anderen Tab.",
+      "confirmUnpublish": {
+        "title": "Diesen Inhalt von der Live-Seite entfernen?",
+        "text": "Kunden sehen ihn auf der Produktseite nicht mehr. Der Entwurf bleibt erhalten, und Sie können ihn jederzeit wieder veröffentlichen.",
+        "confirm": "Von der Live-Seite entfernen"
+      },
+      "confirmDelete": {
+        "title": "Diesen Seiteninhalt löschen?",
+        "text": "Alle Abschnitte und gespeicherten Versionen des Inhalts dieses Produkts werden gelöscht. Das kann nicht rückgängig gemacht werden.",
+        "textLive": "Dieser Inhalt ist live. Er verschwindet von der Produktseite, und alle Abschnitte und gespeicherten Versionen werden gelöscht. Das kann nicht rückgängig gemacht werden.",
+        "confirm": "Inhalt löschen"
+      }
+    }
   },
   "customField": {
     "typeText": "Text",

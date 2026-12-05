@@ -5,7 +5,7 @@
 // describes each app so the dashboard can render names, badges and
 // dependency hints without an extra request.
 
-export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews'] as const;
+export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content'] as const;
 
 export type StoreAppKey = (typeof STORE_APP_KEYS)[number];
 
@@ -102,6 +102,16 @@ export const STORE_APPS: Record<StoreAppKey, StoreAppDefinition> = {
     requiresIndependent: false,
     dependsOn: [],
   },
+  // M180: per-product page content built in the page builder and rendered
+  // inside the product template. Switching it off hides published content on
+  // the storefront; the content itself is kept.
+  product_content: {
+    key: 'product_content',
+    nameKey: 'creator.apps.items.product_content.name',
+    descriptionKey: 'creator.apps.items.product_content.description',
+    requiresIndependent: false,
+    dependsOn: [],
+  },
 };
 
 // Apps not built yet: kept in the registry (the API still returns them) but
@@ -131,6 +141,8 @@ export const STORE_APP_HREFS: Record<StoreAppKey, string | null> = {
   product_layout: null,
   // Moderation list plus the auto-publish setting.
   reviews: '/creator/reviews',
+  // No settings page; the content is built from each product's own form.
+  product_content: null,
 };
 
 export function isStoreAppKey(value: unknown): value is StoreAppKey {

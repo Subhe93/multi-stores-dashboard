@@ -1,4 +1,5 @@
-// Sample product for the builder preview of a PRODUCT_TEMPLATE.
+// Sample product for the builder preview of a PRODUCT_TEMPLATE, and the
+// product's own data for the preview of its PRODUCT_CONTENT page.
 //
 // The storefront's /builder-preview route asks the API for a sample product
 // anonymously, which the storefront gate refuses for a store that is not LIVE
@@ -64,6 +65,31 @@ export async function loadPreviewSampleProduct(
     /* keep the thin sample */
   }
   return sample;
+}
+
+/**
+ * The product a PRODUCT_CONTENT page belongs to (M180), read from the live
+ * product route with the owner's token, so a DRAFT product loads too. Only
+ * the expected product may come back (never another row that happens to
+ * answer for the slug). Null when it cannot be read: the preview then
+ * renders the sections without a product. Never throws.
+ */
+export async function loadPreviewProductBySlug(
+  fetcher: PreviewFetcher,
+  storeSlug: string,
+  productSlug: string,
+  expectedId: string,
+): Promise<PreviewProduct | null> {
+  if (!storeSlug || !productSlug || !expectedId) return null;
+  try {
+    const full = await fetcher(
+      `/storefront/${encodeURIComponent(storeSlug)}/products/${encodeURIComponent(productSlug)}`,
+    );
+    if (isPreviewProduct(full) && full.id === expectedId) return { ...full, slug: productSlug };
+  } catch {
+    /* no product in the preview */
+  }
+  return null;
 }
 
 /**

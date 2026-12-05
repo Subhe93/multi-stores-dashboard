@@ -3145,6 +3145,10 @@
         "reviews": {
           "name": "Ürün yorumları",
           "description": "Doğrulanmış alıcılar satın aldıkları ürünleri puanlar ve yorumlar. Buradan onaylar, yanıtlar ve silersiniz; onaylanan yorumlar ürün sayfasında ve Google sonuçlarında yıldız olarak görünür."
+        },
+        "product_content": {
+          "name": "Ürün sayfası içeriği",
+          "description": "Sayfa oluşturucuda tek bir ürün için ek içerik hazırlayın: metin, görsel, video, sorular ve yanıtlar. İçerik o ürünün sayfasında, ürün şablonunuzun içinde görünür. Kapatırsanız içerik mağazada gizlenir ama silinmez."
         }
       },
       "b2b": {
@@ -6609,7 +6613,16 @@
     "REVIEW_NOT_FOUND": "Bu yorum artık mevcut değil.",
     "REVIEW_REPLY_INVALID": "Yanıt 1 ile 1000 karakter arasında olmalıdır.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "Bu yorumun siparişi tamamlanmış, gerçek bir satın alma değil (ödenmemiş, iptal edilmiş, iade edilmiş, test veya silinmiş), bu yüzden yorum yayınlanamaz.",
-    "REVIEW_CHANGED": "Bu yorum siz açtıktan sonra değişti. Karar vermeden önce lütfen yeniden okuyun."
+    "REVIEW_CHANGED": "Bu yorum siz açtıktan sonra değişti. Karar vermeden önce lütfen yeniden okuyun.",
+    "PRODUCT_CONTENT_APP_DISABLED": "“Ürün sayfası içeriği” uygulaması kapalı. Önce Uygulamalar bölümünden açın.",
+    "PRODUCT_CONTENT_SECTION_NOT_ALLOWED": "Bu bölüm ürün sayfası içeriğinde kullanılamaz. “Bölüm ekle” listesinden birini seçin; burada bölümler iç içe yerleştirilemez.",
+    "PRODUCT_CONTENT_TOO_MANY_SECTIONS": "Ürün sayfası içeriği en fazla 30 bölüm alabilir. Yenisini eklemeden önce birini kaldırın.",
+    "PRODUCT_CONTENT_EMPTY": "Henüz yayınlanacak bir şey yok: en az bir görünür bölüm ekleyin. İçeriği mağazadan kaldırmak için üründe “Yayındaki sayfadan kaldır” seçeneğini kullanın.",
+    "PRODUCT_CONTENT_SLOT_NOT_ALLOWED": "“Ürün sayfası içeriği” bloğu yalnızca bir kez ve yalnızca ürün şablonunun en üst düzeyinde kullanılabilir.",
+    "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Ürün sayfası içeriğinin kendine ait başlığı, URL’si veya SEO ayarları yoktur; bunlar üründen gelir. Burada Yayınla’yı veya üründe “Yayındaki sayfadan kaldır” seçeneğini kullanın.",
+    "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Sayfa içeriği henüz pazar yeri ürünleri için kullanılamıyor, yalnızca kendi ürünleriniz için kullanılabilir.",
+    "PRODUCT_CONTENT_USE_ENSURE": "Ürün sayfası içeriği ürünün kendisinden oluşturulur: ürünü açın ve “Sayfa içeriği oluştur” seçeneğini kullanın.",
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Yalnızca bir ürün sayfasının içeriği bu şekilde mağazadan kaldırılabilir."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -6652,7 +6665,8 @@
       "RETURN_POLICY": "İade politikası",
       "CUSTOM": "Özel",
       "HEADER": "Üst bilgi",
-      "FOOTER": "Alt bilgi"
+      "FOOTER": "Alt bilgi",
+      "PRODUCT_CONTENT": "Ürün sayfası içeriği"
     },
     "unknownSectionType": "Bilinmeyen bölüm türü",
     "tabContent": "İçerik",
@@ -7089,6 +7103,11 @@
       "missingBody": "Ziyaretçiler ürün listesine yönlendirilir. Başka bir ürün seçin veya özel bir URL kullanın.",
       "pickAnother": "Başka ürün seç",
       "useCustom": "Özel URL kullan"
+    },
+    "productContent": {
+      "emptyTitle": "İlk bölümünüzü ekleyin",
+      "emptyHint": "Bu ürünün sayfa içeriğini metin, görsel, video ve daha fazlasıyla oluşturun. Siz yayınlayana kadar mağazada hiçbir şey görünmez.",
+      "publishFailed": "İçerik yayınlanamadı. Lütfen tekrar deneyin."
     }
   },
   "product": {
@@ -7227,7 +7246,47 @@
     "priceHelpProvider": "Birim başına taban fiyatınız (KDV hariç). Her satışta bu tutardan platform komisyonu (%{percent}) düşülerek size ödenir.",
     "seoNeedsTitle": "Bu dilde de bir başlık ekleyin — SEO alanları yalnızca başlığı olan diller için kaydedilir.",
     "errSeoNeedsTitle": "{locale} için bir başlık ekleyin — SEO alanları yalnızca başlıkla birlikte kaydedilir.",
-    "priceHelpProviderNoPercent": "Birim başına taban fiyatınız (KDV hariç). Her satışta bu tutardan platform komisyonu düşülerek size ödenir."
+    "priceHelpProviderNoPercent": "Birim başına taban fiyatınız (KDV hariç). Her satışta bu tutardan platform komisyonu düşülerek size ödenir.",
+    "pageContent": {
+      "title": "Sayfa içeriği",
+      "headerAction": "Sayfa içeriği",
+      "description": "Sayfa oluşturucuda bu ürünün sayfası için ek bölümler oluşturun: metin, görsel, video, sorular ve yanıtlar. Yalnızca bu üründe görünürler.",
+      "saveFirst": "Önce ürünü kaydedin. Ardından sayfa içeriğini oluşturabilirsiniz.",
+      "loading": "Sayfa içeriği yükleniyor…",
+      "loadFailed": "Sayfa içeriği yüklenemedi.",
+      "statusPublished": "Mağazada yayında",
+      "statusDraft": "Taslak",
+      "statusAppOff": "Uygulama kapalı",
+      "appOffNotice": "“Ürün sayfası içeriği” uygulaması kapalı olduğu için bu içerik mağazada gösterilmiyor. Yeniden göstermek ve düzenlemek için uygulamayı açın ya da içeriği buradan kaldırın.",
+      "appsLink": "Uygulamaları aç",
+      "noTemplateNotice": "Sayfa içeriği ürün şablonunuzun içinde gösterilir. Önce ürün şablonunu yayınlayın; o zamana kadar bu içerik mağazada görünmez.",
+      "templateLink": "Mağaza sayfalarına git",
+      "noneHint": "Henüz içerik yok. Bu ürün yalnızca ortak ürün şablonunu gösterir.",
+      "sectionCount": "{count, plural, =0 {Bölüm yok} one {# bölüm} other {# bölüm}}",
+      "draftHint": "Henüz mağazada değil. Ürün sayfasında göstermek için oluşturucuyu açıp yayınlayın.",
+      "publishedAt": "Yayınlanma: {date}",
+      "positionHint": "Ürün şablonunuzdaki “Ürün sayfası içeriği” bloğunun yerinde, şablonda böyle bir blok yoksa ürün alanının altında görünür.",
+      "build": "Sayfa içeriği oluştur",
+      "edit": "Sayfa içeriğini düzenle",
+      "opening": "Açılıyor…",
+      "unpublish": "Yayındaki sayfadan kaldır",
+      "delete": "İçeriği sil",
+      "working": "İşleniyor…",
+      "unpublished": "İçerik yayındaki sayfadan kaldırıldı. Taslağınız duruyor.",
+      "deleted": "Sayfa içeriği silindi.",
+      "gone": "Bu sayfa içeriği artık mevcut değil. Daha önce, örneğin başka bir sekmede silinmiş.",
+      "confirmUnpublish": {
+        "title": "Bu içerik yayındaki sayfadan kaldırılsın mı?",
+        "text": "Müşteriler artık ürün sayfasında görmeyecek. Taslak kalır ve istediğiniz zaman yeniden yayınlayabilirsiniz.",
+        "confirm": "Yayındaki sayfadan kaldır"
+      },
+      "confirmDelete": {
+        "title": "Bu sayfa içeriği silinsin mi?",
+        "text": "Bu ürünün içeriğine ait tüm bölümler ve kayıtlı sürümler silinir. Bu işlem geri alınamaz.",
+        "textLive": "Bu içerik yayında. Ürün sayfasından kaybolur ve tüm bölümleri ile kayıtlı sürümleri silinir. Bu işlem geri alınamaz.",
+        "confirm": "İçeriği sil"
+      }
+    }
   },
   "customField": {
     "typeText": "Metin",

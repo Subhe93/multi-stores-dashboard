@@ -3145,6 +3145,10 @@
         "reviews": {
           "name": "Produktrecensioner",
           "description": "Verifierade köpare betygsätter och recenserar produkterna de har köpt. Här godkänner, svarar och raderar du; godkända recensioner visas på produktsidan och som stjärnor i Googles sökresultat."
+        },
+        "product_content": {
+          "name": "Innehåll på produktsidan",
+          "description": "Bygg extra innehåll för en enskild produkt i sidbyggaren: text, bilder, video, frågor och svar. Det visas på den produktens sida, inuti din produktmall. Om du stänger av appen döljs innehållet i butiken men sparas."
         }
       },
       "b2b": {
@@ -6609,7 +6613,16 @@
     "REVIEW_NOT_FOUND": "Recensionen finns inte längre.",
     "REVIEW_REPLY_INVALID": "Svaret måste vara mellan 1 och 1000 tecken.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "Recensionens order är inte ett genomfört, riktigt köp (obetald, avbruten, återbetald, test eller raderad), så recensionen kan inte publiceras.",
-    "REVIEW_CHANGED": "Recensionen ändrades efter att du öppnade den. Läs den igen innan du bestämmer dig."
+    "REVIEW_CHANGED": "Recensionen ändrades efter att du öppnade den. Läs den igen innan du bestämmer dig.",
+    "PRODUCT_CONTENT_APP_DISABLED": "Appen ”Innehåll på produktsidan” är avstängd. Slå på den under Appar först.",
+    "PRODUCT_CONTENT_SECTION_NOT_ALLOWED": "Den här sektionen kan inte användas i produktsidans innehåll. Välj en i listan ”Lägg till sektion”; sektioner kan inte läggas inuti varandra här.",
+    "PRODUCT_CONTENT_TOO_MANY_SECTIONS": "Produktsidans innehåll rymmer högst 30 sektioner. Ta bort en innan du lägger till en ny.",
+    "PRODUCT_CONTENT_EMPTY": "Det finns inget att publicera ännu: lägg till minst en synlig sektion. Använd ”Ta bort från live-sidan” på produkten om du vill ta bort innehållet från butiken.",
+    "PRODUCT_CONTENT_SLOT_NOT_ALLOWED": "Blocket ”Innehåll på produktsidan” kan bara användas en gång, och bara på översta nivån i produktmallen.",
+    "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Produktsidans innehåll har ingen egen titel, URL eller egna SEO-inställningar; de kommer från produkten. Använd Publicera här, eller ”Ta bort från live-sidan” på produkten.",
+    "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Sidinnehåll finns ännu inte för marknadsplatsprodukter, bara för dina egna produkter.",
+    "PRODUCT_CONTENT_USE_ENSURE": "Produktsidans innehåll skapas från själva produkten: öppna produkten och välj ”Bygg sidinnehåll”.",
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Bara en produktsidas innehåll kan tas bort från butiken på det här sättet."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -6652,7 +6665,8 @@
       "RETURN_POLICY": "Returpolicy",
       "CUSTOM": "Anpassad",
       "HEADER": "Sidhuvud",
-      "FOOTER": "Sidfot"
+      "FOOTER": "Sidfot",
+      "PRODUCT_CONTENT": "Innehåll på produktsidan"
     },
     "unknownSectionType": "Okänd sektionstyp",
     "tabContent": "Innehåll",
@@ -7089,6 +7103,11 @@
       "missingBody": "Besökare skickas till produktlistan. Välj en annan produkt eller använd en egen URL.",
       "pickAnother": "Välj en annan produkt",
       "useCustom": "Använd en egen URL"
+    },
+    "productContent": {
+      "emptyTitle": "Lägg till din första sektion",
+      "emptyHint": "Bygg den här produktens sidinnehåll av text, bilder, video med mera. Inget visas i butiken förrän du publicerar.",
+      "publishFailed": "Innehållet kunde inte publiceras. Försök igen."
     }
   },
   "product": {
@@ -7227,7 +7246,47 @@
     "priceHelpProvider": "Ditt grundpris per enhet (exkl. moms). Du får det minus plattformens provision ({percent} %) per försäljning.",
     "seoNeedsTitle": "Lägg till en titel på det här språket också – SEO-fälten sparas bara för språk som har en titel.",
     "errSeoNeedsTitle": "Lägg till en titel på {locale} — SEO-fälten sparas bara tillsammans med en titel.",
-    "priceHelpProviderNoPercent": "Ditt grundpris per enhet (exkl. moms). Du får det minus plattformens provision per försäljning."
+    "priceHelpProviderNoPercent": "Ditt grundpris per enhet (exkl. moms). Du får det minus plattformens provision per försäljning.",
+    "pageContent": {
+      "title": "Sidinnehåll",
+      "headerAction": "Sidinnehåll",
+      "description": "Bygg extra sektioner för den här produktens sida i sidbyggaren: text, bilder, video, frågor och svar. De visas bara på den här produkten.",
+      "saveFirst": "Spara produkten först. Sedan kan du bygga dess sidinnehåll.",
+      "loading": "Läser in sidinnehåll…",
+      "loadFailed": "Sidinnehållet kunde inte läsas in.",
+      "statusPublished": "Live i butiken",
+      "statusDraft": "Utkast",
+      "statusAppOff": "Appen är avstängd",
+      "appOffNotice": "Appen ”Innehåll på produktsidan” är avstängd, så det här innehållet visas inte i butiken. Slå på appen för att visa och redigera det igen, eller ta bort innehållet här.",
+      "appsLink": "Öppna Appar",
+      "noTemplateNotice": "Sidinnehållet visas inuti din produktmall. Publicera produktmallen först; tills dess visas inte innehållet i butiken.",
+      "templateLink": "Gå till butikens sidor",
+      "noneHint": "Inget innehåll ännu. Den här produkten visar bara den gemensamma produktmallen.",
+      "sectionCount": "{count, plural, =0 {Inga sektioner} one {# sektion} other {# sektioner}}",
+      "draftHint": "Inte i butiken ännu. Öppna byggaren och publicera för att visa det på produktsidan.",
+      "publishedAt": "Publicerades {date}",
+      "positionHint": "Det visas vid blocket ”Innehåll på produktsidan” i din produktmall, eller under produktområdet om mallen saknar ett sådant block.",
+      "build": "Bygg sidinnehåll",
+      "edit": "Redigera sidinnehåll",
+      "opening": "Öppnar…",
+      "unpublish": "Ta bort från live-sidan",
+      "delete": "Radera innehåll",
+      "working": "Arbetar…",
+      "unpublished": "Innehållet togs bort från live-sidan. Ditt utkast finns kvar.",
+      "deleted": "Sidinnehållet raderades.",
+      "gone": "Det här sidinnehållet finns inte längre. Det har redan raderats, till exempel i en annan flik.",
+      "confirmUnpublish": {
+        "title": "Ta bort innehållet från live-sidan?",
+        "text": "Kunderna ser det inte längre på produktsidan. Utkastet finns kvar och du kan publicera det igen när som helst.",
+        "confirm": "Ta bort från live-sidan"
+      },
+      "confirmDelete": {
+        "title": "Radera det här sidinnehållet?",
+        "text": "Alla sektioner och sparade versioner av den här produktens innehåll raderas. Det går inte att ångra.",
+        "textLive": "Innehållet är live. Det försvinner från produktsidan, och alla dess sektioner och sparade versioner raderas. Det går inte att ångra.",
+        "confirm": "Radera innehåll"
+      }
+    }
   },
   "customField": {
     "typeText": "Text",

@@ -12,6 +12,7 @@ import {
   Download,
   FileText,
   Globe,
+  LayoutList,
   LayoutTemplate,
   ListChecks,
   PenLine,
@@ -42,6 +43,7 @@ const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   zoho_mail: AtSign,
   product_layout: LayoutTemplate,
   reviews: Star,
+  product_content: LayoutList,
 };
 
 /**

@@ -46,6 +46,12 @@ interface PublishBarProps {
   onSeoSaved: () => Promise<void> | void;
   // Manually clear the storefront cache so the latest publish shows immediately.
   onFlushCache?: () => Promise<void>;
+  /**
+   * A product's content page (M180): it has no title, URL or SEO of its own
+   * (the product has), so the SEO dialog is hidden and the switcher lists
+   * this page only.
+   */
+  productContent?: boolean;
 }
 
 export function PublishBar({
@@ -74,6 +80,7 @@ export function PublishBar({
   onRestored,
   onSeoSaved,
   onFlushCache,
+  productContent = false,
 }: PublishBarProps) {
   const t = useTranslations();
   const [publishing, setPublishing] = useState(false);
@@ -100,6 +107,7 @@ export function PublishBar({
           locale={activeLocale}
           primaryLocale={primaryLocale}
           pages={allPages}
+          single={productContent}
         />
 
         {/* Undo / Redo */}
@@ -164,18 +172,20 @@ export function PublishBar({
           onChange={onLocaleChange}
         />
         {extraActions}
-        <SeoDialog
-          pageId={pageId}
-          pageType={pageType}
-          pageSlug={pageSlug}
-          isLive={isLive}
-          initialSeo={seo}
-          initialTranslations={translations}
-          primaryLocale={primaryLocale}
-          secondaryLocales={secondaryLocales}
-          activeLocale={activeLocale}
-          onSaved={onSeoSaved}
-        />
+        {!productContent && (
+          <SeoDialog
+            pageId={pageId}
+            pageType={pageType}
+            pageSlug={pageSlug}
+            isLive={isLive}
+            initialSeo={seo}
+            initialTranslations={translations}
+            primaryLocale={primaryLocale}
+            secondaryLocales={secondaryLocales}
+            activeLocale={activeLocale}
+            onSaved={onSeoSaved}
+          />
+        )}
         <VersionsDialog pageId={pageId} onRestored={onRestored} />
         {onFlushCache && (
           <Button
@@ -223,6 +233,9 @@ export function PublishBar({
               await onPublish();
               setJustPublished(true);
               setTimeout(() => setJustPublished(false), 2500);
+            } catch {
+              // The builder shows the reason (a refused publish, e.g. an
+              // empty product content page); the button just resets.
             } finally {
               setPublishing(false);
             }

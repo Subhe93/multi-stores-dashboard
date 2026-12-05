@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Layers, Loader2, Palette } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
@@ -32,6 +33,12 @@ import {
 } from '@/lib/builderTreeActions';
 import { presetTreeBodies } from '@/lib/section-presets';
 import { createPresetTree, presetIsNested } from '@/lib/productBlocksPreset';
+import {
+  contentPageBackHref,
+  contentPageTitle,
+  isProductContentPage,
+  readContentPageProduct,
+} from '@/lib/productContentBuilder';
 import { cn } from '@/lib/utils';
 import { SlugAdjustedNotice } from '@/components/common/SlugAdjustedNotice';
 import { LivePreview, type LivePreviewHandle } from './LivePreview';
@@ -117,7 +124,15 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
   const layoutContainers = layoutBlocksEnabled(page.type, isAppEnabled(storeApps, 'product_layout'));
   const tBuilder = useTranslations('builder');
   const tRoot = useTranslations();
+  const router = useRouter();
   const previewRef = useRef<LivePreviewHandle>(null);
+  // M180: a product's own content page. It has no title, URL or SEO of its
+  // own; the product it belongs to names it and is where "back" leads.
+  const isContentPage = isProductContentPage(page.type);
+  const contentProduct = useMemo(
+    () => (isContentPage ? readContentPageProduct(page.product) : null),
+    [isContentPage, page.product],
+  );
 
   const [sections, setSections] = useState<SectionInstance[]>(initialSections);
   const [selectedId, setSelectedId] = useState<string | null>(initialSections[0]?.id ?? null);
@@ -1039,14 +1054,25 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
       flushTimerRef.current = null;
     }
     await flushAutosave();
-    await api(`/v2/pages/${page.id}/publish`, {
-      method: 'POST',
-      token,
-      body: JSON.stringify({}),
-    });
+    try {
+      await api(`/v2/pages/${page.id}/publish`, {
+        method: 'POST',
+        token,
+        body: JSON.stringify({}),
+      });
+    } catch (err) {
+      // A refused publish says why when the API code is translated (an empty
+      // product content page, a section that is not allowed there). A
+      // content page always says something; other pages keep failing quietly
+      // on an unknown error, as before.
+      const known = err instanceof ApiError && !!err.code && tRoot.has(`errors.${err.code}`);
+      if (known) setNotice(actionErrorMessage(err));
+      else if (isContentPage) setNotice(tBuilder('productContent.publishFailed'));
+      throw err;
+    }
     setPageStatus('PUBLISHED');
     setIsLive(true);
-  }, [token, page.id, flushAutosave]);
+  }, [token, page.id, flushAutosave, tRoot, tBuilder, isContentPage, actionErrorMessage]);
 
   // Manually clear the storefront cache. Publishing already triggers this on
   // the server, but the button lets creators force a refresh on demand.
@@ -1196,22 +1222,44 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
   // of showing hardcoded English literals.
   const knownPageTypes = new Set([
     'HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE',
+    'PRODUCT_CONTENT',
     'ABOUT', 'CONTACT',
     'PRIVACY_POLICY', 'TERMS', 'SHIPPING_POLICY', 'RETURN_POLICY',
     'CUSTOM', 'HEADER', 'FOOTER',
   ]);
   const pageTypeKey = (page.type || '').toUpperCase();
   const pageTitle =
+    // A content page is named after its product.
+    contentPageTitle(contentProduct, activeLocale, store.language_config.primary_locale) ||
     page.translations.find((t) => t.locale === activeLocale)?.title ||
     page.translations.find((t) => t.locale === store.language_config.primary_locale)?.title ||
     (knownPageTypes.has(pageTypeKey)
       ? tBuilder(`pageType.${pageTypeKey}`)
       : pageSlug || tBuilder('untitledPage'));
   // The switcher lists this page with its current slug after a permalink edit.
-  const switcherPages = allPages.map((p) => (p.id === page.id && pageSlug ? { ...p, slug: pageSlug } : p));
+  // A content page lists itself only: the store's pages are not siblings of it.
+  const switcherPages: StorePageSummary[] = isContentPage
+    ? [
+        {
+          id: page.id,
+          slug: '',
+          status: pageStatus,
+          type: page.type,
+          translations: [{ locale: activeLocale, title: pageTitle }],
+        },
+      ]
+    : allPages.map((p) => (p.id === page.id && pageSlug ? { ...p, slug: pageSlug } : p));
   // Legal-kind STATIC pages are served at /legal/<slug> on the storefront.
   const legalSlug = page.type === 'STATIC' ? legalSlugForKind(page.static_kind) : null;
   const storeUrl = `${WEB_ORIGIN}/store/${store.slug}`;
+  // "View" on a content page opens the product it belongs to.
+  const viewUrl = legalSlug
+    ? `${storeUrl}/legal/${legalSlug}`
+    : isContentPage && contentProduct?.slug
+      ? `${storeUrl}/products/${encodeURIComponent(contentProduct.slug)}`
+      : storeUrl;
+  // "Back" on a content page returns to the product form (its content card).
+  const contentBackHref = contentPageBackHref(contentProduct);
 
   return (
     <div className="h-screen w-full flex flex-col bg-zinc-50">
@@ -1226,7 +1274,8 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
         pageSlug={pageSlug}
         isLive={isLive}
         status={pageStatus}
-        storeUrl={legalSlug ? `${storeUrl}/legal/${legalSlug}` : storeUrl}
+        storeUrl={viewUrl}
+        productContent={isContentPage}
         primaryLocale={store.language_config.primary_locale}
         secondaryLocales={store.language_config.secondary_locales}
         activeLocale={activeLocale}
@@ -1250,7 +1299,7 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
           ) : null
         }
         onLocaleChange={setActiveLocale}
-        onBack={() => history.back()}
+        onBack={() => (contentBackHref ? router.push(contentBackHref) : history.back())}
         onPublish={publishPage}
         onRestored={reloadFromServer}
         onSeoSaved={reloadPageMeta}
@@ -1334,6 +1383,7 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
               sections={sections}
               primaryLocale={store.language_config.primary_locale}
               pageType={page.type}
+              contentProduct={contentProduct}
               menus={menus}
               selectedId={selectedId}
               onSectionClicked={handlePreviewSectionClicked}
@@ -1363,7 +1413,7 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
             onDuplicate={handleDuplicate}
             onSelectParent={selectParent}
             layoutContainers={layoutContainers}
-            onConvertToBlocks={convertToBlocks}
+            onConvertToBlocks={isContentPage ? undefined : convertToBlocks}
             pageType={page.type}
           />
         </aside>

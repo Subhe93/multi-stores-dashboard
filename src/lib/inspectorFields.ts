@@ -2,13 +2,19 @@
 // imports) so the node test runner can load it.
 //
 // - `pageTypes` on a field: shown only on those page types (the dynamic
-//   source fields: PRODUCT_TEMPLATE only). Without a known page type such a
-//   field stays hidden.
+//   source fields: PRODUCT_TEMPLATE only; the image source also on
+//   PRODUCT_CONTENT). Without a known page type such a field stays hidden.
 // - `showIf` on a field: shown only when the section SETTING `showIf.key` is
 //   one of `showIf.in`; a missing value reads as ''. Read against settings
 //   for both tabs, so a content field (html, image) can follow a setting
 //   (content_source, image_source).
 // Fields with neither rule are always shown, exactly as before.
+//
+// On a product's own content page (PRODUCT_CONTENT, M180) the product title
+// is the page's only H1, so the inspector never offers one there: the `h1`
+// option leaves every tag select (heading_level, subheading_tag, eyebrow_tag,
+// a block's `level`) and rich text fields are flagged `noH1`. The API stores
+// an `h1` as `h2` on that page type anyway; this keeps the inspector honest.
 
 import type { FieldDefinition, SectionSchema } from './section-schemas';
 
@@ -36,6 +42,36 @@ export function isFieldVisible(
   return true;
 }
 
+const NO_H1_PAGE_TYPE = 'PRODUCT_CONTENT';
+
+/** Select keys that pick an HTML tag (the API demotes `h1` in exactly these). */
+export function isTagSelectKey(key: string): boolean {
+  return key === 'level' || key.endsWith('_level') || key.endsWith('_tag');
+}
+
+/**
+ * The field as the inspector offers it on this page type. Unchanged (same
+ * object) everywhere but on a content page, where tag selects lose `h1`,
+ * rich text gets `noH1`, and repeater children get the same treatment.
+ */
+export function fieldForPageType<T extends FieldDefinition>(field: T, pageType: string | null | undefined): T {
+  if ((pageType || '').toUpperCase() !== NO_H1_PAGE_TYPE) return field;
+  let next: T = field;
+  if (field.type === 'select' && isTagSelectKey(field.key) && field.options?.some((o) => o.value === 'h1')) {
+    next = {
+      ...next,
+      options: field.options.filter((o) => o.value !== 'h1'),
+      ...(field.defaultValue === 'h1' ? { defaultValue: 'h2' } : {}),
+    };
+  }
+  if (field.type === 'richtext' && !field.noH1) next = { ...next, noH1: true };
+  if (field.fields && field.fields.length > 0) {
+    const children = field.fields.map((child) => fieldForPageType(child, pageType));
+    if (children.some((child, i) => child !== field.fields![i])) next = { ...next, fields: children };
+  }
+  return next;
+}
+
 export interface InspectorFieldSplit {
   settingsFields: FieldDefinition[];
   contentFields: FieldDefinition[];
@@ -51,7 +87,9 @@ export function visibleInspectorFields(
   pageType: string | null | undefined,
 ): InspectorFieldSplit {
   const translatable = new Set(schema.translatable);
-  const visible = schema.schema.filter((f) => isFieldVisible(f, settings, pageType));
+  const visible = schema.schema
+    .filter((f) => isFieldVisible(f, settings, pageType))
+    .map((f) => fieldForPageType(f, pageType));
   return {
     settingsFields: visible.filter((f) => !translatable.has(f.key)),
     contentFields: visible.filter((f) => translatable.has(f.key)),
@@ -62,7 +100,7 @@ const DYNAMIC_SOURCE_KEYS = ['content_source', 'image_source'] as const;
 
 /**
  * The dynamic source a section uses on this page type, or null when it is
- * static (missing / 'static' / not a product template). Drives the
+ * static (missing / 'static' / not a product page type). Drives the
  * "content comes from the product" note in the Content tab.
  */
 export function activeDynamicSource(

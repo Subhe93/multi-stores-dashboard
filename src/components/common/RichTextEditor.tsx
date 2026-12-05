@@ -96,6 +96,13 @@ interface RichTextEditorProps {
    * whose HTML is stored exactly as the editor emits it (R8).
    */
   preserve?: boolean;
+  /**
+   * M180. Hide the Heading 1 toolbar button: for content that sits under
+   * another page title (a product's own page content). The schema is not
+   * narrowed, so an existing or pasted H1 is not lost in the editor; the API
+   * stores it as an H2 for that content.
+   */
+  hideH1?: boolean;
 }
 
 const NOTICE_LIMIT = 4;
@@ -129,6 +136,7 @@ function RichTextEditorInner({
   productLinks,
   media = 'none',
   preserve: preserveProp = false,
+  hideH1 = false,
 }: RichTextEditorProps) {
   const t = useTranslations('components');
   const tErr = useTranslations('errors');
@@ -461,9 +469,11 @@ function RichTextEditorInner({
         <Sep />
 
         {/* Headings */}
-        <Btn onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} active={editor.isActive('heading', { level: 1 })} title={t('rteHeading1')}>
-          <Heading1 className="w-3.5 h-3.5" />
-        </Btn>
+        {!hideH1 && (
+          <Btn onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} active={editor.isActive('heading', { level: 1 })} title={t('rteHeading1')}>
+            <Heading1 className="w-3.5 h-3.5" />
+          </Btn>
+        )}
         <Btn onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive('heading', { level: 2 })} title={t('rteHeading2')}>
           <Heading2 className="w-3.5 h-3.5" />
         </Btn>

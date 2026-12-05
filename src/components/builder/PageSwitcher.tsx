@@ -15,6 +15,7 @@ import {
   FileText,
   FolderTree,
   Home,
+  LayoutList,
   Info,
   LayoutGrid,
   LayoutPanelTop,
@@ -47,6 +48,11 @@ interface PageSwitcherProps {
   locale: string;
   primaryLocale: string;
   pages: StorePageSummary[];
+  /**
+   * The list holds this page only (a product's content page, M180): no
+   * search box and no "Manage pages" link, since there is nothing to switch to.
+   */
+  single?: boolean;
 }
 
 // Stable type sort order so the home page sits at the top, followed by the
@@ -84,6 +90,8 @@ const TYPE_ICON: Record<string, typeof Home> = {
   PRODUCT_TEMPLATE: Package,
   CATALOG_TEMPLATE: LayoutGrid,
   COLLECTION_TEMPLATE: FolderTree,
+  // M180: a product's own content page.
+  PRODUCT_CONTENT: LayoutList,
   ABOUT: Info,
   CONTACT: Phone,
   PRIVACY_POLICY: ShieldCheck,
@@ -101,6 +109,7 @@ type Translator = ReturnType<typeof useTranslations>;
 // this set falls back to a humanized form of the raw type key.
 const KNOWN_PAGE_TYPES = new Set([
   'HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE',
+  'PRODUCT_CONTENT',
   'ABOUT', 'CONTACT',
   'PRIVACY_POLICY', 'TERMS', 'SHIPPING_POLICY', 'RETURN_POLICY',
   'CUSTOM', 'HEADER', 'FOOTER',
@@ -132,6 +141,7 @@ export function PageSwitcher({
   locale,
   primaryLocale,
   pages,
+  single = false,
 }: PageSwitcherProps) {
   const t = useTranslations('builder');
   const router = useRouter();
@@ -220,12 +230,12 @@ export function PageSwitcher({
       {open && (
         <div className="absolute z-30 mt-1 inset-s-0 w-80 rounded-xl border border-zinc-200 bg-white shadow-xl overflow-hidden">
           {/* Search */}
-          <div className="p-2 border-b border-zinc-200/80 bg-zinc-50/50">
+          <div className={cn('p-2 border-b border-zinc-200/80 bg-zinc-50/50', single && 'hidden')}>
             <div className="relative">
               <Search className="size-3.5 text-zinc-400 absolute inset-s-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
-                autoFocus
+                autoFocus={!single}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('searchPages')}
@@ -271,7 +281,10 @@ export function PageSwitcher({
                         {title}
                       </div>
                       <div className="text-[10px] text-zinc-400 font-mono truncate leading-tight">
-                        {labelOfType(p.type, t)} · /{p.slug || (p.type.toUpperCase() === 'HOME' ? '' : '—')}
+                        {/* A product's content page has no URL of its own. */}
+                        {p.type.toUpperCase() === 'PRODUCT_CONTENT'
+                          ? labelOfType(p.type, t)
+                          : `${labelOfType(p.type, t)} · /${p.slug || (p.type.toUpperCase() === 'HOME' ? '' : '—')}`}
                       </div>
                     </div>
                     {p.status === 'PUBLISHED' && (
@@ -285,17 +298,19 @@ export function PageSwitcher({
           </div>
 
           {/* Footer action */}
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              router.push('/creator/pages');
-            }}
-            className="w-full flex items-center gap-2 px-3 py-2 border-t border-zinc-200/80 bg-zinc-50/60 hover:bg-zinc-100 text-[11.5px] font-medium text-zinc-700 transition"
-          >
-            <Plus className="size-3.5 text-zinc-500" />
-            {t('managePages')}
-          </button>
+          {!single && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                router.push('/creator/pages');
+              }}
+              className="w-full flex items-center gap-2 px-3 py-2 border-t border-zinc-200/80 bg-zinc-50/60 hover:bg-zinc-100 text-[11.5px] font-medium text-zinc-700 transition"
+            >
+              <Plus className="size-3.5 text-zinc-500" />
+              {t('managePages')}
+            </button>
+          )}
         </div>
       )}
     </div>

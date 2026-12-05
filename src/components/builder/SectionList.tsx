@@ -42,7 +42,7 @@ import {
 import { ancestorIds, buildListRows, isDropAllowed, normalizeFlatOrder, resolveDropTarget } from '@/lib/sectionListRows';
 import { AddSectionDialog, type SectionInsertTarget } from './AddSectionDialog';
 import { AddHereRow, SectionRowView, SortableSectionRow, TREE_INDENT_PX } from './SectionTreeRows';
-import type { SectionInstance } from './types';
+import type { BuilderPageType, SectionInstance } from './types';
 import { useUiLabel } from './useUiLabel';
 
 interface SectionListProps {
@@ -51,7 +51,7 @@ interface SectionListProps {
   /** Store-content locale being edited (row content previews only). */
   contentLocale: string;
   primaryLocale: string;
-  pageType: 'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE' | 'CATALOG_TEMPLATE' | 'COLLECTION_TEMPLATE' | 'HEADER' | 'FOOTER';
+  pageType: BuilderPageType;
   onSelect: (id: string) => void;
   // Moves a section (with its subtree) under target.parentId (null = root) at
   // sibling position target.index (the moved section not counted). Used on
@@ -249,9 +249,17 @@ export function SectionList({
 
       <div ref={listRef} className="flex-1 overflow-y-auto p-2 space-y-1">
         {sections.length === 0 ? (
-          <p className="text-[11px] text-zinc-400 text-center px-3 py-8">
-            {t('builder.noSections')}
-          </p>
+          pageType === 'PRODUCT_CONTENT' ? (
+            // A product's content page starts empty (M180).
+            <div className="text-center px-3 py-8 space-y-1.5">
+              <p className="text-[12.5px] font-semibold text-zinc-700">{t('builder.productContent.emptyTitle')}</p>
+              <p className="text-[11px] text-zinc-400 leading-relaxed">{t('builder.productContent.emptyHint')}</p>
+            </div>
+          ) : (
+            <p className="text-[11px] text-zinc-400 text-center px-3 py-8">
+              {t('builder.noSections')}
+            </p>
+          )
         ) : (
           <DndContext
             sensors={sensors}

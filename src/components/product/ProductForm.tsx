@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Loader2, Languages, Info, Check, Copy } from 'lucide-react';
+import { ArrowLeft, Loader2, Languages, Info, Check, Copy, LayoutList } from 'lucide-react';
 import { RichTextEditor } from '@/components/common/RichTextEditor';
 import { DescriptionLocaleTools } from '@/components/common/rte/DescriptionLocaleTools';
 import { isDescriptionTooLong, useDescriptionTranslate } from '@/lib/useDescriptionTranslate';
@@ -21,6 +21,8 @@ import { VariantManager, type VariantOption, type GeneratedVariant } from './Var
 import { CustomFieldManager, type CustomField } from './CustomFieldManager';
 import FaqManager, { type Faq } from './FaqManager';
 import { StoriesManager, type StoryOpenRequest } from './StoriesManager';
+import { ProductContentCard } from './ProductContentCard';
+import { PRODUCT_CONTENT_CARD_ANCHOR } from '@/lib/productContentBuilder';
 import { BundlePicker } from '@/components/creator/bundles/BundlePicker';
 import { CollectionTreePicker } from '@/components/creator/categories/CollectionTreePicker';
 import { useImageUpload } from '@/lib/useImageUpload';
@@ -266,6 +268,9 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
   const [loading, setLoading] = useState(mode === 'edit');
   const [saving, setSaving] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  // M180: the "Page content" card reports whether it is on screen (app on, or
+  // content that can still be removed), which shows the header shortcut to it.
+  const [pageContentVisible, setPageContentVisible] = useState(false);
   const [saved, setSaved] = useState('');
   const [error, setError] = useState('');
   // Product option issues of a save (config errors, option still used by fields),
@@ -1373,6 +1378,17 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
               }
             />
           ) : null}
+          {isEdit && isCreator && pageContentVisible && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1"
+              onClick={() => document.getElementById(PRODUCT_CONTENT_CARD_ANCHOR)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            >
+              <LayoutList className="w-3.5 h-3.5" />
+              {t('product.pageContent.headerAction')}
+            </Button>
+          )}
           {isEdit && (
             <Button variant="outline" size="sm" className="gap-1" onClick={handleDuplicate} disabled={duplicating || saving}>
               {duplicating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1781,6 +1797,20 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
                 />
               </CardContent>
             </Card>
+          )}
+
+          {/* Page content built in the page builder (M180): the creator's own
+              products only. Renders nothing while the store app is off and
+              the product has no content. */}
+          {isCreator && (
+            <ProductContentCard
+              mode={mode}
+              productId={productId}
+              token={token}
+              appEnabled={isAppEnabled(storeApps, 'product_content')}
+              dirty={dirty}
+              onVisibleChange={setPageContentVisible}
+            />
           )}
 
           {/* SEO — per content locale (shares the active language tab) */}

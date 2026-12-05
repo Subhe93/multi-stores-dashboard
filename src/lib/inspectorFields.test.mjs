@@ -11,7 +11,13 @@ import {
   SECTION_SCHEMAS,
   findSectionSchema,
 } from './section-schemas.ts';
-import { activeDynamicSource, isFieldVisible, visibleInspectorFields } from './inspectorFields.ts';
+import {
+  activeDynamicSource,
+  fieldForPageType,
+  isFieldVisible,
+  isTagSelectKey,
+  visibleInspectorFields,
+} from './inspectorFields.ts';
 import { isAvailableForPageType } from './sectionAvailability.ts';
 
 const keys = (fields) => fields.map((f) => f.key);
@@ -138,6 +144,117 @@ test('source field labels cover every dashboard locale', () => {
       for (const o of f.options || []) assert.ok(o.label[loc], `${f.key}.${o.value} ${loc}`);
     }
   }
+});
+
+// ── M180: a product's own content page (PRODUCT_CONTENT) ──────────────────
+
+test('image source fields show on both product page types; text sources on the template only', () => {
+  for (const f of IMAGE_SOURCE_FIELDS) assert.deepEqual(f.pageTypes, ['PRODUCT_TEMPLATE', 'PRODUCT_CONTENT'], f.key);
+  for (const f of CONTENT_SOURCE_FIELDS) assert.deepEqual(f.pageTypes, ['PRODUCT_TEMPLATE'], f.key);
+  for (const id of ['image-with-text', 'single-image']) {
+    const schema = findSectionSchema(id);
+    const all = (s) => {
+      const v = visibleInspectorFields(schema, s, 'PRODUCT_CONTENT');
+      return [...keys(v.settingsFields), ...keys(v.contentFields)];
+    };
+    assert.ok(all({}).includes('image_source'), id);
+    assert.ok(all({}).includes('image'), id);
+    assert.ok(!all({}).includes('image_index'), id);
+    assert.ok(all({ image_source: 'product_image_n' }).includes('image_index'), id);
+    assert.ok(!all({ image_source: 'variant_image' }).includes('image'), id);
+    assert.deepEqual(activeDynamicSource(schema, { image_source: 'product_featured' }, 'PRODUCT_CONTENT'), {
+      key: 'image_source',
+      value: 'product_featured',
+    });
+  }
+  const rt = visibleInspectorFields(findSectionSchema('rich-text'), {}, 'PRODUCT_CONTENT');
+  assert.ok(!keys(rt.settingsFields).includes('content_source'));
+  assert.ok(!keys(rt.settingsFields).includes('attribute_key'));
+  assert.ok(keys(rt.contentFields).includes('html'));
+});
+
+/** Every field of a list, repeater children included. */
+function deepFields(fields) {
+  return fields.flatMap((f) => [f, ...deepFields(f.fields || [])]);
+}
+
+test('no H1 is offered anywhere on a product content page', async () => {
+  const { PRODUCT_CONTENT_ALLOWED_KEYS } = await import('@multi-stores/core/product-content');
+  let tagSelects = 0;
+  let richTexts = 0;
+  for (const id of PRODUCT_CONTENT_ALLOWED_KEYS) {
+    const schema = findSectionSchema(id);
+    assert.ok(schema, id);
+    const v = visibleInspectorFields(schema, {}, 'PRODUCT_CONTENT');
+    for (const f of deepFields([...v.settingsFields, ...v.contentFields])) {
+      if (f.type === 'select' && isTagSelectKey(f.key)) {
+        tagSelects += 1;
+        assert.ok(!(f.options || []).some((o) => o.value === 'h1'), `${id}.${f.key} offers h1`);
+        assert.notEqual(f.defaultValue, 'h1', `${id}.${f.key} defaults to h1`);
+        assert.ok((f.options || []).some((o) => o.value === 'h2'), `${id}.${f.key} keeps h2`);
+      }
+      if (f.type === 'richtext') {
+        richTexts += 1;
+        assert.equal(f.noH1, true, `${id}.${f.key}`);
+      }
+    }
+  }
+  // The rule is exercised, not vacuous.
+  assert.ok(tagSelects > 0, 'tag selects found');
+  assert.ok(richTexts > 0, 'rich text fields found');
+});
+
+test('the H1 option stays on every other page type and the schemas are not mutated', () => {
+  const schema = findSectionSchema('rich-text');
+  for (const page of ['PRODUCT_TEMPLATE', ...OTHER_PAGES, undefined]) {
+    const v = visibleInspectorFields(schema, {}, page);
+    const level = v.settingsFields.find((f) => f.key === 'heading_level');
+    assert.ok(level, `heading_level on ${page}`);
+    assert.ok(level.options.some((o) => o.value === 'h1'), `h1 on ${page}`);
+    const html = v.contentFields.find((f) => f.key === 'html');
+    assert.equal(html.noH1, undefined, `noH1 on ${page}`);
+    // Same objects as the schema: nothing is copied off a content page.
+    assert.equal(level, schema.schema.find((f) => f.key === 'heading_level'));
+  }
+  // A content page read does not change the shared schema objects.
+  visibleInspectorFields(schema, {}, 'PRODUCT_CONTENT');
+  assert.ok(schema.schema.find((f) => f.key === 'heading_level').options.some((o) => o.value === 'h1'));
+  assert.equal(schema.schema.find((f) => f.key === 'html').noH1, undefined);
+});
+
+test('fieldForPageType: tag selects, nested blocks and a default of h1', () => {
+  const tag = (key, def) => ({
+    key,
+    type: 'select',
+    label: { en: key },
+    defaultValue: def,
+    options: ['h1', 'h2', 'p'].map((value) => ({ value, label: { en: value } })),
+  });
+  for (const key of ['heading_level', 'subheading_tag', 'eyebrow_tag', 'level', 'title_level']) {
+    assert.equal(isTagSelectKey(key), true, key);
+    const out = fieldForPageType(tag(key, 'h1'), 'PRODUCT_CONTENT');
+    assert.deepEqual(out.options.map((o) => o.value), ['h2', 'p'], key);
+    assert.equal(out.defaultValue, 'h2', key);
+    assert.equal(fieldForPageType(tag(key, 'p'), 'product_content').defaultValue, 'p', key);
+  }
+  // A select that only happens to list "h1" under another key is left alone.
+  for (const key of ['alignment', 'levels', 'tagline']) assert.equal(isTagSelectKey(key), false, key);
+  const other = tag('alignment', 'h1');
+  assert.equal(fieldForPageType(other, 'PRODUCT_CONTENT'), other);
+  // Repeater children (a block's `level`, a nested rich text).
+  const repeater = {
+    key: 'blocks',
+    type: 'repeater',
+    label: { en: 'Blocks' },
+    fields: [tag('level', 'h2'), { key: 'body_html', type: 'richtext', label: { en: 'Body' } }, { key: 'text', type: 'text', label: { en: 'Text' } }],
+  };
+  const out = fieldForPageType(repeater, 'PRODUCT_CONTENT');
+  assert.deepEqual(out.fields[0].options.map((o) => o.value), ['h2', 'p']);
+  assert.equal(out.fields[1].noH1, true);
+  assert.equal(out.fields[2], repeater.fields[2]);
+  assert.equal(repeater.fields[0].options.length, 3);
+  // Any other page type returns the very same object.
+  for (const page of ['PRODUCT_TEMPLATE', 'HOME', '', null, undefined]) assert.equal(fieldForPageType(repeater, page), repeater);
 });
 
 // Parity with the web copy (the storefront renders these keys). Skipped when

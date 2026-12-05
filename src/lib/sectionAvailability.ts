@@ -1,5 +1,8 @@
 // Which sections the builder's "Add section" palette offers for a page type.
-// Pure (no imports) so the node test runner can load it.
+// Pure (only the shared product-content list is imported) so the node test
+// runner can load it.
+
+import { isProductContentSectionAllowed } from '@multi-stores/core/product-content';
 
 export type BuilderPageType =
   | 'HOME'
@@ -8,11 +11,15 @@ export type BuilderPageType =
   | 'PRODUCT_TEMPLATE'
   | 'CATALOG_TEMPLATE'
   | 'COLLECTION_TEMPLATE'
+  // M180: the content page owned by one product.
+  | 'PRODUCT_CONTENT'
   | 'HEADER'
   | 'FOOTER';
 
 /** The availability-related part of a section schema. */
 export interface SectionAvailability {
+  /** Section key. Needed on PRODUCT_CONTENT, whose palette is an allow-list of keys. */
+  id?: string;
   pageTypes?: readonly BuilderPageType[];
   chrome?: boolean;
   /** Feature gate: hidden unless the caller enables it (see AvailabilityOptions). */
@@ -40,12 +47,17 @@ function isChromePageType(pageType: BuilderPageType): boolean {
  * - `chrome: true`: additionally allowed in HEADER and FOOTER, whatever the
  *   rule above says (embed-code: content pages plus the store chrome).
  * - `gate` set: hidden unless the matching option is enabled.
+ * - PRODUCT_CONTENT (M180) ignores all of the above: only the keys of the
+ *   shared allow-list (@multi-stores/core/product-content) are offered, never
+ *   a container, a chrome section or the slot itself. The API enforces the
+ *   same list.
  */
 export function isAvailableForPageType(
   schema: SectionAvailability,
   pageType: BuilderPageType,
   options: AvailabilityOptions = {},
 ): boolean {
+  if (pageType === 'PRODUCT_CONTENT') return isProductContentSectionAllowed(schema.id);
   if (schema.gate === 'layout-containers' && !options.layoutContainers) return false;
   if (schema.chrome && isChromePageType(pageType)) return true;
   if (schema.pageTypes && schema.pageTypes.length > 0) {

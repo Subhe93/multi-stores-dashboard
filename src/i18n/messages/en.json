@@ -3145,6 +3145,10 @@
         "reviews": {
           "name": "Product reviews",
           "description": "Verified buyers rate and review the products they bought. You approve, reply and delete here; approved reviews appear on the product page and as stars in Google results."
+        },
+        "product_content": {
+          "name": "Product page content",
+          "description": "Build extra content for a single product in the page builder: text, images, video, questions and answers. It appears on that product's page, inside your product template. If you switch it off, the content is hidden from the store but kept."
         }
       },
       "b2b": {
@@ -6609,7 +6613,16 @@
     "REVIEW_NOT_FOUND": "This review no longer exists.",
     "REVIEW_REPLY_INVALID": "The reply must be between 1 and 1000 characters.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "The order of this review is not a completed, real purchase (unpaid, cancelled, refunded, test or deleted), so the review cannot be published.",
-    "REVIEW_CHANGED": "This review changed after you opened it. Please read it again before you decide."
+    "REVIEW_CHANGED": "This review changed after you opened it. Please read it again before you decide.",
+    "PRODUCT_CONTENT_APP_DISABLED": "The Product page content app is switched off. Turn it on under Apps first.",
+    "PRODUCT_CONTENT_SECTION_NOT_ALLOWED": "This section cannot be used in product page content. Pick one from the “Add section” list; sections cannot be nested here.",
+    "PRODUCT_CONTENT_TOO_MANY_SECTIONS": "Product page content can hold at most 30 sections. Remove one before adding another.",
+    "PRODUCT_CONTENT_EMPTY": "There is nothing to publish yet: add at least one visible section. To take the content off the store, use “Remove from live page” on the product.",
+    "PRODUCT_CONTENT_SLOT_NOT_ALLOWED": "The “Product page content” block can be used only once, and only at the top level of the product template.",
+    "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Product page content has no title, URL or SEO settings of its own; they come from the product. Use Publish here, or “Remove from live page” on the product.",
+    "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Page content is not available for marketplace products yet, only for your own products.",
+    "PRODUCT_CONTENT_USE_ENSURE": "Product page content is created from the product itself: open the product and choose “Build page content”.",
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Only product page content can be taken off the store this way."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -6652,7 +6665,8 @@
       "RETURN_POLICY": "Return policy",
       "CUSTOM": "Custom",
       "HEADER": "Header",
-      "FOOTER": "Footer"
+      "FOOTER": "Footer",
+      "PRODUCT_CONTENT": "Product page content"
     },
     "unknownSectionType": "Unknown section type",
     "tabContent": "Content",
@@ -7089,6 +7103,11 @@
       "missingBody": "Visitors are sent to the product list. Pick another product or use a custom URL.",
       "pickAnother": "Pick another product",
       "useCustom": "Use a custom URL"
+    },
+    "productContent": {
+      "emptyTitle": "Add your first section",
+      "emptyHint": "Build this product’s page content from text, images, video and more. Nothing appears on the store until you publish.",
+      "publishFailed": "The content could not be published. Please try again."
     }
   },
   "product": {
@@ -7227,7 +7246,47 @@
     "priceHelpProvider": "Your base price per unit (excl. VAT). You receive it minus the platform commission ({percent}%) on each sale.",
     "seoNeedsTitle": "Add a title in this language too — SEO fields are saved only for languages that have a title.",
     "errSeoNeedsTitle": "Add a title in {locale} — its SEO fields are saved only with a title.",
-    "priceHelpProviderNoPercent": "Your base price per unit (excl. VAT). You receive it minus the platform commission on each sale."
+    "priceHelpProviderNoPercent": "Your base price per unit (excl. VAT). You receive it minus the platform commission on each sale.",
+    "pageContent": {
+      "title": "Page content",
+      "headerAction": "Page content",
+      "description": "Build extra sections for this product’s page in the page builder: text, images, video, questions and answers. They appear on this product only.",
+      "saveFirst": "Save the product first. You can build its page content afterwards.",
+      "loading": "Loading page content…",
+      "loadFailed": "The page content could not be loaded.",
+      "statusPublished": "Live on the store",
+      "statusDraft": "Draft",
+      "statusAppOff": "App switched off",
+      "appOffNotice": "The Product page content app is switched off, so this content is not shown on the store. Turn the app on to show and edit it again, or remove the content here.",
+      "appsLink": "Open Apps",
+      "noTemplateNotice": "Page content is shown inside your product template. Publish the product template first; until then this content does not appear on the store.",
+      "templateLink": "Go to store pages",
+      "noneHint": "No content yet. This product shows the shared product template only.",
+      "sectionCount": "{count, plural, =0 {No sections} one {# section} other {# sections}}",
+      "draftHint": "Not on the store yet. Open the builder and publish to show it on the product page.",
+      "publishedAt": "Published {date}",
+      "positionHint": "It appears at the “Product page content” block of your product template, or below the product area when the template has no such block.",
+      "build": "Build page content",
+      "edit": "Edit page content",
+      "opening": "Opening…",
+      "unpublish": "Remove from live page",
+      "delete": "Delete content",
+      "working": "Working…",
+      "unpublished": "The content was removed from the live page. Your draft is kept.",
+      "deleted": "The page content was deleted.",
+      "gone": "This page content no longer exists. It was already deleted, for example in another tab.",
+      "confirmUnpublish": {
+        "title": "Remove this content from the live page?",
+        "text": "Customers will no longer see it on the product page. The draft stays, and you can publish it again at any time.",
+        "confirm": "Remove from live page"
+      },
+      "confirmDelete": {
+        "title": "Delete this page content?",
+        "text": "All sections and saved versions of this product’s content are deleted. This cannot be undone.",
+        "textLive": "This content is live. It disappears from the product page, and all its sections and saved versions are deleted. This cannot be undone.",
+        "confirm": "Delete content"
+      }
+    }
   },
   "customField": {
     "typeText": "Text",

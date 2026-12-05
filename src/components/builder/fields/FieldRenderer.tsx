@@ -104,6 +104,9 @@ export function FieldRenderer({ field, value, onChange, contentLocale, token, ap
               // M165: the link dialog offers a Product tab (section HTML is
               // resolved by the storefront link rewriter).
               productLinks={productLinkPickerEnabled() ? { token, contentLocale } : undefined}
+              // M180: no Heading 1 on a product's content page (the product
+              // title is the page's H1). Set by lib/inspectorFields.ts.
+              hideH1={field.noH1}
             />
           </div>
         );

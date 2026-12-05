@@ -3145,6 +3145,10 @@
         "reviews": {
           "name": "Avis produits",
           "description": "Les acheteurs vérifiés notent et commentent les produits qu'ils ont achetés. Vous approuvez, répondez et supprimez ici ; les avis approuvés apparaissent sur la page produit et sous forme d'étoiles dans les résultats Google."
+        },
+        "product_content": {
+          "name": "Contenu de page produit",
+          "description": "Créez dans le constructeur de pages un contenu supplémentaire pour un seul produit : texte, images, vidéo, questions et réponses. Il s'affiche sur la page de ce produit, dans votre modèle de page produit. Si vous la désactivez, le contenu est masqué dans la boutique mais conservé."
         }
       },
       "b2b": {
@@ -6609,7 +6613,16 @@
     "REVIEW_NOT_FOUND": "Cet avis n'existe plus.",
     "REVIEW_REPLY_INVALID": "La réponse doit contenir entre 1 et 1000 caractères.",
     "REVIEW_ORDER_NOT_ELIGIBLE": "La commande de cet avis n'est pas un achat réel et finalisé (impayée, annulée, remboursée, de test ou supprimée) : l'avis ne peut donc pas être publié.",
-    "REVIEW_CHANGED": "Cet avis a été modifié après son ouverture. Veuillez le relire avant de décider."
+    "REVIEW_CHANGED": "Cet avis a été modifié après son ouverture. Veuillez le relire avant de décider.",
+    "PRODUCT_CONTENT_APP_DISABLED": "L’application « Contenu de page produit » est désactivée. Activez-la d’abord dans Applications.",
+    "PRODUCT_CONTENT_SECTION_NOT_ALLOWED": "Cette section ne peut pas être utilisée dans le contenu de la page produit. Choisissez-en une dans la liste « Ajouter une section » ; les sections ne peuvent pas être imbriquées ici.",
+    "PRODUCT_CONTENT_TOO_MANY_SECTIONS": "Le contenu de la page produit accepte au maximum 30 sections. Supprimez-en une avant d’en ajouter une autre.",
+    "PRODUCT_CONTENT_EMPTY": "Il n’y a encore rien à publier : ajoutez au moins une section visible. Pour retirer le contenu de la boutique, utilisez « Retirer de la page en ligne » sur le produit.",
+    "PRODUCT_CONTENT_SLOT_NOT_ALLOWED": "Le bloc « Contenu de page produit » ne peut être utilisé qu’une seule fois, et uniquement au premier niveau du modèle de produit.",
+    "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Le contenu de la page produit n’a ni titre, ni URL, ni réglages SEO propres ; ils viennent du produit. Utilisez « Publier » ici, ou « Retirer de la page en ligne » sur le produit.",
+    "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Le contenu de page n’est pas encore disponible pour les produits de la marketplace, seulement pour vos propres produits.",
+    "PRODUCT_CONTENT_USE_ENSURE": "Le contenu de la page produit se crée depuis le produit : ouvrez le produit et choisissez « Créer le contenu de la page ».",
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Seul le contenu d’une page produit peut être retiré de la boutique de cette façon."
   },
   "builder": {
     "failedToLoadPage": "Échec du chargement de la page",
@@ -6652,7 +6665,8 @@
       "RETURN_POLICY": "Politique de retour",
       "CUSTOM": "Personnalisé",
       "HEADER": "En-tête",
-      "FOOTER": "Pied de page"
+      "FOOTER": "Pied de page",
+      "PRODUCT_CONTENT": "Contenu de page produit"
     },
     "unknownSectionType": "Type de section inconnu",
     "tabContent": "Contenu",
@@ -7089,6 +7103,11 @@
       "missingBody": "Les visiteurs sont dirigés vers la liste des produits. Choisissez un autre produit ou une URL personnalisée.",
       "pickAnother": "Choisir un autre produit",
       "useCustom": "Utiliser une URL personnalisée"
+    },
+    "productContent": {
+      "emptyTitle": "Ajoutez votre première section",
+      "emptyHint": "Composez le contenu de la page de ce produit avec du texte, des images, de la vidéo et plus encore. Rien n’apparaît dans la boutique avant la publication.",
+      "publishFailed": "Le contenu n’a pas pu être publié. Veuillez réessayer."
     }
   },
   "product": {
@@ -7227,7 +7246,47 @@
     "priceHelpProvider": "Votre prix de base par unité (HT). Vous le recevez moins la commission de la plateforme ({percent} %) sur chaque vente.",
     "seoNeedsTitle": "Ajoutez aussi un titre dans cette langue — les champs SEO ne sont enregistrés que pour les langues qui ont un titre.",
     "errSeoNeedsTitle": "Ajoutez un titre en {locale} — ses champs SEO ne sont enregistrés qu'avec un titre.",
-    "priceHelpProviderNoPercent": "Votre prix de base par unité (HT). Vous le recevez moins la commission de la plateforme sur chaque vente."
+    "priceHelpProviderNoPercent": "Votre prix de base par unité (HT). Vous le recevez moins la commission de la plateforme sur chaque vente.",
+    "pageContent": {
+      "title": "Contenu de la page",
+      "headerAction": "Contenu de la page",
+      "description": "Créez dans le constructeur de pages des sections supplémentaires pour la page de ce produit : texte, images, vidéo, questions et réponses. Elles n’apparaissent que sur ce produit.",
+      "saveFirst": "Enregistrez d’abord le produit. Vous pourrez ensuite créer le contenu de sa page.",
+      "loading": "Chargement du contenu de la page…",
+      "loadFailed": "Le contenu de la page n’a pas pu être chargé.",
+      "statusPublished": "En ligne dans la boutique",
+      "statusDraft": "Brouillon",
+      "statusAppOff": "Application désactivée",
+      "appOffNotice": "L’application « Contenu de page produit » est désactivée ; ce contenu n’est donc pas affiché dans la boutique. Activez l’application pour l’afficher et le modifier à nouveau, ou supprimez le contenu ici.",
+      "appsLink": "Ouvrir les applications",
+      "noTemplateNotice": "Le contenu de la page s’affiche à l’intérieur de votre modèle de produit. Publiez d’abord le modèle de produit ; d’ici là, ce contenu n’apparaît pas dans la boutique.",
+      "templateLink": "Aller aux pages de la boutique",
+      "noneHint": "Pas encore de contenu. Ce produit affiche uniquement le modèle de produit commun.",
+      "sectionCount": "{count, plural, =0 {Aucune section} one {# section} other {# sections}}",
+      "draftHint": "Pas encore dans la boutique. Ouvrez le constructeur et publiez pour l’afficher sur la page du produit.",
+      "publishedAt": "Publié le {date}",
+      "positionHint": "Il apparaît à l’emplacement du bloc « Contenu de page produit » de votre modèle de produit, ou sous la zone produit si le modèle ne contient pas ce bloc.",
+      "build": "Créer le contenu de la page",
+      "edit": "Modifier le contenu de la page",
+      "opening": "Ouverture…",
+      "unpublish": "Retirer de la page en ligne",
+      "delete": "Supprimer le contenu",
+      "working": "Veuillez patienter…",
+      "unpublished": "Le contenu a été retiré de la page en ligne. Votre brouillon est conservé.",
+      "deleted": "Le contenu de la page a été supprimé.",
+      "gone": "Ce contenu de page n’existe plus. Il a déjà été supprimé, par exemple dans un autre onglet.",
+      "confirmUnpublish": {
+        "title": "Retirer ce contenu de la page en ligne ?",
+        "text": "Les clients ne le verront plus sur la page du produit. Le brouillon est conservé et vous pouvez le republier à tout moment.",
+        "confirm": "Retirer de la page en ligne"
+      },
+      "confirmDelete": {
+        "title": "Supprimer le contenu de cette page ?",
+        "text": "Toutes les sections et versions enregistrées du contenu de ce produit seront supprimées. Cette action est irréversible.",
+        "textLive": "Ce contenu est en ligne. Il disparaîtra de la page du produit, et toutes ses sections et versions enregistrées seront supprimées. Cette action est irréversible.",
+        "confirm": "Supprimer le contenu"
+      }
+    }
   },
   "customField": {
     "typeText": "Texte",

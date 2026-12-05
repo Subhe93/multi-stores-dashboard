@@ -7,12 +7,13 @@ import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
 import {
   buildPreviewUpdateMessage,
+  loadPreviewProductBySlug,
   loadPreviewSampleProduct,
   loadPreviewStoreInfo,
   type PreviewProduct,
   type PreviewStoreInfo,
 } from '@/lib/previewSampleProduct';
-import { DEVICE_WIDTHS, type DevicePreset, type SectionInstance } from './types';
+import { DEVICE_WIDTHS, type BuilderPageType, type DevicePreset, type SectionInstance } from './types';
 
 type Translator = ReturnType<typeof useTranslations>;
 
@@ -26,7 +27,13 @@ interface LivePreviewProps {
   primaryLocale: string;
   // Page type drives which preview chrome to load — PRODUCT_TEMPLATE needs the
   // storefront to fetch a sample product so magic sections render with data.
-  pageType?: 'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE' | 'CATALOG_TEMPLATE' | 'COLLECTION_TEMPLATE' | 'HEADER' | 'FOOTER';
+  // PRODUCT_CONTENT renders the page's sections alone, around the product
+  // given in `contentProduct`.
+  pageType?: BuilderPageType;
+  // PRODUCT_CONTENT only: the product the page belongs to. It is read by its
+  // slug with the owner's token and posted to the preview, so image sources
+  // ("product image", "variant image") show the real photos.
+  contentProduct?: { id: string; slug: string | null } | null;
   // Creator's navigation menus — forwarded so header/footer sections resolve a
   // selected menu key to its items in the preview (kept fresh from the dashboard).
   menus?: unknown[];
@@ -66,6 +73,7 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(funct
     sections,
     primaryLocale,
     pageType,
+    contentProduct,
     menus,
     selectedId,
     onSectionClicked,
@@ -107,8 +115,11 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(funct
   // The loaded product is keyed by store, so a store switch never shows the
   // previous store's product while the new read is in flight.
   const [loadedSample, setLoadedSample] = useState<{ key: string; product: PreviewProduct | null } | null>(null);
+  // On a PRODUCT_CONTENT page the product is the page's own one instead.
   const wantsSample = pageType === 'PRODUCT_TEMPLATE' && !!token;
-  const sampleKey = wantsSample ? storeSlug : '';
+  const ownId = pageType === 'PRODUCT_CONTENT' && token ? (contentProduct?.id ?? '') : '';
+  const ownSlug = ownId ? (contentProduct?.slug ?? '') : '';
+  const sampleKey = wantsSample ? storeSlug : ownSlug ? `${storeSlug}\n${ownId}\n${ownSlug}` : '';
   const sampleProduct = sampleKey && loadedSample?.key === sampleKey ? loadedSample.product : null;
   const tokenRef = useRef(token);
   useEffect(() => {
@@ -117,16 +128,17 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(funct
   useEffect(() => {
     if (!sampleKey) return;
     let cancelled = false;
-    loadPreviewSampleProduct(
-      (endpoint) => api<unknown>(endpoint, { token: tokenRef.current ?? undefined }),
-      sampleKey,
-    ).then((product) => {
+    const fetcher = (endpoint: string) => api<unknown>(endpoint, { token: tokenRef.current ?? undefined });
+    const read = ownSlug
+      ? loadPreviewProductBySlug(fetcher, storeSlug, ownSlug, ownId)
+      : loadPreviewSampleProduct(fetcher, storeSlug);
+    read.then((product) => {
       if (!cancelled) setLoadedSample({ key: sampleKey, product });
     });
     return () => {
       cancelled = true;
     };
-  }, [sampleKey]);
+  }, [sampleKey, storeSlug, ownSlug, ownId]);
 
   // The store's real currency, enabled apps and tax settings, read once with
   // the owner's token (see loadPreviewStoreInfo): a DRAFT store's anonymous
