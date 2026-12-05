@@ -257,7 +257,7 @@ const messages = (locale) =>
   JSON.parse(readFileSync(fileURLToPath(new URL(`../i18n/messages/${locale}.json`, import.meta.url)), 'utf8'));
 
 const KEYS = [
-  'title', 'description', 'notConfigured', 'handlingTitle', 'handlingHint', 'handlingMin', 'handlingMax', 'returnsTitle',
+  'title', 'description', 'notConfigured', 'handlingTitle', 'handlingHint', 'handlingCustomerHint', 'handlingMin', 'handlingMax', 'returnsTitle',
   'returnsEmpty', 'personalizedNoReturns', 'personalizedNoReturnsHint', 'addReturn', 'editReturn', 'removeReturn', 'removeAll', 'removeAllConfirm', 'countries', 'countriesTaken',
   'category', 'categoryFinite', 'categoryUnlimited', 'categoryNone', 'days', 'methods', 'methodMail', 'methodStore',
   'methodKiosk', 'fees', 'feesUnset', 'feesFree', 'feesCustomer', 'feesFixed', 'feeAmount', 'summaryFinite',

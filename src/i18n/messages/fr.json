@@ -7985,6 +7985,7 @@
       "notConfigured": "Non défini",
       "handlingTitle": "Délai de préparation",
       "handlingHint": "Jours ouvrés entre la commande et la remise du colis au transporteur. Les jours de livraison de chaque mode de livraison sont publiés séparément comme délai de transport ; n’y incluez donc pas les jours de préparation.",
+      "handlingCustomerHint": "Les clients voient un seul délai de livraison : ces jours de préparation plus les jours de livraison du mode de livraison (par exemple 1–3 + 2–4 s’affiche comme 3–7 jours).",
       "handlingMin": "De (jours ouvrés)",
       "handlingMax": "À (jours ouvrés)",
       "returnsTitle": "Politiques de retour",

@@ -298,6 +298,7 @@ export function MerchantPoliciesCard() {
               <div>
                 <p className="text-xs font-medium">{t('handlingTitle')}</p>
                 <p className="text-[11px] text-muted-foreground max-w-2xl">{t('handlingHint')}</p>
+                <p className="text-[11px] text-muted-foreground max-w-2xl">{t('handlingCustomerHint')}</p>
               </div>
               <div className="flex flex-wrap items-start gap-3">
                 <div className="space-y-1">

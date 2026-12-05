@@ -7985,6 +7985,7 @@
       "notConfigured": "Ayarlanmadı",
       "handlingTitle": "Hazırlık süresi",
       "handlingHint": "Siparişten paketin kargo firmasına teslim edilmesine kadar geçen iş günleri. Her kargo yönteminin teslimat günleri ayrıca taşıma süresi olarak yayınlanır; bu nedenle hazırlık günlerini oraya eklemeyin.",
+      "handlingCustomerHint": "Müşteriler tek bir teslimat süresi görür: bu hazırlık günleri ile kargo yönteminin teslimat günlerinin toplamı (örneğin 1–3 + 2–4, 3–7 gün olarak gösterilir).",
       "handlingMin": "En az (iş günü)",
       "handlingMax": "En çok (iş günü)",
       "returnsTitle": "İade politikaları",

@@ -7985,6 +7985,7 @@
       "notConfigured": "Nicht festgelegt",
       "handlingTitle": "Bearbeitungszeit",
       "handlingHint": "Werktage von der Bestellung bis zur Übergabe des Pakets an den Versanddienstleister. Die Liefertage jeder Versandart werden getrennt als Transportzeit veröffentlicht, rechne die Bearbeitungstage dort also nicht mit ein.",
+      "handlingCustomerHint": "Kunden sehen eine einzige Lieferzeit: diese Bearbeitungstage plus die Liefertage der Versandart (zum Beispiel 1–3 + 2–4 wird als 3–7 Tage angezeigt).",
       "handlingMin": "Von (Werktage)",
       "handlingMax": "Bis (Werktage)",
       "returnsTitle": "Rückgaberichtlinien",

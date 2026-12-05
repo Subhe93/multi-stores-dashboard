@@ -7985,6 +7985,7 @@
       "notConfigured": "Inte angivet",
       "handlingTitle": "Hanteringstid",
       "handlingHint": "Arbetsdagar från beställning tills paketet lämnas till transportören. Leveransdagarna för varje fraktsätt publiceras separat som transporttid, så räkna inte in hanteringsdagarna där.",
+      "handlingCustomerHint": "Kunderna ser en enda leveranstid: dessa hanteringsdagar plus fraktsättets leveransdagar (till exempel 1–3 + 2–4 visas som 3–7 dagar).",
       "handlingMin": "Från (arbetsdagar)",
       "handlingMax": "Till (arbetsdagar)",
       "returnsTitle": "Returvillkor",
