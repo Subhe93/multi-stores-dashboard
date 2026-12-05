@@ -259,6 +259,14 @@ export default function CreatorPromotionsPage() {
       render: (item: Promotion) =>
         item.coupon_code ? (
           <span className="font-mono text-xs tracking-widest">{item.coupon_code}</span>
+        ) : item.type === 'FREE_SHIPPING' ? (
+          // A free-shipping promotion without a code is never applied nor shown (M182).
+          <span
+            title={tt('promotions.noCodeHint')}
+            className="inline-flex h-5 items-center rounded-full border border-amber-200 bg-amber-50 px-2 text-[10px] font-medium text-amber-700"
+          >
+            {tt('promotions.noCode')}
+          </span>
         ) : (
           <span className="text-muted-foreground">—</span>
         ),

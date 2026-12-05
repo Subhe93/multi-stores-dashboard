@@ -16,7 +16,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,6 +26,7 @@ import { useCurrency } from '@/lib/useCurrency';
 import { useStoreType } from '@/lib/useStoreType';
 import { DiscountKindToggle, type DiscountKind } from '@/components/creator/DiscountKindToggle';
 import { CONTENT_LOCALE_LABELS } from '@/lib/contentLocales';
+import { normalizeCouponCode, promotionTakesCode, promotionTypeAllowed } from '@/lib/campaignLink';
 
 const LOCALE_LABELS: Record<string, string> = CONTENT_LOCALE_LABELS;
 const RTL_LOCALES = ['ar'];
@@ -102,7 +103,10 @@ export default function NewPromotionPage() {
   const { storeType } = useStoreType();
   const tt = useTranslations('creator');
   const tc = useTranslations('common');
-  const TYPE_OPTIONS = typeOptions(tt);
+  const te = useTranslations('errors');
+  // A free-shipping code is offered on independent stores only (the API
+  // refuses it elsewhere: marketplace shipping is the platform's revenue).
+  const TYPE_OPTIONS = typeOptions(tt).filter((o) => promotionTypeAllowed(o.type, storeType));
 
   const [type, setType] = useState<PromotionType | null>(null);
   const [value, setValue] = useState('');
@@ -120,7 +124,8 @@ export default function NewPromotionPage() {
   const [primaryLocale, setPrimaryLocale] = useState('en');
 
   const showValueField = type !== null && type !== 'FREE_SHIPPING' && type !== 'BUY_X_GET_Y';
-  const showCouponField = type === 'COUPON';
+  // COUPON and FREE_SHIPPING are both applied through a code (M182).
+  const showCouponField = promotionTakesCode(type);
 
   // The single title field targets the store's primary locale, not hardcoded English.
   useEffect(() => {
@@ -153,6 +158,8 @@ export default function NewPromotionPage() {
     if (!type) return tt('promotionForm.selectTypeError');
     if (!titleEn.trim()) return tt('promotionForm.titleRequired');
     if (type === 'COUPON' && !couponCode.trim()) return tt('promotionForm.couponRequired');
+    // A free-shipping promotion without a code is never applied nor shown.
+    if (type === 'FREE_SHIPPING' && !couponCode.trim()) return tt('promotionForm.freeShippingCodeRequired');
     if (isPercent(type, discountKind) && (parseFloat(value) || 0) > 100) return tt('promotionForm.percentMax');
     return '';
   };
@@ -183,8 +190,9 @@ export default function NewPromotionPage() {
       ],
     };
 
-    if (type === 'COUPON') {
-      payload.coupon_code = couponCode.toUpperCase();
+    const code = promotionTakesCode(type) ? normalizeCouponCode(couponCode) : '';
+    if (code) {
+      payload.coupon_code = code;
     }
     if (usageLimit) {
       payload.usage_limit = parseInt(usageLimit, 10);
@@ -198,14 +206,22 @@ export default function NewPromotionPage() {
     if (Object.keys(conditions).length > 0) payload.conditions = conditions;
 
     try {
-      await api('/promotions', {
+      const created = await api<{ id?: string } | null>('/promotions', {
         method: 'POST',
         token,
         body: JSON.stringify(payload),
       });
-      router.push('/creator/promotions');
+      // A promotion with a code opens its page next: the campaign link to
+      // hand out is shown there.
+      router.push(code && created?.id ? `/creator/promotions/${created.id}` : '/creator/promotions');
     } catch (err) {
-      setError((err instanceof Error && err.message) || tt('promotionForm.failedCreate'));
+      // A known API code (e.g. the code is already taken) reads in the UI language.
+      const errCode = err instanceof ApiError ? err.code : undefined;
+      setError(
+        errCode && te.has(errCode)
+          ? te(errCode)
+          : (err instanceof Error && err.message) || tt('promotionForm.failedCreate'),
+      );
     } finally {
       setSaving(false);
     }
@@ -303,14 +319,22 @@ export default function NewPromotionPage() {
               {/* Coupon code */}
               {showCouponField && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs">{tt('promotionForm.couponCode')}</Label>
+                  <Label className="text-xs">
+                    {tt('promotionForm.couponCode')} <span className="text-destructive">*</span>
+                  </Label>
                   <Input
                     value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value.toUpperCase().replace(/\s/g, ''))}
-                    placeholder="SUMMER20"
+                    onChange={(e) => setCouponCode(normalizeCouponCode(e.target.value))}
+                    placeholder={type === 'FREE_SHIPPING' ? 'FREESHIP' : 'SUMMER20'}
+                    maxLength={64}
                     className="h-8 font-mono tracking-widest"
                   />
                   <p className="text-[10px] text-muted-foreground">{tt('promotionForm.uppercaseNoSpaces')}</p>
+                  {type === 'FREE_SHIPPING' && (
+                    <p className="text-[11px] text-muted-foreground">
+                      {tt('promotionForm.freeShippingCodeHint')} {tt('promotionForm.freeShippingAllMethodsHint')}
+                    </p>
+                  )}
                 </div>
               )}
 

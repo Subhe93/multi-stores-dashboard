@@ -14,10 +14,11 @@ import {
   Zap,
   ArrowLeft,
   AlertCircle,
+  AlertTriangle,
   Loader2,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,6 +30,13 @@ import { useCurrency } from '@/lib/useCurrency';
 import { useStoreType } from '@/lib/useStoreType';
 import { DiscountKindToggle, type DiscountKind } from '@/components/creator/DiscountKindToggle';
 import { CONTENT_LOCALE_LABELS } from '@/lib/contentLocales';
+import { CampaignLinkCard, type CampaignLinkStore } from '@/components/creator/CampaignLinkCard';
+import {
+  campaignLinkInactive,
+  normalizeCouponCode,
+  promotionTakesCode,
+  type CampaignLinkWindow,
+} from '@/lib/campaignLink';
 
 const LOCALE_LABELS: Record<string, string> = CONTENT_LOCALE_LABELS;
 const RTL_LOCALES = ['ar'];
@@ -63,7 +71,7 @@ interface Promotion {
 }
 
 // Minimal shape of the store response used by this page.
-interface StoreLocaleInfo {
+interface StoreLocaleInfo extends Partial<CampaignLinkStore> {
   language_config?: { primary_locale?: string };
 }
 
@@ -126,6 +134,7 @@ export default function EditPromotionPage() {
   const { storeType } = useStoreType();
   const tt = useTranslations('creator');
   const tc = useTranslations('common');
+  const te = useTranslations('errors');
   const TYPE_OPTIONS = typeOptions(tt);
   const STATUS_OPTIONS = statusOptions(tt);
 
@@ -142,6 +151,14 @@ export default function EditPromotionPage() {
   // (min_amount, min_quantity) instead of wiping them.
   const [loadedConditions, setLoadedConditions] = useState<Record<string, unknown>>({});
   const [couponCode, setCouponCode] = useState('');
+  // The code stored on the server ('' = none yet). A stored code is locked;
+  // a promotion that takes a code and has none can still be given one.
+  const [savedCode, setSavedCode] = useState('');
+  // Store slice the campaign link is built from (public URL + checkout settings).
+  const [linkStore, setLinkStore] = useState<CampaignLinkStore | null>(null);
+  // Dates and usage limit as stored on the server: they decide whether the
+  // campaign link applies its code right now (unsaved edits do not).
+  const [savedWindow, setSavedWindow] = useState<CampaignLinkWindow>({});
   const [usageLimit, setUsageLimit] = useState('');
   const [usageCount, setUsageCount] = useState(0);
   const [startsAt, setStartsAt] = useState('');
@@ -154,12 +171,30 @@ export default function EditPromotionPage() {
   const [primaryLocale, setPrimaryLocale] = useState('en');
 
   const showValueField = type !== null && type !== 'FREE_SHIPPING' && type !== 'BUY_X_GET_Y';
+  // COUPON and FREE_SHIPPING are applied through a code (M182); one without
+  // a stored code can be given one here.
+  const canAddCode = promotionTakesCode(type) && !savedCode;
+  // A codeless free-shipping promotion is neither applied nor shown.
+  const freeShippingWithoutCode = type === 'FREE_SHIPPING' && !savedCode;
 
   // The single title field targets the store's primary locale, not hardcoded English.
+  // The same response carries what the campaign link needs.
   useEffect(() => {
     if (!token) return;
     api<StoreLocaleInfo>('/stores/my/store', { token })
-      .then((s) => setPrimaryLocale(s?.language_config?.primary_locale || 'en'))
+      .then((s) => {
+        setPrimaryLocale(s?.language_config?.primary_locale || 'en');
+        setLinkStore(
+          s?.slug
+            ? {
+                slug: s.slug,
+                custom_domain: s.custom_domain,
+                public_host: s.public_host,
+                checkout_settings: s.checkout_settings,
+              }
+            : null,
+        );
+      })
       .catch(() => {});
   }, [token]);
 
@@ -191,6 +226,13 @@ export default function EditPromotionPage() {
       setType(promo.type);
       setValue(String(promo.value || ''));
       setCouponCode(promo.coupon_code || '');
+      setSavedCode(promo.coupon_code || '');
+      setSavedWindow({
+        starts_at: promo.starts_at,
+        expires_at: promo.expires_at,
+        usage_limit: promo.usage_limit,
+        usage_count: promo.usage_count,
+      });
       setUsageLimit(promo.usage_limit ? String(promo.usage_limit) : '');
       setUsageCount(promo.usage_count || 0);
       setStartsAt(promo.starts_at ? promo.starts_at.slice(0, 10) : '');
@@ -263,16 +305,37 @@ export default function EditPromotionPage() {
       ...(type === 'COUPON' ? { discount_kind: discountKind } : {}),
     };
 
+    // A code is sent only to give one to a promotion that has none: a stored
+    // code stays locked (links and printed codes keep working), and every
+    // other save keeps the exact former body.
+    const newCode = canAddCode ? normalizeCouponCode(couponCode) : '';
+    if (newCode) payload.coupon_code = newCode;
+
     try {
       await api(`/promotions/${id}`, {
         method: 'PUT',
         token,
         body: JSON.stringify(payload),
       });
+      setSavedWindow((w) => ({
+        ...w,
+        usage_limit: usageLimit ? parseInt(usageLimit, 10) : null,
+        expires_at: expiresAt || null,
+      }));
+      if (newCode) {
+        setSavedCode(newCode);
+        setCouponCode(newCode);
+      }
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setError((err instanceof Error && err.message) || tt('promotionForm.failedUpdate'));
+      // A known API code (e.g. the code is already taken) reads in the UI language.
+      const errCode = err instanceof ApiError ? err.code : undefined;
+      setError(
+        errCode && te.has(errCode)
+          ? te(errCode)
+          : (err instanceof Error && err.message) || tt('promotionForm.failedUpdate'),
+      );
     } finally {
       setSaving(false);
     }
@@ -407,14 +470,49 @@ export default function EditPromotionPage() {
                 </div>
               )}
 
-              {/* Coupon code (read-only) */}
-              {couponCode && (
+              {/* Coupon code: read-only once stored */}
+              {savedCode && (
                 <div className="space-y-1.5">
                   <Label className="text-xs">{tt('promotionForm.couponCode')}</Label>
                   <div className="flex items-center h-8 px-3 rounded-md border bg-muted/50 font-mono text-sm tracking-widest">
-                    {couponCode}
+                    {savedCode}
                   </div>
                   <p className="text-[10px] text-muted-foreground">{tt('promotionForm.couponLocked')}</p>
+                  {type === 'FREE_SHIPPING' && (
+                    <p className="text-[11px] text-muted-foreground">
+                      {tt('promotionForm.freeShippingAllMethodsHint')}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Coupon code: a promotion that takes a code and has none yet */}
+              {canAddCode && (
+                <div className="space-y-1.5">
+                  {freeShippingWithoutCode && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                    >
+                      <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+                      <div className="space-y-0.5">
+                        <p className="font-semibold">{tt('promotionForm.freeShippingNoCodeTitle')}</p>
+                        <p>{tt('promotionForm.freeShippingNoCodeBody')}</p>
+                      </div>
+                    </div>
+                  )}
+                  <Label htmlFor="promo_coupon_code" className="text-xs">{tt('promotionForm.couponCode')}</Label>
+                  <Input
+                    id="promo_coupon_code"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(normalizeCouponCode(e.target.value))}
+                    placeholder={type === 'FREE_SHIPPING' ? 'FREESHIP' : 'SUMMER20'}
+                    maxLength={64}
+                    className="h-8 font-mono tracking-widest"
+                  />
+                  <p className="text-[10px] text-muted-foreground">
+                    {tt('promotionForm.uppercaseNoSpaces')} {tt('promotionForm.addCodeHint')}
+                  </p>
                 </div>
               )}
 
@@ -453,6 +551,15 @@ export default function EditPromotionPage() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* Campaign link of a promotion with a stored code */}
+        {savedCode && (
+          <CampaignLinkCard
+            code={savedCode}
+            store={linkStore}
+            inactive={campaignLinkInactive({ ...savedWindow, status })}
+          />
         )}
 
         {/* Product targeting */}
