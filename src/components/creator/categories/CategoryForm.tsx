@@ -27,6 +27,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { RichTextEditor } from '@/components/common/RichTextEditor';
+import { hasRichContent } from '@multi-stores/core/rich-content';
 import { LocaleTabs, filledLocales, useTranslationPlaceholder } from '@/components/common/LocaleTabs';
 import {
   ParentCollectionPicker,
@@ -168,8 +169,8 @@ function resolveUrl(url: string): string {
 // stored text (undefined would keep it), and the storefront renders nothing.
 function htmlOrEmpty(html: string | undefined): string {
   const trimmed = html?.trim() || '';
-  const plain = trimmed.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
-  return plain ? trimmed : '';
+  // Media counts as content: stored image-only HTML must not be cleared (M176).
+  return hasRichContent(trimmed) ? trimmed : '';
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -661,6 +662,7 @@ export function CategoryForm({ mode, initialId, initialParentId = null }: Catego
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">{t('category.shortDescription')}</Label>
                 <RichTextEditor
+                  preserve
                   content={translations[activeLocale]?.description || ''}
                   onChange={(val) =>
                     setTransField(activeLocale, 'description', val)
@@ -680,7 +682,9 @@ export function CategoryForm({ mode, initialId, initialParentId = null }: Catego
               {/* Long description — SEO prose rendered below the products (M6.2) */}
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">{t('category.longDescription')}</Label>
+                {/* media stays 'none' until the listing render sites use RichHtml (M176 step 8). */}
                 <RichTextEditor
+                  preserve
                   content={translations[activeLocale]?.long_description || ''}
                   onChange={(val) =>
                     setTransField(activeLocale, 'long_description', val)

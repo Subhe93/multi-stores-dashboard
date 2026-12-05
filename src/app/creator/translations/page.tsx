@@ -112,12 +112,15 @@ function EntityTable({
   primaryLocale,
   storeId,
   onTranslated,
+  onDescriptionKept,
 }: {
   entities: TranslationEntity[];
   locale: string;
   primaryLocale: string;
   storeId: string | null;
   onTranslated: (entityId: string) => void;
+  /** M176: the description kept its source-language text; `code` says why. */
+  onDescriptionKept: (entity: TranslationEntity, code: string) => void;
 }) {
   const [translating, setTranslating] = useState<Record<string, boolean>>({});
   const { token } = useAuth();
@@ -127,7 +130,7 @@ function EntityTable({
     if (!token) return;
     setTranslating((p) => ({ ...p, [entity.id]: true }));
     try {
-      await api('/translations/auto-translate', {
+      const res = await api<{ skipped_fields?: Record<string, string> } | null>('/translations/auto-translate', {
         method: 'POST',
         token,
         body: JSON.stringify({
@@ -138,6 +141,8 @@ function EntityTable({
         }),
       });
       onTranslated(entity.id);
+      const kept = res?.skipped_fields?.description;
+      if (kept) onDescriptionKept(entity, kept);
     } catch (err) {
       console.error('Failed to translate entity:', err);
     } finally {
@@ -224,6 +229,10 @@ export default function TranslationsPage() {
   const [loading, setLoading] = useState(true);
   const [activeLocale, setActiveLocale] = useState<string>('');
   const [bulkTranslating, setBulkTranslating] = useState<Record<string, boolean>>({});
+  const tc = useTranslations('components');
+  const tErr = useTranslations('errors');
+  // M176: products a bulk run left untranslated (description too long / too many parts / provider down).
+  const [keptNotice, setKeptNotice] = useState('');
 
   const fetchOverview = useCallback(async () => {
     if (!token) return;
@@ -272,7 +281,8 @@ export default function TranslationsPage() {
     const key = entityTypes.join('-') + '-' + activeLocale;
     setBulkTranslating((p) => ({ ...p, [key]: true }));
     try {
-      await api('/translations/bulk-translate', {
+      setKeptNotice('');
+      const res = await api<{ results?: Record<string, { kept_html?: number; kept_html_items?: { title?: string }[] }> } | null>('/translations/bulk-translate', {
         method: 'POST',
         token,
         body: JSON.stringify({
@@ -282,6 +292,16 @@ export default function TranslationsPage() {
           entity_types: entityTypes,
         }),
       });
+      const kept = Object.values(res?.results ?? {}).reduce((sum, r) => sum + (typeof r?.kept_html === 'number' ? r.kept_html : 0), 0);
+      if (kept > 0) {
+        // These got no row for the target language (a later run retries them); name them.
+        const names = Object.values(res?.results ?? {})
+          .flatMap((r) => r?.kept_html_items ?? [])
+          .map((item) => (typeof item?.title === 'string' ? item.title.trim() : ''))
+          .filter(Boolean);
+        const shown = names.slice(0, 10).join(', ');
+        setKeptNotice(tc('rteTranslateBulkSkipped', { count: kept, titles: names.length > 10 || names.length < kept ? `${shown} …` : shown }));
+      }
       // Refresh overview after bulk translate
       await fetchOverview();
     } catch (err) {
@@ -440,6 +460,21 @@ export default function TranslationsPage() {
             )}
           </div>
 
+          {keptNotice && (
+            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+              <span className="flex-1 text-start">{keptNotice}</span>
+              <button
+                type="button"
+                className="shrink-0 rounded p-0.5 hover:bg-amber-100"
+                title={tc('rteDismiss')}
+                aria-label={tc('rteDismiss')}
+                onClick={() => setKeptNotice('')}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          )}
+
           {/* Per-section stats */}
           <div className="grid grid-cols-2 gap-3">
             {sections.map((section) => {
@@ -478,6 +513,12 @@ export default function TranslationsPage() {
                   primaryLocale={overview.primary_locale}
                   storeId={overview.store_id}
                   onTranslated={handleEntityTranslated}
+                  onDescriptionKept={(entity, code) =>
+                    setKeptNotice(tc('rteTranslateKept', {
+                      title: entity.title,
+                      reason: tErr.has(code) ? tErr(code) : tErr('generic'),
+                    }))
+                  }
                 />
               </CardContent>
             </Card>

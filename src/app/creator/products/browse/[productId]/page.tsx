@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, Package, ShoppingBag, ChevronRight, Truck, Globe, Check } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { api, API_ORIGIN } from '@/lib/api';
+import { richHtmlForDashboard } from '@/lib/richHtmlPreview';
 import { useStoreType } from '@/lib/useStoreType';
 import { IndependentStoreNotice } from '@/components/creator/IndependentStoreNotice';
 import { Button } from '@/components/ui/button';
@@ -465,8 +466,8 @@ export default function ProductDetailPage() {
           <div className="space-y-3">
             <h2 className="text-base font-semibold">{t('productDetail.description')}</h2>
             <div
-              className="prose prose-sm max-w-none text-muted-foreground"
-              dangerouslySetInnerHTML={{ __html: trans.description }}
+              className="prose prose-sm max-w-none text-muted-foreground rte-content"
+              dangerouslySetInnerHTML={{ __html: richHtmlForDashboard(trans.description, (path) => `${API_ORIGIN}${path}`) }}
             />
           </div>
         )}
@@ -508,8 +509,8 @@ export default function ProductDetailPage() {
                       <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 transition-transform group-open:rotate-90 rtl:-scale-x-100 rtl:group-open:scale-x-100" />
                     </summary>
                     <div
-                      className="px-5 pb-4 text-sm text-muted-foreground prose prose-sm max-w-none"
-                      dangerouslySetInnerHTML={{ __html: a }}
+                      className="px-5 pb-4 text-sm text-muted-foreground prose prose-sm max-w-none rte-content"
+                      dangerouslySetInnerHTML={{ __html: richHtmlForDashboard(a, (path) => `${API_ORIGIN}${path}`) }}
                     />
                   </details>
                 );

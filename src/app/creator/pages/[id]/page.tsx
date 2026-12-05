@@ -372,6 +372,7 @@ export default function EditPage() {
             </div>
             <div dir={isRtl ? 'rtl' : 'ltr'}>
               <RichTextEditor
+                preserve
                 content={translations[activeLocale]?.content || ''}
                 onChange={val => setTransField(activeLocale, 'content', val)}
                 placeholder={translationPlaceholder({

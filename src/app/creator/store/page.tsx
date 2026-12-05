@@ -1035,6 +1035,7 @@ export default function CreatorStorePage() {
           <div className="space-y-1.5">
             <Label className="text-xs">{tcom('description')}</Label>
             <RichTextEditor
+              preserve
               content={trans.description}
               onChange={(val) => setTransField(activeLocale, 'description', val)}
               placeholder={fieldPlaceholder('description', t('myStore.descriptionPlaceholder'))}

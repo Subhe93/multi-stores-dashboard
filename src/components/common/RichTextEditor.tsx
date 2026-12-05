@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import Placeholder from '@tiptap/extension-placeholder';
-import TiptapLink from '@tiptap/extension-link';
+import type { Editor } from '@tiptap/core';
+import { RTE_CONTENT_UPLOAD_FOLDER } from '@multi-stores/core/rich-content';
+import type { RteMediaMode } from '@multi-stores/core/rich-content';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -27,10 +27,44 @@ import {
   Type,
   RemoveFormatting,
   FileCode,
+  ImagePlus,
+  MonitorPlay,
+  Video,
+  Loader2,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { storeLinkIsAllowedUri } from '@/lib/storeLinkTiptap';
+import { API_ORIGIN } from '@/lib/api';
+import { resolveMediaUrl } from '@/lib/media';
+import {
+  MEDIA_ERROR_GIF,
+  MEDIA_ERROR_TOO_LARGE,
+  MEDIA_ERROR_TYPE,
+  MediaUploadError,
+  pickMedia,
+  uploadMedia,
+} from '@/components/media/MediaPicker';
 import { LinkDialog } from './LinkDialog';
+import { ImageDialog } from './rte/ImageDialog';
+import { applySourceHtml, buildRteExtensions, getRteHtml, syncRteContent, usesPreserveSchema } from './rte/schema';
+import { applyRteImageValues, readRteImage, removeRteImage, selectedRteImagePos } from './rte/imageNode';
+import type { RteImageInfo, RteImageValues } from './rte/imageNode';
+import { beginRtePlaceholder, finishRtePlaceholder, finishRtePlaceholderNode, rteContentGeneration } from './rte/uploadPlaceholder';
+import { EmbedDialog } from './rte/EmbedDialog';
+import type { EmbedDialogTarget, EmbedDialogValues } from './rte/EmbedDialog';
+import {
+  createRteEmbedNode,
+  createRteVideoNode,
+  insertRteBlockNode,
+  readRteEmbed,
+  removeRteMediaNode,
+  selectedRteEmbedPos,
+  updateRteEmbed,
+} from './rte/mediaNodes';
+import { useRteVideo } from './rte/useRteVideo';
+import { failureOf } from '@/lib/useVideoUpload';
+import type { VideoFailure } from '@/lib/uploadError';
+import type { RteNotice } from './rte/uploadPlaceholder';
 
 interface RichTextEditorProps {
   content?: string;
@@ -44,7 +78,27 @@ interface RichTextEditorProps {
    * link rewriter (builder rich text, legacy static pages).
    */
   productLinks?: { token: string; contentLocale: string };
+  /**
+   * M176. What can be ADDED to the content:
+   * - 'none' (default): text only; pasted media is removed.
+   * - 'images': uploaded images (toolbar, paste, drag and drop).
+   * - 'full': images, plus the embed (iframe) and uploaded-video nodes.
+   * Anything but 'none' turns the preservation schema on. Use 'full' only
+   * for a field whose storefront render site has the consent facade: in
+   * every other editor iframe / video tags are dropped, as before (R1).
+   */
+  media?: RteMediaMode;
+  /**
+   * M176. Keep stored markup the old schema dropped on the first edit
+   * (images, figures, tables, h4-h6, alignment, colours, sub / sup, div
+   * wrappers, classes). Only for HTML the API sanitises on save; leave it
+   * off for mail templates, promotions, builder rich text and legal pages,
+   * whose HTML is stored exactly as the editor emits it (R8).
+   */
+  preserve?: boolean;
 }
+
+const NOTICE_LIMIT = 4;
 
 /** Toolbar icon button. Module-scoped so its identity is stable across renders. */
 const Btn = ({ onClick, active, disabled, title, children }: {
@@ -56,70 +110,150 @@ const Btn = ({ onClick, active, disabled, title, children }: {
   </Button>
 );
 
-/**
- * Links as the storefront should get them: no forced colour class (the
- * store's theme styles links), external http(s) links open in a new tab with
- * a safe rel, store-internal links / mailto / tel stay in the same tab. Any
- * class / target / rel saved by the earlier editor is dropped on the next
- * save, so old content cleans itself up when it is edited.
- */
-const StoreLink = TiptapLink.extend({
-  addAttributes() {
-    return {
-      href: { default: null, parseHTML: (el: HTMLElement) => el.getAttribute('href') },
-      title: { default: null },
-    };
-  },
-  renderHTML(props) {
-    const href = String(props.HTMLAttributes.href ?? '');
-    const external = /^https?:\/\//i.test(href);
-    return this.parent!({
-      ...props,
-      HTMLAttributes: {
-        ...props.HTMLAttributes,
-        ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
-      },
-    });
-  },
-}).configure({
-  openOnClick: false,
-  HTMLAttributes: { target: null, rel: null, class: null },
-  // Keeps `product:<id>` references on load and paste (M165).
-  isAllowedUri: storeLinkIsAllowedUri,
-});
-
 /** Vertical toolbar divider */
 const Sep = () => <Separator orientation="vertical" className="h-5 mx-0.5" />;
 
-export function RichTextEditor({
+/**
+ * The schema is fixed when the editor is created, so a change of `media` /
+ * `preserve` (e.g. once the signed-in role is known) remounts it.
+ */
+export function RichTextEditor(props: RichTextEditorProps) {
+  return <RichTextEditorInner key={`${props.media ?? 'none'}:${props.preserve ? 1 : 0}`} {...props} />;
+}
+
+function RichTextEditorInner({
   content = '',
   onChange,
   placeholder,
   dir = 'ltr',
   productLinks,
+  media = 'none',
+  preserve: preserveProp = false,
 }: RichTextEditorProps) {
   const t = useTranslations('components');
+  const tErr = useTranslations('errors');
+  // Root translator: the video strings are shared with the product gallery (`image.*`).
+  const tAll = useTranslations();
   const resolvedPlaceholder = placeholder ?? t('richTextPlaceholder');
+  const preserve = usesPreserveSchema({ preserve: preserveProp, media });
+  const canAddImages = media !== 'none';
+  // Embeds and uploaded video exist only in a media="full" editor (review R1).
+  const canAddVideo = media === 'full';
+  const video = useRteVideo(canAddVideo);
+  const [embedEdit, setEmbedEdit] = useState<EmbedDialogTarget | null>(null);
   const [showSource, setShowSource] = useState(false);
   const [linkDialog, setLinkDialog] = useState<{ href: string } | null>(null);
   const [sourceHtml, setSourceHtml] = useState('');
+  // HTML shown when the source view was opened; leaving it unchanged is not an edit.
+  const [sourceOpened, setSourceOpened] = useState('');
+  const [notices, setNotices] = useState<{ id: number; text: string }[]>([]);
+  const [imageEdit, setImageEdit] = useState<RteImageInfo | null>(null);
+  const [picking, setPicking] = useState(false);
+  const noticeId = useRef(0);
+  const editorRef = useRef<Editor | null>(null);
+  // HTML last handed to onChange: when it comes back as `content`, nothing needs syncing.
+  const lastEmitted = useRef<string | null>(null);
+
+  const describeMediaError = useCallback((error: MediaUploadError | null): string => {
+    if (!error) return tErr('generic');
+    if (error.code === 'UPLOAD_FILE_TOO_LARGE' && error.maxMb) return tErr('UPLOAD_FILE_TOO_LARGE_MAX', { max: error.maxMb });
+    if (error.code && tErr.has(error.code)) return tErr(error.code);
+    return tErr('generic');
+  }, [tErr]);
+
+  const notify = useCallback((notice: RteNotice) => {
+    let text: string;
+    switch (notice.code) {
+      case 'remoteImages': text = t('rteNoticeRemoteImages', { count: notice.count }); break;
+      case 'tooManyImages': text = t('rteNoticeTooManyImages', { max: notice.max }); break;
+      case 'imageType': text = t('rteNoticeImageType', { name: notice.name }); break;
+      case 'imageGif': text = t('rteNoticeImageGif', { name: notice.name }); break;
+      case 'imageTooLarge': text = t('rteNoticeImageTooLarge', { name: notice.name, max: notice.maxMb }); break;
+      case 'uploadDisplaced': text = t('rteNoticeUploadDisplaced', { name: notice.name }); break;
+      case 'text': text = notice.text; break;
+      default: text = `${t('rteNoticeUploadFailed', { name: notice.name })}${notice.message ? ` ${notice.message}` : ''}`;
+    }
+    noticeId.current += 1;
+    const id = noticeId.current;
+    setNotices((list) => [...list.filter((n) => n.text !== text), { id, text }].slice(-NOTICE_LIMIT));
+  }, [t]);
+
+  const notifyMediaError = useCallback((error: MediaUploadError) => {
+    if (error.code === MEDIA_ERROR_TYPE) notify({ code: 'imageType', name: error.fileName });
+    else if (error.code === MEDIA_ERROR_GIF) notify({ code: 'imageGif', name: error.fileName });
+    else if (error.code === MEDIA_ERROR_TOO_LARGE) notify({ code: 'imageTooLarge', name: error.fileName, maxMb: error.maxMb ?? 0 });
+    else notify({ code: 'uploadFailed', name: error.fileName, message: describeMediaError(error) });
+  }, [notify, describeMediaError]);
+
+  const openImageDialog = useCallback((pos: number) => {
+    const current = editorRef.current;
+    if (!current) return;
+    setImageEdit(readRteImage(current.state, pos));
+  }, []);
+
+  const describeVideoFailure = useCallback((failure: VideoFailure): string =>
+    tAll.has(failure.key) ? tAll(failure.key, failure.values) : (failure.message || tErr('generic')),
+  [tAll, tErr]);
+
+  const openEmbedDialog = useCallback((pos: number) => {
+    const current = editorRef.current;
+    if (!current) return;
+    const info = readRteEmbed(current.state, pos);
+    if (info) setEmbedEdit({ pos: info.pos, url: info.url, title: info.title, poster: info.poster });
+  }, []);
+
+  // The extensions are built once; they reach the current callbacks through this ref.
+  const live = useRef({ notify, describeMediaError, openImageDialog, openEmbedDialog });
+  useEffect(() => {
+    live.current = { notify, describeMediaError, openImageDialog, openEmbedDialog };
+  });
+
+  const [extensions] = useState(() =>
+    buildRteExtensions({
+      preserve,
+      media,
+      placeholder: resolvedPlaceholder,
+      resolveSrc: (src) => resolveMediaUrl(src) ?? src,
+      ownOrigins: [API_ORIGIN],
+      captionPlaceholder: t('rteCaptionPlaceholder'),
+      // Image settings write rte-* classes that only a RichHtml render site
+      // styles: no dialog in a text-only (media="none") editor.
+      onEditImage: media !== 'none' ? (pos) => live.current.openImageDialog(pos) : undefined,
+      onEditEmbed: (pos) => live.current.openEmbedDialog(pos),
+      notify: (notice) => live.current.notify(notice),
+      uploadImage: async (file) => {
+        let failure: MediaUploadError | null = null;
+        const [stored] = await uploadMedia([file], RTE_CONTENT_UPLOAD_FOLDER, {
+          onError: (error) => { failure = error; },
+        });
+        if (stored) return stored;
+        throw new Error(live.current.describeMediaError(failure));
+      },
+    }),
+  );
 
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [
-      // StarterKit v3 bundles Link; it is replaced by StoreLink below.
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: false }),
-      Placeholder.configure({ placeholder: resolvedPlaceholder }),
-      StoreLink,
-    ],
+    extensions,
     content,
-    onUpdate: ({ editor }) => onChange?.(editor.getHTML()),
+    onUpdate: ({ editor }) => {
+      const html = getRteHtml(editor, preserve);
+      lastEmitted.current = html;
+      onChange?.(html);
+    },
     editorProps: {
       attributes: {
-        class: 'prose prose-sm max-w-none min-h-55 px-4 py-3 focus:outline-none [&_p.is-editor-empty:first-child::before]:text-muted-foreground [&_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_p.is-editor-empty:first-child::before]:float-start [&_p.is-editor-empty:first-child::before]:h-0 [&_p.is-editor-empty:first-child::before]:pointer-events-none',
+        class: cn(
+          'prose prose-sm max-w-none min-h-55 px-4 py-3 focus:outline-none [&_p.is-editor-empty:first-child::before]:text-muted-foreground [&_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_p.is-editor-empty:first-child::before]:float-start [&_p.is-editor-empty:first-child::before]:h-0 [&_p.is-editor-empty:first-child::before]:pointer-events-none',
+          preserve && 'rte-content',
+        ),
       },
     },
   });
+
+  useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
 
   const applyHref = useCallback((href: string) => {
     if (!editor) return;
@@ -141,19 +275,139 @@ export function RichTextEditor({
 
   const toggleSource = useCallback(() => {
     if (!editor) return;
-    if (!showSource) { setSourceHtml(editor.getHTML()); }
-    else { editor.commands.setContent(sourceHtml); }
+    if (!showSource) {
+      const html = getRteHtml(editor, preserve);
+      setSourceOpened(html);
+      setSourceHtml(html);
+    } else {
+      // Emits (and re-normalises the markup) only when the source was edited.
+      applySourceHtml(editor, sourceOpened, sourceHtml);
+    }
     setShowSource(!showSource);
-  }, [editor, showSource, sourceHtml, setSourceHtml, setShowSource]);
+  }, [editor, preserve, showSource, sourceHtml, sourceOpened]);
+
+  // Toolbar image button: settings of the selected image, else pick and insert.
+  const onImageButton = useCallback(async () => {
+    if (!editor || picking) return;
+    const selected = selectedRteImagePos(editor.state);
+    if (selected !== null) {
+      openImageDialog(selected);
+      return;
+    }
+    const view = editor.view;
+    const placeholderId = beginRtePlaceholder(view, editor.state.selection.to);
+    if (!placeholderId) return;
+    setPicking(true);
+    try {
+      const picked = await pickMedia({
+        kind: 'image',
+        multiple: true,
+        folder: RTE_CONTENT_UPLOAD_FOLDER,
+        context: { source: 'rich-text' },
+        onError: notifyMediaError,
+      });
+      const inserted = finishRtePlaceholder(view, placeholderId, picked);
+      if (!inserted && !view.isDestroyed) {
+        for (const item of picked) notify({ code: 'uploadDisplaced', name: item.name });
+      }
+    } catch {
+      finishRtePlaceholder(view, placeholderId, []);
+    } finally {
+      setPicking(false);
+    }
+  }, [editor, picking, openImageDialog, notifyMediaError, notify]);
+
+  // Toolbar embed button: the selected embed's link, else a new one at the cursor.
+  const onEmbedButton = useCallback(() => {
+    if (!editor) return;
+    const selected = selectedRteEmbedPos(editor.state);
+    if (selected !== null) openEmbedDialog(selected);
+    else setEmbedEdit({ pos: null, url: '', title: '', poster: null });
+  }, [editor, openEmbedDialog]);
+
+  const applyEmbed = useCallback((values: EmbedDialogValues) => {
+    if (!editor || !embedEdit) return;
+    const { state } = editor;
+    if (embedEdit.pos !== null) {
+      const tr = updateRteEmbed(state, embedEdit.pos, values);
+      if (tr) editor.view.dispatch(tr);
+    } else {
+      // The stored src comes from the URL the API returned, hash included (review R4).
+      const node = createRteEmbedNode(state.schema, values);
+      const tr = state.tr;
+      if (node && insertRteBlockNode(tr, state.selection.to, node)) editor.view.dispatch(tr.scrollIntoView());
+      else notify({ code: 'text', text: tAll('image.videoLinkInvalid') });
+    }
+    setEmbedEdit(null);
+  }, [editor, embedEdit, notify, tAll]);
+
+  const removeEmbed = useCallback(() => {
+    if (!editor || !embedEdit || embedEdit.pos === null) return;
+    const tr = removeRteMediaNode(editor.state, embedEdit.pos);
+    if (tr) editor.view.dispatch(tr);
+    setEmbedEdit(null);
+  }, [editor, embedEdit]);
+
+  // Toolbar video button: pick an MP4, upload it, insert the <video> where the spinner is.
+  const onVideoButton = useCallback(async () => {
+    if (!editor || video.busy) return;
+    const file = await video.pickVideo();
+    if (!file) return;
+    const view = editor.view;
+    const placeholderId = beginRtePlaceholder(view, editor.state.selection.to);
+    // The upload belongs to the content shown now (one editor serves every locale tab).
+    const generation = rteContentGeneration(view);
+    try {
+      const stored = await video.uploadVideo(file);
+      if (view.isDestroyed) return;
+      const node = createRteVideoNode(view.state.schema, {
+        src: stored.url,
+        poster: stored.poster_url,
+        width: stored.width,
+        height: stored.height,
+      });
+      const inserted = finishRtePlaceholderNode(view, placeholderId, node, generation);
+      if (!inserted) notify({ code: generation !== rteContentGeneration(view) ? 'uploadDisplaced' : 'uploadFailed', name: file.name });
+      else if (stored.posterFailed) notify({ code: 'text', text: t('rteNoticeVideoNoPoster') });
+    } catch (err) {
+      finishRtePlaceholderNode(view, placeholderId, null);
+      notify({ code: 'uploadFailed', name: file.name, message: describeVideoFailure(failureOf(err)) });
+    }
+  }, [editor, video, notify, describeVideoFailure, t]);
+
+  const applyImage = useCallback((values: RteImageValues) => {
+    if (!editor || !imageEdit) return;
+    const tr = applyRteImageValues(editor.state, imageEdit.pos, values);
+    if (tr) editor.view.dispatch(tr);
+    setImageEdit(null);
+  }, [editor, imageEdit]);
+
+  const removeImage = useCallback(() => {
+    if (!editor || !imageEdit) return;
+    const tr = removeRteImage(editor.state, imageEdit.pos);
+    if (tr) editor.view.dispatch(tr);
+    setImageEdit(null);
+  }, [editor, imageEdit]);
 
   useEffect(() => {
-    if (!editor || editor.getHTML() === content) return;
-    // No update event: loading saved content must not count as an edit
-    // (the editor's normalised HTML can differ from what was stored).
-    editor.commands.setContent(content || '', { emitUpdate: false });
-  }, [content, editor]);
+    if (!editor) return;
+    syncRteContent(editor, content, preserve, lastEmitted);
+  }, [content, editor, preserve]);
 
   if (!editor) return null;
+
+  const imageSelected = canAddImages && !showSource && selectedRteImagePos(editor.state) !== null;
+  const embedSelected = canAddVideo && !showSource && selectedRteEmbedPos(editor.state) !== null;
+  const videoPhase = video.state;
+  const videoStatus =
+    videoPhase.phase === 'uploading' ? tAll('image.uploadingProgress', { percent: videoPhase.percent })
+      : videoPhase.phase === 'poster' ? tAll('image.generatingPoster')
+        : videoPhase.phase === 'checking' ? t('rteVideoChecking')
+          : '';
+  const videoHint = video.config
+    ? t('rteVideoLimits', { mb: Math.round(video.config.max_bytes / (1024 * 1024)), seconds: video.config.max_duration_s })
+    : '';
+  const videoPercent = videoPhase.phase === 'uploading' ? videoPhase.percent : videoPhase.phase === 'poster' ? 100 : 0;
 
   return (
     <div className="rounded-md border border-input overflow-hidden">
@@ -165,6 +419,28 @@ export function RichTextEditor({
           onApply={applyHref}
           token={productLinks.token}
           contentLocale={productLinks.contentLocale}
+        />
+      )}
+      {canAddImages && (
+        <ImageDialog
+          image={imageEdit}
+          previewSrc={imageEdit ? resolveMediaUrl(imageEdit.src) ?? '' : ''}
+          dir={dir}
+          onApply={applyImage}
+          onRemove={removeImage}
+          onClose={() => setImageEdit(null)}
+        />
+      )}
+      {canAddVideo && (
+        <EmbedDialog
+          target={embedEdit}
+          dir={dir}
+          resolveSrc={(src) => resolveMediaUrl(src) ?? src}
+          resolveLink={video.addVideoLink}
+          describeError={(err) => describeVideoFailure(failureOf(err))}
+          onApply={applyEmbed}
+          onRemove={removeEmbed}
+          onClose={() => setEmbedEdit(null)}
         />
       )}
       <div className="flex items-center gap-0.5 p-1 border-b bg-zinc-50/50 flex-wrap">
@@ -229,6 +505,40 @@ export function RichTextEditor({
           </Btn>
         )}
 
+        {/* Media (M176). Embed / video buttons of media="full" belong in this group. */}
+        {canAddImages && (
+          <>
+            <Sep />
+            <Btn
+              onClick={() => { void onImageButton(); }}
+              active={imageSelected}
+              disabled={showSource || picking}
+              title={imageSelected ? t('rteImageSettings') : t('rteInsertImage')}
+            >
+              {picking ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+            </Btn>
+            {canAddVideo && (
+              <Btn
+                onClick={onEmbedButton}
+                active={embedSelected}
+                disabled={showSource}
+                title={embedSelected ? t('rteEmbedSettings') : tAll('image.addVideoLink')}
+              >
+                <MonitorPlay className="w-3.5 h-3.5" />
+              </Btn>
+            )}
+            {canAddVideo && video.canUpload && (
+              <Btn
+                onClick={() => { void onVideoButton(); }}
+                disabled={showSource || video.busy}
+                title={videoHint ? `${tAll('image.uploadVideo')} (${videoHint})` : tAll('image.uploadVideo')}
+              >
+                {video.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Video className="w-3.5 h-3.5" />}
+              </Btn>
+            )}
+          </>
+        )}
+
         <Sep />
 
         {/* Actions */}
@@ -249,6 +559,15 @@ export function RichTextEditor({
         </Button>
       </div>
 
+      {videoStatus && (
+        <div className="border-b bg-zinc-50 px-3 py-1.5" role="status" aria-live="polite">
+          <p className="text-xs text-muted-foreground text-start">{videoStatus}</p>
+          <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-zinc-200">
+            <div className="h-full bg-primary transition-[width]" style={{ width: `${videoPercent}%` }} />
+          </div>
+        </div>
+      )}
+
       {showSource ? (
         <textarea value={sourceHtml} onChange={(e) => setSourceHtml(e.target.value)}
           dir="ltr"
@@ -256,6 +575,25 @@ export function RichTextEditor({
       ) : (
         <div dir={dir}>
           <EditorContent editor={editor} />
+        </div>
+      )}
+
+      {notices.length > 0 && (
+        <div className="border-t border-amber-200 bg-amber-50 px-3 py-1.5 space-y-1" role="status" aria-live="polite">
+          {notices.map((notice) => (
+            <div key={notice.id} className="flex items-start gap-2 text-xs text-amber-900">
+              <span className="flex-1 text-start">{notice.text}</span>
+              <button
+                type="button"
+                className="shrink-0 rounded p-0.5 hover:bg-amber-100"
+                title={t('rteDismiss')}
+                aria-label={t('rteDismiss')}
+                onClick={() => setNotices((list) => list.filter((n) => n.id !== notice.id))}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          ))}
         </div>
       )}
 

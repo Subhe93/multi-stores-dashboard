@@ -12,6 +12,9 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ArrowLeft, Loader2, Languages, Info, Check, Copy } from 'lucide-react';
 import { RichTextEditor } from '@/components/common/RichTextEditor';
+import { DescriptionLocaleTools } from '@/components/common/rte/DescriptionLocaleTools';
+import { isDescriptionTooLong, useDescriptionTranslate } from '@/lib/useDescriptionTranslate';
+import { hasRichContent } from '@multi-stores/core/rich-content';
 import { LocaleTabs, filledLocales, useTranslationPlaceholder } from '@/components/common/LocaleTabs';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { VariantManager, type VariantOption, type GeneratedVariant } from './VariantManager';
@@ -234,8 +237,12 @@ type LocaleTranslation = {
   meta_desc?: string;
 };
 
-/** Tiptap leaves `<p></p>` behind when cleared; treat markup without text as empty. */
-const isBlankHtml = (html: string) => !html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() && !/<img\b/i.test(html);
+/**
+ * Tiptap leaves `<p></p>` behind when cleared; markup without text is empty.
+ * Media counts as content: an image-, embed- or video-only description is
+ * not blank (M176, R6).
+ */
+const isBlankHtml = (html: string) => !hasRichContent(html);
 
 export function ProductForm({ mode, productId, backUrl, postCreateUrl }: ProductFormProps) {
   const t = useTranslations();
@@ -271,6 +278,8 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
     en: { title: '', description: '', slug: '' },
   });
   const [translatingLocale, setTranslatingLocale] = useState('');
+  // M176: markup-preserving description translation and its "not translated" reason.
+  const descTranslate = useDescriptionTranslate();
   // Locale the primary tab was seeded from when the store's language set no
   // longer covers the product's stored translations (see the seeding effect).
   const [seededFrom, setSeededFrom] = useState('');
@@ -729,6 +738,19 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
         body: JSON.stringify({ text: primaryTitle, source_locale: primaryLocale, target_locale: targetLocale }),
       });
       if (res.translated) setTransField(targetLocale, 'title', res.translated);
+      // M176: the description keeps its tags, images and videos. Only an
+      // empty target is filled, so hand-written text is never replaced.
+      const sourceDescription = translations[primaryLocale]?.description || '';
+      if (!isBlankHtml(sourceDescription) && isBlankHtml(translations[targetLocale]?.description || '')) {
+        const html = await descTranslate.translate({
+          token,
+          html: sourceDescription,
+          sourceLocale: primaryLocale,
+          targetLocale,
+          media: isCreator ? 'full' : 'images',
+        });
+        if (html) setTransField(targetLocale, 'description', html);
+      }
     } catch (err) {
       setError(apiError(err));
     } finally {
@@ -1162,6 +1184,8 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
         setFieldErrors(p => ({ ...p, gtin: t('product.errGtinInvalid') }));
         setError(t('product.errGtinInvalid'));
       } else if (err instanceof ApiError && err.code) setError(apiError(err));
+      // M176 (R10): the description length cap, in plain words.
+      else if (isDescriptionTooLong(err)) setError(t('components.rteDescriptionTooLong'));
       else if (err instanceof ApiError && Array.isArray(err.errors)) setError(err.errors.join(' · '));
       else setError((err instanceof Error && err.message) || t('product.failedToSave'));
     } finally {
@@ -1441,7 +1465,10 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
               {/* Description field */}
               <div className="space-y-1.5">
                 <Label className="text-xs">{t('common.description')}</Label>
+                {/* M176: creators may add images, embeds and video. A provider's
+                    product reaches every store that sells it: images only. */}
                 <RichTextEditor
+                  media={isCreator ? 'full' : 'images'}
                   dir={isRtl ? 'rtl' : 'ltr'}
                   content={translations[activeLocale]?.description || ''}
                   onChange={val => {
@@ -1449,12 +1476,27 @@ export function ProductForm({ mode, productId, backUrl, postCreateUrl }: Product
                     setTransField(activeLocale, 'description', val);
                   }}
                 />
+                <DescriptionLocaleTools
+                  canCopy={
+                    activeLocale !== primaryLocale
+                    && isBlankHtml(translations[activeLocale]?.description || '')
+                    && !isBlankHtml(translations[primaryLocale]?.description || '')
+                  }
+                  primaryLabel={LOCALE_LABELS[primaryLocale] || primaryLocale}
+                  onCopy={() => {
+                    descTranslate.clearNotice();
+                    setTransField(activeLocale, 'description', translations[primaryLocale]?.description || '');
+                  }}
+                  notice={descTranslate.notice?.locale === activeLocale ? descTranslate.notice.text : null}
+                  onDismissNotice={descTranslate.clearNotice}
+                />
               </div>
 
               {/* Short description per locale (M4.4), shown near add-to-cart on the storefront */}
               <div className="space-y-1.5">
                 <Label className="text-xs">{t('product.shortDescription')}</Label>
                 <RichTextEditor
+                  preserve
                   dir={isRtl ? 'rtl' : 'ltr'}
                   content={translations[activeLocale]?.short_description || ''}
                   onChange={val => {

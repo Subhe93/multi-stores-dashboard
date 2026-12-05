@@ -24,6 +24,9 @@ export class ApiError extends Error {
  */
 export const API_ERROR_EVENT = 'ms-api-error';
 
+/** Error code of a JSON body above the API limit (2 MiB on product saves); translated as `errors.<code>`. */
+export const REQUEST_BODY_TOO_LARGE = 'REQUEST_BODY_TOO_LARGE';
+
 /** localStorage keys: the access token, and the refresh token of sessions
  *  signed in before the httpOnly cookie (read once, then dropped). */
 export const ACCESS_TOKEN_KEY = 'auth_token';
@@ -140,7 +143,15 @@ async function request<T>(endpoint: string, options: FetchOptions, mayRefresh: b
   // instead of failing on `res.json()`.
   if (res.status === 204) return undefined as T;
 
-  const json = await res.json();
+  let json;
+  try {
+    json = await res.json();
+  } catch (parseError) {
+    // nginx answers 413 before Node for a body above `client_max_body_size`
+    // (an HTML page, no JSON): same code as the API's own body limit (M176, R10).
+    if (res.status !== 413) throw parseError;
+    json = { code: REQUEST_BODY_TOO_LARGE, message: 'The request is too large.' };
+  }
 
   if (!res.ok) {
     const err = new ApiError(

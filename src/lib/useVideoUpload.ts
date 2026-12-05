@@ -203,7 +203,12 @@ function intOrNull(v: unknown): number | null {
  * decodable picture), XHR upload with progress to `POST /uploads/video`,
  * then the captured poster frame through the image route.
  */
-export function useVideoUpload(token: string | null, limits: VideoUploadLimits | null) {
+export function useVideoUpload(
+  token: string | null,
+  limits: VideoUploadLimits | null,
+  /** Upload folder: `products` (gallery) or `content` (rich text descriptions, M176). */
+  folder: 'products' | 'content' = 'products',
+) {
   const [state, setState] = useState<VideoUploadPhase>({ phase: 'idle' });
   const busyRef = useRef(false);
   const effective = limits ?? DEFAULT_VIDEO_LIMITS;
@@ -246,7 +251,7 @@ export function useVideoUpload(token: string | null, limits: VideoUploadLimits |
         const form = new FormData();
         form.append('file', file);
         return xhrUpload(
-          `${API_URL}/uploads/video?folder=products`,
+          `${API_URL}/uploads/video?folder=${folder}`,
           accessToken,
           form,
           percent => setState({ phase: 'uploading', percent }),
@@ -287,7 +292,7 @@ export function useVideoUpload(token: string | null, limits: VideoUploadLimits |
       busyRef.current = false;
       setState({ phase: 'idle' });
     }
-  }, [token, effective, uploadPoster]);
+  }, [token, effective, uploadPoster, folder]);
 
   /** Opens the file picker (MP4 only); resolves null when nothing was picked. */
   const pickVideo = useCallback((): Promise<File | null> => {

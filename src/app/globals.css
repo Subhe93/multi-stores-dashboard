@@ -184,3 +184,168 @@
     animation: none;
   }
 }
+
+/* ── Rich text editor content (M176) ─────────────────────────────────────
+   Mirrors the storefront contract for the rte-* classes of
+   @multi-stores/core/rich-content, so content looks the same while editing.
+   Alignment is logical (start / end follow the content direction). Scoped to
+   editors that use the preservation schema (.rte-content). */
+.rte-content img {
+  max-width: 100%;
+  height: auto;
+}
+.rte-content video {
+  max-width: 100%;
+  height: auto;
+}
+/* An image without a size preset keeps its natural / attribute size (R5). */
+.rte-content .rte-size-25 { width: 25%; }
+.rte-content .rte-size-50 { width: 50%; }
+.rte-content .rte-size-75 { width: 75%; }
+.rte-content .rte-size-100 { width: 100%; }
+.rte-content img.rte-align-start,
+.rte-content img.rte-align-center,
+.rte-content img.rte-align-end {
+  display: block;
+}
+.rte-content .rte-align-start { margin-inline-start: 0; margin-inline-end: auto; }
+.rte-content .rte-align-center { margin-inline: auto; }
+.rte-content .rte-align-end { margin-inline-start: auto; margin-inline-end: 0; }
+.rte-content figure {
+  max-width: 100%;
+  margin-block: 1em;
+}
+.rte-content figure > img {
+  display: block;
+  margin: 0;
+}
+/* The preset sizes the figure; its image then fills it. */
+.rte-content figure[class*="rte-size-"] > img {
+  width: 100%;
+}
+.rte-content figcaption {
+  margin-block-start: 0.5em;
+  font-size: 0.875em;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+.rte-content figcaption.rte-ui-empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.rte-content table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rte-content th,
+.rte-content td {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+  vertical-align: top;
+  text-align: start;
+}
+.rte-content th > p,
+.rte-content td > p {
+  margin: 0;
+}
+.rte-content .selectedCell {
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+/* Editor-only affordances (never part of stored HTML). The read-only
+   previews also carry .rte-content, so these need the editor root. */
+.ProseMirror.rte-content img,
+.ProseMirror.rte-content .rte-node-embed,
+.ProseMirror.rte-content .rte-node-video {
+  cursor: pointer;
+}
+.rte-content .ProseMirror-selectednode {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.rte-content img.rte-ui-broken {
+  min-width: 3rem;
+  min-height: 3rem;
+  outline: 1px dashed var(--destructive);
+  outline-offset: -1px;
+}
+.rte-content .rte-ui-uploading {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-inline: 0.25rem;
+  vertical-align: middle;
+  border: 2px solid var(--border);
+  border-block-start-color: var(--primary);
+  border-radius: 9999px;
+  animation: rte-spin 0.8s linear infinite;
+}
+@keyframes rte-spin {
+  to { transform: rotate(360deg); }
+}
+.rte-content .rte-node-embed,
+.rte-content .rte-node-video {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  margin-block: 1em;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--muted);
+}
+.rte-content .rte-node-embed > img,
+.rte-content .rte-node-video > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+.rte-content .rte-node-media-label {
+  position: relative;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  background: rgb(0 0 0 / 0.6);
+}
+/* Play badge: the box is a picture of a player (editor node view and the
+   read-only previews); nothing plays inside the dashboard. */
+.rte-content .rte-node-media-play {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  width: 3rem;
+  height: 3rem;
+  margin-block-start: -1.5rem;
+  margin-inline-start: -1.5rem;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+.rte-content .rte-node-media-play::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* A play triangle always points right, also in RTL content. */
+  transform: translate(-35%, -50%);
+  border-style: solid;
+  border-width: 0.55rem 0 0.55rem 0.9rem;
+  border-color: transparent transparent transparent #fff;
+}
+/* Read-only preview of an embed (richHtmlForDashboard): same box, as a span. */
+.rte-content span.rte-node-embed {
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rte-content .rte-ui-uploading { animation-duration: 2.4s; }
+}

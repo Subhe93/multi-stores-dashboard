@@ -24,6 +24,9 @@ import { findFloorViolation, type PriceFloorInfo } from '@/lib/customProductPric
 import CustomFieldRenderer from '@/components/creator/CustomFieldRenderer';
 import FaqManager, { type Faq } from '@/components/product/FaqManager';
 import { RichTextEditor } from '@/components/common/RichTextEditor';
+import { DescriptionLocaleTools } from '@/components/common/rte/DescriptionLocaleTools';
+import { isDescriptionTooLong, useDescriptionTranslate } from '@/lib/useDescriptionTranslate';
+import { hasRichContent } from '@multi-stores/core/rich-content';
 import { LocaleTabs, filledLocales, useTranslationPlaceholder } from '@/components/common/LocaleTabs';
 import { BundlePicker } from '@/components/creator/bundles/BundlePicker';
 import { computeProductPricingForBundleCheck } from '@/components/creator/bundles/economics';
@@ -161,6 +164,9 @@ export default function EditCustomProduct() {
   const translationPlaceholder = useTranslationPlaceholder();
   // Coded API errors (e.g. PRIMARY_COLLECTION_NOT_LINKED) become translated messages.
   const apiError = useApiError();
+  const tRte = useTranslations('components');
+  // M176: markup-preserving description translation and its "not translated" reason.
+  const descTranslate = useDescriptionTranslate();
 
   const { pickAndUpload, uploading: imageUploading } = useImageUpload(token);
   const [product, setProduct] = useState<CustomProduct | null>(null);
@@ -360,11 +366,8 @@ export default function EditCustomProduct() {
       const description = htmlCanon.canon(tr?.description);
       const row = {
         title: tr?.title || '',
-        // Markup without text (Tiptap's empty `<p></p>`) counts as empty.
-        description:
-          description.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() || /<img\b/i.test(description)
-            ? description
-            : '',
+        // Markup without text or media (Tiptap's empty `<p></p>`) counts as empty.
+        description: hasRichContent(description) ? description : '',
         slug: tr?.slug || '',
       };
       if (row.title || row.description || row.slug) trans[locale] = row;
@@ -405,6 +408,21 @@ export default function EditCustomProduct() {
       if (res.translated) setTransField(targetLocale, 'title', res.translated);
     } catch {
       // silent
+    }
+    try {
+      // M176: the description keeps its tags, images and videos. Only an
+      // empty target is filled, so hand-written text is never replaced.
+      const sourceDescription = translations[primaryLocale]?.description || '';
+      if (hasRichContent(sourceDescription) && !hasRichContent(translations[targetLocale]?.description || '')) {
+        const html = await descTranslate.translate({
+          token,
+          html: sourceDescription,
+          sourceLocale: primaryLocale,
+          targetLocale,
+          media: 'full',
+        });
+        if (html) setTransField(targetLocale, 'description', html);
+      }
     } finally {
       setTranslatingLocale('');
     }
@@ -507,6 +525,8 @@ export default function EditCustomProduct() {
           ? t(belowMinimumKey, { price: fmt(minimum) })
           : err instanceof ApiError && err.code
           ? apiError(err)
+          : isDescriptionTooLong(err)
+          ? tRte('rteDescriptionTooLong')
           : (err instanceof Error && err.message) || t('editCustomProduct.failedSave'),
       );
       return false;
@@ -998,6 +1018,8 @@ export default function EditCustomProduct() {
           <div className="space-y-1.5">
             <Label className="text-xs">{t('editCustomProduct.descriptionLabel')}</Label>
             <RichTextEditor
+              media="full"
+              dir={isRtl ? 'rtl' : 'ltr'}
               content={translations[activeLocale]?.description || ''}
               onChange={(val) => {
                 htmlCanon.learn(translations[activeLocale]?.description, val);
@@ -1009,6 +1031,20 @@ export default function EditCustomProduct() {
                 baseValue: translations[primaryLocale]?.description,
                 primaryPlaceholder: t('editCustomProduct.descriptionPlaceholder'),
               })}
+            />
+            <DescriptionLocaleTools
+              canCopy={
+                activeLocale !== primaryLocale
+                && !hasRichContent(translations[activeLocale]?.description || '')
+                && hasRichContent(translations[primaryLocale]?.description || '')
+              }
+              primaryLabel={LOCALE_LABELS[primaryLocale] || primaryLocale}
+              onCopy={() => {
+                descTranslate.clearNotice();
+                setTransField(activeLocale, 'description', translations[primaryLocale]?.description || '');
+              }}
+              notice={descTranslate.notice?.locale === activeLocale ? descTranslate.notice.text : null}
+              onDismissNotice={descTranslate.clearNotice}
             />
           </div>
         </CardContent>

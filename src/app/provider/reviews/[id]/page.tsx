@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Check, X, Loader2, Package, FileImage } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { api, API_ORIGIN } from '@/lib/api';
+import { richHtmlForDashboard } from '@/lib/richHtmlPreview';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -244,8 +245,8 @@ export default function ReviewDetailPage() {
               </CardHeader>
               <CardContent>
                 <div
-                  className="prose prose-sm max-w-none text-muted-foreground"
-                  dangerouslySetInnerHTML={{ __html: description }}
+                  className="prose prose-sm max-w-none text-muted-foreground rte-content"
+                  dangerouslySetInnerHTML={{ __html: richHtmlForDashboard(description, (path) => `${API_ORIGIN}${path}`) }}
                 />
               </CardContent>
             </Card>

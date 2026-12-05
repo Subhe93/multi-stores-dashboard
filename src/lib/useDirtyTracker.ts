@@ -104,13 +104,39 @@ const htmlText = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+const SIGNATURE_TAG_RE = /<(img|figure|figcaption|iframe|video|source|audio|a)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
+const ATTR_RE = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+/**
+ * Everything about the media and links of an HTML string that visible text
+ * does not show: each `img`, `figure`, `iframe`, `video`, `source` and `a`
+ * tag with all its attributes (attribute order and quoting do not matter).
+ * Two strings with the same text but a different signature are different
+ * content: a changed alt text, link target, size class, poster or embed.
+ */
+export function htmlMediaSignature(html: string | undefined): string {
+  const out: string[] = [];
+  for (const match of (html ?? '').matchAll(SIGNATURE_TAG_RE)) {
+    const attrs: string[] = [];
+    for (const attr of (match[2] ?? '').matchAll(ATTR_RE)) {
+      const value = (attr[2] ?? attr[3] ?? attr[4] ?? '').replace(/\s+/g, ' ').trim();
+      attrs.push(`${attr[1]!.toLowerCase()}=${value}`);
+    }
+    out.push(`${match[1]!.toLowerCase()}[${attrs.sort().join('|')}]`);
+  }
+  return out.join(';');
+}
+
 /**
  * Rich-text canonicaliser. The Tiptap editor re-emits stored HTML in its own
  * form whenever its content is set programmatically (first render, switching
  * the locale tab), e.g. `Hello` → `<p>Hello</p>`. Such emissions are learnt
  * here (normalised → original) so they compare equal to the stored value.
- * An emission counts as programmatic when no contenteditable has focus and
- * the visible text is unchanged; anything typed is a real change.
+ * An emission counts as programmatic when no contenteditable has focus, the
+ * visible text is unchanged AND the media / link signature is unchanged.
+ * Anything typed is a real change, and so is an edit made from a dialog
+ * (alt text, link, alignment, an added or removed image or embed): there the
+ * focus is outside the editor and the text is the same (M176, R6).
  */
 export function createHtmlCanon() {
   const map = new Map<string, string>();
@@ -122,6 +148,7 @@ export function createHtmlCanon() {
       const active = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
       if (active?.isContentEditable) return;
       if (htmlText(before) !== htmlText(next)) return;
+      if (htmlMediaSignature(before) !== htmlMediaSignature(next)) return;
       map.set(next, map.get(before) ?? before);
     },
     canon(value: string | undefined): string {

@@ -36,6 +36,9 @@ import { findFloorViolation, type PriceFloorInfo } from '@/lib/customProductPric
 import CustomFieldRenderer from '@/components/creator/CustomFieldRenderer';
 import FaqManager, { type Faq } from '@/components/product/FaqManager';
 import { RichTextEditor } from '@/components/common/RichTextEditor';
+import { DescriptionLocaleTools } from '@/components/common/rte/DescriptionLocaleTools';
+import { isDescriptionTooLong, useDescriptionTranslate } from '@/lib/useDescriptionTranslate';
+import { hasRichContent } from '@multi-stores/core/rich-content';
 import { LocaleTabs, filledLocales, useTranslationPlaceholder } from '@/components/common/LocaleTabs';
 import { BundlePicker } from '@/components/creator/bundles/BundlePicker';
 import { computeProductPricingForBundleCheck } from '@/components/creator/bundles/economics';
@@ -176,6 +179,9 @@ export default function NewCustomProductPage() {
   const tp = useTranslations('product');
   const tc = useTranslations('common');
   const apiError = useApiError();
+  // M176: markup-preserving description translation and its "not translated" reason.
+  const descTranslate = useDescriptionTranslate();
+  const tRte = useTranslations('components');
   const searchParams = useSearchParams();
   const preselectedProductId = searchParams.get('product_id');
   const { storeType } = useStoreType();
@@ -399,6 +405,21 @@ export default function NewCustomProductPage() {
       if (res.translated) setTransField(targetLocale, 'title', res.translated);
     } catch {
       // silent
+    }
+    try {
+      // M176: the description keeps its tags, images and videos. Only an
+      // empty target is filled, so hand-written text is never replaced.
+      const sourceDescription = translations[primaryLocale]?.description || '';
+      if (hasRichContent(sourceDescription) && !hasRichContent(translations[targetLocale]?.description || '')) {
+        const html = await descTranslate.translate({
+          token,
+          html: sourceDescription,
+          sourceLocale: primaryLocale,
+          targetLocale,
+          media: 'full',
+        });
+        if (html) setTransField(targetLocale, 'description', html);
+      }
     } finally {
       setTranslatingLocale('');
     }
@@ -614,7 +635,7 @@ export default function NewCustomProductPage() {
                 : 'customProductForm.errBelowMinimum',
               { price: fmt(minimum) },
             )
-          : coded ? apiError(err) : formatSubmitError(err, t),
+          : coded ? apiError(err) : isDescriptionTooLong(err) ? tRte('rteDescriptionTooLong') : formatSubmitError(err, t),
       );
       const targetKey = belowMinimum
         ? 'pricing'
@@ -1143,6 +1164,8 @@ export default function NewCustomProductPage() {
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">{t('customProductForm.descriptionLabel')}</Label>
                 <RichTextEditor
+                  media="full"
+                  dir={isRtl ? 'rtl' : 'ltr'}
                   content={translations[activeLocale]?.description || ''}
                   onChange={(val) => setTransField(activeLocale, 'description', val)}
                   placeholder={translationPlaceholder({
@@ -1151,6 +1174,20 @@ export default function NewCustomProductPage() {
                     baseValue: translations[primaryLocale]?.description,
                     primaryPlaceholder: t('customProductForm.descriptionPlaceholder'),
                   })}
+                />
+                <DescriptionLocaleTools
+                  canCopy={
+                    activeLocale !== primaryLocale
+                    && !hasRichContent(translations[activeLocale]?.description || '')
+                    && hasRichContent(translations[primaryLocale]?.description || '')
+                  }
+                  primaryLabel={LOCALE_LABELS[primaryLocale] || primaryLocale}
+                  onCopy={() => {
+                    descTranslate.clearNotice();
+                    setTransField(activeLocale, 'description', translations[primaryLocale]?.description || '');
+                  }}
+                  notice={descTranslate.notice?.locale === activeLocale ? descTranslate.notice.text : null}
+                  onDismissNotice={descTranslate.clearNotice}
                 />
               </div>
             </>
