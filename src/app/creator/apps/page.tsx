@@ -11,6 +11,7 @@ import {
   Building2,
   Download,
   FileText,
+  FlaskConical,
   Globe,
   LayoutList,
   LayoutTemplate,
@@ -44,6 +45,7 @@ const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   product_layout: LayoutTemplate,
   reviews: Star,
   product_content: LayoutList,
+  ab_testing: FlaskConical,
 };
 
 /**

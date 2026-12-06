@@ -365,7 +365,8 @@
     "customers": "Müşteriler",
     "securityLog": "Güvenlik günlüğü",
     "redirects": "Yönlendirmeler",
-    "productReviews": "Yorumlar"
+    "productReviews": "Yorumlar",
+    "abTesting": "A/B deneyleri"
   },
   "table": {
     "searchPlaceholder": "Ara...",
@@ -950,7 +951,131 @@
     "providerLegalDetails": "Yasal bilgiler",
     "providerLegalDetailsIncomplete": "Eksik",
     "providerLegalDetailsMissing": "Tedarikçi henüz yasal bilgilerini eklemedi.",
-    "providerVatNotVerified": "KDV numarası VIES'te doğrulanamadı (hizmet kullanılamıyor)."
+    "providerVatNotVerified": "KDV numarası VIES'te doğrulanamadı (hizmet kullanılamıyor).",
+    "abTesting": {
+      "title": "A/B deneyleri",
+      "subtitle": "Ürün sayfasının ikinci bir sürümünü CSS ve JavaScript ile deneyin. Yalnızca platform yöneticileri yazar.",
+      "new": "Yeni deney",
+      "newTitle": "Yeni deney",
+      "newSubtitle": "Taslak olarak kaydedilir. Siz başlatana kadar mağazaya hiçbir şey ulaşmaz.",
+      "back": "Tüm deneyler",
+      "loadFailed": "Deneyler yüklenemedi. Yeniden deneyin.",
+      "loading": "Deneyler yükleniyor…",
+      "empty": "Eşleşen deney yok.",
+      "searchPlaceholder": "Ada göre ara…",
+      "storeSearch": "Mağaza ara…",
+      "allStores": "Tüm mağazalar",
+      "allStatuses": "Tüm durumlar",
+      "rowActions": "{name} için işlemler",
+      "open": "Aç",
+      "results": "Sonuçlar",
+      "duplicate": "Çoğalt",
+      "delete": "Taslağı sil",
+      "refresh": "Yenile",
+      "columns": {
+        "name": "Deney",
+        "store": "Mağaza",
+        "products": "Ürünler",
+        "status": "Durum",
+        "split": "Dağılım A / B",
+        "started": "Başlangıç",
+        "days": "Gün",
+        "visitors": "Ziyaretçi A / B"
+      },
+      "tabs": {
+        "setup": "Kurulum",
+        "results": "Sonuçlar"
+      },
+      "form": {
+        "basics": "Temel bilgiler",
+        "store": "Mağaza",
+        "storePlaceholder": "Bir mağaza seçin",
+        "storeSearch": "Mağaza ara…",
+        "storeNone": "Mağaza bulunamadı.",
+        "storeHint": "Yalnızca A/B deneyleri uygulaması kullanıma sunulmuş mağazalar seçilebilir. Mağaza sonradan değiştirilemez.",
+        "storeAppNotAvailable": "uygulama sunulmamış",
+        "storeRequired": "Önce mağazayı seçin.",
+        "name": "Ad",
+        "namePlaceholder": "Örneğin: satın al düğmesinin rengi",
+        "notes": "Notlar",
+        "notesPlaceholder": "Ne deneniyor ve neden",
+        "notesHint": "Dahili. Mağaza sahibi notları görmez.",
+        "products": "Ürünler",
+        "productsHint": "Bu mağazanın bir veya daha çok ürünü. Deney yalnızca bu ürünlerin sayfalarında çalışır.",
+        "pickStoreFirst": "Önce mağazayı seçin.",
+        "split": "Dağılım",
+        "splitHint": "B sürümünü gören ziyaretçilerin payı. Her ziyaretçi hep aynı sürümü görür.",
+        "splitA": "A: %{percent}",
+        "splitB": "B: %{percent}",
+        "variantB": "B sürümü",
+        "variantBHint": "A sürümü, ürün sayfasının şimdiki hâlidir. B sürümü, aynı sayfa ve bu CSS ile JavaScript.",
+        "lockedEnded": "Bu deney sona erdi. Kodu artık değiştirilemez; yeniden yürütmek için çoğaltın.",
+        "lockedRunning": "Deney çalışıyor. Kodu, dağılımı veya ürünleri düzenlemek için duraklatın.",
+        "css": "CSS kodu",
+        "cssHint": "Sayfa çizilmeden önce uygulanır, bu yüzden titreme olmaz. Yapabildiği her şey için onu kullanın.",
+        "js": "JavaScript kodu",
+        "jsPreferCss": "CSS tercih edin; JavaScript yalnızca CSS yetmediğinde.",
+        "jsHint": "Sayfa yüklendikten sonra, yalnızca B sürümünde, ab yardımcı nesnesiyle çalışır. ab ile yapılan değişiklikler sayfa yeniden çizildiğinde tekrar uygulanır.",
+        "helperTitle": "Yardımcı işlevler",
+        "helperIntro": "Kod, ab alan bir işlevin gövdesi olarak çalışır. setText, setAttr ve moveBefore fiyat bloğunu reddeder.",
+        "statusTitle": "Durum",
+        "appNotAvailable": "A/B deneyleri uygulaması bu mağaza için sunulmamış. Önce Mağaza uygulamaları sayfasında kullanıma sunun.",
+        "appNotEnabled": "Mağaza sahibi uygulamayı henüz açmadı. Deneyi hazırlayabilirsiniz, ancak uygulama etkinleşene kadar başlatılamaz.",
+        "startedAt": "Başladı",
+        "endedAt": "Bitti",
+        "endedBy": "Sonlandıran",
+        "endedByOwner": "Mağaza sahibi",
+        "endedByAdmin": "Platform yöneticisi",
+        "codeChangedAt": "Başladıktan sonra değişti",
+        "saved": "Kaydedildi",
+        "create": "Taslak oluştur",
+        "start": "Başlat",
+        "pause": "Duraklat",
+        "resume": "Sürdür",
+        "end": "Sonlandır",
+        "duplicate": "Çoğalt",
+        "createHint": "Önce taslağı kaydedin; sonra önizleyip başlatabilirsiniz.",
+        "runningHint": "Çalışırken yalnızca ad ve notlar değiştirilebilir.",
+        "rulesTitle": "Kurallar",
+        "rules": {
+          "price": "Gösterilen fiyatı asla değiştirmeyin. Müşterinin ödediği fiyat sunucuda hesaplanır; başka bir fiyat göstermek müşteriyi yanıltır.",
+          "productPagesOnly": "Kod yalnızca ürün sayfalarında çalışır. Sepette, ödemede ve hesap sayfalarında asla yüklenmez.",
+          "preferCss": "CSS ile yapılabilen şeyi CSS ile yapın. JavaScript değişiklikleri sayfa göründükten sonra ortaya çıkar.",
+          "targetById": "Bölümleri bölüm kimliğiyle hedefleyin; böylece şablon değişikliği fark edilir.",
+          "audit": "Kodun her kaydı güvenlik günlüğüne yazılır."
+        },
+        "previewTitle": "Önizleme bağlantısı",
+        "previewHint": "Her zaman B sürümünü gösteren özel bağlantı. Bu bağlantıyla yapılan ziyaretler asla sayılmaz.",
+        "previewSaveFirst": "Önizleme bağlantısı için taslağı oluşturun.",
+        "previewEnded": "Sona ermiş bir deneyin önizlemesi yoktur.",
+        "previewNoProduct": "Önizleme bağlantısı için bir ürün ekleyip kaydedin.",
+        "previewProduct": "Ürün",
+        "copied": "Kopyalandı",
+        "copy": "Bağlantıyı kopyala",
+        "previewOpen": "Aç",
+        "previewRegenerate": "Yeni bağlantı",
+        "previewUnavailable": "Bu ürün için bağlantı oluşturulamadı.",
+        "previewUnsaved": "Kaydedilmemiş değişiklikleriniz var. Önizleme son kaydedilen kodu gösterir.",
+        "previewLimits": "Mağaza açık ve ürün yayında olduğu sürece çalışır. Bağlantı, mağazanın platformdaki adresini kullanır.",
+        "working": "İşleniyor…",
+        "confirmStart": {
+          "title": "Bu deney başlatılsın mı?",
+          "text": "Şu andan itibaren seçilen ürünlerin ziyaretçilerinin %{percent} kadarı B sürümünü görür ve ziyaretler sayılır."
+        },
+        "confirmEnd": {
+          "title": "Bu deney sonlandırılsın mı?",
+          "text": "Tüm ziyaretçiler yeniden normal ürün sayfasını görür. Sonuçlar saklanır. Sona eren deney yeniden başlatılamaz."
+        },
+        "confirmDelete": {
+          "title": "Bu taslak silinsin mi?",
+          "text": "Taslak ve kodu kaldırılır. Bu işlem geri alınamaz."
+        },
+        "confirmRegenerate": {
+          "title": "Yeni önizleme bağlantısı oluşturulsun mu?",
+          "text": "Daha önce oluşturulan bağlantılar çalışmaz olur."
+        }
+      }
+    }
   },
   "guide": {
     "title": "Operasyon rehberi",
@@ -3164,6 +3289,10 @@
         "product_content": {
           "name": "Ürün sayfası içeriği",
           "description": "Sayfa oluşturucuda tek bir ürün için ek içerik hazırlayın: metin, görsel, video, sorular ve yanıtlar. İçerik o ürünün sayfasında, ürün şablonunuzun içinde görünür. Kapatırsanız içerik mağazada gizlenir ama silinmez."
+        },
+        "ab_testing": {
+          "name": "A/B deneyleri",
+          "description": "Platform ekibi, ürün sayfasının ikinci bir sürümünü ziyaretçilerinizin bir bölümünde dener ve hangisinin daha çok sepete ekleme getirdiğini sayar. Deneyleri ve sonuçlarını burada görür, istediğiniz zaman bir deneyi durdurabilirsiniz."
         }
       },
       "b2b": {
@@ -5975,6 +6104,43 @@
         "replyRemoved": "Yanıt kaldırıldı.",
         "settingsSaved": "Ayarlar kaydedildi."
       }
+    },
+    "abTesting": {
+      "title": "A/B deneyleri",
+      "subtitle": "Platform ekibinin ürün sayfalarınızda yürüttüğü deneyler ve sonuçları.",
+      "appOff": "A/B deneyleri uygulaması kapalı: mağazanızda hiçbir deney çalışmıyor. Geçmiş sonuçları yine de okuyabilirsiniz.",
+      "appOffLink": "Uygulamaları yönet",
+      "readOnlyNote": "Deneyleri platform ekibi hazırlar. Burada okuyabilir ve bir deneyi durdurabilirsiniz; oluşturamaz veya düzenleyemezsiniz.",
+      "columns": {
+        "name": "Deney",
+        "products": "Ürünler",
+        "status": "Durum",
+        "started": "Başlangıç",
+        "visitors": "Ziyaretçi A / B"
+      },
+      "allStatuses": "Tüm durumlar",
+      "loading": "Deneyler yükleniyor…",
+      "empty": "Henüz deney yok.",
+      "back": "Tüm deneyler",
+      "detailSubtitle": "Sonuçlar ve mağazanızda çalışan kod. Salt okunur.",
+      "refresh": "Yenile",
+      "stop": "Deneyi durdur",
+      "stopping": "Durduruluyor…",
+      "codeTitle": "B sürümünün kodu",
+      "codeHint": "B sürümünün ürün sayfasına eklediği CSS ve JavaScript. Bilgi için gösterilir; yalnızca platform ekibi değiştirebilir.",
+      "css": "CSS kodu",
+      "js": "JavaScript kodu",
+      "bytes": "{bytes} bayt",
+      "codeEmpty": "Boş.",
+      "aboutTitle": "Bu deney hakkında",
+      "split": "Dağılım A / B (%)",
+      "startedAt": "Başladı",
+      "endedAt": "Bitti",
+      "products": "Ürünler",
+      "confirmStop": {
+        "title": "Bu deney durdurulsun mu?",
+        "text": "Tüm ziyaretçiler yeniden normal ürün sayfasını görür. Sonuçlar saklanır. Durdurulan deney yeniden başlatılamaz."
+      }
     }
   },
   "components": {
@@ -6640,7 +6806,23 @@
     "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Ürün sayfası içeriğinin kendine ait başlığı, URL’si veya SEO ayarları yoktur; bunlar üründen gelir. Burada Yayınla’yı veya üründe “Yayındaki sayfadan kaldır” seçeneğini kullanın.",
     "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Sayfa içeriği henüz pazar yeri ürünleri için kullanılamıyor, yalnızca kendi ürünleriniz için kullanılabilir.",
     "PRODUCT_CONTENT_USE_ENSURE": "Ürün sayfası içeriği ürünün kendisinden oluşturulur: ürünü açın ve “Sayfa içeriği oluştur” seçeneğini kullanın.",
-    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Yalnızca bir ürün sayfasının içeriği bu şekilde mağazadan kaldırılabilir."
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Yalnızca bir ürün sayfasının içeriği bu şekilde mağazadan kaldırılabilir.",
+    "AB_EXPERIMENT_NOT_FOUND": "Bu deney yok veya bu mağazaya ait değil.",
+    "AB_INVALID_TRANSITION": "Bu işlem deneyin şu anki durumunda yapılamaz. Sayfayı yenileyip yeniden deneyin.",
+    "AB_STATUS_FORBIDS_EDIT": "Deney şu anki durumundayken bu alan değiştirilemez. Kodu, dağılımı veya ürünleri düzenlemek için deneyi duraklatın.",
+    "AB_NO_PRODUCTS": "Önce en az bir ürün seçin.",
+    "AB_NO_CODE": "B sürümü boş. Önce CSS veya JavaScript ekleyin.",
+    "AB_APP_NOT_ENABLED": "A/B deneyleri uygulaması bu mağaza için açık değil. Yöneticinin kullanıma sunması ve mağaza sahibinin etkinleştirmesi gerekir.",
+    "AB_PRODUCT_BUSY": "Ürünlerden biri çalışan veya duraklatılmış başka bir deneyde. Bir ürün aynı anda tek bir deneyde olabilir.",
+    "AB_PRODUCT_INVALID": "Ürünlerden biri artık yok, başka bir mağazaya ait veya iki kez eklenmiş. Kaldırıp yeniden deneyin.",
+    "AB_CODE_TOO_LARGE": "Kod çok büyük. Her kutu en fazla 20.000 bayt alır.",
+    "AB_CSS_FORBIDDEN": "CSS izin verilmeyen bir şey içeriyor: @import, style kapanış etiketi, expression( veya javascript:. Kaldırıp yeniden kaydedin.",
+    "AB_JS_FORBIDDEN": "JavaScript bir script kapanış etiketi içeriyor; buna izin verilmez. Kaldırıp yeniden kaydedin.",
+    "AB_NAME_INVALID": "Deneye en fazla 120 karakterlik bir ad verin.",
+    "AB_NOTES_TOO_LONG": "Notlar çok uzun. En fazla 1.000 karakter kullanın.",
+    "AB_SPLIT_INVALID": "B sürümünün payı 1 ile 99 arasında bir tam sayı olmalıdır.",
+    "AB_TOO_MANY_PRODUCTS": "Bir deney en fazla 50 ürünü hedefleyebilir.",
+    "STORE_APP_SETTINGS_ADMIN_ONLY": "Bu uygulamanın ayarlarını yalnızca platform ekibi değiştirebilir."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -8457,7 +8639,16 @@
         "payment_keys_stripe_own_key_updated": "Kendi Stripe anahtarı bağlandı",
         "payment_keys_stripe_own_key_removed": "Kendi Stripe anahtarı kaldırıldı",
         "payment_keys_stripe_own_key_revoked": "Kendi Stripe anahtarı çalışmayı durdurdu",
-        "checkout_external_return_updated": "Harici web sitesi adresi değiştirildi"
+        "checkout_external_return_updated": "Harici web sitesi adresi değiştirildi",
+        "ab_experiment_created": "A/B deneyi oluşturuldu",
+        "ab_experiment_updated": "A/B deneyi değiştirildi",
+        "ab_experiment_code_saved": "A/B deneyinin kodu kaydedildi",
+        "ab_experiment_started": "A/B deneyi başlatıldı",
+        "ab_experiment_paused": "A/B deneyi duraklatıldı",
+        "ab_experiment_resumed": "A/B deneyi sürdürüldü",
+        "ab_experiment_ended": "A/B deneyi sonlandırıldı",
+        "ab_experiment_deleted": "A/B deneyi silindi",
+        "ab_testing_settings_updated": "A/B deneyi ayarları değiştirildi"
       },
       "roles": {
         "ADMIN": "Yönetici",
@@ -8988,6 +9179,124 @@
     "a11y": {
       "grid": "Medya",
       "tile": "{name}, {size}"
+    }
+  },
+  "abTesting": {
+    "status": {
+      "DRAFT": "Taslak",
+      "RUNNING": "Çalışıyor",
+      "PAUSED": "Duraklatıldı",
+      "ENDED": "Sona erdi"
+    },
+    "errorDetail": {
+      "productBusy": "Ürünlerden biri \"{name}\" deneyinde. Bir ürün aynı anda çalışan veya duraklatılmış tek bir deneyde olabilir.",
+      "codeTooLargeCss": "CSS çok büyük. Kutu en fazla {max} bayt alır.",
+      "codeTooLargeJs": "JavaScript çok büyük. Kutu en fazla {max} bayt alır."
+    },
+    "code": {
+      "bytes": "{bytes} / {max} bayt",
+      "tooLarge": "Çok büyük: sınır {max} bayt."
+    },
+    "codeWarnings": {
+      "price_reference": "Kod fiyattan söz ediyor. Deney kodu gösterilen fiyatı asla değiştirmemelidir. Başlatmadan önce denetleyin.",
+      "no_targets": "Kod hiçbir bölüm kimliği veya bölüm anahtarı içermiyor. Ürün şablonu değişirse bozulan deney fark edilemez.",
+      "js_used": "Bu deney JavaScript kullanıyor. Değişiklikleri sayfa göründükten sonra ortaya çıkar; yettiği yerde CSS kullanın."
+    },
+    "snippets": {
+      "title": "Hazır parçalar",
+      "hint": "Bir bölüm seçin, sonra imlecin olduğu yere eklemek için bir parçaya tıklayın.",
+      "loadFailed": "Ürün şablonunun bölümleri yüklenemedi. Seçicileri yine de elle yazabilirsiniz.",
+      "noTemplate": "Bu mağazanın yayınlanmış bir ürün şablonu yok; bu yüzden ürün sayfasında bölüm kimliği bulunmaz. Bölüm gerektiren parçalar kullanılamaz.",
+      "section": "Bölüm",
+      "otherSection": "İkinci bölüm (önüne taşı)",
+      "pickSection": "Bir bölüm seçin",
+      "noSections": "Bölüm yok.",
+      "hiddenSection": "gizli",
+      "needsSection": "Önce bir bölüm seçin.",
+      "needsTwoSections": "Önce iki farklı bölüm seçin.",
+      "moveNote": "En üste taşıma CSS :has() kullanır; desteklemeyen tarayıcılar (121 öncesi Firefox) özgün sırayı korur. Önüne taşıma aynı işi JavaScript ile yapar.",
+      "recolorNote": "Satın al düğmesi parçası bloklardan kurulan şablonlarda çalışır. Tek bölümlü ürün şablonunda kendi seçicinizi yazın.",
+      "items": {
+        "hide": "Bir bölümü gizle",
+        "recolor": "Satın al düğmesini yeniden renklendir",
+        "text": "Bir metni değiştir",
+        "move_top": "Bir bölümü en üste taşı",
+        "move_before": "Bir bölümü başka birinin önüne taşı"
+      }
+    },
+    "products": {
+      "untitled": "Adsız ürün",
+      "busy": "Şu deneyde: {name}",
+      "alreadyPicked": "Zaten seçili",
+      "kindCustom": "Özel ürün",
+      "add": "Ürün ekle",
+      "search": "Ürün ara…",
+      "loadFailed": "Ürünler yüklenemedi.",
+      "none": "Ürün bulunamadı.",
+      "empty": "Henüz ürün seçilmedi.",
+      "remove": "{title} ürününü kaldır",
+      "count": "{count} / {max} ürün"
+    },
+    "consent": {
+      "title": "İstatistik onayı gereksin",
+      "on": "Açık",
+      "off": "Kapalı",
+      "onText": "Açık: istatistik çerezlerini kabul etmemiş ziyaretçi A sürümünü görür ve sayılmaz.",
+      "offText": "Kapalı: her ziyaretçi katılır. Arama motorları ve diğer robotlar her zaman A sürümünü görür ve asla sayılmaz.",
+      "storeWide": "Bu ayar mağazanın tüm deneyleri için geçerlidir.",
+      "adminOnly": "Bu ayarı yalnızca platform ekibi değiştirebilir.",
+      "limitation": "Çerez bildirimi istatistik seçeneğini yalnızca Google Analytics veya Clarity kullanan mağazalarda sunar. Bunların olmadığı bir mağazada kimse kabul edemez, dolayısıyla kimse katılmaz."
+    },
+    "results": {
+      "warningsTitle": "Uyarılar",
+      "stateTitle": "Deneyin durumu",
+      "probability": "Sepete eklemede B sürümünün A sürümünden iyi olma olasılığı: %{percent}",
+      "probabilityNote": "Hesaplanmış bir tahmindir, karar değildir. Sistem asla kazanan seçmez ve hiçbir deneyi kendiliğinden durdurmaz.",
+      "notEnough": "Henüz yeterli veri yok",
+      "needDays": "Deney {min} günün {days} günü boyunca çalıştı.",
+      "needSample": "Her sürüm için en az {min} ziyaretçi gerekir.",
+      "progress": {
+        "days": "Gün",
+        "daysValue": "{value} / {target}",
+        "visitorsA": "A ziyaretçileri",
+        "visitorsB": "B ziyaretçileri",
+        "visitorsValue": "{value} / {target}"
+      },
+      "variantsTitle": "Sürüm başına sayılar",
+      "metric": "Ölçü",
+      "variantA": "A sürümü",
+      "variantB": "B sürümü",
+      "metrics": {
+        "visitors": "Ziyaretçi",
+        "addToCart": "Sepete ekleme",
+        "addToCartRate": "Sepete ekleme oranı",
+        "checkoutStarted": "Başlatılan ödeme",
+        "orders": "Ödenmiş sipariş",
+        "revenue": "Ciro"
+      },
+      "notes": {
+        "orders": "Sipariş ödendiğinde sayılır.",
+        "refunds": "İadeler cirodan düşülmez.",
+        "noWinner": "Her ziyaretçi deney başına bir kez sayılır. Robotlar sayılmaz."
+      },
+      "dailyTitle": "Gün bazında",
+      "dailyEmpty": "Henüz sayılan ziyaret yok.",
+      "dailyUtc": "Günler UTC ile sayılır.",
+      "daily": {
+        "day": "Gün",
+        "visitors": "Ziyaretçi {variant}",
+        "addToCart": "Sepet {variant}",
+        "orders": "Sipariş {variant}"
+      },
+      "warnings": {
+        "target_missing": "Kodun hedeflediği bir bölüm, {variant} sürümünün {count} ziyaretçisinde bulunamadı. Ürün şablonu değişmiş olabilir; deney artık yapması gerekeni yapmıyor olabilir.",
+        "js_errors": "B sürümünün JavaScript kodu {count} ziyaretçide hata verdi.",
+        "template_changed": "Ürün şablonu deney başladıktan sonra, {date} tarihinde yeniden yayınlandı. B sürümünün hâlâ çalıştığını denetleyin.",
+        "code_changed": "Kod, dağılım veya ürünler ilk başlatmadan sonra, {date} tarihinde değiştirildi. Önceki ve sonraki sayılar karşılaştırılamaz.",
+        "capped": "Yeni ziyaretçi günlük sınırına {date} tarihinde ulaşıldı. Sınırın üstündeki ziyaretçiler sayılmadı.",
+        "app_off": "Uygulama bu mağaza için açık değil; deney şu anda kimseye gösterilmiyor.",
+        "no_template": "Mağazanın yayınlanmış bir ürün şablonu yok; eksik bölümler fark edilemez."
+      }
     }
   }
 }

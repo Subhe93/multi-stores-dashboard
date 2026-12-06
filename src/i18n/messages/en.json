@@ -365,7 +365,8 @@
     "customers": "Customers",
     "securityLog": "Security log",
     "redirects": "Redirects",
-    "productReviews": "Reviews"
+    "productReviews": "Reviews",
+    "abTesting": "A/B experiments"
   },
   "table": {
     "searchPlaceholder": "Search...",
@@ -950,7 +951,131 @@
     "providerLegalDetails": "Legal details",
     "providerLegalDetailsIncomplete": "Incomplete",
     "providerLegalDetailsMissing": "The provider has not added legal details yet.",
-    "providerVatNotVerified": "The VAT number could not be verified in VIES (service unavailable)."
+    "providerVatNotVerified": "The VAT number could not be verified in VIES (service unavailable).",
+    "abTesting": {
+      "title": "A/B experiments",
+      "subtitle": "Test a second version of a product page with CSS and JavaScript. Written by platform admins only.",
+      "new": "New experiment",
+      "newTitle": "New experiment",
+      "newSubtitle": "It is saved as a draft. Nothing reaches the store until you start it.",
+      "back": "All experiments",
+      "loadFailed": "The experiments could not be loaded. Try again.",
+      "loading": "Loading experiments…",
+      "empty": "No experiments match.",
+      "searchPlaceholder": "Search by name…",
+      "storeSearch": "Search stores…",
+      "allStores": "All stores",
+      "allStatuses": "All statuses",
+      "rowActions": "Actions for {name}",
+      "open": "Open",
+      "results": "Results",
+      "duplicate": "Duplicate",
+      "delete": "Delete draft",
+      "refresh": "Refresh",
+      "columns": {
+        "name": "Experiment",
+        "store": "Store",
+        "products": "Products",
+        "status": "Status",
+        "split": "Split A / B",
+        "started": "Started",
+        "days": "Days",
+        "visitors": "Visitors A / B"
+      },
+      "tabs": {
+        "setup": "Setup",
+        "results": "Results"
+      },
+      "form": {
+        "basics": "Basics",
+        "store": "Store",
+        "storePlaceholder": "Pick a store",
+        "storeSearch": "Search stores…",
+        "storeNone": "No store found.",
+        "storeHint": "Only stores that have the A/B experiments app available can be picked. The store cannot be changed later.",
+        "storeAppNotAvailable": "app not available",
+        "storeRequired": "Pick the store first.",
+        "name": "Name",
+        "namePlaceholder": "For example: buy button colour",
+        "notes": "Notes",
+        "notesPlaceholder": "What is being tested and why",
+        "notesHint": "Internal. The store owner does not see the notes.",
+        "products": "Products",
+        "productsHint": "One or more products of this store. The experiment runs on their product pages only.",
+        "pickStoreFirst": "Pick the store first.",
+        "split": "Split",
+        "splitHint": "Share of visitors that get version B. Each visitor always sees the same version.",
+        "splitA": "A: {percent} %",
+        "splitB": "B: {percent} %",
+        "variantB": "Version B",
+        "variantBHint": "Version A is the product page as it is. Version B is the same page plus this CSS and JavaScript.",
+        "lockedEnded": "This experiment has ended. Its code can no longer be changed; duplicate it to run it again.",
+        "lockedRunning": "The experiment is running. Pause it to edit the code, the split or the products.",
+        "css": "CSS",
+        "cssHint": "Applied before the page is painted, so there is no flicker. Use it for everything it can do.",
+        "js": "JavaScript",
+        "jsPreferCss": "Prefer CSS; use JavaScript only when CSS cannot do it.",
+        "jsHint": "Runs after the page has loaded, version B only, with the helper object ab. Changes made with ab are applied again when the page re-renders.",
+        "helperTitle": "Helper functions",
+        "helperIntro": "The code runs as the body of a function that receives ab. The price block is refused by setText, setAttr and moveBefore.",
+        "statusTitle": "Status",
+        "appNotAvailable": "The A/B experiments app is not available for this store. Make it available on the Store apps page first.",
+        "appNotEnabled": "The store owner has not switched the app on yet. You can prepare the experiment, but it cannot start until the app is enabled.",
+        "startedAt": "Started",
+        "endedAt": "Ended",
+        "endedBy": "Ended by",
+        "endedByOwner": "Store owner",
+        "endedByAdmin": "Platform admin",
+        "codeChangedAt": "Changed after start",
+        "saved": "Saved",
+        "create": "Create draft",
+        "start": "Start",
+        "pause": "Pause",
+        "resume": "Resume",
+        "end": "End",
+        "duplicate": "Duplicate",
+        "createHint": "Save the draft first; then you can preview and start it.",
+        "runningHint": "While it runs only the name and the notes can be changed.",
+        "rulesTitle": "Rules",
+        "rules": {
+          "price": "Never change the displayed price. The price the customer pays is calculated on the server; showing another one misleads the customer.",
+          "productPagesOnly": "The code runs on product pages only. It is never loaded on the cart, the checkout or the account pages.",
+          "preferCss": "What CSS can do, do with CSS. JavaScript changes appear after the page is visible.",
+          "targetById": "Target sections by their section id, so a template change can be detected.",
+          "audit": "Every save of the code is written to the security log."
+        },
+        "previewTitle": "Preview link",
+        "previewHint": "Private link that always shows version B. Visits through it are never counted.",
+        "previewSaveFirst": "Create the draft to get a preview link.",
+        "previewEnded": "An ended experiment has no preview.",
+        "previewNoProduct": "Add a product and save to get a preview link.",
+        "previewProduct": "Product",
+        "copied": "Copied",
+        "copy": "Copy link",
+        "previewOpen": "Open",
+        "previewRegenerate": "New link",
+        "previewUnavailable": "The link could not be built for this product.",
+        "previewUnsaved": "You have unsaved changes. The preview shows the last saved code.",
+        "previewLimits": "Works while the store is open and the product is published. The link uses the store address on the platform.",
+        "working": "Working…",
+        "confirmStart": {
+          "title": "Start this experiment?",
+          "text": "From now on {percent} % of the visitors of the selected products get version B, and visits are counted."
+        },
+        "confirmEnd": {
+          "title": "End this experiment?",
+          "text": "Every visitor gets the normal product page again. The results are kept. An ended experiment cannot be started again."
+        },
+        "confirmDelete": {
+          "title": "Delete this draft?",
+          "text": "The draft and its code are removed. This cannot be undone."
+        },
+        "confirmRegenerate": {
+          "title": "Create a new preview link?",
+          "text": "Links made before stop working."
+        }
+      }
+    }
   },
   "guide": {
     "title": "Operations guide",
@@ -3164,6 +3289,10 @@
         "product_content": {
           "name": "Product page content",
           "description": "Build extra content for a single product in the page builder: text, images, video, questions and answers. It appears on that product's page, inside your product template. If you switch it off, the content is hidden from the store but kept."
+        },
+        "ab_testing": {
+          "name": "A/B experiments",
+          "description": "The platform team tests a second version of a product page on part of your visitors and counts which one leads to more add-to-cart clicks. You see the experiments and their results here and can stop one at any time."
         }
       },
       "b2b": {
@@ -5975,6 +6104,43 @@
         "replyRemoved": "Reply removed.",
         "settingsSaved": "Settings saved."
       }
+    },
+    "abTesting": {
+      "title": "A/B experiments",
+      "subtitle": "Experiments the platform team runs on your product pages, and their results.",
+      "appOff": "The A/B experiments app is switched off: no experiment runs in your store. You can still read past results.",
+      "appOffLink": "Manage apps",
+      "readOnlyNote": "Experiments are set up by the platform team. You can read them here and stop one; you cannot create or edit them.",
+      "columns": {
+        "name": "Experiment",
+        "products": "Products",
+        "status": "Status",
+        "started": "Started",
+        "visitors": "Visitors A / B"
+      },
+      "allStatuses": "All statuses",
+      "loading": "Loading experiments…",
+      "empty": "No experiments yet.",
+      "back": "All experiments",
+      "detailSubtitle": "Results and what runs on your store. Read-only.",
+      "refresh": "Refresh",
+      "stop": "Stop experiment",
+      "stopping": "Stopping…",
+      "codeTitle": "Code of version B",
+      "codeHint": "The CSS and JavaScript that version B adds to the product page. Shown for your information; only the platform team can change it.",
+      "css": "CSS",
+      "js": "JavaScript",
+      "bytes": "{bytes} bytes",
+      "codeEmpty": "Empty.",
+      "aboutTitle": "About this experiment",
+      "split": "Split A / B (%)",
+      "startedAt": "Started",
+      "endedAt": "Ended",
+      "products": "Products",
+      "confirmStop": {
+        "title": "Stop this experiment?",
+        "text": "Every visitor gets the normal product page again. The results are kept. A stopped experiment cannot be started again."
+      }
     }
   },
   "components": {
@@ -6640,7 +6806,23 @@
     "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Product page content has no title, URL or SEO settings of its own; they come from the product. Use Publish here, or “Remove from live page” on the product.",
     "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Page content is not available for marketplace products yet, only for your own products.",
     "PRODUCT_CONTENT_USE_ENSURE": "Product page content is created from the product itself: open the product and choose “Build page content”.",
-    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Only product page content can be taken off the store this way."
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Only product page content can be taken off the store this way.",
+    "AB_EXPERIMENT_NOT_FOUND": "This experiment does not exist or does not belong to this store.",
+    "AB_INVALID_TRANSITION": "This action is not possible in the current status of the experiment. Refresh the page and try again.",
+    "AB_STATUS_FORBIDS_EDIT": "This field cannot be changed while the experiment is in its current status. Pause the experiment to edit the code, the split or the products.",
+    "AB_NO_PRODUCTS": "Pick at least one product first.",
+    "AB_NO_CODE": "Version B is empty. Add CSS or JavaScript first.",
+    "AB_APP_NOT_ENABLED": "The A/B experiments app is not switched on for this store. It must be made available by the admin and enabled by the store owner.",
+    "AB_PRODUCT_BUSY": "One of the products already belongs to another running or paused experiment. A product can be in one experiment at a time.",
+    "AB_PRODUCT_INVALID": "One of the products no longer exists, belongs to another store or is listed twice. Remove it and try again.",
+    "AB_CODE_TOO_LARGE": "The code is too large. Each box can hold up to 20,000 bytes.",
+    "AB_CSS_FORBIDDEN": "The CSS contains something that is not allowed: @import, a closing style tag, expression( or javascript:. Remove it and save again.",
+    "AB_JS_FORBIDDEN": "The JavaScript contains a closing script tag, which is not allowed. Remove it and save again.",
+    "AB_NAME_INVALID": "Give the experiment a name of up to 120 characters.",
+    "AB_NOTES_TOO_LONG": "The notes are too long. Use up to 1,000 characters.",
+    "AB_SPLIT_INVALID": "The share of version B must be a whole number from 1 to 99.",
+    "AB_TOO_MANY_PRODUCTS": "An experiment can target up to 50 products.",
+    "STORE_APP_SETTINGS_ADMIN_ONLY": "Only the platform team can change the settings of this app."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -8457,7 +8639,16 @@
         "payment_keys_stripe_own_key_updated": "Own Stripe key connected",
         "payment_keys_stripe_own_key_removed": "Own Stripe key removed",
         "payment_keys_stripe_own_key_revoked": "Own Stripe key stopped working",
-        "checkout_external_return_updated": "External website address changed"
+        "checkout_external_return_updated": "External website address changed",
+        "ab_experiment_created": "A/B experiment created",
+        "ab_experiment_updated": "A/B experiment changed",
+        "ab_experiment_code_saved": "A/B experiment code saved",
+        "ab_experiment_started": "A/B experiment started",
+        "ab_experiment_paused": "A/B experiment paused",
+        "ab_experiment_resumed": "A/B experiment resumed",
+        "ab_experiment_ended": "A/B experiment ended",
+        "ab_experiment_deleted": "A/B experiment deleted",
+        "ab_testing_settings_updated": "A/B experiment settings changed"
       },
       "roles": {
         "ADMIN": "Admin",
@@ -8988,6 +9179,124 @@
     "a11y": {
       "grid": "Media",
       "tile": "{name}, {size}"
+    }
+  },
+  "abTesting": {
+    "status": {
+      "DRAFT": "Draft",
+      "RUNNING": "Running",
+      "PAUSED": "Paused",
+      "ENDED": "Ended"
+    },
+    "errorDetail": {
+      "productBusy": "One of the products already belongs to the experiment \"{name}\". A product can be in one running or paused experiment at a time.",
+      "codeTooLargeCss": "The CSS is too large. The box can hold up to {max} bytes.",
+      "codeTooLargeJs": "The JavaScript is too large. The box can hold up to {max} bytes."
+    },
+    "code": {
+      "bytes": "{bytes} / {max} bytes",
+      "tooLarge": "Too large: the limit is {max} bytes."
+    },
+    "codeWarnings": {
+      "price_reference": "The code mentions the price. Experiment code must never change the displayed price. Check it before you start.",
+      "no_targets": "The code names no section id or section key. If the product template changes, a broken experiment cannot be detected.",
+      "js_used": "This experiment uses JavaScript. Its changes appear after the page is visible; use CSS where it is enough."
+    },
+    "snippets": {
+      "title": "Ready snippets",
+      "hint": "Pick a section, then click a snippet to insert it at the cursor.",
+      "loadFailed": "The sections of the product template could not be loaded. You can still write the selectors by hand.",
+      "noTemplate": "This store has no published product template, so its product page has no section ids. Snippets that need a section cannot be used.",
+      "section": "Section",
+      "otherSection": "Second section (move before)",
+      "pickSection": "Pick a section",
+      "noSections": "No sections.",
+      "hiddenSection": "hidden",
+      "needsSection": "Pick a section first.",
+      "needsTwoSections": "Pick two different sections first.",
+      "moveNote": "Move to top uses CSS :has(); browsers without it (Firefox before 121) keep the original order. Move before does the same with JavaScript.",
+      "recolorNote": "The buy button snippet works on templates built from blocks. On a single-section product template write your own selector.",
+      "items": {
+        "hide": "Hide a section",
+        "recolor": "Recolour the buy button",
+        "text": "Change a text",
+        "move_top": "Move a section to the top",
+        "move_before": "Move a section before another"
+      }
+    },
+    "products": {
+      "untitled": "Untitled product",
+      "busy": "In experiment: {name}",
+      "alreadyPicked": "Already selected",
+      "kindCustom": "Custom product",
+      "add": "Add a product",
+      "search": "Search products…",
+      "loadFailed": "The products could not be loaded.",
+      "none": "No product found.",
+      "empty": "No product selected yet.",
+      "remove": "Remove {title}",
+      "count": "{count} of {max} products"
+    },
+    "consent": {
+      "title": "Require statistics consent",
+      "on": "On",
+      "off": "Off",
+      "onText": "On: a visitor who has not accepted statistics cookies sees version A and is not counted.",
+      "offText": "Off: every visitor takes part. Search engines and other robots always see version A and are never counted.",
+      "storeWide": "This setting applies to every experiment of the store.",
+      "adminOnly": "Only the platform team can change this setting.",
+      "limitation": "The cookie banner offers the statistics choice only to stores with Google Analytics or Clarity. In a store without them nobody can accept, so nobody would take part."
+    },
+    "results": {
+      "warningsTitle": "Warnings",
+      "stateTitle": "State of the experiment",
+      "probability": "Probability that B is better than A on add to cart: {percent} %",
+      "probabilityNote": "A calculated estimate, not a decision. The system never picks a winner and never stops an experiment by itself.",
+      "notEnough": "Not enough data yet",
+      "needDays": "The experiment has run {days} of {min} days.",
+      "needSample": "Each version needs at least {min} visitors.",
+      "progress": {
+        "days": "Days",
+        "daysValue": "{value} of {target}",
+        "visitorsA": "Visitors of A",
+        "visitorsB": "Visitors of B",
+        "visitorsValue": "{value} of {target}"
+      },
+      "variantsTitle": "Numbers per version",
+      "metric": "Measure",
+      "variantA": "Version A",
+      "variantB": "Version B",
+      "metrics": {
+        "visitors": "Visitors",
+        "addToCart": "Added to cart",
+        "addToCartRate": "Add-to-cart rate",
+        "checkoutStarted": "Checkouts started",
+        "orders": "Paid orders",
+        "revenue": "Revenue"
+      },
+      "notes": {
+        "orders": "An order is counted when it is paid.",
+        "refunds": "Revenue is not reduced by refunds.",
+        "noWinner": "Each visitor is counted once per experiment. Robots are not counted."
+      },
+      "dailyTitle": "Per day",
+      "dailyEmpty": "No visits counted yet.",
+      "dailyUtc": "Days are counted in UTC.",
+      "daily": {
+        "day": "Day",
+        "visitors": "Visitors {variant}",
+        "addToCart": "Cart {variant}",
+        "orders": "Orders {variant}"
+      },
+      "warnings": {
+        "target_missing": "A section the code targets was not found for {count} visitors of version {variant}. The product template may have changed, so the experiment may no longer do what it should.",
+        "js_errors": "The JavaScript of version B failed for {count} visitors.",
+        "template_changed": "The product template was published again on {date}, after the experiment started. Check that version B still works.",
+        "code_changed": "The code, the split or the products were changed on {date}, after the first start. Numbers before and after are not comparable.",
+        "capped": "The daily limit of new visitors was reached on {date}. Visitors above it were not counted.",
+        "app_off": "The app is not switched on for this store, so the experiment is not shown to anyone right now.",
+        "no_template": "The store has no published product template, so missing sections cannot be detected."
+      }
     }
   }
 }

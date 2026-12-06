@@ -79,7 +79,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             icon: <Landmark className="w-4 h-4" />,
             children: [{ label: t('taxes'), href: '/admin/taxes' }],
           },
-          { label: t('storeApps'), href: '/admin/store-apps', icon: <Blocks className="w-4 h-4" /> },
+          {
+            label: t('storeApps'),
+            href: '/admin/store-apps',
+            icon: <Blocks className="w-4 h-4" />,
+            // M181: A/B experiments are written by the platform admin only.
+            children: [{ label: t('abTesting'), href: '/admin/ab-testing' }],
+          },
           {
             label: t('notifications'),
             href: '/admin/notifications',

@@ -40,6 +40,7 @@ import {
   AtSign,
   Users,
   Star,
+  FlaskConical,
 } from 'lucide-react';
 
 export default function CreatorLayout({ children }: { children: React.ReactNode }) {
@@ -86,6 +87,10 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
   const reviewsVisible =
     isAppEnabled(apps, 'reviews') || !!apps?.some((a) => a.key === 'reviews' && a.available);
   const reviewsPending = useReviewsPendingCount(token, reviewsVisible);
+  // A/B experiments (M181): read-only for the owner; shown while available or
+  // enabled, so past results stay readable after the app is switched off.
+  const abTestingVisible =
+    isAppEnabled(apps, 'ab_testing') || !!apps?.some((a) => a.key === 'ab_testing' && a.available);
 
   // Products section: the parent links to the store's own product list.
   // Marketplace-only entries are hidden for independent stores, which get
@@ -158,6 +163,10 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
           icon: <Star className="w-4 h-4" />,
           badge: pendingBadge(reviewsPending),
         }]
+      : []),
+    // A/B experiments app: read-only list and results.
+    ...(abTestingVisible
+      ? [{ label: t('abTesting'), href: '/creator/ab-testing', icon: <FlaskConical className="w-4 h-4" /> }]
       : []),
     // Zoho Mail app: send the store's emails from its own Zoho mailbox.
     ...(zohoMailEnabled

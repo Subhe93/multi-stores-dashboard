@@ -365,7 +365,8 @@
     "customers": "Kunden",
     "securityLog": "Sicherheitsprotokoll",
     "redirects": "Weiterleitungen",
-    "productReviews": "Bewertungen"
+    "productReviews": "Bewertungen",
+    "abTesting": "A/B-Tests"
   },
   "table": {
     "searchPlaceholder": "Suchen...",
@@ -950,7 +951,131 @@
     "providerLegalDetails": "Rechtliche Angaben",
     "providerLegalDetailsIncomplete": "Unvollständig",
     "providerLegalDetailsMissing": "Der Anbieter hat noch keine rechtlichen Angaben hinterlegt.",
-    "providerVatNotVerified": "Die USt-IdNr. konnte in VIES nicht geprüft werden (Dienst nicht verfügbar)."
+    "providerVatNotVerified": "Die USt-IdNr. konnte in VIES nicht geprüft werden (Dienst nicht verfügbar).",
+    "abTesting": {
+      "title": "A/B-Tests",
+      "subtitle": "Eine zweite Version einer Produktseite mit CSS und JavaScript testen. Nur Plattform-Admins schreiben sie.",
+      "new": "Neuer Test",
+      "newTitle": "Neuer Test",
+      "newSubtitle": "Er wird als Entwurf gespeichert. Nichts erreicht den Shop, bevor Sie ihn starten.",
+      "back": "Alle Tests",
+      "loadFailed": "Die Tests konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "loading": "Tests werden geladen…",
+      "empty": "Keine passenden Tests.",
+      "searchPlaceholder": "Nach Namen suchen…",
+      "storeSearch": "Shops suchen…",
+      "allStores": "Alle Shops",
+      "allStatuses": "Alle Zustände",
+      "rowActions": "Aktionen für {name}",
+      "open": "Öffnen",
+      "results": "Ergebnisse",
+      "duplicate": "Duplizieren",
+      "delete": "Entwurf löschen",
+      "refresh": "Aktualisieren",
+      "columns": {
+        "name": "Test",
+        "store": "Shop-Name",
+        "products": "Produkte",
+        "status": "Zustand",
+        "split": "Aufteilung A / B",
+        "started": "Gestartet",
+        "days": "Tage",
+        "visitors": "Besucher A / B"
+      },
+      "tabs": {
+        "setup": "Einrichtung",
+        "results": "Ergebnisse"
+      },
+      "form": {
+        "basics": "Grundlagen",
+        "store": "Shop-Auswahl",
+        "storePlaceholder": "Shop wählen",
+        "storeSearch": "Shops suchen…",
+        "storeNone": "Kein Shop gefunden.",
+        "storeHint": "Wählbar sind nur Shops, für die die App A/B-Tests freigegeben ist. Der Shop kann später nicht geändert werden.",
+        "storeAppNotAvailable": "App nicht freigegeben",
+        "storeRequired": "Wählen Sie zuerst den Shop.",
+        "name": "Bezeichnung",
+        "namePlaceholder": "Zum Beispiel: Farbe des Kaufen-Buttons",
+        "notes": "Notizen",
+        "notesPlaceholder": "Was getestet wird und warum",
+        "notesHint": "Intern. Der Shop-Inhaber sieht die Notizen nicht.",
+        "products": "Produkte",
+        "productsHint": "Ein oder mehrere Produkte dieses Shops. Der Test läuft nur auf ihren Produktseiten.",
+        "pickStoreFirst": "Wählen Sie zuerst den Shop.",
+        "split": "Aufteilung",
+        "splitHint": "Anteil der Besucher, die Version B erhalten. Jeder Besucher sieht immer dieselbe Version.",
+        "splitA": "A: {percent} %",
+        "splitB": "B: {percent} %",
+        "variantB": "Version B",
+        "variantBHint": "Version A ist die Produktseite, wie sie ist. Version B ist dieselbe Seite plus dieses CSS und JavaScript.",
+        "lockedEnded": "Dieser Test ist beendet. Sein Code kann nicht mehr geändert werden; duplizieren Sie ihn, um ihn erneut durchzuführen.",
+        "lockedRunning": "Der Test läuft. Pausieren Sie ihn, um Code, Aufteilung oder Produkte zu bearbeiten.",
+        "css": "CSS-Code",
+        "cssHint": "Wird angewendet, bevor die Seite gezeichnet wird, also ohne Flackern. Nutzen Sie es für alles, was es kann.",
+        "js": "JavaScript-Code",
+        "jsPreferCss": "CSS bevorzugen; JavaScript nur, wenn CSS nicht reicht.",
+        "jsHint": "Läuft nach dem Laden der Seite, nur in Version B, mit dem Hilfsobjekt ab. Änderungen über ab werden erneut angewendet, wenn die Seite neu rendert.",
+        "helperTitle": "Hilfsfunktionen",
+        "helperIntro": "Der Code läuft als Rumpf einer Funktion, die ab erhält. setText, setAttr und moveBefore lehnen den Preisblock ab.",
+        "statusTitle": "Zustand",
+        "appNotAvailable": "Die App A/B-Tests ist für diesen Shop nicht freigegeben. Geben Sie sie zuerst auf der Seite Shop-Apps frei.",
+        "appNotEnabled": "Der Shop-Inhaber hat die App noch nicht eingeschaltet. Sie können den Test vorbereiten, starten lässt er sich erst mit aktivierter App.",
+        "startedAt": "Gestartet",
+        "endedAt": "Beendet",
+        "endedBy": "Beendet von",
+        "endedByOwner": "Shop-Inhaber",
+        "endedByAdmin": "Plattform-Admin",
+        "codeChangedAt": "Nach dem Start geändert",
+        "saved": "Gespeichert",
+        "create": "Entwurf erstellen",
+        "start": "Starten",
+        "pause": "Pausieren",
+        "resume": "Fortsetzen",
+        "end": "Beenden",
+        "duplicate": "Duplizieren",
+        "createHint": "Speichern Sie zuerst den Entwurf; danach können Sie ihn ansehen und starten.",
+        "runningHint": "Während er läuft, lassen sich nur Bezeichnung und Notizen ändern.",
+        "rulesTitle": "Regeln",
+        "rules": {
+          "price": "Ändern Sie niemals den angezeigten Preis. Der Preis, den der Kunde zahlt, wird auf dem Server berechnet; ein anderer angezeigter Preis führt den Kunden in die Irre.",
+          "productPagesOnly": "Der Code läuft nur auf Produktseiten. Er wird nie im Warenkorb, an der Kasse oder auf Kontoseiten geladen.",
+          "preferCss": "Was CSS kann, mit CSS erledigen. Änderungen per JavaScript erscheinen erst, nachdem die Seite sichtbar ist.",
+          "targetById": "Sprechen Sie Abschnitte über ihre Abschnitts-ID an, damit eine Vorlagenänderung erkannt wird.",
+          "audit": "Jedes Speichern des Codes wird im Sicherheitsprotokoll festgehalten."
+        },
+        "previewTitle": "Vorschau-Link",
+        "previewHint": "Privater Link, der immer Version B zeigt. Besuche darüber werden nie gezählt.",
+        "previewSaveFirst": "Erstellen Sie den Entwurf, um einen Vorschau-Link zu erhalten.",
+        "previewEnded": "Ein beendeter Test hat keine Vorschau.",
+        "previewNoProduct": "Fügen Sie ein Produkt hinzu und speichern Sie, um einen Vorschau-Link zu erhalten.",
+        "previewProduct": "Produkt für die Vorschau",
+        "copied": "Kopiert",
+        "copy": "Link kopieren",
+        "previewOpen": "Öffnen",
+        "previewRegenerate": "Neuer Link",
+        "previewUnavailable": "Für dieses Produkt konnte kein Link erstellt werden.",
+        "previewUnsaved": "Es gibt ungespeicherte Änderungen. Die Vorschau zeigt den zuletzt gespeicherten Code.",
+        "previewLimits": "Funktioniert, solange der Shop geöffnet und das Produkt veröffentlicht ist. Der Link nutzt die Adresse des Shops auf der Plattform.",
+        "working": "Wird ausgeführt…",
+        "confirmStart": {
+          "title": "Diesen Test starten?",
+          "text": "Ab jetzt erhalten {percent} % der Besucher der gewählten Produkte Version B, und Besuche werden gezählt."
+        },
+        "confirmEnd": {
+          "title": "Diesen Test beenden?",
+          "text": "Alle Besucher sehen wieder die normale Produktseite. Die Ergebnisse bleiben erhalten. Ein beendeter Test kann nicht erneut gestartet werden."
+        },
+        "confirmDelete": {
+          "title": "Diesen Entwurf löschen?",
+          "text": "Der Entwurf und sein Code werden entfernt. Das lässt sich nicht rückgängig machen."
+        },
+        "confirmRegenerate": {
+          "title": "Neuen Vorschau-Link erstellen?",
+          "text": "Zuvor erstellte Links funktionieren dann nicht mehr."
+        }
+      }
+    }
   },
   "guide": {
     "title": "Betriebsleitfaden",
@@ -3164,6 +3289,10 @@
         "product_content": {
           "name": "Inhalte der Produktseite",
           "description": "Erstelle im Seiten-Builder zusätzliche Inhalte für ein einzelnes Produkt: Text, Bilder, Video, Fragen und Antworten. Sie erscheinen auf der Seite dieses Produkts innerhalb deiner Produktvorlage. Wenn du die App ausschaltest, werden die Inhalte im Shop ausgeblendet, bleiben aber gespeichert."
+        },
+        "ab_testing": {
+          "name": "A/B-Tests",
+          "description": "Das Plattform-Team testet eine zweite Version einer Produktseite an einem Teil Ihrer Besucher und zählt, welche Version häufiger zum Warenkorb führt. Hier sehen Sie die Tests und ihre Ergebnisse und können einen Test jederzeit stoppen."
         }
       },
       "b2b": {
@@ -5975,6 +6104,43 @@
         "replyRemoved": "Antwort entfernt.",
         "settingsSaved": "Einstellungen gespeichert."
       }
+    },
+    "abTesting": {
+      "title": "A/B-Tests",
+      "subtitle": "Tests, die das Plattform-Team auf Ihren Produktseiten durchführt, und ihre Ergebnisse.",
+      "appOff": "Die App A/B-Tests ist ausgeschaltet: In Ihrem Shop läuft kein Test. Frühere Ergebnisse können Sie weiterhin lesen.",
+      "appOffLink": "Apps verwalten",
+      "readOnlyNote": "Tests werden vom Plattform-Team eingerichtet. Sie können sie hier lesen und einen Test stoppen; erstellen oder bearbeiten können Sie sie nicht.",
+      "columns": {
+        "name": "Test",
+        "products": "Produkte",
+        "status": "Zustand",
+        "started": "Gestartet",
+        "visitors": "Besucher A / B"
+      },
+      "allStatuses": "Alle Zustände",
+      "loading": "Tests werden geladen…",
+      "empty": "Noch keine Tests.",
+      "back": "Alle Tests",
+      "detailSubtitle": "Ergebnisse und was in Ihrem Shop läuft. Nur lesbar.",
+      "refresh": "Aktualisieren",
+      "stop": "Test stoppen",
+      "stopping": "Wird gestoppt…",
+      "codeTitle": "Code der Version B",
+      "codeHint": "CSS und JavaScript, die Version B zur Produktseite hinzufügt. Zur Information angezeigt; ändern kann es nur das Plattform-Team.",
+      "css": "CSS-Code",
+      "js": "JavaScript-Code",
+      "bytes": "{bytes} Bytes",
+      "codeEmpty": "Leer.",
+      "aboutTitle": "Über diesen Test",
+      "split": "Aufteilung A / B (%)",
+      "startedAt": "Gestartet",
+      "endedAt": "Beendet",
+      "products": "Produkte",
+      "confirmStop": {
+        "title": "Diesen Test stoppen?",
+        "text": "Alle Besucher sehen wieder die normale Produktseite. Die Ergebnisse bleiben erhalten. Ein gestoppter Test kann nicht erneut gestartet werden."
+      }
     }
   },
   "components": {
@@ -6640,7 +6806,23 @@
     "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Der Inhalt der Produktseite hat keinen eigenen Titel, keine eigene URL und keine eigenen SEO-Einstellungen; sie stammen vom Produkt. Verwenden Sie hier „Veröffentlichen“ oder beim Produkt „Von der Live-Seite entfernen“.",
     "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Seiteninhalt ist für Marktplatzprodukte noch nicht verfügbar, nur für Ihre eigenen Produkte.",
     "PRODUCT_CONTENT_USE_ENSURE": "Der Inhalt der Produktseite wird vom Produkt aus angelegt: Öffnen Sie das Produkt und wählen Sie „Seiteninhalt erstellen“.",
-    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Nur der Inhalt einer Produktseite kann auf diese Weise aus dem Shop genommen werden."
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Nur der Inhalt einer Produktseite kann auf diese Weise aus dem Shop genommen werden.",
+    "AB_EXPERIMENT_NOT_FOUND": "Diesen Test gibt es nicht oder er gehört nicht zu diesem Shop.",
+    "AB_INVALID_TRANSITION": "Diese Aktion ist im aktuellen Zustand des Tests nicht möglich. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "AB_STATUS_FORBIDS_EDIT": "Dieses Feld kann im aktuellen Zustand des Tests nicht geändert werden. Pausieren Sie den Test, um Code, Aufteilung oder Produkte zu bearbeiten.",
+    "AB_NO_PRODUCTS": "Wählen Sie zuerst mindestens ein Produkt.",
+    "AB_NO_CODE": "Version B ist leer. Fügen Sie zuerst CSS oder JavaScript hinzu.",
+    "AB_APP_NOT_ENABLED": "Die App A/B-Tests ist für diesen Shop nicht eingeschaltet. Der Admin muss sie freigeben und der Shop-Inhaber muss sie aktivieren.",
+    "AB_PRODUCT_BUSY": "Eines der Produkte gehört bereits zu einem anderen laufenden oder pausierten Test. Ein Produkt kann nur in einem Test gleichzeitig sein.",
+    "AB_PRODUCT_INVALID": "Eines der Produkte gibt es nicht mehr, es gehört zu einem anderen Shop oder ist doppelt aufgeführt. Entfernen Sie es und versuchen Sie es erneut.",
+    "AB_CODE_TOO_LARGE": "Der Code ist zu groß. Jedes Feld fasst bis zu 20.000 Bytes.",
+    "AB_CSS_FORBIDDEN": "Das CSS enthält etwas Unzulässiges: @import, ein schließendes style-Tag, expression( oder javascript:. Entfernen Sie es und speichern Sie erneut.",
+    "AB_JS_FORBIDDEN": "Das JavaScript enthält ein schließendes script-Tag; das ist nicht zulässig. Entfernen Sie es und speichern Sie erneut.",
+    "AB_NAME_INVALID": "Geben Sie dem Test einen Namen mit höchstens 120 Zeichen.",
+    "AB_NOTES_TOO_LONG": "Die Notizen sind zu lang. Verwenden Sie höchstens 1.000 Zeichen.",
+    "AB_SPLIT_INVALID": "Der Anteil der Version B muss eine ganze Zahl von 1 bis 99 sein.",
+    "AB_TOO_MANY_PRODUCTS": "Ein Test kann höchstens 50 Produkte umfassen.",
+    "STORE_APP_SETTINGS_ADMIN_ONLY": "Die Einstellungen dieser App kann nur das Plattform-Team ändern."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -8457,7 +8639,16 @@
         "payment_keys_stripe_own_key_updated": "Eigener Stripe-Schlüssel verbunden",
         "payment_keys_stripe_own_key_removed": "Eigener Stripe-Schlüssel entfernt",
         "payment_keys_stripe_own_key_revoked": "Eigener Stripe-Schlüssel funktioniert nicht mehr",
-        "checkout_external_return_updated": "Externe Website-Adresse geändert"
+        "checkout_external_return_updated": "Externe Website-Adresse geändert",
+        "ab_experiment_created": "A/B-Test erstellt",
+        "ab_experiment_updated": "A/B-Test geändert",
+        "ab_experiment_code_saved": "Code eines A/B-Tests gespeichert",
+        "ab_experiment_started": "A/B-Test gestartet",
+        "ab_experiment_paused": "A/B-Test pausiert",
+        "ab_experiment_resumed": "A/B-Test fortgesetzt",
+        "ab_experiment_ended": "A/B-Test beendet",
+        "ab_experiment_deleted": "A/B-Test gelöscht",
+        "ab_testing_settings_updated": "Einstellungen der A/B-Tests geändert"
       },
       "roles": {
         "ADMIN": "Admin",
@@ -8988,6 +9179,124 @@
     "a11y": {
       "grid": "Medien",
       "tile": "{name}, {size}"
+    }
+  },
+  "abTesting": {
+    "status": {
+      "DRAFT": "Entwurf",
+      "RUNNING": "Läuft",
+      "PAUSED": "Pausiert",
+      "ENDED": "Beendet"
+    },
+    "errorDetail": {
+      "productBusy": "Eines der Produkte gehört bereits zum Test „{name}“. Ein Produkt kann nur in einem laufenden oder pausierten Test gleichzeitig sein.",
+      "codeTooLargeCss": "Das CSS ist zu groß. Das Feld fasst bis zu {max} Bytes.",
+      "codeTooLargeJs": "Das JavaScript ist zu groß. Das Feld fasst bis zu {max} Bytes."
+    },
+    "code": {
+      "bytes": "{bytes} / {max} Bytes",
+      "tooLarge": "Zu groß: Die Grenze liegt bei {max} Bytes."
+    },
+    "codeWarnings": {
+      "price_reference": "Der Code erwähnt den Preis. Test-Code darf den angezeigten Preis niemals ändern. Prüfen Sie ihn vor dem Start.",
+      "no_targets": "Der Code nennt weder eine Abschnitts-ID noch einen Abschnittsschlüssel. Ändert sich die Produktvorlage, lässt sich ein defekter Test nicht erkennen.",
+      "js_used": "Dieser Test verwendet JavaScript. Dessen Änderungen erscheinen erst, nachdem die Seite sichtbar ist; nutzen Sie CSS, wo es genügt."
+    },
+    "snippets": {
+      "title": "Fertige Bausteine",
+      "hint": "Wählen Sie einen Abschnitt und klicken Sie dann auf einen Baustein, um ihn an der Cursorposition einzufügen.",
+      "loadFailed": "Die Abschnitte der Produktvorlage konnten nicht geladen werden. Sie können die Selektoren trotzdem von Hand schreiben.",
+      "noTemplate": "Dieser Shop hat keine veröffentlichte Produktvorlage, seine Produktseite hat daher keine Abschnitts-IDs. Bausteine, die einen Abschnitt brauchen, sind nicht nutzbar.",
+      "section": "Abschnitt",
+      "otherSection": "Zweiter Abschnitt (davor einfügen)",
+      "pickSection": "Abschnitt wählen",
+      "noSections": "Keine Abschnitte.",
+      "hiddenSection": "ausgeblendet",
+      "needsSection": "Wählen Sie zuerst einen Abschnitt.",
+      "needsTwoSections": "Wählen Sie zuerst zwei verschiedene Abschnitte.",
+      "moveNote": "Nach oben verschieben nutzt CSS :has(); Browser ohne Unterstützung (Firefox vor 121) behalten die ursprüngliche Reihenfolge. Vor einen anderen verschieben erledigt dasselbe mit JavaScript.",
+      "recolorNote": "Der Baustein für den Kaufen-Button funktioniert bei Vorlagen aus Blöcken. Bei einer Produktvorlage aus einem einzigen Abschnitt schreiben Sie einen eigenen Selektor.",
+      "items": {
+        "hide": "Abschnitt ausblenden",
+        "recolor": "Kaufen-Button umfärben",
+        "text": "Text ändern",
+        "move_top": "Abschnitt nach oben verschieben",
+        "move_before": "Abschnitt vor einen anderen verschieben"
+      }
+    },
+    "products": {
+      "untitled": "Produkt ohne Titel",
+      "busy": "Im Test: {name}",
+      "alreadyPicked": "Bereits ausgewählt",
+      "kindCustom": "Eigenes Produkt",
+      "add": "Produkt hinzufügen",
+      "search": "Produkte suchen…",
+      "loadFailed": "Die Produkte konnten nicht geladen werden.",
+      "none": "Kein Produkt gefunden.",
+      "empty": "Noch kein Produkt ausgewählt.",
+      "remove": "{title} entfernen",
+      "count": "{count} von {max} Produkten"
+    },
+    "consent": {
+      "title": "Statistik-Einwilligung verlangen",
+      "on": "Ein",
+      "off": "Aus",
+      "onText": "Ein: Ein Besucher, der Statistik-Cookies nicht akzeptiert hat, sieht Version A und wird nicht gezählt.",
+      "offText": "Aus: Jeder Besucher nimmt teil. Suchmaschinen und andere Bots sehen immer Version A und werden nie gezählt.",
+      "storeWide": "Diese Einstellung gilt für alle Tests des Shops.",
+      "adminOnly": "Diese Einstellung kann nur das Plattform-Team ändern.",
+      "limitation": "Das Cookie-Banner bietet die Statistik-Auswahl nur Shops mit Google Analytics oder Clarity an. In einem Shop ohne diese kann niemand zustimmen, also nähme niemand teil."
+    },
+    "results": {
+      "warningsTitle": "Warnungen",
+      "stateTitle": "Stand des Tests",
+      "probability": "Wahrscheinlichkeit, dass B beim Hinzufügen zum Warenkorb besser ist als A: {percent} %",
+      "probabilityNote": "Eine berechnete Schätzung, keine Entscheidung. Das System kürt nie einen Gewinner und stoppt nie selbst einen Test.",
+      "notEnough": "Noch nicht genug Daten",
+      "needDays": "Der Test läuft seit {days} von {min} Tagen.",
+      "needSample": "Jede Version braucht mindestens {min} Besucher.",
+      "progress": {
+        "days": "Tage",
+        "daysValue": "{value} von {target}",
+        "visitorsA": "Besucher von A",
+        "visitorsB": "Besucher von B",
+        "visitorsValue": "{value} von {target}"
+      },
+      "variantsTitle": "Zahlen je Version",
+      "metric": "Kennzahl",
+      "variantA": "Version A (Original)",
+      "variantB": "Version B (Test)",
+      "metrics": {
+        "visitors": "Besucher",
+        "addToCart": "In den Warenkorb gelegt",
+        "addToCartRate": "Warenkorb-Rate",
+        "checkoutStarted": "Begonnene Bestellvorgänge",
+        "orders": "Bezahlte Bestellungen",
+        "revenue": "Umsatz"
+      },
+      "notes": {
+        "orders": "Eine Bestellung wird gezählt, wenn sie bezahlt ist.",
+        "refunds": "Erstattungen werden vom Umsatz nicht abgezogen.",
+        "noWinner": "Jeder Besucher wird je Test einmal gezählt. Bots werden nicht gezählt."
+      },
+      "dailyTitle": "Pro Tag",
+      "dailyEmpty": "Noch keine Besuche gezählt.",
+      "dailyUtc": "Tage werden in UTC gezählt.",
+      "daily": {
+        "day": "Tag",
+        "visitors": "Besucher {variant}",
+        "addToCart": "Warenkorb {variant}",
+        "orders": "Bestellungen {variant}"
+      },
+      "warnings": {
+        "target_missing": "Ein Abschnitt, den der Code anspricht, wurde bei {count} Besuchern der Version {variant} nicht gefunden. Möglicherweise wurde die Produktvorlage geändert, sodass der Test nicht mehr tut, was er soll.",
+        "js_errors": "Das JavaScript der Version B ist bei {count} Besuchern fehlgeschlagen.",
+        "template_changed": "Die Produktvorlage wurde am {date} erneut veröffentlicht, nach dem Start des Tests. Prüfen Sie, ob Version B noch funktioniert.",
+        "code_changed": "Code, Aufteilung oder Produkte wurden am {date} geändert, nach dem ersten Start. Zahlen davor und danach sind nicht vergleichbar.",
+        "capped": "Die Tagesgrenze neuer Besucher wurde am {date} erreicht. Besucher darüber wurden nicht gezählt.",
+        "app_off": "Die App ist für diesen Shop nicht eingeschaltet; der Test wird derzeit niemandem gezeigt.",
+        "no_template": "Der Shop hat keine veröffentlichte Produktvorlage; fehlende Abschnitte lassen sich daher nicht erkennen."
+      }
     }
   }
 }

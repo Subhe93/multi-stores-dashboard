@@ -365,7 +365,8 @@
     "customers": "Kunder",
     "securityLog": "Säkerhetslogg",
     "redirects": "Omdirigeringar",
-    "productReviews": "Recensioner"
+    "productReviews": "Recensioner",
+    "abTesting": "A/B-tester"
   },
   "table": {
     "searchPlaceholder": "Sök...",
@@ -950,7 +951,131 @@
     "providerLegalDetails": "Juridiska uppgifter",
     "providerLegalDetailsIncomplete": "Ofullständiga",
     "providerLegalDetailsMissing": "Leverantören har inte lagt till juridiska uppgifter ännu.",
-    "providerVatNotVerified": "Momsregistreringsnumret kunde inte verifieras i VIES (tjänsten är inte tillgänglig)."
+    "providerVatNotVerified": "Momsregistreringsnumret kunde inte verifieras i VIES (tjänsten är inte tillgänglig).",
+    "abTesting": {
+      "title": "A/B-tester",
+      "subtitle": "Testa en andra version av en produktsida med CSS och JavaScript. Skrivs bara av plattformens administratörer.",
+      "new": "Nytt test",
+      "newTitle": "Nytt test",
+      "newSubtitle": "Det sparas som utkast. Inget når butiken förrän du startar det.",
+      "back": "Alla tester",
+      "loadFailed": "Testerna kunde inte läsas in. Försök igen.",
+      "loading": "Läser in tester…",
+      "empty": "Inga tester matchar.",
+      "searchPlaceholder": "Sök på namn…",
+      "storeSearch": "Sök butiker…",
+      "allStores": "Alla butiker",
+      "allStatuses": "Alla lägen",
+      "rowActions": "Åtgärder för {name}",
+      "open": "Öppna",
+      "results": "Resultat",
+      "duplicate": "Duplicera",
+      "delete": "Radera utkastet",
+      "refresh": "Uppdatera",
+      "columns": {
+        "name": "Testnamn",
+        "store": "Butik",
+        "products": "Produkter",
+        "status": "Läge",
+        "split": "Fördelning A / B",
+        "started": "Startade",
+        "days": "Dagar",
+        "visitors": "Besökare A / B"
+      },
+      "tabs": {
+        "setup": "Inställning",
+        "results": "Resultat"
+      },
+      "form": {
+        "basics": "Grunduppgifter",
+        "store": "Butik",
+        "storePlaceholder": "Välj en butik",
+        "storeSearch": "Sök butiker…",
+        "storeNone": "Ingen butik hittades.",
+        "storeHint": "Bara butiker som har appen A/B-tester tillgänglig kan väljas. Butiken kan inte ändras senare.",
+        "storeAppNotAvailable": "appen är inte tillgänglig",
+        "storeRequired": "Välj butiken först.",
+        "name": "Namn",
+        "namePlaceholder": "Till exempel: köpknappens färg",
+        "notes": "Anteckningar",
+        "notesPlaceholder": "Vad som testas och varför",
+        "notesHint": "Interna. Butiksägaren ser inte anteckningarna.",
+        "products": "Produkter",
+        "productsHint": "En eller flera produkter i den här butiken. Testet körs bara på deras produktsidor.",
+        "pickStoreFirst": "Välj butiken först.",
+        "split": "Fördelning",
+        "splitHint": "Andel besökare som får version B. Varje besökare ser alltid samma version.",
+        "splitA": "A: {percent} %",
+        "splitB": "B: {percent} %",
+        "variantB": "Version B av sidan",
+        "variantBHint": "Version A är produktsidan som den är. Version B är samma sida plus den här CSS- och JavaScript-koden.",
+        "lockedEnded": "Det här testet är avslutat. Koden kan inte längre ändras; duplicera det för att köra det igen.",
+        "lockedRunning": "Testet pågår. Pausa det för att ändra koden, fördelningen eller produkterna.",
+        "css": "CSS-kod",
+        "cssHint": "Tillämpas innan sidan ritas, alltså utan flimmer. Använd den till allt den klarar.",
+        "js": "JavaScript-kod",
+        "jsPreferCss": "Välj CSS i första hand; JavaScript bara när CSS inte räcker.",
+        "jsHint": "Körs efter att sidan har laddats, bara i version B, med hjälpobjektet ab. Ändringar som görs med ab tillämpas igen när sidan ritas om.",
+        "helperTitle": "Hjälpfunktioner",
+        "helperIntro": "Koden körs som kroppen i en funktion som tar emot ab. Prisblocket nekas av setText, setAttr och moveBefore.",
+        "statusTitle": "Läge",
+        "appNotAvailable": "Appen A/B-tester är inte tillgänglig för den här butiken. Gör den tillgänglig på sidan Butiksappar först.",
+        "appNotEnabled": "Butiksägaren har inte slagit på appen ännu. Du kan förbereda testet, men det kan inte starta förrän appen är påslagen.",
+        "startedAt": "Startade",
+        "endedAt": "Avslutades",
+        "endedBy": "Avslutades av",
+        "endedByOwner": "Butiksägaren",
+        "endedByAdmin": "Plattformens administratör",
+        "codeChangedAt": "Ändrad efter start",
+        "saved": "Sparat",
+        "create": "Skapa utkast",
+        "start": "Starta",
+        "pause": "Pausa",
+        "resume": "Återuppta",
+        "end": "Avsluta",
+        "duplicate": "Duplicera",
+        "createHint": "Spara utkastet först; sedan kan du förhandsgranska och starta det.",
+        "runningHint": "Medan det pågår kan bara namnet och anteckningarna ändras.",
+        "rulesTitle": "Regler",
+        "rules": {
+          "price": "Ändra aldrig det visade priset. Priset som kunden betalar räknas ut på servern; att visa ett annat vilseleder kunden.",
+          "productPagesOnly": "Koden körs bara på produktsidor. Den laddas aldrig i varukorgen, i kassan eller på kontosidorna.",
+          "preferCss": "Det CSS klarar gör du med CSS. Ändringar med JavaScript syns först efter att sidan har visats.",
+          "targetById": "Rikta koden mot sektioner med deras sektions-id, så att en malländring kan upptäckas.",
+          "audit": "Varje gång koden sparas skrivs det till säkerhetsloggen."
+        },
+        "previewTitle": "Förhandsgranskningslänk",
+        "previewHint": "Privat länk som alltid visar version B. Besök via den räknas aldrig.",
+        "previewSaveFirst": "Skapa utkastet för att få en förhandsgranskningslänk.",
+        "previewEnded": "Ett avslutat test har ingen förhandsgranskning.",
+        "previewNoProduct": "Lägg till en produkt och spara för att få en förhandsgranskningslänk.",
+        "previewProduct": "Produkt att visa",
+        "copied": "Kopierad",
+        "copy": "Kopiera länken",
+        "previewOpen": "Öppna",
+        "previewRegenerate": "Ny länk",
+        "previewUnavailable": "Länken kunde inte skapas för den här produkten.",
+        "previewUnsaved": "Du har osparade ändringar. Förhandsgranskningen visar den senast sparade koden.",
+        "previewLimits": "Fungerar så länge butiken är öppen och produkten är publicerad. Länken använder butikens adress på plattformen.",
+        "working": "Arbetar…",
+        "confirmStart": {
+          "title": "Starta det här testet?",
+          "text": "Från och med nu får {percent} % av besökarna på de valda produkterna version B, och besök räknas."
+        },
+        "confirmEnd": {
+          "title": "Avsluta det här testet?",
+          "text": "Alla besökare får den vanliga produktsidan igen. Resultaten sparas. Ett avslutat test kan inte startas igen."
+        },
+        "confirmDelete": {
+          "title": "Radera det här utkastet?",
+          "text": "Utkastet och dess kod tas bort. Det går inte att ångra."
+        },
+        "confirmRegenerate": {
+          "title": "Skapa en ny förhandsgranskningslänk?",
+          "text": "Länkar som skapats tidigare slutar fungera."
+        }
+      }
+    }
   },
   "guide": {
     "title": "Driftguide",
@@ -3164,6 +3289,10 @@
         "product_content": {
           "name": "Innehåll på produktsidan",
           "description": "Bygg extra innehåll för en enskild produkt i sidbyggaren: text, bilder, video, frågor och svar. Det visas på den produktens sida, inuti din produktmall. Om du stänger av appen döljs innehållet i butiken men sparas."
+        },
+        "ab_testing": {
+          "name": "A/B-tester",
+          "description": "Plattformsteamet testar en andra version av en produktsida på en del av dina besökare och räknar vilken som ger fler lägg i varukorg. Här ser du testerna och deras resultat och kan stoppa ett test när som helst."
         }
       },
       "b2b": {
@@ -5975,6 +6104,43 @@
         "replyRemoved": "Svaret togs bort.",
         "settingsSaved": "Inställningarna sparades."
       }
+    },
+    "abTesting": {
+      "title": "A/B-tester",
+      "subtitle": "Tester som plattformsteamet kör på dina produktsidor, och deras resultat.",
+      "appOff": "Appen A/B-tester är avstängd: inget test körs i din butik. Du kan fortfarande läsa tidigare resultat.",
+      "appOffLink": "Hantera appar",
+      "readOnlyNote": "Tester sätts upp av plattformsteamet. Du kan läsa dem här och stoppa ett test; du kan inte skapa eller ändra dem.",
+      "columns": {
+        "name": "Testnamn",
+        "products": "Produkter",
+        "status": "Läge",
+        "started": "Startade",
+        "visitors": "Besökare A / B"
+      },
+      "allStatuses": "Alla lägen",
+      "loading": "Läser in tester…",
+      "empty": "Inga tester ännu.",
+      "back": "Alla tester",
+      "detailSubtitle": "Resultat och det som körs i din butik. Endast läsning.",
+      "refresh": "Uppdatera",
+      "stop": "Stoppa testet",
+      "stopping": "Stoppar…",
+      "codeTitle": "Koden för version B",
+      "codeHint": "CSS och JavaScript som version B lägger till på produktsidan. Visas för din information; bara plattformsteamet kan ändra den.",
+      "css": "CSS-kod",
+      "js": "JavaScript-kod",
+      "bytes": "{bytes} byte",
+      "codeEmpty": "Tom.",
+      "aboutTitle": "Om det här testet",
+      "split": "Fördelning A / B (%)",
+      "startedAt": "Startade",
+      "endedAt": "Avslutades",
+      "products": "Produkter",
+      "confirmStop": {
+        "title": "Stoppa det här testet?",
+        "text": "Alla besökare får den vanliga produktsidan igen. Resultaten sparas. Ett stoppat test kan inte startas igen."
+      }
     }
   },
   "components": {
@@ -6640,7 +6806,23 @@
     "PRODUCT_CONTENT_FIELD_NOT_EDITABLE": "Produktsidans innehåll har ingen egen titel, URL eller egna SEO-inställningar; de kommer från produkten. Använd Publicera här, eller ”Ta bort från live-sidan” på produkten.",
     "PRODUCT_CONTENT_CUSTOM_NOT_SUPPORTED": "Sidinnehåll finns ännu inte för marknadsplatsprodukter, bara för dina egna produkter.",
     "PRODUCT_CONTENT_USE_ENSURE": "Produktsidans innehåll skapas från själva produkten: öppna produkten och välj ”Bygg sidinnehåll”.",
-    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Bara en produktsidas innehåll kan tas bort från butiken på det här sättet."
+    "PAGE_UNPUBLISH_NOT_SUPPORTED": "Bara en produktsidas innehåll kan tas bort från butiken på det här sättet.",
+    "AB_EXPERIMENT_NOT_FOUND": "Det här testet finns inte eller hör inte till den här butiken.",
+    "AB_INVALID_TRANSITION": "Åtgärden går inte att göra i testets nuvarande läge. Uppdatera sidan och försök igen.",
+    "AB_STATUS_FORBIDS_EDIT": "Fältet kan inte ändras i testets nuvarande läge. Pausa testet för att ändra koden, fördelningen eller produkterna.",
+    "AB_NO_PRODUCTS": "Välj minst en produkt först.",
+    "AB_NO_CODE": "Version B är tom. Lägg till CSS eller JavaScript först.",
+    "AB_APP_NOT_ENABLED": "Appen A/B-tester är inte påslagen för den här butiken. Administratören måste göra den tillgänglig och butiksägaren måste slå på den.",
+    "AB_PRODUCT_BUSY": "En av produkterna ingår redan i ett annat pågående eller pausat test. En produkt kan bara ingå i ett test åt gången.",
+    "AB_PRODUCT_INVALID": "En av produkterna finns inte längre, hör till en annan butik eller står med två gånger. Ta bort den och försök igen.",
+    "AB_CODE_TOO_LARGE": "Koden är för stor. Varje ruta rymmer upp till 20 000 byte.",
+    "AB_CSS_FORBIDDEN": "CSS-koden innehåller något som inte är tillåtet: @import, en avslutande style-tagg, expression( eller javascript:. Ta bort det och spara igen.",
+    "AB_JS_FORBIDDEN": "JavaScript-koden innehåller en avslutande script-tagg, vilket inte är tillåtet. Ta bort den och spara igen.",
+    "AB_NAME_INVALID": "Ge testet ett namn på högst 120 tecken.",
+    "AB_NOTES_TOO_LONG": "Anteckningarna är för långa. Använd högst 1 000 tecken.",
+    "AB_SPLIT_INVALID": "Andelen för version B måste vara ett heltal från 1 till 99.",
+    "AB_TOO_MANY_PRODUCTS": "Ett test kan omfatta högst 50 produkter.",
+    "STORE_APP_SETTINGS_ADMIN_ONLY": "Bara plattformsteamet kan ändra inställningarna för den här appen."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -8457,7 +8639,16 @@
         "payment_keys_stripe_own_key_updated": "Egen Stripe-nyckel ansluten",
         "payment_keys_stripe_own_key_removed": "Egen Stripe-nyckel borttagen",
         "payment_keys_stripe_own_key_revoked": "Egen Stripe-nyckel slutade fungera",
-        "checkout_external_return_updated": "Extern webbplatsadress ändrad"
+        "checkout_external_return_updated": "Extern webbplatsadress ändrad",
+        "ab_experiment_created": "A/B-test skapat",
+        "ab_experiment_updated": "A/B-test ändrat",
+        "ab_experiment_code_saved": "Koden för ett A/B-test sparad",
+        "ab_experiment_started": "A/B-test startat",
+        "ab_experiment_paused": "A/B-test pausat",
+        "ab_experiment_resumed": "A/B-test återupptaget",
+        "ab_experiment_ended": "A/B-test avslutat",
+        "ab_experiment_deleted": "A/B-test raderat",
+        "ab_testing_settings_updated": "Inställningar för A/B-tester ändrade"
       },
       "roles": {
         "ADMIN": "Administratör",
@@ -8988,6 +9179,124 @@
     "a11y": {
       "grid": "Media",
       "tile": "{name}, {size}"
+    }
+  },
+  "abTesting": {
+    "status": {
+      "DRAFT": "Utkast",
+      "RUNNING": "Pågår",
+      "PAUSED": "Pausat",
+      "ENDED": "Avslutat"
+    },
+    "errorDetail": {
+      "productBusy": "En av produkterna ingår redan i testet ”{name}”. En produkt kan bara ingå i ett pågående eller pausat test åt gången.",
+      "codeTooLargeCss": "CSS-koden är för stor. Rutan rymmer upp till {max} byte.",
+      "codeTooLargeJs": "JavaScript-koden är för stor. Rutan rymmer upp till {max} byte."
+    },
+    "code": {
+      "bytes": "{bytes} / {max} byte",
+      "tooLarge": "För stor: gränsen är {max} byte."
+    },
+    "codeWarnings": {
+      "price_reference": "Koden nämner priset. Testkod får aldrig ändra det visade priset. Kontrollera den innan du startar.",
+      "no_targets": "Koden anger inget sektions-id och ingen sektionsnyckel. Om produktmallen ändras går det inte att upptäcka att testet har gått sönder.",
+      "js_used": "Det här testet använder JavaScript. Dess ändringar syns först efter att sidan har visats; använd CSS där det räcker."
+    },
+    "snippets": {
+      "title": "Färdiga kodbitar",
+      "hint": "Välj en sektion och klicka sedan på en kodbit för att infoga den vid markören.",
+      "loadFailed": "Produktmallens sektioner kunde inte läsas in. Du kan fortfarande skriva selektorerna för hand.",
+      "noTemplate": "Den här butiken har ingen publicerad produktmall, så produktsidan saknar sektions-id. Kodbitar som behöver en sektion går inte att använda.",
+      "section": "Sektion",
+      "otherSection": "Andra sektionen (flytta före)",
+      "pickSection": "Välj en sektion",
+      "noSections": "Inga sektioner.",
+      "hiddenSection": "dold",
+      "needsSection": "Välj en sektion först.",
+      "needsTwoSections": "Välj två olika sektioner först.",
+      "moveNote": "Flytta överst använder CSS :has(); webbläsare utan stöd (Firefox före 121) behåller den ursprungliga ordningen. Flytta före en annan gör samma sak med JavaScript.",
+      "recolorNote": "Kodbiten för köpknappen fungerar i mallar som är byggda av block. I en produktmall med en enda sektion skriver du en egen selektor.",
+      "items": {
+        "hide": "Dölj en sektion",
+        "recolor": "Färga om köpknappen",
+        "text": "Ändra en text",
+        "move_top": "Flytta en sektion överst",
+        "move_before": "Flytta en sektion före en annan"
+      }
+    },
+    "products": {
+      "untitled": "Produkt utan titel",
+      "busy": "I testet: {name}",
+      "alreadyPicked": "Redan vald",
+      "kindCustom": "Egen produkt",
+      "add": "Lägg till en produkt",
+      "search": "Sök produkter…",
+      "loadFailed": "Produkterna kunde inte läsas in.",
+      "none": "Ingen produkt hittades.",
+      "empty": "Ingen produkt vald ännu.",
+      "remove": "Ta bort {title}",
+      "count": "{count} av {max} produkter"
+    },
+    "consent": {
+      "title": "Kräv samtycke till statistik",
+      "on": "På",
+      "off": "Av",
+      "onText": "På: en besökare som inte har godkänt statistikkakor ser version A och räknas inte.",
+      "offText": "Av: alla besökare deltar. Sökmotorer och andra robotar ser alltid version A och räknas aldrig.",
+      "storeWide": "Inställningen gäller alla tester i butiken.",
+      "adminOnly": "Bara plattformsteamet kan ändra den här inställningen.",
+      "limitation": "Kakbannern erbjuder statistikvalet bara i butiker som har Google Analytics eller Clarity. I en butik utan dem kan ingen godkänna, så ingen skulle delta."
+    },
+    "results": {
+      "warningsTitle": "Varningar",
+      "stateTitle": "Testets läge",
+      "probability": "Sannolikhet att B är bättre än A på lägg i varukorg: {percent} %",
+      "probabilityNote": "En beräknad uppskattning, inget beslut. Systemet utser aldrig en vinnare och stoppar aldrig ett test på egen hand.",
+      "notEnough": "Inte tillräckligt med data ännu",
+      "needDays": "Testet har pågått {days} av {min} dagar.",
+      "needSample": "Varje version behöver minst {min} besökare.",
+      "progress": {
+        "days": "Dagar",
+        "daysValue": "{value} av {target}",
+        "visitorsA": "Besökare i A",
+        "visitorsB": "Besökare i B",
+        "visitorsValue": "{value} av {target}"
+      },
+      "variantsTitle": "Siffror per version",
+      "metric": "Mått",
+      "variantA": "Version A (original)",
+      "variantB": "Version B (test)",
+      "metrics": {
+        "visitors": "Besökare",
+        "addToCart": "Lagt i varukorg",
+        "addToCartRate": "Andel lägg i varukorg",
+        "checkoutStarted": "Påbörjade köp",
+        "orders": "Betalda beställningar",
+        "revenue": "Försäljning"
+      },
+      "notes": {
+        "orders": "En beställning räknas när den är betald.",
+        "refunds": "Återbetalningar dras inte av från försäljningen.",
+        "noWinner": "Varje besökare räknas en gång per test. Robotar räknas inte."
+      },
+      "dailyTitle": "Per dag",
+      "dailyEmpty": "Inga besök räknade ännu.",
+      "dailyUtc": "Dagar räknas i UTC.",
+      "daily": {
+        "day": "Dag",
+        "visitors": "Besökare {variant}",
+        "addToCart": "Varukorg {variant}",
+        "orders": "Beställningar {variant}"
+      },
+      "warnings": {
+        "target_missing": "En sektion som koden riktar sig mot hittades inte hos {count} besökare i version {variant}. Produktmallen kan ha ändrats, så testet kanske inte längre gör det det ska.",
+        "js_errors": "JavaScript-koden i version B misslyckades hos {count} besökare.",
+        "template_changed": "Produktmallen publicerades på nytt {date}, efter att testet startade. Kontrollera att version B fortfarande fungerar.",
+        "code_changed": "Koden, fördelningen eller produkterna ändrades {date}, efter den första starten. Siffrorna före och efter går inte att jämföra.",
+        "capped": "Dagsgränsen för nya besökare nåddes {date}. Besökare över gränsen räknades inte.",
+        "app_off": "Appen är inte påslagen för den här butiken, så testet visas inte för någon just nu.",
+        "no_template": "Butiken har ingen publicerad produktmall, så saknade sektioner kan inte upptäckas."
+      }
     }
   }
 }

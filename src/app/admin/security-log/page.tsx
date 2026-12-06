@@ -61,6 +61,16 @@ const ACTIONS = [
   'backup.restored',
   'backup.deleted',
   'checkout.external_return.updated',
+  // M181: A/B experiments (every save of experiment code is recorded).
+  'ab_experiment.created',
+  'ab_experiment.updated',
+  'ab_experiment.code_saved',
+  'ab_experiment.started',
+  'ab_experiment.paused',
+  'ab_experiment.resumed',
+  'ab_experiment.ended',
+  'ab_experiment.deleted',
+  'ab_testing.settings_updated',
 ] as const;
 
 const KNOWN_ACTIONS = new Set<string>(ACTIONS);
