@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 import { AB_MAX_PRODUCTS } from '@multi-stores/core/ab-testing';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
-import { adminSearchProducts } from '@/lib/abTesting.api';
+import type { AbAuthoringClient } from '@/lib/abTesting.api';
 import type { AbPickerProduct, AbProductRef } from '@/lib/abTesting';
 import { resolveMediaUrl } from '@/lib/media';
 
@@ -13,7 +13,9 @@ const SEARCH_DEBOUNCE_MS = 300;
 const keyOf = (p: Pick<AbProductRef, 'kind' | 'id'>) => `${p.kind}:${p.id}`;
 
 interface ProductPickerProps {
-  token: string;
+  /** API of the author (admin or store owner); keep it stable (`useMemo`). */
+  client: AbAuthoringClient;
+  /** Store of the experiment. The owner's client searches the own store only. */
   storeId: string;
   value: AbProductRef[];
   onChange: (next: AbProductRef[]) => void;
@@ -28,7 +30,7 @@ interface ProductPickerProps {
  * A product that already belongs to another active experiment is listed but
  * cannot be picked, with that experiment's name.
  */
-export function ProductPicker({ token, storeId, value, onChange, experimentId, readOnly }: ProductPickerProps) {
+export function ProductPicker({ client, storeId, value, onChange, experimentId, readOnly }: ProductPickerProps) {
   const t = useTranslations('abTesting.products');
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<AbPickerProduct[]>([]);
@@ -42,7 +44,7 @@ export function ProductPicker({ token, storeId, value, onChange, experimentId, r
     const ac = new AbortController();
     const handle = setTimeout(() => {
       setLoading(true);
-      adminSearchProducts(token, storeId, query, ac.signal)
+      client.searchProducts(storeId, query, ac.signal)
         .then((items) => {
           if (current !== requestId.current) return;
           setFound(items);
@@ -61,7 +63,7 @@ export function ProductPicker({ token, storeId, value, onChange, experimentId, r
       clearTimeout(handle);
       ac.abort();
     };
-  }, [token, storeId, query, readOnly]);
+  }, [client, storeId, query, readOnly]);
 
   const onSearchChange = useCallback((q: string) => setQuery(q), []);
 

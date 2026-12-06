@@ -954,7 +954,7 @@
     "providerVatNotVerified": "The VAT number could not be verified in VIES (service unavailable).",
     "abTesting": {
       "title": "A/B experiments",
-      "subtitle": "Test a second version of a product page with CSS and JavaScript. Written by platform admins only.",
+      "subtitle": "Test a second version of a product page with CSS and JavaScript. You can write experiments for any store; owners of independent stores also write their own.",
       "new": "New experiment",
       "newTitle": "New experiment",
       "newSubtitle": "It is saved as a draft. Nothing reaches the store until you start it.",
@@ -999,7 +999,7 @@
         "namePlaceholder": "For example: buy button colour",
         "notes": "Notes",
         "notesPlaceholder": "What is being tested and why",
-        "notesHint": "Internal. The store owner does not see the notes.",
+        "notesHint": "Internal. Visitors never see the notes; the owner of an independent store can read them.",
         "products": "Products",
         "productsHint": "One or more products of this store. The experiment runs on their product pages only.",
         "pickStoreFirst": "Pick the store first.",
@@ -3292,7 +3292,7 @@
         },
         "ab_testing": {
           "name": "A/B experiments",
-          "description": "The platform team tests a second version of a product page on part of your visitors and counts which one leads to more add-to-cart clicks. You see the experiments and their results here and can stop one at any time."
+          "description": "Test a second version of a product page on part of your visitors and count which one leads to more add-to-cart clicks. Independent stores create and run their own experiments. On marketplace stores the platform team runs them; you see the experiments and their results and can stop one at any time."
         }
       },
       "b2b": {
@@ -6108,19 +6108,15 @@
     "abTesting": {
       "title": "A/B experiments",
       "subtitle": "Experiments the platform team runs on your product pages, and their results.",
+      "authorSubtitle": "Test a second version of your product pages with CSS and JavaScript, and read the results.",
+      "new": "New experiment",
+      "newTitle": "New experiment",
+      "newSubtitle": "It is saved as a draft. Nothing reaches your store until you start it.",
       "appOff": "The A/B experiments app is switched off: no experiment runs in your store. You can still read past results.",
+      "appOffAuthor": "The A/B experiments app is switched off: no experiment runs in your store. Switch it on to create, edit or start one. You can still read past results.",
       "appOffLink": "Manage apps",
       "readOnlyNote": "Experiments are set up by the platform team. You can read them here and stop one; you cannot create or edit them.",
-      "columns": {
-        "name": "Experiment",
-        "products": "Products",
-        "status": "Status",
-        "started": "Started",
-        "visitors": "Visitors A / B"
-      },
-      "allStatuses": "All statuses",
-      "loading": "Loading experiments…",
-      "empty": "No experiments yet.",
+      "marketplaceNote": "Your store sells through the marketplace, so the platform team sets up its experiments. You can read them here and stop one. Only independent stores create their own.",
       "back": "All experiments",
       "detailSubtitle": "Results and what runs on your store. Read-only.",
       "refresh": "Refresh",
@@ -6813,6 +6809,7 @@
     "AB_NO_PRODUCTS": "Pick at least one product first.",
     "AB_NO_CODE": "Version B is empty. Add CSS or JavaScript first.",
     "AB_APP_NOT_ENABLED": "The A/B experiments app is not switched on for this store. It must be made available by the admin and enabled by the store owner.",
+    "AB_OWNER_INDEPENDENT_ONLY": "Only independent stores create and manage their own experiments. On a marketplace store the platform team sets them up.",
     "AB_PRODUCT_BUSY": "One of the products already belongs to another running or paused experiment. A product can be in one experiment at a time.",
     "AB_PRODUCT_INVALID": "One of the products no longer exists, belongs to another store or is listed twice. Remove it and try again.",
     "AB_CODE_TOO_LARGE": "The code is too large. Each box can hold up to 20,000 bytes.",
@@ -9297,6 +9294,17 @@
         "app_off": "The app is not switched on for this store, so the experiment is not shown to anyone right now.",
         "no_template": "The store has no published product template, so missing sections cannot be detected."
       }
+    },
+    "ownerForm": {
+      "notesHint": "Internal. Visitors never see the notes; the platform team can read them.",
+      "appNotAvailable": "The A/B experiments app is no longer available for your store, so nothing can be saved or started. Contact the platform team.",
+      "appNotEnabled": "The app is switched off. Switch it on to save, start or resume an experiment.",
+      "appsLink": "Manage apps",
+      "stepUpNote": "Saving new JavaScript and starting an experiment ask for your password.",
+      "reauthCode": "You are saving JavaScript that will run on your product pages. Enter your password to continue.",
+      "reauthStart": "Starting shows version B to real visitors of your store. Enter your password to continue.",
+
+      "reauthStartAfterSave": "Your changes are saved. Starting shows version B to real visitors of your store. Enter your password again to start. If you use two-step verification, wait for a new code: each code works only once."
     }
   }
 }

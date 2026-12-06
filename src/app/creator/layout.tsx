@@ -87,7 +87,8 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
   const reviewsVisible =
     isAppEnabled(apps, 'reviews') || !!apps?.some((a) => a.key === 'reviews' && a.available);
   const reviewsPending = useReviewsPendingCount(token, reviewsVisible);
-  // A/B experiments (M181): read-only for the owner; shown while available or
+  // A/B experiments (M181, M181b): authoring for the owner of an independent
+  // store, read-only for a marketplace store; shown while available or
   // enabled, so past results stay readable after the app is switched off.
   const abTestingVisible =
     isAppEnabled(apps, 'ab_testing') || !!apps?.some((a) => a.key === 'ab_testing' && a.available);
@@ -164,7 +165,7 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
           badge: pendingBadge(reviewsPending),
         }]
       : []),
-    // A/B experiments app: read-only list and results.
+    // A/B experiments app: the owner's experiments list.
     ...(abTestingVisible
       ? [{ label: t('abTesting'), href: '/creator/ab-testing', icon: <FlaskConical className="w-4 h-4" /> }]
       : []),

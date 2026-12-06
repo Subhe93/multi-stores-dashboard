@@ -1,33 +1,34 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, FlaskConical, Loader2, RefreshCw, Square } from 'lucide-react';
 import { AppPageHeader } from '@/components/apps/AppPageHeader';
 import { ConsentSettingCard } from '@/components/ab-testing/ConsentSettingCard';
+import { ExperimentEditor } from '@/components/ab-testing/ExperimentEditor';
 import { ExperimentResults } from '@/components/ab-testing/ExperimentResults';
 import { ExperimentStatusBadge } from '@/components/ab-testing/ExperimentStatusBadge';
 import { useAbError } from '@/components/ab-testing/useAbError';
+import { useAbOwnerAccess } from '@/components/ab-testing/useAbOwnerAccess';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/lib/auth';
-import { abCan, type AbExperimentDetail, type AbResults } from '@/lib/abTesting';
-import { ownerEndExperiment, ownerGetExperiment, ownerGetResults } from '@/lib/abTesting.api';
+import { abCan, abOwnerRole, type AbExperimentDetail, type AbResults } from '@/lib/abTesting';
+import { ownerAbClient, ownerEndExperiment, ownerGetExperiment, ownerGetResults } from '@/lib/abTesting.api';
 
 /**
- * Store owner: one experiment, READ-ONLY. Results, the code that runs on the
- * store (shown, not editable), the consent setting, and a single action:
- * Stop experiment. Nothing here creates, edits, starts or pauses.
+ * Owner of a marketplace store: one experiment, READ-ONLY. Results, the code
+ * that runs on the store (shown, not editable), the consent setting, and a
+ * single action: Stop experiment. Nothing here creates, edits, starts or
+ * pauses.
  */
-export default function CreatorAbTestingExperimentPage() {
+function ReadOnlyExperiment({ token, id }: { token: string; id: string }) {
   const t = useTranslations('creator.abTesting');
   const locale = useLocale();
   const abError = useAbError();
-  const { id } = useParams<{ id: string }>();
-  const { token } = useAuth();
 
   const [experiment, setExperiment] = useState<AbExperimentDetail | null>(null);
   const [results, setResults] = useState<AbResults | null>(null);
@@ -38,7 +39,7 @@ export default function CreatorAbTestingExperimentPage() {
   const [stopError, setStopError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!token || !id) return;
+    if (!id) return;
     setRefreshing(true);
     setLoadError(null);
     try {
@@ -59,7 +60,7 @@ export default function CreatorAbTestingExperimentPage() {
   }, [load]);
 
   const stop = async () => {
-    if (!token || !experiment || stopping) return;
+    if (!experiment || stopping) return;
     setStopping(true);
     setStopError(null);
     try {
@@ -73,8 +74,6 @@ export default function CreatorAbTestingExperimentPage() {
       setStopping(false);
     }
   };
-
-  if (!token) return null;
 
   const back = (
     <Link href="/creator/ab-testing" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
@@ -224,5 +223,75 @@ export default function CreatorAbTestingExperimentPage() {
         onConfirm={stop}
       />
     </div>
+  );
+}
+
+function ExperimentPage() {
+  const t = useTranslations('creator.abTesting');
+  const tc = useTranslations('common');
+  const abError = useAbError();
+  const { id } = useParams<{ id: string }>();
+  const { token } = useAuth();
+  const access = useAbOwnerAccess(token);
+  const client = useMemo(() => (token ? ownerAbClient(token) : null), [token]);
+
+  if (!token || !client) return null;
+
+  if (access.loading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Loader2 className="size-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  // A failed settings read says nothing about the store: show the error with
+  // a retry instead of presenting an independent store as read-only.
+  if (access.failed) {
+    return (
+      <div className="space-y-5">
+        <Link href="/creator/ab-testing" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
+          {t('back')}
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <span>{abError(access.error)}</span>
+          <Button size="sm" variant="outline" className="bg-white" onClick={access.retry}>
+            <RefreshCw />
+            {tc('retry')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const settings = access.settings;
+  // Authoring only on the API's explicit word.
+  if (settings && abOwnerRole(settings) === 'owner_author') {
+    return (
+      <ExperimentEditor
+        client={client}
+        token={token}
+        experimentId={id}
+        basePath="/creator/ab-testing"
+        ownStore={{ store_id: settings.store_id, store_name: settings.store_name, store_slug: settings.store_slug, app: settings.app, require_consent: settings.settings.require_consent }}
+      />
+    );
+  }
+
+  return <ReadOnlyExperiment token={token} id={id} />;
+}
+
+/**
+ * Store owner: one A/B experiment. The owner of an independent store gets the
+ * authoring screen (setup and results, M181b); the owner of a marketplace
+ * store the read-only view with Stop.
+ */
+export default function CreatorAbTestingExperimentPage() {
+  // The editor reads the search params (useUrlTab): keep it inside a Suspense boundary.
+  return (
+    <Suspense>
+      <ExperimentPage />
+    </Suspense>
   );
 }

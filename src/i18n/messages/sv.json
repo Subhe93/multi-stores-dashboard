@@ -954,7 +954,7 @@
     "providerVatNotVerified": "Momsregistreringsnumret kunde inte verifieras i VIES (tjänsten är inte tillgänglig).",
     "abTesting": {
       "title": "A/B-tester",
-      "subtitle": "Testa en andra version av en produktsida med CSS och JavaScript. Skrivs bara av plattformens administratörer.",
+      "subtitle": "Testa en andra version av en produktsida med CSS och JavaScript. Du kan skriva tester för vilken butik som helst; ägare av fristående butiker skriver också sina egna.",
       "new": "Nytt test",
       "newTitle": "Nytt test",
       "newSubtitle": "Det sparas som utkast. Inget når butiken förrän du startar det.",
@@ -999,7 +999,7 @@
         "namePlaceholder": "Till exempel: köpknappens färg",
         "notes": "Anteckningar",
         "notesPlaceholder": "Vad som testas och varför",
-        "notesHint": "Interna. Butiksägaren ser inte anteckningarna.",
+        "notesHint": "Interna. Besökare ser aldrig anteckningarna; ägaren av en fristående butik kan läsa dem.",
         "products": "Produkter",
         "productsHint": "En eller flera produkter i den här butiken. Testet körs bara på deras produktsidor.",
         "pickStoreFirst": "Välj butiken först.",
@@ -3292,7 +3292,7 @@
         },
         "ab_testing": {
           "name": "A/B-tester",
-          "description": "Plattformsteamet testar en andra version av en produktsida på en del av dina besökare och räknar vilken som ger fler lägg i varukorg. Här ser du testerna och deras resultat och kan stoppa ett test när som helst."
+          "description": "Testa en andra version av en produktsida på en del av dina besökare och räkna vilken som ger fler lägg i varukorg. Fristående butiker skapar och kör sina egna tester. I marknadsplatsbutiker kör plattformsteamet dem; du ser testerna och deras resultat och kan stoppa ett test när som helst."
         }
       },
       "b2b": {
@@ -6108,19 +6108,15 @@
     "abTesting": {
       "title": "A/B-tester",
       "subtitle": "Tester som plattformsteamet kör på dina produktsidor, och deras resultat.",
+      "authorSubtitle": "Testa en andra version av dina produktsidor med CSS och JavaScript, och läs resultaten.",
+      "new": "Nytt test",
+      "newTitle": "Nytt test",
+      "newSubtitle": "Det sparas som utkast. Inget når din butik förrän du startar det.",
       "appOff": "Appen A/B-tester är avstängd: inget test körs i din butik. Du kan fortfarande läsa tidigare resultat.",
+      "appOffAuthor": "Appen A/B-tester är avstängd: inget test körs i din butik. Slå på den för att skapa, ändra eller starta ett test. Du kan fortfarande läsa tidigare resultat.",
       "appOffLink": "Hantera appar",
       "readOnlyNote": "Tester sätts upp av plattformsteamet. Du kan läsa dem här och stoppa ett test; du kan inte skapa eller ändra dem.",
-      "columns": {
-        "name": "Testnamn",
-        "products": "Produkter",
-        "status": "Läge",
-        "started": "Startade",
-        "visitors": "Besökare A / B"
-      },
-      "allStatuses": "Alla lägen",
-      "loading": "Läser in tester…",
-      "empty": "Inga tester ännu.",
+      "marketplaceNote": "Din butik säljer via marknadsplatsen, så plattformsteamet sätter upp dess tester. Du kan läsa dem här och stoppa ett test. Bara fristående butiker skapar sina egna.",
       "back": "Alla tester",
       "detailSubtitle": "Resultat och det som körs i din butik. Endast läsning.",
       "refresh": "Uppdatera",
@@ -6813,6 +6809,7 @@
     "AB_NO_PRODUCTS": "Välj minst en produkt först.",
     "AB_NO_CODE": "Version B är tom. Lägg till CSS eller JavaScript först.",
     "AB_APP_NOT_ENABLED": "Appen A/B-tester är inte påslagen för den här butiken. Administratören måste göra den tillgänglig och butiksägaren måste slå på den.",
+    "AB_OWNER_INDEPENDENT_ONLY": "Bara fristående butiker skapar och hanterar sina egna tester. I marknadsplatsbutiker sätter plattformsteamet upp dem.",
     "AB_PRODUCT_BUSY": "En av produkterna ingår redan i ett annat pågående eller pausat test. En produkt kan bara ingå i ett test åt gången.",
     "AB_PRODUCT_INVALID": "En av produkterna finns inte längre, hör till en annan butik eller står med två gånger. Ta bort den och försök igen.",
     "AB_CODE_TOO_LARGE": "Koden är för stor. Varje ruta rymmer upp till 20 000 byte.",
@@ -9297,6 +9294,17 @@
         "app_off": "Appen är inte påslagen för den här butiken, så testet visas inte för någon just nu.",
         "no_template": "Butiken har ingen publicerad produktmall, så saknade sektioner kan inte upptäckas."
       }
+    },
+    "ownerForm": {
+      "notesHint": "Interna. Besökare ser aldrig anteckningarna; plattformsteamet kan läsa dem.",
+      "appNotAvailable": "Appen A/B-tester är inte längre tillgänglig för din butik, så inget kan sparas eller startas. Kontakta plattformsteamet.",
+      "appNotEnabled": "Appen är avstängd. Slå på den för att spara, starta eller återuppta ett test.",
+      "appsLink": "Hantera appar",
+      "stepUpNote": "När du sparar ny JavaScript eller startar ett test ber vi om ditt lösenord.",
+      "reauthCode": "Du sparar JavaScript som kommer att köras på dina produktsidor. Ange ditt lösenord för att fortsätta.",
+      "reauthStart": "När testet startar visas version B för riktiga besökare i din butik. Ange ditt lösenord för att fortsätta.",
+
+      "reauthStartAfterSave": "Dina ändringar är sparade. När testet startar visas version B för riktiga besökare i din butik. Ange ditt lösenord igen för att starta. Om du använder tvåstegsverifiering, vänta på en ny kod: varje kod fungerar bara en gång."
     }
   }
 }

@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { AlertTriangle, Check, ChevronDown, Copy, ExternalLink, Loader2, Pause, Play, RefreshCw, ShieldAlert, Square, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { ReauthDialog, type ReauthAction } from '@/components/security/ReauthDialog';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,6 +29,7 @@ import {
   abPreviewUrl,
   abPreselectedStore,
   abStartBlocker,
+  abStepUpRequired,
   abTransitionSavesFirst,
   abStoreOrigin,
   insertAbSnippet,
@@ -35,20 +38,16 @@ import {
   type AbFormValues,
   type AbProductRef,
   type AbSectionsAnswer,
+  type AbStepUpCredentials,
 } from '@/lib/abTesting';
 import {
-  adminCreateExperiment,
-  adminDeleteExperiment,
-  adminDuplicateExperiment,
-  adminGetSections,
   adminGetStoreSettings,
-  adminRegeneratePreviewToken,
   adminSearchStores,
-  adminTransition,
-  adminUpdateExperiment,
-  type AbAdminTransition,
+  type AbAuthoringClient,
   type AbStoreOption,
+  type AbTransition,
 } from '@/lib/abTesting.api';
+import { isReauthError } from '@/lib/twoFactor';
 import { useTransientFlag } from '@/lib/useTransientFlag';
 import { cn } from '@/lib/utils';
 import { CodeBox } from './CodeBox';
@@ -62,10 +61,28 @@ const WEB_ORIGIN = process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3003';
 const STORE_SEARCH_DEBOUNCE_MS = 300;
 
 type Confirm = 'start' | 'end' | 'delete' | 'regenerate' | null;
-type Busy = 'save' | AbAdminTransition | 'duplicate' | 'delete' | 'regenerate' | null;
+type Busy = 'save' | AbTransition | 'duplicate' | 'delete' | 'regenerate' | null;
+
+/** Rejection of a protected request whose password prompt was closed. */
+const STEP_UP_CANCELLED = Symbol('ab-step-up-cancelled');
+
+/** The owner's own store: there is no store picker on the owner side. */
+export interface AbOwnStore {
+  store_id: string;
+  store_name: string;
+  store_slug: string;
+  app: { available: boolean; enabled: boolean };
+  /** Store setting "require statistics consent": shown read-only to the owner. */
+  require_consent: boolean;
+}
 
 interface ExperimentFormProps {
+  /** API of the author: the admin on any store, or the owner on the own store. */
+  client: AbAuthoringClient;
+  /** Session token, for the admin-only parts (store picker, consent setting). */
   token: string;
+  /** Owner side: the session's store. Hides the store picker. */
+  ownStore?: AbOwnStore;
   /** Null: a new experiment (the store is picked first). */
   experiment: AbExperimentDetail | null;
   /** New experiment only: store preselected from the list filter. */
@@ -78,39 +95,50 @@ interface ExperimentFormProps {
 }
 
 /**
- * Admin authoring form of an A/B experiment (platform admin only): name,
- * products of one store, split, the CSS and JS of variant B with ready
- * snippets, the rules (never change the displayed price), the private
- * preview link and the status actions.
+ * Authoring form of an A/B experiment: name, products of one store, split,
+ * the CSS and JS of variant B with ready snippets, the rules (never change
+ * the displayed price), the private preview link and the status actions.
+ *
+ * One form for both authors. The platform admin picks the store and owns the
+ * consent setting. The owner of an independent store works on the own store
+ * only, and is asked for the password when new JS is saved or an experiment
+ * is started (the API decides: REAUTH_REQUIRED opens the prompt).
  */
-export function ExperimentForm({ token, experiment, initialStoreId, onChanged, onOpen, onDeleted }: ExperimentFormProps) {
+export function ExperimentForm({ client, token, ownStore, experiment, initialStoreId, onChanged, onOpen, onDeleted }: ExperimentFormProps) {
   const t = useTranslations('admin.abTesting.form');
+  const to = useTranslations('abTesting.ownerForm');
   const tw = useTranslations('abTesting.codeWarnings');
   const te = useTranslations('errors');
   const tc = useTranslations('common');
   const locale = useLocale();
   const abError = useAbError();
 
+  const role = client.role;
+  const isAdmin = role === 'admin';
+
   const [current, setCurrent] = useState<AbExperimentDetail | null>(experiment);
   const [saved, setSaved] = useState<AbFormValues>(experiment ? abFormFromDetail(experiment) : AB_EMPTY_FORM);
   const [values, setValues] = useState<AbFormValues>(saved);
   const [products, setProducts] = useState<AbProductRef[]>(experiment?.products ?? []);
 
-  // New experiment: the store comes from a picker; afterwards it is fixed.
-  const [storeId, setStoreId] = useState(experiment?.store_id ?? initialStoreId ?? '');
+  // New experiment: the admin picks the store (afterwards it is fixed); the
+  // owner's store is the session's own.
+  const [storeId, setStoreId] = useState(experiment?.store_id ?? ownStore?.store_id ?? initialStoreId ?? '');
   const [storeQuery, setStoreQuery] = useState('');
   const [stores, setStores] = useState<AbStoreOption[]>([]);
   // The picked store stays in the options while a search no longer lists it.
   const [pickedStore, setPickedStore] = useState<AbStoreOption | null>(null);
   const [storesLoading, setStoresLoading] = useState(false);
-  const [app, setApp] = useState<{ available: boolean; enabled: boolean } | null>(experiment?.app ?? null);
-  const [requireConsent, setRequireConsent] = useState<boolean | null>(experiment ? experiment.settings.require_consent : null);
+  const [app, setApp] = useState<{ available: boolean; enabled: boolean } | null>(experiment?.app ?? ownStore?.app ?? null);
+  const [requireConsent, setRequireConsent] = useState<boolean | null>(experiment ? experiment.settings.require_consent : ownStore?.require_consent ?? null);
 
   const [sections, setSections] = useState<AbSectionsAnswer | null>(null);
   const [sectionsFailed, setSectionsFailed] = useState(false);
 
   const [busy, setBusy] = useState<Busy>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
+  // Password prompt of a protected owner request (null: closed).
+  const [stepUp, setStepUp] = useState<{ action: ReauthAction; description: string; cancel: () => void } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorField, setErrorField] = useState<AbField | 'store' | null>(null);
   const [savedFlag, flashSaved] = useTransientFlag();
@@ -119,6 +147,9 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
   const [previewToken, setPreviewToken] = useState(experiment?.preview_token ?? '');
   const [previewProduct, setPreviewProduct] = useState('');
 
+  // True once a password prompt opened (reset per status change): a start
+  // that follows a protected save says that a new code is needed.
+  const promptedRef = useRef(false);
   const cssRef = useRef<HTMLTextAreaElement>(null);
   const jsRef = useRef<HTMLTextAreaElement>(null);
 
@@ -129,9 +160,9 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
   const liveWarnings = abLiveCodeWarnings(values.css, values.js);
   const referencesPrice = liveWarnings.includes('price_reference');
 
-  // Store picker of a new experiment (remote search).
+  // Store picker of a new experiment (remote search). Admin only.
   useEffect(() => {
-    if (!isNew) return;
+    if (!isNew || !isAdmin) return;
     const ac = new AbortController();
     setStoresLoading(true);
     const handle = setTimeout(() => {
@@ -150,23 +181,23 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
       clearTimeout(handle);
       ac.abort();
     };
-  }, [token, storeQuery, isNew]);
+  }, [token, storeQuery, isNew, isAdmin]);
 
   // Sections of the store's published product template (snippet targets),
-  // and for a new experiment the app state and the consent setting.
+  // and for a new admin experiment the app state and the consent setting.
   useEffect(() => {
     if (!storeId) return;
     let cancelled = false;
     setSections(null);
     setSectionsFailed(false);
-    adminGetSections(token, storeId)
+    client.getSections(storeId)
       .then((answer) => {
         if (!cancelled) setSections(answer);
       })
       .catch(() => {
         if (!cancelled) setSectionsFailed(true);
       });
-    if (isNew) {
+    if (isNew && isAdmin) {
       setApp(null);
       setRequireConsent(null);
       adminGetStoreSettings(token, storeId)
@@ -195,7 +226,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
     };
     // `isNew` only flips when the form is replaced by the opened experiment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, storeId]);
+  }, [token, storeId, client]);
 
   const set = <K extends keyof AbFormValues>(key: K, value: AbFormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -241,6 +272,37 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
     onChanged?.(detail);
   };
 
+  /**
+   * Runs a request that the API may protect with the password. Answered with
+   * REAUTH_REQUIRED (owner: new JS, start), the same request is repeated from
+   * the password prompt. Rejects with STEP_UP_CANCELLED when the prompt is
+   * closed. The admin routes never ask, so this is a plain call for the admin.
+   */
+  const withStepUp = <T,>(run: (credentials?: AbStepUpCredentials) => Promise<T>, description: string): Promise<T> =>
+    run().catch((err: unknown) => {
+      if (!abStepUpRequired(err)) throw err;
+      // One dialog at a time: the confirm question is answered already.
+      setConfirm(null);
+      promptedRef.current = true;
+      return new Promise<T>((resolve, reject) => {
+        setStepUp({
+          description,
+          action: async (credentials) => {
+            try {
+              resolve(await run(credentials));
+            } catch (again) {
+              // A wrong password or code is answered inside the prompt.
+              if (isReauthError(again)) throw again;
+              // Anything else belongs to the form: the prompt closes.
+              reject(again);
+            }
+          },
+          // No effect once the request has settled.
+          cancel: () => reject(STEP_UP_CANCELLED),
+        });
+      });
+    });
+
   /** Saves pending changes. Returns the saved experiment, or null when it failed. */
   const save = async (): Promise<AbExperimentDetail | null> => {
     setError(null);
@@ -256,18 +318,18 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
     }
     try {
       if (isNew) {
-        const created = await adminCreateExperiment(token, storeId, values);
+        const created = await withStepUp((credentials) => client.create(storeId, values, credentials), to('reauthCode'));
         onOpen(created);
         return created;
       }
       const body = abPatchBody(saved, values);
       if (!body) return current;
-      const updated = await adminUpdateExperiment(token, current.id, body);
+      const updated = await withStepUp((credentials) => client.update(current.id, body, credentials), to('reauthCode'));
       adopt(updated);
       flashSaved();
       return updated;
     } catch (err) {
-      failFromApi(err);
+      if (err !== STEP_UP_CANCELLED) failFromApi(err);
       return null;
     }
   };
@@ -279,7 +341,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
     setBusy(null);
   };
 
-  const transition = async (action: AbAdminTransition) => {
+  const transition = async (action: AbTransition) => {
     if (busy || !current) return;
     setBusy(action);
     try {
@@ -287,6 +349,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
       // applies to what is on screen. Pause / end never wait for a save: an
       // invalid edit on screen must not keep the experiment running.
       const savesFirst = abTransitionSavesFirst(action);
+      promptedRef.current = false;
       const base = savesFirst && dirty ? await save() : current;
       if (!base) return;
       if (action === 'start') {
@@ -296,7 +359,10 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
           return;
         }
       }
-      const next = await adminTransition(token, base.id, action);
+      // The save just asked for the password: a second prompt follows, and a
+      // two-step code is single-use, so the text asks for a new one.
+      const startPrompt = promptedRef.current ? to('reauthStartAfterSave') : to('reauthStart');
+      const next = await withStepUp((credentials) => client.transition(base.id, action, credentials), startPrompt);
       if (savesFirst || !dirty) {
         adopt(next);
       } else {
@@ -309,7 +375,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
       setError(null);
       setErrorField(null);
     } catch (err) {
-      failFromApi(err);
+      if (err !== STEP_UP_CANCELLED) failFromApi(err);
     } finally {
       setBusy(null);
       setConfirm(null);
@@ -320,7 +386,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
     if (busy || !current) return;
     setBusy('duplicate');
     try {
-      onOpen(await adminDuplicateExperiment(token, current.id));
+      onOpen(await client.duplicate(current.id));
     } catch (err) {
       failFromApi(err);
     } finally {
@@ -332,7 +398,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
     if (busy || !current) return;
     setBusy('delete');
     try {
-      await adminDeleteExperiment(token, current.id);
+      await client.remove(current.id);
       onDeleted();
     } catch (err) {
       failFromApi(err);
@@ -346,7 +412,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
     if (busy || !current) return;
     setBusy('regenerate');
     try {
-      setPreviewToken(await adminRegeneratePreviewToken(token, current.id));
+      setPreviewToken(await client.regeneratePreviewToken(current.id));
     } catch (err) {
       failFromApi(err);
     } finally {
@@ -417,41 +483,44 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
             <CardTitle className="text-sm font-semibold">{t('basics')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-1.5" id="ab-store-field">
-              <Label htmlFor="ab-store">{t('store')}</Label>
-              {isNew ? (
-                <>
-                  <SearchableSelect
-                    id="ab-store"
-                    options={storeOptions}
-                    value={storeId}
-                    onChange={(v) => {
-                      setStoreId(v);
-                      setPickedStore(stores.find((s) => s.store_id === v) ?? pickedStore);
-                      // Products belong to one store: a new store starts empty.
-                      setProductRefs([]);
-                      if (errorField === 'store') {
-                        setError(null);
-                        setErrorField(null);
-                      }
-                    }}
-                    onSearchChange={setStoreQuery}
-                    loading={storesLoading}
-                    placeholder={t('storePlaceholder')}
-                    searchPlaceholder={t('storeSearch')}
-                    emptyText={t('storeNone')}
-                  />
-                  <p className="text-xs text-muted-foreground">{t('storeHint')}</p>
-                </>
-              ) : (
-                <p className="text-sm">
-                  {current.store_name}{' '}
-                  <span className="text-xs text-muted-foreground" dir="ltr">
-                    {current.store_slug}
-                  </span>
-                </p>
-              )}
-            </div>
+            {/* The owner works on the own store only: nothing to pick or show. */}
+            {isAdmin && (
+              <div className="space-y-1.5" id="ab-store-field">
+                <Label htmlFor="ab-store">{t('store')}</Label>
+                {isNew ? (
+                  <>
+                    <SearchableSelect
+                      id="ab-store"
+                      options={storeOptions}
+                      value={storeId}
+                      onChange={(v) => {
+                        setStoreId(v);
+                        setPickedStore(stores.find((s) => s.store_id === v) ?? pickedStore);
+                        // Products belong to one store: a new store starts empty.
+                        setProductRefs([]);
+                        if (errorField === 'store') {
+                          setError(null);
+                          setErrorField(null);
+                        }
+                      }}
+                      onSearchChange={setStoreQuery}
+                      loading={storesLoading}
+                      placeholder={t('storePlaceholder')}
+                      searchPlaceholder={t('storeSearch')}
+                      emptyText={t('storeNone')}
+                    />
+                    <p className="text-xs text-muted-foreground">{t('storeHint')}</p>
+                  </>
+                ) : (
+                  <p className="text-sm">
+                    {current.store_name}{' '}
+                    <span className="text-xs text-muted-foreground" dir="ltr">
+                      {current.store_slug}
+                    </span>
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <Label htmlFor="ab-name">{t('name')}</Label>
@@ -477,7 +546,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
                 onChange={(e) => set('notes', e.target.value)}
                 placeholder={t('notesPlaceholder')}
               />
-              <p className="text-xs text-muted-foreground">{t('notesHint')}</p>
+              <p className="text-xs text-muted-foreground">{isAdmin ? t('notesHint') : to('notesHint')}</p>
             </div>
           </CardContent>
         </Card>
@@ -490,7 +559,7 @@ export function ExperimentForm({ token, experiment, initialStoreId, onChanged, o
           <CardContent>
             {storeId ? (
               <ProductPicker
-                token={token}
+                client={client}
                 storeId={storeId}
                 value={products}
                 onChange={setProductRefs}
@@ -611,10 +680,23 @@ ab.signal                        // AbortSignal, aborted on leave`}
           </CardHeader>
           <CardContent className="space-y-3">
             {app && !app.available && (
-              <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{t('appNotAvailable')}</p>
+              <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {isAdmin ? t('appNotAvailable') : to('appNotAvailable')}
+              </p>
             )}
             {app && app.available && !app.enabled && (
-              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{t('appNotEnabled')}</p>
+              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                {isAdmin ? (
+                  t('appNotEnabled')
+                ) : (
+                  <>
+                    {to('appNotEnabled')}{' '}
+                    <Link href="/creator/apps" className="font-medium underline">
+                      {to('appsLink')}
+                    </Link>
+                  </>
+                )}
+              </p>
             )}
             {current && (
               <dl className="space-y-1 text-xs text-muted-foreground">
@@ -644,31 +726,31 @@ ab.signal                        // AbortSignal, aborted on leave`}
             )}
 
             <div className="flex flex-wrap gap-2">
-              {abCan(status, 'admin', 'save') && (
+              {abCan(status, role, 'save') && (
                 <Button size="sm" onClick={handleSave} disabled={!!busy || !dirty}>
                   {working('save')}
                   {savedFlag && !dirty ? t('saved') : isNew ? t('create') : tc('save')}
                 </Button>
               )}
-              {!isNew && abCan(status, 'admin', 'start') && (
+              {!isNew && abCan(status, role, 'start') && (
                 <Button size="sm" variant="outline" onClick={() => setConfirm('start')} disabled={!!busy}>
                   <Play />
                   {t('start')}
                 </Button>
               )}
-              {!isNew && abCan(status, 'admin', 'pause') && (
+              {!isNew && abCan(status, role, 'pause') && (
                 <Button size="sm" variant="outline" onClick={() => transition('pause')} disabled={!!busy}>
                   {busy === 'pause' ? <Loader2 className="animate-spin" /> : <Pause />}
                   {t('pause')}
                 </Button>
               )}
-              {!isNew && abCan(status, 'admin', 'resume') && (
+              {!isNew && abCan(status, role, 'resume') && (
                 <Button size="sm" variant="outline" onClick={() => transition('resume')} disabled={!!busy}>
                   {busy === 'resume' ? <Loader2 className="animate-spin" /> : <Play />}
                   {t('resume')}
                 </Button>
               )}
-              {!isNew && abCan(status, 'admin', 'end') && (
+              {!isNew && abCan(status, role, 'end') && (
                 <Button size="sm" variant="destructive" onClick={() => setConfirm('end')} disabled={!!busy}>
                   <Square />
                   {t('end')}
@@ -681,7 +763,7 @@ ab.signal                        // AbortSignal, aborted on leave`}
                   {busy === 'duplicate' ? <Loader2 className="animate-spin" /> : <Copy />}
                   {t('duplicate')}
                 </Button>
-                {abCan(status, 'admin', 'delete') && (
+                {abCan(status, role, 'delete') && (
                   <Button size="sm" variant="ghost" className="text-red-600 hover:text-red-700" onClick={() => setConfirm('delete')} disabled={!!busy}>
                     <Trash2 />
                     {tc('delete')}
@@ -691,6 +773,7 @@ ab.signal                        // AbortSignal, aborted on leave`}
             )}
             {isNew && <p className="text-xs text-muted-foreground">{t('createHint')}</p>}
             {status === 'RUNNING' && <p className="text-xs text-muted-foreground">{t('runningHint')}</p>}
+            {!isAdmin && status !== 'ENDED' && <p className="text-xs text-muted-foreground">{to('stepUpNote')}</p>}
           </CardContent>
         </Card>
 
@@ -787,9 +870,11 @@ ab.signal                        // AbortSignal, aborted on leave`}
           </CardContent>
         </Card>
 
-        {storeId && requireConsent !== null && app?.available && (
+        {/* The consent setting belongs to the platform admin; the owner reads its value. */}
+        {isAdmin && storeId && requireConsent !== null && app?.available && (
           <ConsentSettingCard requireConsent={requireConsent} admin={{ token, storeId, onSaved: setRequireConsent }} />
         )}
+        {!isAdmin && requireConsent !== null && <ConsentSettingCard requireConsent={requireConsent} />}
       </div>
 
       <ConfirmDialog
@@ -836,6 +921,14 @@ ab.signal                        // AbortSignal, aborted on leave`}
         busy={busy === 'regenerate'}
         busyLabel={t('working')}
         onConfirm={regenerate}
+      />
+      <ReauthDialog
+        action={stepUp?.action ?? null}
+        description={stepUp?.description}
+        onClose={() => {
+          stepUp?.cancel();
+          setStepUp(null);
+        }}
       />
     </div>
   );

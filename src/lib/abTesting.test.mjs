@@ -26,7 +26,9 @@ import {
   abFormFromDetail,
   abFormProblem,
   abListQuery,
+  abListStatuses,
   abLiveCodeWarnings,
+  abOwnerRole,
   abPatchBody,
   abPreselectedStore,
   abTransitionSavesFirst,
@@ -36,6 +38,8 @@ import {
   abSampleProgress,
   abSnippetSections,
   abStartBlocker,
+  abStepUpBody,
+  abStepUpRequired,
   abStoreOrigin,
   abVerdict,
   abWarningTone,
@@ -44,6 +48,7 @@ import {
   normalizeExperimentDetail,
   normalizeExperimentSummary,
   normalizeExperimentsPage,
+  normalizeOwnerSettings,
   normalizePickerProducts,
   normalizeResults,
   normalizeSections,
@@ -51,7 +56,7 @@ import {
   normalizeStoreSettings,
 } from './abTesting.ts';
 
-const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 
 const SECTION = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -311,7 +316,7 @@ test('daily pairs: both variants side by side, newest day first, missing side is
 
 // ─── Status rules ────────────────────────────────────────────────────────────
 
-test('the store owner can only end, and only a running or paused experiment', () => {
+test('the owner of a marketplace store can only end, and only a running or paused experiment', () => {
   assert.deepEqual([...abAllowedActions('RUNNING', 'owner')], ['end']);
   assert.deepEqual([...abAllowedActions('PAUSED', 'owner')], ['end']);
   assert.deepEqual([...abAllowedActions('ENDED', 'owner')], []);
@@ -321,8 +326,87 @@ test('the store owner can only end, and only a running or paused experiment', ()
       assert.equal(abCan(status, 'owner', action), false, `${status} ${action}`);
     }
   }
-  // Drafts are never part of the owner's status filter.
+  // Drafts are never part of the read-only owner's status filter.
   assert.deepEqual([...AB_OWNER_STATUSES], ['RUNNING', 'PAUSED', 'ENDED']);
+  assert.deepEqual([...abListStatuses('owner')], ['RUNNING', 'PAUSED', 'ENDED']);
+});
+
+test('M181b: the owner of an independent store has every action of the admin', () => {
+  for (const status of AB_STATUSES) {
+    assert.deepEqual([...abAllowedActions(status, 'owner_author')], [...abAllowedActions(status, 'admin')], status);
+  }
+  assert.deepEqual([...abAllowedActions('DRAFT', 'owner_author')], ['save', 'start', 'duplicate', 'delete', 'regenerate_preview']);
+  assert.deepEqual([...abAllowedActions('PAUSED', 'owner_author')], ['save', 'resume', 'end', 'duplicate', 'regenerate_preview']);
+  // An ended experiment can only be copied; a draft is the only thing deleted.
+  assert.deepEqual([...abAllowedActions('ENDED', 'owner_author')], ['duplicate']);
+  assert.equal(abCan('RUNNING', 'owner_author', 'delete'), false);
+  // Authors filter on drafts too.
+  assert.deepEqual([...abListStatuses('owner_author')], [...AB_STATUSES]);
+  assert.deepEqual([...abListStatuses('admin')], [...AB_STATUSES]);
+});
+
+test('M181b: owner settings decide between authoring and read-only, and fail closed', () => {
+  const independent = normalizeOwnerSettings({
+    store_id: 's1',
+    store_name: 'Sample Store',
+    store_slug: 'sample',
+    store_type: 'INDEPENDENT',
+    can_manage: true,
+    manage_blocked_reason: null,
+    app: { available: true, enabled: false },
+    settings: { require_consent: true },
+  });
+  assert.deepEqual(independent, {
+    store_id: 's1',
+    store_name: 'Sample Store',
+    store_slug: 'sample',
+    store_type: 'INDEPENDENT',
+    can_manage: true,
+    manage_blocked_reason: null,
+    app: { available: true, enabled: false },
+    settings: { require_consent: true },
+  });
+  assert.equal(abOwnerRole(independent), 'owner_author');
+
+  const marketplace = normalizeOwnerSettings({ store_id: 's2', store_type: 'MARKETPLACE', can_manage: false, manage_blocked_reason: 'NOT_INDEPENDENT', app: { available: true, enabled: true } });
+  assert.equal(marketplace.can_manage, false);
+  assert.equal(marketplace.manage_blocked_reason, 'NOT_INDEPENDENT');
+  assert.equal(abOwnerRole(marketplace), 'owner');
+
+  // Never authoring on a half answer: a truthy non-boolean, a marketplace
+  // store that claims it, an unknown store type, or no answer at all.
+  for (const raw of [
+    { store_type: 'INDEPENDENT', can_manage: 'true' },
+    { store_type: 'INDEPENDENT' },
+    { store_type: 'MARKETPLACE', can_manage: true },
+    { store_type: 'SOMETHING', can_manage: true },
+    { can_manage: true },
+  ]) {
+    const value = normalizeOwnerSettings(raw);
+    assert.equal(value.can_manage, false, JSON.stringify(raw));
+    assert.equal(value.manage_blocked_reason, 'NOT_INDEPENDENT', JSON.stringify(raw));
+    assert.equal(abOwnerRole(value), 'owner');
+  }
+  assert.equal(normalizeOwnerSettings(null), null);
+  assert.equal(normalizeOwnerSettings('x'), null);
+  assert.equal(abOwnerRole(null), 'owner');
+  assert.equal(abOwnerRole(undefined), 'owner');
+});
+
+test('M181b: only REAUTH_REQUIRED opens the password prompt, and the body carries the fields only with a password', () => {
+  assert.equal(abStepUpRequired({ code: 'REAUTH_REQUIRED' }), true);
+  for (const code of ['REAUTH_PASSWORD_INVALID', 'TWO_FACTOR_CODE_INVALID', 'TWO_FACTOR_LOCKED', 'AB_APP_NOT_ENABLED', 'AB_OWNER_INDEPENDENT_ONLY', undefined]) {
+    assert.equal(abStepUpRequired({ code }), false, String(code));
+  }
+  assert.equal(abStepUpRequired(null), false);
+  assert.equal(abStepUpRequired(new Error('REAUTH_REQUIRED')), false);
+
+  assert.deepEqual(abStepUpBody(), {});
+  assert.deepEqual(abStepUpBody(null), {});
+  assert.deepEqual(abStepUpBody({ current_password: '' }), {});
+  assert.deepEqual(abStepUpBody({ current_password: '', totp_code: '123456' }), {});
+  assert.deepEqual(abStepUpBody({ current_password: 'sample-pass' }), { current_password: 'sample-pass' });
+  assert.deepEqual(abStepUpBody({ current_password: 'sample-pass', totp_code: '123456' }), { current_password: 'sample-pass', totp_code: '123456' });
 });
 
 test('admin actions follow the status machine of the contract', () => {
@@ -549,17 +633,20 @@ test('list query: only known filters, search trimmed and capped', () => {
 
 // ─── API client contract ─────────────────────────────────────────────────────
 
-test('the owner side of the API client is read-only plus one write: end', () => {
+test('the read-only owner side of the API client: reads plus one write, end', () => {
   const src = read('./abTesting.api.ts');
-  const ownerPart = src.slice(src.indexOf('// ─── Store owner'));
-  assert.ok(ownerPart.length > 0);
+  const start = src.indexOf('// ─── Store owner (read-only + stop)');
+  const end = src.indexOf('// ─── Store owner, authoring');
+  assert.ok(start > 0 && end > start);
+  const ownerPart = src.slice(start, end);
   const exported = [...ownerPart.matchAll(/export async function (\w+)/g)].map((m) => m[1]);
-  assert.deepEqual(exported, ['ownerListExperiments', 'ownerGetExperiment', 'ownerGetResults', 'ownerEndExperiment']);
+  assert.deepEqual(exported, ['ownerGetSettings', 'ownerListExperiments', 'ownerGetExperiment', 'ownerGetResults', 'ownerEndExperiment']);
   // One POST (end) and nothing else that writes.
   assert.deepEqual([...ownerPart.matchAll(/method: '(\w+)'/g)].map((m) => m[1]), ['POST']);
   assert.match(ownerPart, /\/experiments\/\$\{id\(experimentId\)\}\/end`/);
+  assert.match(ownerPart, /`\$\{OWNER\}\/settings`/);
   assert.equal(/ADMIN|\/admin\//.test(ownerPart), false);
-  // A preview token is never kept on the owner side.
+  // A preview token is never kept on the read-only side.
   assert.equal([...ownerPart.matchAll(/delete value\.preview_token/g)].length, 2);
   assert.match(src, /const OWNER = '\/stores\/my\/ab-testing';/);
   assert.match(src, /const ADMIN = '\/admin\/ab-testing';/);
@@ -583,26 +670,92 @@ test('the admin side covers every route of the contract', () => {
   ]) {
     assert.ok(src.includes(fragment), fragment);
   }
-  assert.match(src, /export type AbAdminTransition = 'start' \| 'pause' \| 'resume' \| 'end';/);
+  assert.match(src, /export type AbTransition = 'start' \| 'pause' \| 'resume' \| 'end';/);
+});
+
+test('M181b: the owner authoring side covers every route of the contract and never sends a store id', () => {
+  const src = read('./abTesting.api.ts');
+  const start = src.indexOf('// ─── Store owner, authoring');
+  const end = src.indexOf('// ─── One client for the shared screens');
+  assert.ok(start > 0 && end > start);
+  const part = src.slice(start, end);
+  const exported = [...part.matchAll(/export async function (\w+)/g)].map((m) => m[1]);
+  assert.deepEqual(exported, [
+    'ownerAuthorGetExperiment',
+    'ownerCreateExperiment',
+    'ownerUpdateExperiment',
+    'ownerTransition',
+    'ownerDuplicateExperiment',
+    'ownerDeleteExperiment',
+    'ownerRegeneratePreviewToken',
+    'ownerSearchProducts',
+    'ownerGetSections',
+  ]);
+  for (const fragment of [
+    '`${OWNER}/experiments`',
+    "method: 'PATCH'",
+    '`${OWNER}/experiments/${id(experimentId)}/${action}`',
+    '/duplicate`',
+    "method: 'DELETE'",
+    '/preview-token`',
+    '`${OWNER}/products?',
+    '`${OWNER}/sections`',
+  ]) {
+    assert.ok(part.includes(fragment), fragment);
+  }
+  // The store comes from the session: no store id, no admin route.
+  assert.equal(/store_id|storeId|ADMIN|\/admin\//.test(part), false);
+  // Step-up fields: on create, update and start only.
+  assert.equal([...part.matchAll(/abStepUpBody\(credentials\)/g)].length, 3);
+  assert.match(part, /action === 'start' \? \{ body: JSON\.stringify\(abStepUpBody\(credentials\)\) \} : \{\}/);
+  // The author keeps the preview token of the detail.
+  assert.equal(/delete value\.preview_token/.test(part), false);
+  // The consent setting stays with the admin: no owner call writes settings.
+  assert.equal(/settings/.test(part), false);
+  assert.equal([...src.matchAll(/require_consent: requireConsent/g)].length, 1);
+});
+
+test('M181b: one client interface, an admin and an owner implementation', () => {
+  const src = read('./abTesting.api.ts');
+  const part = src.slice(src.indexOf('// ─── One client for the shared screens'));
+  assert.match(part, /export interface AbAuthoringClient \{\n {2}role: 'admin' \| 'owner_author';/);
+  const admin = part.slice(part.indexOf('export function adminAbClient'), part.indexOf('export function ownerAbClient'));
+  const owner = part.slice(part.indexOf('export function ownerAbClient'));
+  const methods = ['list', 'get', 'results', 'create', 'update', 'transition', 'duplicate', 'remove', 'regeneratePreviewToken', 'searchProducts', 'getSections'];
+  for (const method of methods) {
+    assert.match(admin, new RegExp(`\\n {4}${method}: \\(`), `admin ${method}`);
+    assert.match(owner, new RegExp(`\\n {4}${method}: \\(`), `owner ${method}`);
+  }
+  assert.match(admin, /role: 'admin',/);
+  assert.match(owner, /role: 'owner_author',/);
+  // The owner client calls owner routes only and drops any store id it is given.
+  assert.equal(/admin[A-Z]\w+\(/.test(owner), false);
+  assert.equal(/owner[A-Z]\w+\(/.test(admin), false);
+  assert.match(owner, /list: \(\{ status, search, page, limit \}\) => ownerListExperiments\(token, \{ status, search, page, limit \}\)/);
+  assert.match(owner, /create: \(_storeId, values, credentials\) => ownerCreateExperiment\(token, values, credentials\)/);
+  assert.match(owner, /searchProducts: \(_storeId, search, signal\) => ownerSearchProducts\(token, search, signal\)/);
+  // The owner's step-up credentials reach create, update and transition.
+  assert.equal([...owner.matchAll(/credentials\)/g)].length, 6);
+  assert.equal(/credentials/.test(admin), false);
 });
 
 // ─── Component contracts ─────────────────────────────────────────────────────
 
-test('owner pages: read-only, no authoring import, a Stop button behind a confirm', () => {
-  const list = read('../app/creator/ab-testing/page.tsx');
+test('marketplace owner view: read-only, a Stop button behind a confirm', () => {
   const page = read('../app/creator/ab-testing/[id]/page.tsx');
-  for (const src of [list, page]) {
-    assert.equal(/admin[A-Z]\w+\(/.test(src), false, 'no admin API call');
-    assert.equal(/ExperimentForm|SnippetBar|ProductPicker|CodeBox/.test(src), false, 'no authoring component');
-    assert.equal(/<textarea|<Textarea|<Input|<input/.test(src), false, 'no editable field');
-  }
-  assert.match(page, /abCan\(experiment\.status, 'owner', 'end'\)/);
-  assert.match(page, /ownerEndExperiment\(token, experiment\.id\)/);
-  assert.match(page, /<ConfirmDialog[\s\S]*onConfirm=\{stop\}/);
+  const start = page.indexOf('function ReadOnlyExperiment(');
+  const end = page.indexOf('function ExperimentPage(');
+  assert.ok(start > 0 && end > start);
+  const view = page.slice(start, end);
+  assert.equal(/admin[A-Z]\w+\(|client\./.test(view), false, 'no authoring API call');
+  assert.equal(/ExperimentForm|ExperimentEditor|SnippetBar|ProductPicker|CodeBox/.test(view), false, 'no authoring component');
+  assert.equal(/<textarea|<Textarea|<Input|<input/.test(view), false, 'no editable field');
+  assert.match(view, /abCan\(experiment\.status, 'owner', 'end'\)/);
+  assert.match(view, /ownerEndExperiment\(token, experiment\.id\)/);
+  assert.match(view, /ownerGetExperiment\(token, id\)/);
+  assert.match(view, /<ConfirmDialog[\s\S]*onConfirm=\{stop\}/);
   // The consent card is rendered without the admin prop (read-only).
-  assert.match(page, /<ConsentSettingCard requireConsent=\{experiment\.settings\.require_consent\} \/>/);
-  assert.match(list, /AppTurnedOff/);
-  assert.match(list, /AB_OWNER_STATUSES/);
+  assert.match(view, /<ConsentSettingCard requireConsent=\{experiment\.settings\.require_consent\} \/>/);
 });
 
 test('code box: left-to-right monospace textarea with the byte counter', () => {
@@ -614,7 +767,7 @@ test('code box: left-to-right monospace textarea with the byte counter', () => {
   assert.match(src, /spellCheck=\{false\}/);
 });
 
-test('admin form: rules panel, price warning, snippets, preview with copy, status actions', () => {
+test('authoring form: rules panel, price warning, snippets, preview with copy, status actions', () => {
   const src = read('../components/ab-testing/ExperimentForm.tsx');
   // The displayed-price rule is always shown, and the live warning list too.
   assert.match(src, /t\('rules\.price'\)/);
@@ -624,9 +777,10 @@ test('admin form: rules panel, price warning, snippets, preview with copy, statu
   // Preview link: built locally, copy and regenerate.
   assert.match(src, /abPreviewUrl\(abStoreOrigin\(WEB_ORIGIN, current\.store_slug\)/);
   assert.match(src, /navigator\.clipboard\.writeText\(previewUrl\)/);
-  assert.match(src, /adminRegeneratePreviewToken/);
-  // Every status action goes through the shared rule.
-  for (const action of ['save', 'start', 'pause', 'resume', 'end', 'delete']) assert.ok(src.includes(`abCan(status, 'admin', '${action}')`), action);
+  assert.match(src, /client\.regeneratePreviewToken\(current\.id\)/);
+  // Every status action goes through the shared rule, for the author's role.
+  assert.match(src, /const role = client\.role;/);
+  for (const action of ['save', 'start', 'pause', 'resume', 'end', 'delete']) assert.ok(src.includes(`abCan(status, role, '${action}')`), action);
   // Start, end, delete and a new preview link are confirmed first.
   for (const kind of ['start', 'end', 'delete', 'regenerate']) assert.ok(src.includes(`open={confirm === '${kind}'}`), kind);
   // Locked code fields while running or ended.
@@ -657,7 +811,9 @@ test('RTL: the new screens use logical classes only', () => {
   const files = [
     '../components/ab-testing/CodeBox.tsx',
     '../components/ab-testing/ConsentSettingCard.tsx',
+    '../components/ab-testing/ExperimentEditor.tsx',
     '../components/ab-testing/ExperimentForm.tsx',
+    '../components/ab-testing/ExperimentList.tsx',
     '../components/ab-testing/ExperimentResults.tsx',
     '../components/ab-testing/ExperimentStatusBadge.tsx',
     '../components/ab-testing/ProductPicker.tsx',
@@ -666,6 +822,7 @@ test('RTL: the new screens use logical classes only', () => {
     '../app/admin/ab-testing/new/page.tsx',
     '../app/admin/ab-testing/[id]/page.tsx',
     '../app/creator/ab-testing/page.tsx',
+    '../app/creator/ab-testing/new/page.tsx',
     '../app/creator/ab-testing/[id]/page.tsx',
   ];
   // Physical spacing / position / alignment utilities. `text-left` is allowed
@@ -687,7 +844,7 @@ test('status actions: start and resume save pending edits first, pause and end n
   assert.equal(abTransitionSavesFirst('resume'), true);
   assert.equal(abTransitionSavesFirst('pause'), false);
   assert.equal(abTransitionSavesFirst('end'), false);
-  const form = readFileSync(fileURLToPath(new URL('../components/ab-testing/ExperimentForm.tsx', import.meta.url)), 'utf8');
+  const form = readFileSync(fileURLToPath(new URL('../components/ab-testing/ExperimentForm.tsx', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
   // The form asks the rule instead of always saving before a status change.
   assert.match(form, /const savesFirst = abTransitionSavesFirst\(action\);/);
   assert.match(form, /savesFirst && dirty \? await save\(\) : current/);
@@ -711,7 +868,7 @@ test('preselected store: labelled from its settings answer, dropped when the app
   assert.equal(bare.store_name, '');
   assert.equal(bare.store_slug, '');
   assert.equal(abPreselectedStore(bare).keep, false);
-  const form = readFileSync(fileURLToPath(new URL('../components/ab-testing/ExperimentForm.tsx', import.meta.url)), 'utf8');
+  const form = readFileSync(fileURLToPath(new URL('../components/ab-testing/ExperimentForm.tsx', import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
   assert.match(form, /abPreselectedStore\(s\)/);
   assert.match(form, /if \(!preselected\.keep\) \{[^}]*setStoreId\(''\);/);
 });
@@ -722,7 +879,131 @@ test('code blocks use the logical text-start class, never text-left', () => {
     '../components/ab-testing/CodeBox.tsx',
     '../app/creator/ab-testing/[id]/page.tsx',
   ]) {
-    const source = readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8');
+    const source = readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
     assert.doesNotMatch(source, /text-(left|right)/, file);
   }
+});
+
+// ─── M181b: the owner of an independent store authors alone ──────────────────
+
+test('M181b: the shared components take the API client, none calls an admin route itself', () => {
+  for (const file of ['ExperimentList.tsx', 'ExperimentEditor.tsx', 'ProductPicker.tsx']) {
+    const src = read(`../components/ab-testing/${file}`);
+    assert.equal(/admin[A-Z]\w+\(|owner[A-Z]\w+\(/.test(src), false, file);
+    assert.match(src, /client: AbAuthoringClient/, file);
+  }
+  const form = read('../components/ab-testing/ExperimentForm.tsx');
+  assert.match(form, /client: AbAuthoringClient;/);
+  // Only the two admin-only reads are called directly, behind the admin role.
+  assert.deepEqual([...new Set([...form.matchAll(/(admin[A-Z]\w+)\(/g)].map((m) => m[1]))].sort(), ['adminGetStoreSettings', 'adminSearchStores']);
+  assert.match(form, /if \(!isNew \|\| !isAdmin\) return;/);
+  assert.match(form, /if \(isNew && isAdmin\) \{/);
+  assert.equal(/owner[A-Z]\w+\(/.test(form), false);
+  for (const call of ['client.create(storeId, values, credentials)', 'client.update(current.id, body, credentials)', 'client.transition(base.id, action, credentials)', 'client.duplicate(current.id)', 'client.remove(current.id)', 'client.getSections(storeId)']) {
+    assert.ok(form.includes(call), call);
+  }
+  const picker = read('../components/ab-testing/ProductPicker.tsx');
+  assert.match(picker, /client\.searchProducts\(storeId, query, ac\.signal\)/);
+});
+
+test('M181b: the form hides the store picker from an owner and shows the consent setting read-only', () => {
+  const form = read('../components/ab-testing/ExperimentForm.tsx');
+  assert.match(form, /const isAdmin = role === 'admin';/);
+  assert.match(form, /\{isAdmin && \(\n\s+<div className="space-y-1\.5" id="ab-store-field">/);
+  assert.match(form, /\{isAdmin && storeId && requireConsent !== null && app\?\.available && \(\n\s+<ConsentSettingCard/);
+  // The owner reads the value (contract b.0) and never gets the switch: no \`admin\` prop.
+  assert.match(form, /\{!isAdmin && requireConsent !== null && <ConsentSettingCard requireConsent=\{requireConsent\} \/>\}/);
+  assert.equal([...form.matchAll(/<ConsentSettingCard/g)].length, 2);
+  assert.equal([...form.matchAll(/admin=\{\{ token, storeId, onSaved: setRequireConsent \}\}/g)].length, 1);
+  // A new owner experiment has no detail yet: the value comes from the settings read.
+  assert.match(form, /experiment \? experiment\.settings\.require_consent : ownStore\?\.require_consent \?\? null/);
+  for (const rel of ['../app/creator/ab-testing/new/page.tsx', '../app/creator/ab-testing/[id]/page.tsx']) {
+    assert.match(read(rel), /require_consent: settings\.settings\.require_consent \}\}/, rel);
+  }
+  // The owner's store is the session's own.
+  assert.match(form, /experiment\?\.store_id \?\? ownStore\?\.store_id \?\? initialStoreId \?\? ''/);
+  assert.match(form, /experiment\?\.app \?\? ownStore\?\.app \?\? null/);
+  // The owner is sent to Apps when the app is switched off.
+  assert.match(form, /<Link href="\/creator\/apps"/);
+});
+
+test('M181b: saving JS and starting go through the password prompt when the API asks', () => {
+  const form = read('../components/ab-testing/ExperimentForm.tsx');
+  assert.match(form, /if \(!abStepUpRequired\(err\)\) throw err;/);
+  // A wrong password or code stays inside the prompt; other errors reach the form.
+  assert.match(form, /if \(isReauthError\(again\)\) throw again;\n[\s\S]{0,120}reject\(again\);/);
+  assert.match(form, /cancel: \(\) => reject\(STEP_UP_CANCELLED\)/);
+  assert.equal([...form.matchAll(/if \(err !== STEP_UP_CANCELLED\) failFromApi\(err\);/g)].length, 2);
+  assert.equal([...form.matchAll(/await withStepUp\(/g)].length, 3);
+  assert.match(form, /<ReauthDialog\n\s+action=\{stepUp\?\.action \?\? null\}/);
+  // The confirm question closes before the prompt opens (one dialog at a time).
+  assert.match(form, /if \(!abStepUpRequired\(err\)\) throw err;\n[^\n]*\n\s+setConfirm\(null\);/);
+  // A start right after a protected save is a second prompt: its text asks for a new code.
+  assert.match(form, /setConfirm\(null\);\n\s+promptedRef\.current = true;/);
+  assert.match(form, /promptedRef\.current = false;\n\s+const base = savesFirst && dirty \? await save\(\) : current;/);
+  assert.match(form, /const startPrompt = promptedRef\.current \? to\('reauthStartAfterSave'\) : to\('reauthStart'\);/);
+  assert.match(form, /client\.transition\(base\.id, action, credentials\), startPrompt\)/);
+  // Not protected: duplicate, delete and a new preview link.
+  for (const call of ['client.duplicate(current.id)', 'client.remove(current.id)', 'client.regeneratePreviewToken(current.id)']) {
+    assert.ok(form.includes(call), call);
+    assert.equal(form.includes(`withStepUp(() => ${call}`), false, call);
+  }
+});
+
+test('M181b: owner pages give authoring to an independent store only', () => {
+  const list = read('../app/creator/ab-testing/page.tsx');
+  const fresh = read('../app/creator/ab-testing/new/page.tsx');
+  const page = read('../app/creator/ab-testing/[id]/page.tsx');
+  for (const src of [list, fresh, page]) {
+    assert.equal(/admin[A-Z]\w+\(|adminAbClient/.test(src), false, 'no admin API on an owner page');
+    assert.match(src, /useAbOwnerAccess\(token/);
+  }
+  // List: authoring client only when the API says so; otherwise read-only rows and the notice.
+  assert.match(list, /const author = abOwnerRole\(access\.settings\) === 'owner_author';/);
+  assert.match(list, /token && author \? ownerAbClient\(token\) : null/);
+  assert.match(list, /<ExperimentList basePath="\/creator\/ab-testing" list=\{list\} client=\{client\} \/>/);
+  assert.match(list, /t\('marketplaceNote'\)/);
+  assert.match(list, /href="\/creator\/ab-testing\/new"/);
+  assert.match(list, /AppTurnedOff/);
+  // New: the form only with can_manage, on the own store, without a store id from the URL.
+  assert.match(fresh, /if \(!settings \|\| !settings\.can_manage\) \{/);
+  assert.match(fresh, /<ExperimentForm\n\s+client=\{client\}\n\s+token=\{token\}\n\s+ownStore=\{\{ store_id: settings\.store_id/);
+  assert.equal(/initialStoreId|useSearchParams/.test(fresh), false);
+  // Detail: the editor for the author, the read-only view for a marketplace owner.
+  assert.match(page, /if \(settings && abOwnerRole\(settings\) === 'owner_author'\) \{/);
+  assert.match(page, /<ExperimentEditor\n\s+client=\{client\}/);
+  assert.match(page, /return <ReadOnlyExperiment token=\{token\} id=\{id\} \/>;/);
+  // The access hook never grants authoring on a failed read.
+  const hook = read('../components/ab-testing/useAbOwnerAccess.ts');
+  assert.match(hook, /setState\(\{ settings: null, loading: false, failed: true, error \}\)/);
+  // A failed read is an error with a retry on all three pages, not the marketplace view.
+  assert.match(hook, /\}, \[token, enabled, attempt\]\);/);
+  assert.match(hook, /setAttempt\(\(n\) => n \+ 1\);/);
+  assert.match(hook, /return \{ \.\.\.state, retry \};/);
+  for (const src of [list, fresh, page]) {
+    assert.match(src, /<span>\{abError\(access\.error\)\}<\/span>\n\s+<Button size="sm" variant="outline" className="bg-white" onClick=\{access\.retry\}>/);
+  }
+  assert.match(list, /\{!author && !access\.failed && \(/);
+  assert.ok(page.indexOf('if (access.failed) {') > 0 && page.indexOf('if (access.failed) {') < page.indexOf('return <ReadOnlyExperiment token={token} id={id} />;'));
+});
+
+test('M181b: the list offers row actions by role and the status filter of the role', () => {
+  const src = read('../components/ab-testing/ExperimentList.tsx');
+  assert.match(src, /const role: AbRole = client\?\.role \?\? 'owner';/);
+  assert.match(src, /abCan\(row\.status, role, 'duplicate'\)/);
+  assert.match(src, /abCan\(row\.status, role, 'delete'\)/);
+  assert.match(src, /abListStatuses\(role\)/);
+  // No menu at all on read-only rows; the store column is the admin's.
+  assert.match(src, /\.\.\.\(client\n\s+\? \[\n\s+\{\n\s+key: 'actions',/);
+  assert.match(src, /\.\.\.\(showStore\n/);
+  const admin = read('../app/admin/ab-testing/page.tsx');
+  assert.match(admin, /<ExperimentList\n\s+basePath="\/admin\/ab-testing"\n\s+list=\{list\}\n\s+client=\{client\}\n\s+showStore/);
+  assert.match(admin, /adminAbClient\(token\)/);
+});
+
+test('M181b: the owner error code has a field-less friendly message', () => {
+  assert.ok(AB_ERROR_CODES.includes('AB_OWNER_INDEPENDENT_ONLY'));
+  assert.equal(abErrorField('AB_OWNER_INDEPENDENT_ONLY'), null);
+  assert.equal(abErrorDetail('AB_OWNER_INDEPENDENT_ONLY'), null);
+  assert.equal(abErrorField('AB_APP_NOT_ENABLED'), null);
 });

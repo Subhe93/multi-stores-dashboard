@@ -42,6 +42,11 @@ const SINGLE_KEYS = [
   'nav.abTesting',
   // Existing keys the feature reuses.
   'errors.STORE_APP_NOT_AVAILABLE',
+  // M181b: the owner's step-up (existing codes of the security screens).
+  'errors.REAUTH_REQUIRED',
+  'errors.REAUTH_PASSWORD_INVALID',
+  'errors.TWO_FACTOR_CODE_INVALID',
+  'errors.TWO_FACTOR_LOCKED',
   'errors.STORE_APP_SETTINGS_INVALID',
   'errors.STORE_NOT_FOUND',
   'errors.generic',
@@ -171,11 +176,15 @@ const SOURCES = [
   { file: '../components/ab-testing/ProductPicker.tsx', translators: { t: 'abTesting.products' } },
   { file: '../components/ab-testing/ConsentSettingCard.tsx', translators: { t: 'abTesting.consent' } },
   { file: '../components/ab-testing/ExperimentResults.tsx', translators: { t: 'abTesting.results' } },
-  { file: '../components/ab-testing/ExperimentForm.tsx', translators: { t: 'admin.abTesting.form', tc: 'common' } },
+  { file: '../components/ab-testing/ExperimentForm.tsx', translators: { t: 'admin.abTesting.form', to: 'abTesting.ownerForm', tc: 'common' } },
+  { file: '../components/ab-testing/ExperimentList.tsx', translators: { t: 'admin.abTesting' } },
+  { file: '../components/ab-testing/ExperimentEditor.tsx', translators: { t: 'admin.abTesting' } },
   { file: '../app/admin/ab-testing/page.tsx', translators: { t: 'admin.abTesting' } },
   { file: '../app/admin/ab-testing/new/page.tsx', translators: { t: 'admin.abTesting' } },
-  { file: '../app/admin/ab-testing/[id]/page.tsx', translators: { t: 'admin.abTesting' } },
+  // A thin wrapper around ExperimentEditor: no text of its own.
+  { file: '../app/admin/ab-testing/[id]/page.tsx', translators: {} },
   { file: '../app/creator/ab-testing/page.tsx', translators: { t: 'creator.abTesting' } },
+  { file: '../app/creator/ab-testing/new/page.tsx', translators: { t: 'creator.abTesting' } },
   { file: '../app/creator/ab-testing/[id]/page.tsx', translators: { t: 'creator.abTesting' } },
 ];
 
@@ -212,4 +221,26 @@ test('no dead strings: every key of the feature is used by a screen', () => {
     .flatMap((ns) => leaves(get(en, ns)).map((key) => `${ns}.${key}`))
     .filter((path) => !used.has(path) && !dynamic.some((prefix) => path.startsWith(prefix)));
   assert.deepEqual(unused, []);
+});
+
+// ─── M181b ───────────────────────────────────────────────────────────────────
+
+test('M181b: the texts no longer say that only the platform writes experiments', () => {
+  const en = messages('en');
+  assert.doesNotMatch(get(en, 'admin.abTesting.subtitle'), /admins only/i);
+  assert.match(get(en, 'admin.abTesting.subtitle'), /independent stores/);
+  assert.match(get(en, 'creator.abTesting.marketplaceNote'), /marketplace/);
+  assert.match(get(en, 'creator.abTesting.marketplaceNote'), /independent stores/);
+  assert.match(get(en, 'errors.AB_OWNER_INDEPENDENT_ONLY'), /independent stores/);
+  // The password is announced where it is asked.
+  assert.match(get(en, 'abTesting.ownerForm.stepUpNote'), /password/);
+  assert.match(get(en, 'abTesting.ownerForm.reauthCode'), /JavaScript/);
+  assert.match(get(en, 'abTesting.ownerForm.reauthStart'), /password/);
+  // The second prompt of "save new JS, then start" says a used code will not work again.
+  assert.match(get(en, 'abTesting.ownerForm.reauthStartAfterSave'), /new code/);
+  for (const locale of UI_LOCALES) {
+    for (const key of ['notesHint', 'appNotAvailable', 'appNotEnabled', 'appsLink', 'stepUpNote', 'reauthCode', 'reauthStart', 'reauthStartAfterSave']) {
+      assert.ok(filled(get(messages(locale), `abTesting.ownerForm.${key}`)), `${locale}: ${key}`);
+    }
+  }
 });

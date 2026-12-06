@@ -113,8 +113,10 @@ export const STORE_APPS: Record<StoreAppKey, StoreAppDefinition> = {
     dependsOn: [],
   },
   // M181: A/B experiments on product pages. Unavailable and off by default.
-  // Experiments are written by the platform admin only (/admin/ab-testing);
-  // the store owner gets a read-only list and results page with a Stop button.
+  // The platform admin writes experiments for any store (/admin/ab-testing).
+  // M181b: the owner of an independent store writes the own ones alone
+  // (/creator/ab-testing); the owner of a marketplace store gets a read-only
+  // list and results page with a Stop button.
   ab_testing: {
     key: 'ab_testing',
     nameKey: 'creator.apps.items.ab_testing.name',

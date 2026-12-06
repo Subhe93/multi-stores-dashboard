@@ -954,7 +954,7 @@
     "providerVatNotVerified": "Le numéro de TVA n'a pas pu être vérifié dans VIES (service indisponible).",
     "abTesting": {
       "title": "Tests A/B",
-      "subtitle": "Tester une deuxième version d'une page produit avec du CSS et du JavaScript. Écrits par les administrateurs de la plateforme uniquement.",
+      "subtitle": "Tester une deuxième version d'une page produit avec du CSS et du JavaScript. Vous pouvez écrire des tests pour toute boutique ; les propriétaires de boutiques indépendantes écrivent aussi les leurs.",
       "new": "Nouveau test",
       "newTitle": "Nouveau test",
       "newSubtitle": "Il est enregistré comme brouillon. Rien n'atteint la boutique tant que vous ne le démarrez pas.",
@@ -999,7 +999,7 @@
         "namePlaceholder": "Par exemple : couleur du bouton d'achat",
         "notes": "Remarques",
         "notesPlaceholder": "Ce qui est testé et pourquoi",
-        "notesHint": "Internes. Le propriétaire de la boutique ne voit pas les remarques.",
+        "notesHint": "Internes. Les visiteurs ne voient jamais les remarques ; le propriétaire d'une boutique indépendante peut les lire.",
         "products": "Produits",
         "productsHint": "Un ou plusieurs produits de cette boutique. Le test ne tourne que sur leurs pages produit.",
         "pickStoreFirst": "Choisissez d'abord la boutique.",
@@ -3292,7 +3292,7 @@
         },
         "ab_testing": {
           "name": "Tests A/B",
-          "description": "L'équipe de la plateforme teste une deuxième version d'une page produit sur une partie de vos visiteurs et compte laquelle mène à plus d'ajouts au panier. Vous voyez ici les tests et leurs résultats, et vous pouvez en arrêter un à tout moment."
+          "description": "Testez une deuxième version d'une page produit sur une partie de vos visiteurs et comptez laquelle mène à plus d'ajouts au panier. Les boutiques indépendantes créent et pilotent leurs propres tests. Dans les boutiques de la place de marché, l'équipe de la plateforme les mène ; vous voyez les tests et leurs résultats, et vous pouvez en arrêter un à tout moment."
         }
       },
       "b2b": {
@@ -6108,19 +6108,15 @@
     "abTesting": {
       "title": "Tests A/B",
       "subtitle": "Les tests que l'équipe de la plateforme mène sur vos pages produit, et leurs résultats.",
+      "authorSubtitle": "Testez une deuxième version de vos pages produit avec du CSS et du JavaScript, et lisez les résultats.",
+      "new": "Nouveau test",
+      "newTitle": "Nouveau test",
+      "newSubtitle": "Il est enregistré comme brouillon. Rien n'atteint votre boutique tant que vous ne le démarrez pas.",
       "appOff": "L'application Tests A/B est désactivée : aucun test ne tourne dans votre boutique. Vous pouvez toujours lire les résultats passés.",
+      "appOffAuthor": "L'application Tests A/B est désactivée : aucun test ne tourne dans votre boutique. Activez-la pour créer, modifier ou démarrer un test. Vous pouvez toujours lire les résultats passés.",
       "appOffLink": "Gérer les applications",
       "readOnlyNote": "Les tests sont préparés par l'équipe de la plateforme. Vous pouvez les lire ici et en arrêter un ; vous ne pouvez ni les créer ni les modifier.",
-      "columns": {
-        "name": "Test",
-        "products": "Produits",
-        "status": "État",
-        "started": "Début",
-        "visitors": "Visiteurs A / B"
-      },
-      "allStatuses": "Tous les états",
-      "loading": "Chargement des tests…",
-      "empty": "Aucun test pour le moment.",
+      "marketplaceNote": "Votre boutique vend via la place de marché : c'est donc l'équipe de la plateforme qui prépare ses tests. Vous pouvez les lire ici et en arrêter un. Seules les boutiques indépendantes créent les leurs.",
       "back": "Tous les tests",
       "detailSubtitle": "Les résultats et ce qui tourne sur votre boutique. Lecture seule.",
       "refresh": "Actualiser",
@@ -6813,6 +6809,7 @@
     "AB_NO_PRODUCTS": "Choisissez d'abord au moins un produit.",
     "AB_NO_CODE": "La version B est vide. Ajoutez d'abord du CSS ou du JavaScript.",
     "AB_APP_NOT_ENABLED": "L'application Tests A/B n'est pas activée pour cette boutique. L'administrateur doit la rendre disponible et le propriétaire de la boutique doit l'activer.",
+    "AB_OWNER_INDEPENDENT_ONLY": "Seules les boutiques indépendantes créent et gèrent leurs propres tests. Dans les boutiques de la place de marché, c'est l'équipe de la plateforme qui les prépare.",
     "AB_PRODUCT_BUSY": "L'un des produits appartient déjà à un autre test en cours ou en pause. Un produit ne peut être que dans un seul test à la fois.",
     "AB_PRODUCT_INVALID": "L'un des produits n'existe plus, appartient à une autre boutique ou figure deux fois. Retirez-le et réessayez.",
     "AB_CODE_TOO_LARGE": "Le code est trop volumineux. Chaque zone accepte jusqu'à 20 000 octets.",
@@ -9297,6 +9294,17 @@
         "app_off": "L'application n'est pas activée pour cette boutique ; le test n'est montré à personne pour le moment.",
         "no_template": "La boutique n'a pas de modèle de produit publié ; les sections manquantes ne peuvent donc pas être détectées."
       }
+    },
+    "ownerForm": {
+      "notesHint": "Internes. Les visiteurs ne voient jamais les remarques ; l'équipe de la plateforme peut les lire.",
+      "appNotAvailable": "L'application Tests A/B n'est plus disponible pour votre boutique : rien ne peut être enregistré ni démarré. Contactez l'équipe de la plateforme.",
+      "appNotEnabled": "L'application est désactivée. Activez-la pour enregistrer, démarrer ou reprendre un test.",
+      "appsLink": "Gérer les applications",
+      "stepUpNote": "L'enregistrement d'un nouveau JavaScript et le démarrage d'un test demandent votre mot de passe.",
+      "reauthCode": "Vous enregistrez du JavaScript qui s'exécutera sur vos pages produit. Saisissez votre mot de passe pour continuer.",
+      "reauthStart": "Le démarrage montre la version B aux vrais visiteurs de votre boutique. Saisissez votre mot de passe pour continuer.",
+
+      "reauthStartAfterSave": "Vos modifications sont enregistrées. Le démarrage montre la version B aux vrais visiteurs de votre boutique. Saisissez à nouveau votre mot de passe pour démarrer. Si vous utilisez la validation en deux étapes, attendez un nouveau code : chaque code ne fonctionne qu’une seule fois."
     }
   }
 }

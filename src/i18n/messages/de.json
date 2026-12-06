@@ -954,7 +954,7 @@
     "providerVatNotVerified": "Die USt-IdNr. konnte in VIES nicht geprüft werden (Dienst nicht verfügbar).",
     "abTesting": {
       "title": "A/B-Tests",
-      "subtitle": "Eine zweite Version einer Produktseite mit CSS und JavaScript testen. Nur Plattform-Admins schreiben sie.",
+      "subtitle": "Eine zweite Version einer Produktseite mit CSS und JavaScript testen. Sie können Tests für jeden Shop schreiben; Inhaber unabhängiger Shops schreiben auch ihre eigenen.",
       "new": "Neuer Test",
       "newTitle": "Neuer Test",
       "newSubtitle": "Er wird als Entwurf gespeichert. Nichts erreicht den Shop, bevor Sie ihn starten.",
@@ -999,7 +999,7 @@
         "namePlaceholder": "Zum Beispiel: Farbe des Kaufen-Buttons",
         "notes": "Notizen",
         "notesPlaceholder": "Was getestet wird und warum",
-        "notesHint": "Intern. Der Shop-Inhaber sieht die Notizen nicht.",
+        "notesHint": "Intern. Besucher sehen die Notizen nie; der Inhaber eines unabhängigen Shops kann sie lesen.",
         "products": "Produkte",
         "productsHint": "Ein oder mehrere Produkte dieses Shops. Der Test läuft nur auf ihren Produktseiten.",
         "pickStoreFirst": "Wählen Sie zuerst den Shop.",
@@ -3292,7 +3292,7 @@
         },
         "ab_testing": {
           "name": "A/B-Tests",
-          "description": "Das Plattform-Team testet eine zweite Version einer Produktseite an einem Teil Ihrer Besucher und zählt, welche Version häufiger zum Warenkorb führt. Hier sehen Sie die Tests und ihre Ergebnisse und können einen Test jederzeit stoppen."
+          "description": "Testen Sie eine zweite Version einer Produktseite an einem Teil Ihrer Besucher und zählen Sie, welche Version häufiger zum Warenkorb führt. Unabhängige Shops erstellen und steuern ihre Tests selbst. In Marktplatz-Shops führt das Plattform-Team sie durch; Sie sehen die Tests und ihre Ergebnisse und können einen Test jederzeit stoppen."
         }
       },
       "b2b": {
@@ -6108,19 +6108,15 @@
     "abTesting": {
       "title": "A/B-Tests",
       "subtitle": "Tests, die das Plattform-Team auf Ihren Produktseiten durchführt, und ihre Ergebnisse.",
+      "authorSubtitle": "Testen Sie eine zweite Version Ihrer Produktseiten mit CSS und JavaScript und lesen Sie die Ergebnisse.",
+      "new": "Neuer Test",
+      "newTitle": "Neuer Test",
+      "newSubtitle": "Er wird als Entwurf gespeichert. Nichts erreicht Ihren Shop, bevor Sie ihn starten.",
       "appOff": "Die App A/B-Tests ist ausgeschaltet: In Ihrem Shop läuft kein Test. Frühere Ergebnisse können Sie weiterhin lesen.",
+      "appOffAuthor": "Die App A/B-Tests ist ausgeschaltet: In Ihrem Shop läuft kein Test. Schalten Sie sie ein, um einen Test zu erstellen, zu bearbeiten oder zu starten. Frühere Ergebnisse können Sie weiterhin lesen.",
       "appOffLink": "Apps verwalten",
       "readOnlyNote": "Tests werden vom Plattform-Team eingerichtet. Sie können sie hier lesen und einen Test stoppen; erstellen oder bearbeiten können Sie sie nicht.",
-      "columns": {
-        "name": "Test",
-        "products": "Produkte",
-        "status": "Zustand",
-        "started": "Gestartet",
-        "visitors": "Besucher A / B"
-      },
-      "allStatuses": "Alle Zustände",
-      "loading": "Tests werden geladen…",
-      "empty": "Noch keine Tests.",
+      "marketplaceNote": "Ihr Shop verkauft über den Marktplatz, deshalb richtet das Plattform-Team seine Tests ein. Sie können sie hier lesen und einen Test stoppen. Nur unabhängige Shops erstellen ihre eigenen Tests.",
       "back": "Alle Tests",
       "detailSubtitle": "Ergebnisse und was in Ihrem Shop läuft. Nur lesbar.",
       "refresh": "Aktualisieren",
@@ -6813,6 +6809,7 @@
     "AB_NO_PRODUCTS": "Wählen Sie zuerst mindestens ein Produkt.",
     "AB_NO_CODE": "Version B ist leer. Fügen Sie zuerst CSS oder JavaScript hinzu.",
     "AB_APP_NOT_ENABLED": "Die App A/B-Tests ist für diesen Shop nicht eingeschaltet. Der Admin muss sie freigeben und der Shop-Inhaber muss sie aktivieren.",
+    "AB_OWNER_INDEPENDENT_ONLY": "Nur unabhängige Shops erstellen und verwalten ihre eigenen Tests. In Marktplatz-Shops richtet das Plattform-Team sie ein.",
     "AB_PRODUCT_BUSY": "Eines der Produkte gehört bereits zu einem anderen laufenden oder pausierten Test. Ein Produkt kann nur in einem Test gleichzeitig sein.",
     "AB_PRODUCT_INVALID": "Eines der Produkte gibt es nicht mehr, es gehört zu einem anderen Shop oder ist doppelt aufgeführt. Entfernen Sie es und versuchen Sie es erneut.",
     "AB_CODE_TOO_LARGE": "Der Code ist zu groß. Jedes Feld fasst bis zu 20.000 Bytes.",
@@ -9297,6 +9294,17 @@
         "app_off": "Die App ist für diesen Shop nicht eingeschaltet; der Test wird derzeit niemandem gezeigt.",
         "no_template": "Der Shop hat keine veröffentlichte Produktvorlage; fehlende Abschnitte lassen sich daher nicht erkennen."
       }
+    },
+    "ownerForm": {
+      "notesHint": "Intern. Besucher sehen die Notizen nie; das Plattform-Team kann sie lesen.",
+      "appNotAvailable": "Die App A/B-Tests ist für Ihren Shop nicht mehr freigegeben, deshalb lässt sich nichts speichern oder starten. Wenden Sie sich an das Plattform-Team.",
+      "appNotEnabled": "Die App ist ausgeschaltet. Schalten Sie sie ein, um einen Test zu speichern, zu starten oder fortzusetzen.",
+      "appsLink": "Apps verwalten",
+      "stepUpNote": "Beim Speichern von neuem JavaScript und beim Starten eines Tests wird Ihr Passwort verlangt.",
+      "reauthCode": "Sie speichern JavaScript, das auf Ihren Produktseiten ausgeführt wird. Geben Sie Ihr Passwort ein, um fortzufahren.",
+      "reauthStart": "Mit dem Start sehen echte Besucher Ihres Shops Version B. Geben Sie Ihr Passwort ein, um fortzufahren.",
+
+      "reauthStartAfterSave": "Ihre Änderungen sind gespeichert. Mit dem Start sehen echte Besucher Ihres Shops Version B. Geben Sie Ihr Passwort zum Starten erneut ein. Wenn Sie die Bestätigung in zwei Schritten nutzen, warten Sie auf einen neuen Code: Jeder Code gilt nur einmal."
     }
   }
 }

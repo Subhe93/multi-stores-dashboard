@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -8,15 +8,17 @@ import { ArrowLeft, FlaskConical } from 'lucide-react';
 import { AppPageHeader } from '@/components/apps/AppPageHeader';
 import { ExperimentForm } from '@/components/ab-testing/ExperimentForm';
 import { useAuth } from '@/lib/auth';
+import { adminAbClient } from '@/lib/abTesting.api';
 
 function NewExperiment() {
   const t = useTranslations('admin.abTesting');
   const router = useRouter();
   const { token } = useAuth();
+  const client = useMemo(() => (token ? adminAbClient(token) : null), [token]);
   // Store preselected by the list's store filter.
   const store = useSearchParams().get('store') ?? '';
 
-  if (!token) return null;
+  if (!token || !client) return null;
 
   return (
     <div className="space-y-5">
@@ -26,6 +28,7 @@ function NewExperiment() {
       </Link>
       <AppPageHeader icon={FlaskConical} title={t('newTitle')} subtitle={t('newSubtitle')} />
       <ExperimentForm
+        client={client}
         token={token}
         experiment={null}
         initialStoreId={/^[0-9a-f-]{36}$/i.test(store) ? store : undefined}

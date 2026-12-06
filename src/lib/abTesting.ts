@@ -1,6 +1,10 @@
-// M181: pure logic of the A/B experiments screens (admin authoring, owner
-// read-only view, shared results). No React and no `@/` imports, so the unit
-// tests load this file directly (abTesting.test.mjs).
+// M181: pure logic of the A/B experiments screens (authoring, owner read-only
+// view, shared results). No React and no `@/` imports, so the unit tests load
+// this file directly (abTesting.test.mjs).
+//
+// M181b: the owner of an INDEPENDENT store authors experiments alone (role
+// 'owner_author', same actions as the admin). The owner of a marketplace
+// store keeps the read-only view plus Stop (role 'owner').
 //
 // Contract: plans/namez-store-apps/M181-API-CONTRACT.md. Limits and the code
 // checks come from `@multi-stores/core/ab-testing`, never from a second copy.
@@ -21,12 +25,17 @@ import {
 
 export const AB_STATUSES = ['DRAFT', 'RUNNING', 'PAUSED', 'ENDED'] as const;
 export type AbStatus = (typeof AB_STATUSES)[number];
-/** Statuses the store owner can see (drafts are never listed for the owner). */
+/** Statuses a read-only owner can see (drafts are listed for authors only). */
 export const AB_OWNER_STATUSES = ['RUNNING', 'PAUSED', 'ENDED'] as const;
 
 export type AbVariant = 'A' | 'B';
 export type AbProductKind = 'product' | 'custom_product';
-export type AbRole = 'admin' | 'owner';
+/**
+ * - 'admin': platform admin, authors on any store.
+ * - 'owner_author': owner of an independent store, authors on the own store.
+ * - 'owner': owner of a marketplace store, read-only plus Stop.
+ */
+export type AbRole = 'admin' | 'owner_author' | 'owner';
 
 export const AB_NAME_MAX = 120;
 export const AB_NOTES_MAX = 1000;
@@ -80,7 +89,7 @@ export interface AbExperimentDetail extends AbExperimentSummary {
   ended_by_role: 'ADMIN' | 'CREATOR' | null;
   app: { available: boolean; enabled: boolean };
   settings: { require_consent: boolean };
-  /** Admin answers only; never present in an owner answer. */
+  /** Answers to an author (admin, owner of an independent store) only. */
   preview_token?: string;
 }
 
@@ -156,6 +165,14 @@ export interface AbStoreSettings {
   store_slug: string;
   app: { available: boolean; enabled: boolean };
   settings: { require_consent: boolean };
+}
+
+/** Answer of `GET /stores/my/ab-testing/settings` (contract b.1). */
+export interface AbOwnerSettings extends AbStoreSettings {
+  store_type: 'INDEPENDENT' | 'MARKETPLACE';
+  /** True: the owner authors experiments (independent store). */
+  can_manage: boolean;
+  manage_blocked_reason: 'NOT_INDEPENDENT' | null;
 }
 
 // ─── Normalizers (the API answer is never trusted blindly) ───────────────────
@@ -390,6 +407,33 @@ export function normalizeStoreSettings(raw: unknown): AbStoreSettings | null {
 }
 
 /**
+ * Owner settings. Authoring is offered only on an explicit `can_manage: true`
+ * of an INDEPENDENT store: anything else is the read-only view.
+ */
+export function normalizeOwnerSettings(raw: unknown): AbOwnerSettings | null {
+  const base = normalizeStoreSettings(raw);
+  if (!base || !isRec(raw)) return null;
+  const independent = raw.store_type === 'INDEPENDENT';
+  const canManage = independent && raw.can_manage === true;
+  return {
+    ...base,
+    store_type: independent ? 'INDEPENDENT' : 'MARKETPLACE',
+    can_manage: canManage,
+    manage_blocked_reason: canManage ? null : 'NOT_INDEPENDENT',
+  };
+}
+
+/** Role of a store owner on the experiments screens. */
+export function abOwnerRole(settings: Pick<AbOwnerSettings, 'can_manage'> | null | undefined): 'owner_author' | 'owner' {
+  return settings?.can_manage === true ? 'owner_author' : 'owner';
+}
+
+/** Statuses offered in the status filter of the list. */
+export function abListStatuses(role: AbRole): readonly AbStatus[] {
+  return role === 'owner' ? AB_OWNER_STATUSES : AB_STATUSES;
+}
+
+/**
  * New experiment: the picker option of a store the form did not pick itself
  * (preselected from the list filter), built from its settings answer.
  * `keep` is false when the app is not available for the store: the form
@@ -425,7 +469,7 @@ export function abTransitionSavesFirst(action: 'start' | 'pause' | 'resume' | 'e
 
 export type AbAction = 'save' | 'start' | 'pause' | 'resume' | 'end' | 'duplicate' | 'delete' | 'regenerate_preview';
 
-const ADMIN_ACTIONS: Record<AbStatus, readonly AbAction[]> = {
+const AUTHOR_ACTIONS: Record<AbStatus, readonly AbAction[]> = {
   DRAFT: ['save', 'start', 'duplicate', 'delete', 'regenerate_preview'],
   RUNNING: ['save', 'pause', 'end', 'duplicate', 'regenerate_preview'],
   PAUSED: ['save', 'resume', 'end', 'duplicate', 'regenerate_preview'],
@@ -433,13 +477,15 @@ const ADMIN_ACTIONS: Record<AbStatus, readonly AbAction[]> = {
 };
 
 /**
- * Actions offered for an experiment. The store owner has exactly one, and
- * only while there is something to stop: `end`. Authoring is admin only.
+ * Actions offered for an experiment. An author (the admin, or the owner of an
+ * independent store) follows the status machine. The owner of a marketplace
+ * store has exactly one, and only while there is something to stop: `end`.
  */
 export function abAllowedActions(status: AbStatus, role: AbRole): readonly AbAction[] {
   if (role === 'owner') return status === 'RUNNING' || status === 'PAUSED' ? ['end'] : [];
-  return ADMIN_ACTIONS[status];
+  return AUTHOR_ACTIONS[status];
 }
+
 
 export function abCan(status: AbStatus, role: AbRole, action: AbAction): boolean {
   return abAllowedActions(status, role).includes(action);
@@ -447,7 +493,7 @@ export function abCan(status: AbStatus, role: AbRole, action: AbAction): boolean
 
 export type AbField = 'name' | 'notes' | 'split_b' | 'css' | 'js' | 'products';
 
-/** Fields the admin may change in a status (contract 1.4). */
+/** Fields an author may change in a status (contract 1.4). */
 export function abEditableFields(status: AbStatus): readonly AbField[] {
   if (status === 'ENDED') return [];
   if (status === 'RUNNING') return ['name', 'notes'];
@@ -543,6 +589,32 @@ export function abStartBlocker(
   if (values.css.trim() === '' && values.js.trim() === '') return 'AB_NO_CODE';
   if (!app.available || !app.enabled) return 'AB_APP_NOT_ENABLED';
   return null;
+}
+
+// ─── Step-up (owner authoring, contract b.2) ─────────────────────────────────
+
+/** Password (and 2FA code) sent again with a protected owner request. */
+export interface AbStepUpCredentials {
+  current_password: string;
+  totp_code?: string;
+}
+
+/**
+ * The API asks for the password: the same request is repeated with the
+ * credentials. Only this code opens the prompt; a wrong password or code is
+ * answered inside the prompt, any other error belongs to the form.
+ */
+export function abStepUpRequired(err: unknown): boolean {
+  return isRec(err) && err.code === 'REAUTH_REQUIRED';
+}
+
+/** Body fields of the step-up; nothing is added without a password. */
+export function abStepUpBody(credentials?: AbStepUpCredentials | null): { current_password?: string; totp_code?: string } {
+  if (!credentials?.current_password) return {};
+  return {
+    current_password: credentials.current_password,
+    ...(credentials.totp_code ? { totp_code: credentials.totp_code } : {}),
+  };
 }
 
 // ─── Code boxes ──────────────────────────────────────────────────────────────
@@ -795,6 +867,7 @@ export const AB_ERROR_CODES = [
   'AB_NOTES_TOO_LONG',
   'AB_SPLIT_INVALID',
   'AB_TOO_MANY_PRODUCTS',
+  'AB_OWNER_INDEPENDENT_ONLY',
   'STORE_APP_SETTINGS_ADMIN_ONLY',
 ] as const;
 

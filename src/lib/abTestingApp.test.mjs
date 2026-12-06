@@ -25,8 +25,11 @@ test('ab_testing is a registered, visible store app for every store type', () =>
   assert.equal(app.key, 'ab_testing');
   assert.equal(app.requiresIndependent, false);
   assert.deepEqual(app.dependsOn, []);
-  // The owner's read-only page.
+  // "Open settings" on the app card: the owner's experiments list (authoring
+  // for an independent store, read-only for a marketplace store).
   assert.equal(STORE_APP_HREFS.ab_testing, '/creator/ab-testing');
+  const apps = read('../app/creator/apps/page.tsx');
+  assert.match(apps, /const href = STORE_APP_HREFS\[app\.key\];/);
 });
 
 test('the app name and description exist in all six locales and are translated', () => {
@@ -44,10 +47,13 @@ test('the app name and description exist in all six locales and are translated',
   }
 });
 
-test('the description tells the owner that the page is read-only with a stop', () => {
-  // The owner must not expect an editor: the text names the platform team.
-  assert.match(get(messages('en'), 'creator.apps.items.ab_testing.description'), /platform team/);
-  assert.match(get(messages('en'), 'creator.apps.items.ab_testing.description'), /stop/);
+test('the description tells both kinds of store what to expect', () => {
+  // M181b: an independent store runs its own experiments; on a marketplace
+  // store the platform team does, and the owner reads and can stop.
+  const text = get(messages('en'), 'creator.apps.items.ab_testing.description');
+  assert.match(text, /Independent stores create and run their own experiments/);
+  assert.match(text, /platform team/);
+  assert.match(text, /stop/);
 });
 
 test('the apps page has an icon for the app', () => {
@@ -71,6 +77,7 @@ test('the pages exist where the links point', () => {
     '../app/admin/ab-testing/new/page.tsx',
     '../app/admin/ab-testing/[id]/page.tsx',
     '../app/creator/ab-testing/page.tsx',
+    '../app/creator/ab-testing/new/page.tsx',
     '../app/creator/ab-testing/[id]/page.tsx',
   ]) {
     const src = read(file);

@@ -1,76 +1,72 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
-import { FlaskConical, Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { FlaskConical, Loader2, Plus, RefreshCw } from 'lucide-react';
 import { AppPageHeader } from '@/components/apps/AppPageHeader';
 import { AppTurnedOff } from '@/components/apps/AppTurnedOff';
-import { ExperimentStatusBadge } from '@/components/ab-testing/ExperimentStatusBadge';
+import { ExperimentList } from '@/components/ab-testing/ExperimentList';
 import { useAbError } from '@/components/ab-testing/useAbError';
-import { DataTable } from '@/components/common/DataTable';
-import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { useAbOwnerAccess } from '@/components/ab-testing/useAbOwnerAccess';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
-import { AB_OWNER_STATUSES, type AbExperimentSummary } from '@/lib/abTesting';
-import { ownerListExperiments } from '@/lib/abTesting.api';
+import { abOwnerRole } from '@/lib/abTesting';
+import { ownerAbClient, ownerListExperiments } from '@/lib/abTesting.api';
 import { isAppEnabled, useStoreApps } from '@/lib/useStoreApps';
 
-const PAGE_SIZE = 20;
-const ALL = 'ALL';
-
 /**
- * Store owner page of the "ab_testing" app (M181): a READ-ONLY list of the
- * experiments the platform runs on the store. Experiments are written by the
- * platform admin; the owner reads the results and can stop one.
+ * Store owner page of the "ab_testing" app: the experiments of the own store.
+ *
+ * - Independent store (M181b): the owner authors them alone: create, edit,
+ *   duplicate, delete a draft, start, pause, resume, end, results.
+ * - Marketplace store: the platform team writes them; the owner reads them
+ *   and can stop one (short notice on top).
+ *
+ * The API says which one applies (`can_manage`); the app must be available
+ * (admin) in both cases.
  */
 export default function CreatorAbTestingPage() {
   const t = useTranslations('creator.abTesting');
-  const ts = useTranslations('abTesting.status');
-  const locale = useLocale();
+  const tc = useTranslations('common');
   const abError = useAbError();
   const { token } = useAuth();
   const { apps, loading: appsLoading } = useStoreApps();
   const enabled = isAppEnabled(apps, 'ab_testing');
   const app = apps?.find((a) => a.key === 'ab_testing');
   const available = !!app?.available;
+  const access = useAbOwnerAccess(token, available);
+  const author = abOwnerRole(access.settings) === 'owner_author';
+  // Authoring API only for the owner who may author; null keeps the rows read-only.
+  const client = useMemo(() => (token && author ? ownerAbClient(token) : null), [token, author]);
 
-  const [rows, setRows] = useState<AbExperimentSummary[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<string>(ALL);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const requestId = useRef(0);
-
-  useEffect(() => {
-    if (!token || !available) return;
-    const current = ++requestId.current;
-    setLoading(true);
-    ownerListExperiments(token, { status: status === ALL ? undefined : status, page, limit: PAGE_SIZE })
-      .then((res) => {
-        if (current !== requestId.current) return;
-        setRows(res.items);
-        setTotal(res.total);
-        setLoadError(null);
-      })
-      .catch((err: unknown) => {
-        if (current !== requestId.current) return;
-        setRows([]);
-        setTotal(0);
-        setLoadError(abError(err));
-      })
-      .finally(() => {
-        if (current === requestId.current) setLoading(false);
-      });
-    // abError is a fresh function each render; leaving it out avoids a loop.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, available, status, page]);
+  const list = useCallback(
+    (params: { status?: string; search?: string; page: number; limit: number }) => {
+      if (!token) return Promise.reject(new Error('Not signed in'));
+      return ownerListExperiments(token, params);
+    },
+    [token],
+  );
 
   if (!token) return null;
 
-  const header = <AppPageHeader icon={FlaskConical} title={t('title')} subtitle={t('subtitle')} />;
+  const header = (
+    <AppPageHeader
+      icon={FlaskConical}
+      title={t('title')}
+      subtitle={author ? t('authorSubtitle') : t('subtitle')}
+      actions={
+        author ? (
+          <Link href="/creator/ab-testing/new" className={buttonVariants({ size: 'sm' })}>
+            <Plus />
+            {t('new')}
+          </Link>
+        ) : undefined
+      }
+    />
+  );
 
-  if (appsLoading && !apps) {
+  if ((appsLoading && !apps) || (available && access.loading)) {
     return (
       <div className="space-y-5">
         {header}
@@ -90,80 +86,34 @@ export default function CreatorAbTestingPage() {
     );
   }
 
-  const nf = new Intl.NumberFormat(locale);
-  const date = (value: string | null) => {
-    if (!value) return '—';
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
-  };
-
   return (
     <div className="space-y-5">
       {header}
       {!enabled && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          <span>{t('appOff')}</span>
+          <span>{author ? t('appOffAuthor') : t('appOff')}</span>
           <Link href="/creator/apps" className="font-medium underline">
             {t('appOffLink')}
           </Link>
         </div>
       )}
-      <p className="rounded-md border bg-zinc-50 px-3 py-2 text-xs text-muted-foreground">{t('readOnlyNote')}</p>
-      {loadError && <p className="text-sm text-red-600">{loadError}</p>}
+      {/* A failed settings read is an error with a retry, never the marketplace notice. */}
+      {access.failed && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          <span>{abError(access.error)}</span>
+          <Button size="sm" variant="outline" className="bg-white" onClick={access.retry}>
+            <RefreshCw />
+            {tc('retry')}
+          </Button>
+        </div>
+      )}
+      {!author && !access.failed && (
+        <p className="rounded-md border bg-zinc-50 px-3 py-2 text-xs text-muted-foreground">
+          {access.settings?.manage_blocked_reason === 'NOT_INDEPENDENT' ? t('marketplaceNote') : t('readOnlyNote')}
+        </p>
+      )}
 
-      <DataTable
-        columns={[
-          {
-            key: 'name',
-            label: t('columns.name'),
-            render: (row: AbExperimentSummary) => (
-              <Link href={`/creator/ab-testing/${row.id}`} className="block min-w-0 text-sm font-medium hover:underline">
-                {row.name}
-              </Link>
-            ),
-          },
-          {
-            key: 'products',
-            label: t('columns.products'),
-            render: (row: AbExperimentSummary) => <span className="text-sm tabular-nums">{nf.format(row.products_count)}</span>,
-          },
-          {
-            key: 'status',
-            label: t('columns.status'),
-            render: (row: AbExperimentSummary) => <ExperimentStatusBadge status={row.status} />,
-          },
-          {
-            key: 'started',
-            label: t('columns.started'),
-            render: (row: AbExperimentSummary) => <span className="whitespace-nowrap text-sm">{date(row.started_at)}</span>,
-          },
-          {
-            key: 'visitors',
-            label: t('columns.visitors'),
-            render: (row: AbExperimentSummary) => (
-              <span className="text-sm tabular-nums" dir="ltr">{nf.format(row.visitors.A)} / {nf.format(row.visitors.B)}</span>
-            ),
-          },
-        ]}
-        data={rows}
-        getRowId={(row: AbExperimentSummary) => row.id}
-        rowHref={(row: AbExperimentSummary) => `/creator/ab-testing/${row.id}`}
-        actions={
-          <div className="w-44">
-            <SearchableSelect
-              value={status}
-              onChange={(v) => {
-                setStatus(v);
-                setPage(1);
-              }}
-              options={[{ value: ALL, label: t('allStatuses') }, ...AB_OWNER_STATUSES.map((s) => ({ value: s, label: ts(s) }))]}
-            />
-          </div>
-        }
-        pagination={{ total, page, limit: PAGE_SIZE, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) }}
-        onPageChange={setPage}
-        emptyMessage={loading ? t('loading') : t('empty')}
-      />
+      <ExperimentList basePath="/creator/ab-testing" list={list} client={client} />
     </div>
   );
 }
