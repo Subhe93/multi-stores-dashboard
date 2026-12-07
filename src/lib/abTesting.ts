@@ -77,6 +77,8 @@ export interface AbExperimentSummary {
 }
 
 export interface AbExperimentDetail extends AbExperimentSummary {
+  /** Real public host (no scheme); null = platform subdomain or an older API. */
+  store_public_host: string | null;
   notes: string | null;
   css: string;
   js: string;
@@ -163,6 +165,8 @@ export interface AbStoreSettings {
   /** Label of the store ('' from an API that does not send it yet). */
   store_name: string;
   store_slug: string;
+  /** Real public host (no scheme); null = platform subdomain or an older API. */
+  store_public_host: string | null;
   app: { available: boolean; enabled: boolean };
   settings: { require_consent: boolean };
 }
@@ -258,6 +262,7 @@ export function normalizeExperimentDetail(raw: unknown): AbExperimentDetail | nu
   const detail: AbExperimentDetail = {
     ...summary,
     products_count: products.length || summary.products_count,
+    store_public_host: strOrNull(raw.store_public_host),
     notes: strOrNull(raw.notes),
     css,
     js,
@@ -401,6 +406,7 @@ export function normalizeStoreSettings(raw: unknown): AbStoreSettings | null {
     store_id: str(raw.store_id),
     store_name: str(raw.store_name),
     store_slug: str(raw.store_slug),
+    store_public_host: strOrNull(raw.store_public_host),
     app: { available: app.available === true, enabled: app.enabled === true },
     settings: { require_consent: settings.require_consent === true },
   };
@@ -674,7 +680,7 @@ export const AB_SNIPPETS: readonly AbSnippetDefinition[] = [
     box: 'css',
     needsSection: false,
     needsOther: false,
-    template: '[data-section-key="product-buy"],[data-section-key="add-to-cart"]{--store-primary:#E11D48}',
+    template: '[data-section-key="product-buy"],[data-section-key="add-to-cart"]{--theme-colors-primary:#E11D48;--theme-colors-primaryContrast:#ffffff}',
   },
   { kind: 'text', box: 'js', needsSection: true, needsOther: false, template: `ab.setText('[data-section-id="SECTION"] h2', 'New text');` },
   {
@@ -746,6 +752,16 @@ export function abStoreOrigin(webOrigin: string, storeSlug: string): string | nu
   } catch {
     return null;
   }
+}
+
+/**
+ * Origin the preview link is built on: the store's real public host when the
+ * API sent one (same host the campaign link uses), else the platform subdomain.
+ */
+export function abPreviewOrigin(webOrigin: string, storeSlug: string, publicHost: string | null | undefined): string | null {
+  const host = (publicHost ?? '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (host && /^[a-z0-9.-]+(:\d+)?$/i.test(host)) return `https://${host.toLowerCase()}`;
+  return abStoreOrigin(webOrigin, storeSlug);
 }
 
 /**

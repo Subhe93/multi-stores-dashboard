@@ -31,7 +31,7 @@ import {
   abStartBlocker,
   abStepUpRequired,
   abTransitionSavesFirst,
-  abStoreOrigin,
+  abPreviewOrigin,
   insertAbSnippet,
   type AbExperimentDetail,
   type AbField,
@@ -436,11 +436,11 @@ export function ExperimentForm({ client, token, ownStore, experiment, initialSto
     });
   };
 
-  // Preview link: built here from the store's platform address.
+  // Preview link: built here from the store's public host, else its platform address.
   const previewable = (current?.products ?? []).filter((p) => p.slug);
   const previewRef = previewable.find((p) => `${p.kind}:${p.id}` === previewProduct) ?? previewable[0] ?? null;
   const previewUrl = current && status !== 'ENDED'
-    ? abPreviewUrl(abStoreOrigin(WEB_ORIGIN, current.store_slug), previewRef?.slug, previewToken)
+    ? abPreviewUrl(abPreviewOrigin(WEB_ORIGIN, current.store_slug, current.store_public_host), previewRef?.slug, previewToken)
     : null;
 
   const copyPreview = async () => {

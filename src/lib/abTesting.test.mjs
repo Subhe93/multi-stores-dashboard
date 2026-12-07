@@ -41,6 +41,7 @@ import {
   abStepUpBody,
   abStepUpRequired,
   abStoreOrigin,
+  abPreviewOrigin,
   abVerdict,
   abWarningTone,
   buildAbSnippet,
@@ -217,6 +218,7 @@ test('sections and store settings', () => {
     store_id: 's',
     store_name: '',
     store_slug: '',
+    store_public_host: null,
     app: { available: true, enabled: false },
     settings: { require_consent: true },
   });
@@ -360,6 +362,7 @@ test('M181b: owner settings decide between authoring and read-only, and fail clo
     store_id: 's1',
     store_name: 'Sample Store',
     store_slug: 'sample',
+    store_public_host: null,
     store_type: 'INDEPENDENT',
     can_manage: true,
     manage_blocked_reason: null,
@@ -525,7 +528,7 @@ test('snippets are built for the picked section and target the stable attributes
     `ab.moveBefore('[data-section-id="${SECTION}"]', '[data-section-id="${OTHER}"]');`,
   );
   // The buy button snippet needs no section: it targets the section keys.
-  assert.equal(buildAbSnippet('recolor'), '[data-section-key="product-buy"],[data-section-key="add-to-cart"]{--store-primary:#E11D48}');
+  assert.equal(buildAbSnippet('recolor'), '[data-section-key="product-buy"],[data-section-key="add-to-cart"]{--theme-colors-primary:#E11D48;--theme-colors-primaryContrast:#ffffff}');
   for (const s of AB_SNIPPETS) assert.match(s.template, /data-section-(id|key)=/);
 });
 
@@ -576,6 +579,14 @@ test('preview link: store subdomain + product slug + private token', () => {
   assert.equal(abStoreOrigin('https://shop.example.com', 'sample'), 'https://sample.shop.example.com');
   assert.equal(abStoreOrigin('http://localhost:3003', 'sample'), 'http://sample.localhost:3003');
   assert.equal(abStoreOrigin('not a url', 'sample'), null);
+  // A real public host wins; no host (null / missing / junk) falls back to the subdomain.
+  assert.equal(abPreviewOrigin('https://shop.example.com', 'sample', 'Namez.se'), 'https://namez.se');
+  assert.equal(abPreviewOrigin('https://shop.example.com', 'sample', null), 'https://sample.shop.example.com');
+  assert.equal(abPreviewOrigin('https://shop.example.com', 'sample', undefined), 'https://sample.shop.example.com');
+  assert.equal(abPreviewOrigin('https://shop.example.com', 'sample', 'bad host/x'), 'https://sample.shop.example.com');
+  assert.equal(normalizeExperimentDetail({ id: 'e1', status: 'DRAFT', store_public_host: 'namez.se' }).store_public_host, 'namez.se');
+  assert.equal(normalizeExperimentDetail({ id: 'e1', status: 'DRAFT' }).store_public_host, null);
+  assert.equal(normalizeStoreSettings({ store_public_host: 'namez.se' }).store_public_host, 'namez.se');
   assert.equal(abStoreOrigin('https://shop.example.com', ''), null);
   assert.equal(
     abPreviewUrl('https://sample.shop.example.com', 'blue shirt', TOKEN),
@@ -775,7 +786,7 @@ test('authoring form: rules panel, price warning, snippets, preview with copy, s
   assert.match(src, /referencesPrice && \(/);
   for (const part of ['<SnippetBar', '<ProductPicker', '<CodeBox', '<ConsentSettingCard', '<ExperimentStatusBadge']) assert.ok(src.includes(part), part);
   // Preview link: built locally, copy and regenerate.
-  assert.match(src, /abPreviewUrl\(abStoreOrigin\(WEB_ORIGIN, current\.store_slug\)/);
+  assert.match(src, /abPreviewUrl\(abPreviewOrigin\(WEB_ORIGIN, current\.store_slug, current\.store_public_host\)/);
   assert.match(src, /navigator\.clipboard\.writeText\(previewUrl\)/);
   assert.match(src, /client\.regeneratePreviewToken\(current\.id\)/);
   // Every status action goes through the shared rule, for the author's role.
