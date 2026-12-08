@@ -3313,6 +3313,10 @@
         "ab_testing": {
           "name": "A/B deneyleri",
           "description": "Ürün sayfasının ikinci bir sürümünü ziyaretçilerinizin bir bölümünde deneyin ve hangisinin daha çok sepete ekleme getirdiğini sayın. Bağımsız mağazalar kendi deneylerini oluşturur ve yürütür. Pazar yeri mağazalarında deneyleri platform ekibi yürütür; siz deneyleri ve sonuçlarını görür, istediğiniz zaman bir deneyi durdurabilirsiniz."
+        },
+        "supplier_sync": {
+          "name": "Tedarikçi kataloğu",
+          "description": "Bir tedarikçinin kataloğunu mağazanızda tutar: ürünler, fiyatlar ve stok tedarikçiden gelir ve eşitleme ile güncellenir. Büyük ürün listelerinin filtreleri ve sıralaması hazır bir dizinden yanıtlanır, böylece hızlı kalır. Bu mağazanın ürünlerini eşitleme yönetir; ürünlerde yaptığınız kendi değişikliklerin üzerine yazılabilir."
         }
       },
       "b2b": {

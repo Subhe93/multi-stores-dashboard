@@ -3313,6 +3313,10 @@
         "ab_testing": {
           "name": "A/B experiments",
           "description": "Test a second version of a product page on part of your visitors and count which one leads to more add-to-cart clicks. Independent stores create and run their own experiments. On marketplace stores the platform team runs them; you see the experiments and their results and can stop one at any time."
+        },
+        "supplier_sync": {
+          "name": "Supplier catalog",
+          "description": "Keeps a supplier's catalog in your store: products, prices and stock come from the supplier and are updated by the sync. Filters and sorting of large product lists are answered from a prepared index, so they stay fast. Products of this store are managed by the sync; your own edits to them can be overwritten."
         }
       },
       "b2b": {

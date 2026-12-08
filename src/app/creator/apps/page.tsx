@@ -18,6 +18,7 @@ import {
   ListChecks,
   PenLine,
   PenTool,
+  RefreshCw,
   Rss,
   Star,
   type LucideIcon,
@@ -46,6 +47,7 @@ const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   reviews: Star,
   product_content: LayoutList,
   ab_testing: FlaskConical,
+  supplier_sync: RefreshCw,
 };
 
 /**

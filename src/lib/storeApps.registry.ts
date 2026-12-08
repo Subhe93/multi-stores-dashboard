@@ -5,7 +5,7 @@
 // describes each app so the dashboard can render names, badges and
 // dependency hints without an extra request.
 
-export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing'] as const;
+export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync'] as const;
 
 export type StoreAppKey = (typeof STORE_APP_KEYS)[number];
 
@@ -124,6 +124,16 @@ export const STORE_APPS: Record<StoreAppKey, StoreAppDefinition> = {
     requiresIndependent: false,
     dependsOn: [],
   },
+  // Namez Business: supplier catalog sync (listing index of a synced
+  // catalog in this version). Independent-only. Unavailable and off by
+  // default: the admin makes it available per store. No screen yet.
+  supplier_sync: {
+    key: 'supplier_sync',
+    nameKey: 'creator.apps.items.supplier_sync.name',
+    descriptionKey: 'creator.apps.items.supplier_sync.description',
+    requiresIndependent: true,
+    dependsOn: [],
+  },
 };
 
 // Apps not built yet: kept in the registry (the API still returns them) but
@@ -157,6 +167,8 @@ export const STORE_APP_HREFS: Record<StoreAppKey, string | null> = {
   product_content: null,
   // Read-only list and results of the store's experiments.
   ab_testing: '/creator/ab-testing',
+  // No settings page: the catalog is managed by the sync itself.
+  supplier_sync: null,
 };
 
 export function isStoreAppKey(value: unknown): value is StoreAppKey {

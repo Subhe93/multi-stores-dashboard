@@ -3313,6 +3313,10 @@
         "ab_testing": {
           "name": "A/B-tester",
           "description": "Testa en andra version av en produktsida på en del av dina besökare och räkna vilken som ger fler lägg i varukorg. Fristående butiker skapar och kör sina egna tester. I marknadsplatsbutiker kör plattformsteamet dem; du ser testerna och deras resultat och kan stoppa ett test när som helst."
+        },
+        "supplier_sync": {
+          "name": "Leverantörskatalog",
+          "description": "Håller en leverantörs katalog i din butik: produkter, priser och lager kommer från leverantören och uppdateras av synkroniseringen. Filter och sortering av stora produktlistor besvaras från ett förberett index och förblir därför snabba. Butikens produkter hanteras av synkroniseringen; dina egna ändringar av dem kan skrivas över."
         }
       },
       "b2b": {

@@ -3313,6 +3313,10 @@
         "ab_testing": {
           "name": "A/B-Tests",
           "description": "Testen Sie eine zweite Version einer Produktseite an einem Teil Ihrer Besucher und zählen Sie, welche Version häufiger zum Warenkorb führt. Unabhängige Shops erstellen und steuern ihre Tests selbst. In Marktplatz-Shops führt das Plattform-Team sie durch; Sie sehen die Tests und ihre Ergebnisse und können einen Test jederzeit stoppen."
+        },
+        "supplier_sync": {
+          "name": "Lieferantenkatalog",
+          "description": "Hält den Katalog eines Lieferanten in Ihrem Shop: Produkte, Preise und Bestand kommen vom Lieferanten und werden durch den Abgleich aktualisiert. Filter und Sortierung großer Produktlisten werden aus einem vorbereiteten Index beantwortet und bleiben dadurch schnell. Die Produkte dieses Shops verwaltet der Abgleich; eigene Änderungen daran können überschrieben werden."
         }
       },
       "b2b": {

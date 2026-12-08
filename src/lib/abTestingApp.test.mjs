@@ -20,7 +20,7 @@ test('ab_testing is a registered, visible store app for every store type', () =>
   assert.ok(STORE_APP_KEYS.includes('ab_testing'));
   assert.ok(VISIBLE_STORE_APP_KEYS.includes('ab_testing'));
   // Appended after product_content: the mirrors keep one order.
-  assert.equal(STORE_APP_KEYS.at(-1), 'ab_testing');
+  assert.equal(STORE_APP_KEYS.indexOf('ab_testing'), STORE_APP_KEYS.indexOf('product_content') + 1);
   const app = STORE_APPS.ab_testing;
   assert.equal(app.key, 'ab_testing');
   assert.equal(app.requiresIndependent, false);

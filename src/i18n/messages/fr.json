@@ -3313,6 +3313,10 @@
         "ab_testing": {
           "name": "Tests A/B",
           "description": "Testez une deuxième version d'une page produit sur une partie de vos visiteurs et comptez laquelle mène à plus d'ajouts au panier. Les boutiques indépendantes créent et pilotent leurs propres tests. Dans les boutiques de la place de marché, l'équipe de la plateforme les mène ; vous voyez les tests et leurs résultats, et vous pouvez en arrêter un à tout moment."
+        },
+        "supplier_sync": {
+          "name": "Catalogue fournisseur",
+          "description": "Garde le catalogue d'un fournisseur dans votre boutique : les produits, les prix et le stock viennent du fournisseur et sont mis à jour par la synchronisation. Les filtres et le tri des grandes listes de produits sont servis depuis un index préparé et restent donc rapides. Les produits de cette boutique sont gérés par la synchronisation ; vos propres modifications peuvent être écrasées."
         }
       },
       "b2b": {
