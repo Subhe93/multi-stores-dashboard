@@ -28,6 +28,8 @@ export function OrderTaxExemptBadge({ reason, className = '' }: ExemptBadgeProps
 
 interface OrderTaxExemptionCardProps {
   order: OrderTaxExemptionFields & { address?: { country?: string | null; country_code?: string | null } | null };
+  /** Bigger type (creator order page, where the shop owner reads from print). */
+  large?: boolean;
 }
 
 /**
@@ -36,7 +38,7 @@ interface OrderTaxExemptionCardProps {
  * Read-only; keyed on the order snapshot, so it renders even after the app
  * is switched off. Renders nothing for taxed orders.
  */
-export function OrderTaxExemptionCard({ order }: OrderTaxExemptionCardProps) {
+export function OrderTaxExemptionCard({ order, large = false }: OrderTaxExemptionCardProps) {
   const t = useTranslations('creator.orderDetail.taxExemption');
   const locale = useLocale();
   const reason = order.tax_exempt_reason;
@@ -85,13 +87,13 @@ export function OrderTaxExemptionCard({ order }: OrderTaxExemptionCardProps) {
   return (
     <Card className="shadow-none border-teal-100">
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+        <CardTitle className={`flex items-center gap-2 font-semibold ${large ? 'text-base' : 'text-sm'}`}>
           <ShieldCheck className="size-4 text-teal-600" />
           {t('title')}
           <OrderTaxExemptBadge reason={reason} className="ms-auto" />
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2 text-xs">
+      <CardContent className={`space-y-2 ${large ? 'text-sm' : 'text-xs'}`}>
         <p className="text-muted-foreground leading-relaxed">
           {manual
             ? t('manualSummary')

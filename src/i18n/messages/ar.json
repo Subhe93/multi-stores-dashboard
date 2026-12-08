@@ -3142,7 +3142,27 @@
         }
       },
       "downloadOriginal": "تنزيل الأصل",
-      "fileRemoved": "حُذف بعد انتهاء مدة الاحتفاظ"
+      "fileRemoved": "حُذف بعد انتهاء مدة الاحتفاظ",
+      "shippingPanel": {
+        "copyFailed": "تعذّر النسخ",
+        "billingDiffersTitle": "عنوان الشحن مختلف عن عنوان الفاتورة",
+        "billingDiffers": "عنوان الفاتورة: {billing}. تحقّق من العنوان قبل الشحن.",
+        "checkHitta": "تحقق على Hitta",
+        "copyAll": "نسخ الكل",
+        "copyField": "نسخ {field}",
+        "fieldName": "الاسم",
+        "fieldCareOf": "بواسطة (c/o)",
+        "fieldStreet": "الشارع ورقم البيت",
+        "fieldLine2": "الشقة / السطر 2",
+        "fieldPostcode": "الرمز البريدي",
+        "fieldCity": "المدينة",
+        "fieldCountry": "الدولة",
+        "fieldPhone": "الهاتف",
+        "fieldEmail": "البريد الإلكتروني",
+        "recipientDiffers": "اشتراه {buyer} ويُشحن إلى {recipient}. تحقق من العنوان قبل الشحن.",
+        "customerNote": "ملاحظة الزبون",
+        "latestStatusNote": "آخر ملاحظة ({status})"
+      }
     },
     "orderStatus": {
       "PENDING": "قيد الانتظار",

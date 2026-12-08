@@ -3142,7 +3142,27 @@
         }
       },
       "downloadOriginal": "Original herunterladen",
-      "fileRemoved": "Nach Ablauf der Aufbewahrungsfrist entfernt"
+      "fileRemoved": "Nach Ablauf der Aufbewahrungsfrist entfernt",
+      "shippingPanel": {
+        "copyFailed": "Kopieren fehlgeschlagen",
+        "billingDiffersTitle": "Lieferadresse weicht von der Rechnungsadresse ab",
+        "billingDiffers": "Rechnungsadresse: {billing}. Prüfe die Adresse vor dem Versand.",
+        "checkHitta": "Auf Hitta prüfen",
+        "copyAll": "Alles kopieren",
+        "copyField": "{field} kopieren",
+        "fieldName": "Name",
+        "fieldCareOf": "c/o",
+        "fieldStreet": "Straße und Hausnummer",
+        "fieldLine2": "Wohnung / Zeile 2",
+        "fieldPostcode": "Postleitzahl",
+        "fieldCity": "Ort",
+        "fieldCountry": "Land",
+        "fieldPhone": "Telefon",
+        "fieldEmail": "E-Mail",
+        "recipientDiffers": "Gekauft von {buyer}, versendet an {recipient}. Prüfe die Adresse vor dem Versand.",
+        "customerNote": "Kundennotiz",
+        "latestStatusNote": "Letzte Notiz ({status})"
+      }
     },
     "orderStatus": {
       "PENDING": "Ausstehend",

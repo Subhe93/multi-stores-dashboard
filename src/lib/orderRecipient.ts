@@ -74,3 +74,33 @@ export function isRecipientDifferent(input: RecipientCheckInput): boolean {
   if (input.companyName && sameName(input.recipientName, input.companyName)) return false;
   return true;
 }
+
+/** Address fields shared by the order's shipping address and Kustom's billing address. */
+export interface ComparableAddress {
+  full_name?: string | null;
+  line1?: string | null;
+  street?: string | null;
+  line2?: string | null;
+  apartment?: string | null;
+  zip?: string | null;
+  postal_code?: string | null;
+  city?: string | null;
+  country?: string | null;
+  country_code?: string | null;
+}
+
+const normPart = (v: string | null | undefined) => (v ?? '').trim().toLowerCase();
+
+/** Same postal destination (and recipient name when both carry one). */
+export function sameAddress(a: ComparableAddress, b: ComparableAddress): boolean {
+  const nameA = normPart(a.full_name);
+  const nameB = normPart(b.full_name);
+  return (
+    (!nameA || !nameB || nameA === nameB) &&
+    normPart(a.line1 ?? a.street) === normPart(b.line1 ?? b.street) &&
+    normPart(a.line2 ?? a.apartment) === normPart(b.line2 ?? b.apartment) &&
+    normPart(a.postal_code ?? a.zip).replace(/\s/g, '') === normPart(b.postal_code ?? b.zip).replace(/\s/g, '') &&
+    normPart(a.city) === normPart(b.city) &&
+    normPart(a.country_code ?? a.country) === normPart(b.country_code ?? b.country)
+  );
+}

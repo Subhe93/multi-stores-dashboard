@@ -3142,7 +3142,27 @@
         }
       },
       "downloadOriginal": "Download original",
-      "fileRemoved": "Removed after retention period"
+      "fileRemoved": "Removed after retention period",
+      "shippingPanel": {
+        "copyFailed": "Copy failed",
+        "billingDiffersTitle": "Shipping address differs from the billing address",
+        "billingDiffers": "Billing address: {billing}. Check the address before shipping.",
+        "checkHitta": "Check on Hitta",
+        "copyAll": "Copy all",
+        "copyField": "Copy {field}",
+        "fieldName": "Name",
+        "fieldCareOf": "c/o",
+        "fieldStreet": "Street and number",
+        "fieldLine2": "Apartment / line 2",
+        "fieldPostcode": "Postcode",
+        "fieldCity": "City",
+        "fieldCountry": "Country",
+        "fieldPhone": "Phone",
+        "fieldEmail": "Email",
+        "recipientDiffers": "Bought by {buyer}, shipped to {recipient}. Check the address before shipping.",
+        "customerNote": "Customer note",
+        "latestStatusNote": "Latest note ({status})"
+      }
     },
     "orderStatus": {
       "PENDING": "Pending",

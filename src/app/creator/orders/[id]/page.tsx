@@ -5,17 +5,19 @@ import { useParams, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { careOfValue, isRecipientDifferent } from '@/lib/orderRecipient';
+import { careOfValue, type ComparableAddress } from '@/lib/orderRecipient';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
-import { ArrowLeft, Clock, Package, Info, Tag, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Clock, Package, Info, Tag, AlertCircle, MessageSquareText } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { api, API_ORIGIN } from '@/lib/api';
 import { useCurrency } from '@/lib/useCurrency';
 import { OrderTaxLines } from '@/components/common/OrderTaxLines';
 import { OrderCompanyLines } from '@/components/common/OrderCompanyLines';
 import { OrderCustomerCard } from '@/components/orders/OrderCustomerCard';
+import { OrderShippingPanel } from '@/components/orders/OrderShippingPanel';
+import { OrderStatusIcon } from '@/lib/orderStatusIcon';
 import { useStoreType } from '@/lib/useStoreType';
 import { PAYOUT_BADGE_CLASS, PAYOUT_BADGE_LABEL_KEY, payoutBadgeKind } from '@/lib/payoutStatus';
 import { KustomPaymentPanel, type KustomOrderFields } from '@/components/common/KustomPaymentPanel';
@@ -73,6 +75,19 @@ const statusColors: Record<string, string> = {
   CANCELLED: 'bg-red-50 text-red-700 border-red-200',
   REFUNDED: 'bg-zinc-100 text-zinc-700 border-zinc-200',
 };
+
+// Status badge with its icon (header, status card, item lines).
+function StatusBadge({ status, label, className }: { status: string; label: string; className?: string }) {
+  return (
+    <Badge
+      variant="outline"
+      className={`gap-1 font-semibold ${statusColors[status] ?? 'bg-zinc-100 text-zinc-600'} ${className ?? ''}`}
+    >
+      <OrderStatusIcon status={status} className="size-3.5" />
+      {label}
+    </Badge>
+  );
+}
 
 // ── Order payload types (only the fields this page reads) ──────────────
 
@@ -149,6 +164,8 @@ interface OrderAddress {
 interface Order extends KustomOrderFields, OrderB2bSnapshot, OrderTaxExemptionFields {
   // M175: who bought this order (Kustom billing name); null without one.
   buyer_name?: string | null;
+  // Customer's note from checkout.
+  notes?: string | null;
   id: string;
   customer_id?: string | null;
   order_number: string;
@@ -296,6 +313,9 @@ export default function CreatorOrderDetailPage() {
       | null
       | undefined)?.use_quality_check !== false;
   const [order, setOrder] = useState<Order | null>(null);
+  // Kustom billing address once the customer card loaded it (on demand);
+  // the shipping panel shows a red alert when it is another destination.
+  const [kustomBilling, setKustomBilling] = useState<ComparableAddress | null>(null);
   // An order that needs no shipping has no SHIPPED option and its DELIVERED
   // option reads "Fulfilled"; other orders keep today's dropdown.
   const STATUS_OPTIONS = withoutShippedOption(
@@ -470,6 +490,25 @@ export default function CreatorOrderDetailPage() {
     items.filter((it) => it.fulfiller_type === 'CREATOR' && it.fulfiller_id === creatorId),
   );
 
+  // Latest note typed with a status update (timeline is oldest first), shown
+  // in the status card so it is not lost in the timeline.
+  const latestNoteEntry = [...(order.timeline ?? [])]
+    .reverse()
+    .find((e) => statusColors[e.status] && (e.note ?? e.notes)?.trim());
+  const latestNoteText = latestNoteEntry
+    ? timelineEntryText(tTimeline, latestNoteEntry.status, latestNoteEntry.note ?? latestNoteEntry.notes, (s) =>
+        STATUS_LABELS[s] ? statusText(s) : undefined,
+      ).note
+    : null;
+  const latestStatusNote = latestNoteText ? (
+    <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">
+      <p className="text-xs font-semibold text-amber-800">
+        {t('orderDetail.shippingPanel.latestStatusNote', { status: statusText(latestNoteEntry!.status) })}
+      </p>
+      <p className="whitespace-pre-wrap break-words text-sm" dir="auto">{latestNoteText}</p>
+    </div>
+  ) : null;
+
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
@@ -491,8 +530,8 @@ export default function CreatorOrderDetailPage() {
             </p>
             {/* Market context (Markets app): market, hostname, locale, FX rate used. */}
             {order.market && (
-              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                <Badge variant="outline" className="text-[11px] bg-sky-50 text-sky-700 border-sky-200">
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                <Badge variant="outline" className="text-xs bg-sky-50 text-sky-700 border-sky-200">
                   {t('orders.market')}: {order.market.name} · {order.market.currency}
                 </Badge>
                 {order.hostname && <span dir="ltr">{t('orders.marketHostname')}: {order.hostname}</span>}
@@ -509,12 +548,7 @@ export default function CreatorOrderDetailPage() {
           <DeletedOrderBadge deletedAt={order.deleted_at} className="text-xs" />
           {/* Reverse charge / tax exempt (b2b app M2.5), from the order snapshot. */}
           <OrderTaxExemptBadge reason={order.tax_exempt_reason} className="text-xs" />
-          <Badge
-            variant="outline"
-            className={`text-xs font-semibold ${statusColors[order.status] ?? ''}`}
-          >
-            {statusText(order.status)}
-          </Badge>
+          <StatusBadge status={order.status} label={statusText(order.status)} className="text-sm" />
           {/* Order trash (M69): soft delete; disabled with a hint on paid orders. */}
           {!isDeleted && (
             <DeleteOrderButton order={order} token={token} onDeleted={fetchOrder} className="ms-1" />
@@ -523,6 +557,20 @@ export default function CreatorOrderDetailPage() {
       </div>
 
       <DeletedOrderBanner order={order} token={token} onRestored={fetchOrder} />
+
+      {/* Ship to (shipping orders): PostNord-ordered rows with copy buttons,
+          recipient alert, hitta.se lookup and the customer's checkout note. */}
+      {needsShipping && <OrderShippingPanel order={order} billingAddress={kustomBilling} />}
+      {/* Orders without shipping: the checkout note still shows on top. */}
+      {!needsShipping && order.notes?.trim() && (
+        <div className="flex items-start gap-2 rounded-lg border-2 border-amber-300 bg-amber-50 px-4 py-3 text-amber-950">
+          <MessageSquareText aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-800" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-amber-900">{t('orderDetail.shippingPanel.customerNote')}</p>
+            <p className="whitespace-pre-wrap break-words text-base" dir="auto">{order.notes.trim()}</p>
+          </div>
+        </div>
+      )}
 
       {/* 2-column grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -538,7 +586,7 @@ export default function CreatorOrderDetailPage() {
           {/* Order items */}
           <Card className="shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold">{t('orderDetail.orderItems')}</CardTitle>
+              <CardTitle className="text-base font-semibold">{t('orderDetail.orderItems')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="divide-y">
@@ -588,51 +636,48 @@ export default function CreatorOrderDetailPage() {
                       originalUnitPrice !== null ? originalUnitPrice * item.quantity : null;
 
                     return (
-                      <div key={item.id} className="py-3 space-y-2">
+                      <div key={item.id} className="py-4 first:pt-0 space-y-3">
                         <div className="flex items-start gap-3">
                           {/* Image */}
                           {imgUrl ? (
-                            <img src={resolveUrl(imgUrl)} alt={title} className="w-14 h-14 rounded-lg object-cover border shrink-0" />
+                            <img src={resolveUrl(imgUrl)} alt={title} className="size-24 rounded-lg object-cover border shrink-0" />
                           ) : (
-                            <div className="w-14 h-14 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                              <Package className="w-5 h-5 text-muted-foreground" />
+                            <div className="size-24 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                              <Package className="size-8 text-muted-foreground" />
                             </div>
                           )}
 
                           {/* Details */}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-sm font-medium leading-snug">{title}</p>
+                              <p className="text-base font-semibold leading-snug">{title}</p>
                               {(() => {
                                 const itemStatus = effectiveItemStatus(order.status, item.fulfillment_status);
                                 return (
-                                  <Badge
-                                    variant="outline"
-                                    className={`text-[11px] font-semibold shrink-0 ${
-                                      statusColors[itemStatus] ?? 'bg-zinc-100 text-zinc-600'
-                                    }`}
-                                  >
-                                    {statusText(itemStatus, item)}
-                                  </Badge>
+                                  <StatusBadge
+                                    status={itemStatus}
+                                    label={statusText(itemStatus, item)}
+                                    className="text-xs shrink-0"
+                                  />
                                 );
                               })()}
                             </div>
 
                             {/* Mixed order: this line is a service / digital product. */}
                             {showNoShippingBadge(order, item) && (
-                              <Badge variant="secondary" className="mt-1 text-[11px]">
+                              <Badge variant="secondary" className="mt-1 text-xs">
                                 {t('orderDetail.noShippingBadge')}
                               </Badge>
                             )}
 
                             {/* Variant */}
                             {variantLabel && (
-                              <p className="text-xs text-muted-foreground mt-0.5">{variantLabel}</p>
+                              <p className="text-sm text-muted-foreground mt-0.5">{variantLabel}</p>
                             )}
 
                             {/* Bundle badge */}
                             {bundleOffer && (
-                              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+                              <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-xs font-semibold text-blue-700">
                                 <Tag className="w-3 h-3" />
                                 <span>
                                   {bundleNameTr?.name ? `${bundleNameTr.name} · ` : ''}
@@ -643,7 +688,7 @@ export default function CreatorOrderDetailPage() {
                             )}
 
                             {/* Qty & Price */}
-                            <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                            <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                               <span>{t('orderDetail.qty', { count: item.quantity })}</span>
                               <span>·</span>
                               <span className="flex items-center gap-1">
@@ -655,11 +700,11 @@ export default function CreatorOrderDetailPage() {
                                 )}
                               </span>
                               <span className="ms-auto flex flex-col items-end">
-                                <span className="font-semibold text-foreground text-sm">
+                                <span className="font-semibold text-foreground text-base">
                                   {fmtOrder(lineTotal)}
                                 </span>
                                 {originalLineTotal !== null && originalLineTotal > lineTotal && (
-                                  <span className="text-[11px] line-through text-muted-foreground/70 tabular-nums">
+                                  <span className="text-xs line-through text-muted-foreground/70 tabular-nums">
                                     {fmtOrder(originalLineTotal)}
                                   </span>
                                 )}
@@ -674,11 +719,12 @@ export default function CreatorOrderDetailPage() {
                           locale={uiLocale}
                           primaryLocale={primaryLocale}
                           token={token}
+                          indentClassName="ms-27"
                         />
 
                         {/* Design notes */}
                         {item.design_notes && (
-                          <p className="ms-17 text-xs text-muted-foreground italic">{t('orderDetail.note')}: {item.design_notes}</p>
+                          <p className="ms-27 text-sm text-muted-foreground italic">{t('orderDetail.note')}: {item.design_notes}</p>
                         )}
                       </div>
                     );
@@ -700,7 +746,7 @@ export default function CreatorOrderDetailPage() {
                       {t('orderDetail.shipping')}
                       {order.shipping_method_name && <span>({order.shipping_method_name})</span>}
                       {order.shipping_method_type === 'PICKUP' && (
-                        <Badge variant="secondary" className="h-4 px-1.5 text-[11px]">{tp('pickup')}</Badge>
+                        <Badge variant="secondary" className="h-5 px-1.5 text-xs">{tp('pickup')}</Badge>
                       )}
                     </span>
                     <span>{fmtOrder(Number(order.shipping_cost ?? 0))}</span>
@@ -756,7 +802,7 @@ export default function CreatorOrderDetailPage() {
           {/* Timeline */}
           <Card className="shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold">{t('orderDetail.timeline')}</CardTitle>
+              <CardTitle className="text-base font-semibold">{t('orderDetail.timeline')}</CardTitle>
             </CardHeader>
             <CardContent>
               {order.timeline && order.timeline.length > 0 ? (
@@ -771,15 +817,29 @@ export default function CreatorOrderDetailPage() {
                     );
                     return (
                       <div key={entry.id ?? idx} className="flex items-start gap-3">
-                        <Clock className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                        <div>
-                          <p className="text-sm font-medium">{text.label}</p>
-                          <p className="text-[11px] text-muted-foreground">
+                        <span
+                          className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border ${
+                            statusColors[entry.status] ?? 'bg-muted text-muted-foreground border-border'
+                          }`}
+                        >
+                          <OrderStatusIcon status={entry.status} className="size-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold">{text.label}</p>
+                          <p className="text-xs text-muted-foreground">
                             {entry.created_at
                               ? new Date(entry.created_at).toLocaleString()
                               : '—'}
-                            {text.note ? ` — ${text.note}` : ''}
                           </p>
+                          {/* The note typed with the status update, in its own block. */}
+                          {text.note && (
+                            <p
+                              className="mt-1.5 whitespace-pre-wrap break-words rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+                              dir="auto"
+                            >
+                              {text.note}
+                            </p>
+                          )}
                         </div>
                       </div>
                     );
@@ -790,8 +850,8 @@ export default function CreatorOrderDetailPage() {
                 <div className="flex items-start gap-3">
                   <Clock className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-sm font-medium">{t('orderDetail.orderCreated')}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-sm font-semibold">{t('orderDetail.orderCreated')}</p>
+                    <p className="text-xs text-muted-foreground">
                       {order.created_at ? new Date(order.created_at).toLocaleString() : '—'}
                     </p>
                   </div>
@@ -808,18 +868,14 @@ export default function CreatorOrderDetailPage() {
           {isDeleted ? null : canUpdateStatus ? (
             <Card className="shadow-none">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-semibold">{t('orderDetail.updateStatus')}</CardTitle>
+                <CardTitle className="text-base font-semibold">{t('orderDetail.updateStatus')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Badge
-                  variant="outline"
-                  className={`text-xs font-semibold ${statusColors[order.status] ?? ''}`}
-                >
-                  {statusText(order.status)}
-                </Badge>
+                <StatusBadge status={order.status} label={statusText(order.status)} className="text-sm" />
+                {latestStatusNote}
                 {statusError && (
-                  <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-                    <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+                  <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                    <AlertCircle className="mt-0.5 size-4 shrink-0" />
                     {statusError}
                   </div>
                 )}
@@ -827,7 +883,7 @@ export default function CreatorOrderDetailPage() {
                     with the customer email on by default (Shopify "Mark as fulfilled"). */}
                 {showMarkFulfilled && (
                   <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
-                    <p className="text-xs text-muted-foreground leading-relaxed">
+                    <p className="text-sm text-muted-foreground leading-relaxed">
                       {t('orderDetail.markFulfilledHint')}
                     </p>
                     <label className="flex items-center gap-2 cursor-pointer">
@@ -837,7 +893,7 @@ export default function CreatorOrderDetailPage() {
                         checked={notifyCustomer}
                         onChange={(e) => setNotifyCustomer(e.target.checked)}
                       />
-                      <span className="text-xs font-medium">{t('orderDetail.notifyCustomer')}</span>
+                      <span className="text-sm font-medium">{t('orderDetail.notifyCustomer')}</span>
                     </label>
                     <Button size="sm" className="w-full" onClick={handleMarkFulfilled} disabled={updatingStatus}>
                       {updatingStatus ? t('orderDetail.updating') : t('orderDetail.markFulfilled')}
@@ -856,7 +912,7 @@ export default function CreatorOrderDetailPage() {
                   placeholder={t('orderDetail.notesOptional')}
                   value={statusNotes}
                   onChange={(e) => setStatusNotes(e.target.value)}
-                  className="w-full h-8 px-3 text-sm rounded-md border border-input bg-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="w-full h-9 px-3 text-sm rounded-md border border-input bg-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                 />
                 <Button
                   size="sm"
@@ -872,19 +928,15 @@ export default function CreatorOrderDetailPage() {
           ) : (
             <Card className="shadow-none border-blue-100 bg-blue-50/40">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
                   <Info className="w-4 h-4 text-blue-600" />
                   {t('orderDetail.orderStatus')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Badge
-                  variant="outline"
-                  className={`text-xs font-semibold ${statusColors[order.status] ?? ''}`}
-                >
-                  {statusText(order.status)}
-                </Badge>
-                <p className="text-xs text-blue-700 leading-relaxed">
+                <StatusBadge status={order.status} label={statusText(order.status)} className="text-sm" />
+                {latestStatusNote}
+                <p className="text-sm text-blue-700 leading-relaxed">
                   {hasProviderItems
                     ? t(needsShipping ? 'orderDetail.providerFulfilledNotice' : 'orderDetail.providerFulfilledNoticeNoShipping')
                     : t('orderDetail.notFulfilledNotice')}
@@ -894,7 +946,14 @@ export default function CreatorOrderDetailPage() {
           )}
 
           {/* Customer: contact, store stats, billing address, language / market. */}
-          <OrderCustomerCard scope="creator" token={token} order={order} onOrderChanged={fetchOrder}>
+          <OrderCustomerCard
+            scope="creator"
+            token={token}
+            order={order}
+            onOrderChanged={fetchOrder}
+            onBillingLoaded={setKustomBilling}
+            large
+          >
             {/* Company snapshot (b2b app); renders nothing for person orders. */}
             <OrderCompanyLines order={order} customer={order.customer} />
             {/* Customer tax exemption (b2b app, D4/L7): active one or the action. */}
@@ -909,24 +968,19 @@ export default function CreatorOrderDetailPage() {
           </OrderCustomerCard>
 
           {/* Why this order carries no VAT (VIES evidence / manual exemption). */}
-          <OrderTaxExemptionCard order={order} />
-
-          {/* Invoices app: documents of this order, manual issue and credit notes. */}
-          {token && (
-            <OrderInvoiceCard orderId={id} token={token} appEnabled={invoicesEnabled} />
-          )}
+          <OrderTaxExemptionCard order={order} large />
 
           {/* Reviews app: copyable buyer review links (one per product). */}
           {token && reviewsEnabled && <OrderReviewLinks key={id} orderId={id} token={token} />}
 
-          {/* Address */}
+          {/* Billing address of an order without shipping; shipping orders
+              show the address in the panel at the top of the page. */}
+          {!needsShipping && (
           <Card className="shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold">
-                {needsShipping ? t('orderDetail.shippingAddress') : t('orderDetail.billingAddress')}
-              </CardTitle>
+              <CardTitle className="text-base font-semibold">{t('orderDetail.billingAddress')}</CardTitle>
             </CardHeader>
-            <CardContent className="text-xs space-y-0.5">
+            <CardContent className="text-sm space-y-0.5">
               {order.address ? (
                 <>
                   {order.address.full_name && <p className="font-medium">{order.address.full_name}</p>}
@@ -955,32 +1009,20 @@ export default function CreatorOrderDetailPage() {
                       <a href={`tel:${order.address.phone}`} dir="ltr" className="inline-block hover:underline">{order.address.phone}</a>
                     </p>
                   )}
-                  {isRecipientDifferent({
-                    needsShipping,
-                    recipientName: order.address.full_name,
-                    buyerName: order.buyer_name,
-                    buyerFirstName: order.customer?.first_name,
-                    buyerLastName: order.customer?.last_name,
-                    buyerEmail: order.customer?.user?.email ?? order.customer?.email,
-                    companyName: order.company_name,
-                  }) && (
-                    <Badge variant="outline" className="mt-1.5 text-[11px] bg-amber-50 text-amber-700 border-amber-200">
-                      {t('orderDetail.recipientOtherPerson')}
-                    </Badge>
-                  )}
                 </>
               ) : (
                 <p className="text-muted-foreground">{t('orderDetail.noAddress')}</p>
               )}
             </CardContent>
           </Card>
+          )}
 
           {/* Commission / Earnings */}
           <Card className="shadow-none">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold">{t('orderDetail.yourEarnings')}</CardTitle>
+              <CardTitle className="text-base font-semibold">{t('orderDetail.yourEarnings')}</CardTitle>
             </CardHeader>
-            <CardContent className="text-xs">
+            <CardContent className="text-sm">
               {isTestOrder(order) ? (
                 // Test orders move no real money: the amount is shown muted
                 // and labelled, never as income.
@@ -1027,7 +1069,7 @@ export default function CreatorOrderDetailPage() {
                   <span className="text-muted-foreground">{tp('payment')}</span>
                   <Badge
                     variant="outline"
-                    className={`text-[11px] ${
+                    className={`text-xs ${
                       order.payment_status === 'paid'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : order.payment_status === 'refunded'
@@ -1055,17 +1097,17 @@ export default function CreatorOrderDetailPage() {
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground">{tp('yourPayout')}</span>
                         {myPayout ? (
-                          <Badge variant="outline" className={`text-[11px] ${PAYOUT_BADGE_CLASS[payoutBadgeKind(myPayout.status)]}`}>
+                          <Badge variant="outline" className={`text-xs ${PAYOUT_BADGE_CLASS[payoutBadgeKind(myPayout.status)]}`}>
                             {tp(PAYOUT_BADGE_LABEL_KEY[payoutBadgeKind(myPayout.status)])}
                           </Badge>
                         ) : order.payment_method === 'COD' ? (
                           // Cash on delivery: the cash never passes through the
                           // platform, so no payout will ever follow.
-                          <Badge variant="outline" className="text-[11px] bg-sky-50 text-sky-700 border-sky-200">
+                          <Badge variant="outline" className="text-xs bg-sky-50 text-sky-700 border-sky-200">
                             {tp('statusOutsidePlatform')}
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-[11px] bg-zinc-100 text-zinc-600 border-zinc-200">
+                          <Badge variant="outline" className="text-xs bg-zinc-100 text-zinc-600 border-zinc-200">
                             {order.payment_status === 'paid'
                               ? tp('statusPending')
                               : order.payment_status === 'refunded'
@@ -1092,6 +1134,12 @@ export default function CreatorOrderDetailPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Invoices app: documents of this order, manual issue and credit notes.
+              Last in the sidebar: shipping comes first for the packer. */}
+          {token && (
+            <OrderInvoiceCard orderId={id} token={token} appEnabled={invoicesEnabled} />
+          )}
         </div>
       </div>
     </div>

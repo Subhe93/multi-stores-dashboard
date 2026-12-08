@@ -22,6 +22,8 @@ interface OrderFieldValuesProps {
   primaryLocale: string;
   token?: string | null;
   className?: string;
+  /** Start offset lining the block up with the item title. Default `ms-17`. */
+  indentClassName?: string;
 }
 
 const IMAGE_EXT_RE = /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i;
@@ -63,7 +65,14 @@ function groupRows(rows: OrderFieldValueRow[], locale: string, primary: string):
  * retention notice. Renders nothing for items without values, so orders
  * without personalization look exactly as before.
  */
-export function OrderFieldValues({ values, locale, primaryLocale, token, className }: OrderFieldValuesProps) {
+export function OrderFieldValues({
+  values,
+  locale,
+  primaryLocale,
+  token,
+  className,
+  indentClassName = 'ms-17',
+}: OrderFieldValuesProps) {
   const t = useTranslations('creator.orderDetail');
   const apiError = useApiError();
   const [busy, setBusy] = useState<string | null>(null);
@@ -93,7 +102,7 @@ export function OrderFieldValues({ values, locale, primaryLocale, token, classNa
   };
 
   return (
-    <div className={`ms-17 ps-3 border-s-2 border-muted space-y-1 ${className ?? ''}`}>
+    <div className={`${indentClassName} ps-3 border-s-2 border-muted space-y-1 ${className ?? ''}`}>
       {groups.map((group) =>
         group.text !== undefined ? (
           <p key={group.key} className="text-xs text-muted-foreground">

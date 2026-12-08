@@ -3142,7 +3142,27 @@
         }
       },
       "downloadOriginal": "Ladda ner original",
-      "fileRemoved": "Borttagen efter lagringstiden"
+      "fileRemoved": "Borttagen efter lagringstiden",
+      "shippingPanel": {
+        "copyFailed": "Kopieringen misslyckades",
+        "billingDiffersTitle": "Leveransadressen skiljer sig från fakturaadressen",
+        "billingDiffers": "Fakturaadress: {billing}. Kontrollera adressen innan du skickar.",
+        "checkHitta": "Kontrollera på Hitta",
+        "copyAll": "Kopiera allt",
+        "copyField": "Kopiera {field}",
+        "fieldName": "Namn",
+        "fieldCareOf": "c/o",
+        "fieldStreet": "Gata och nummer",
+        "fieldLine2": "Lägenhet / rad 2",
+        "fieldPostcode": "Postnummer",
+        "fieldCity": "Ort",
+        "fieldCountry": "Land",
+        "fieldPhone": "Telefon",
+        "fieldEmail": "E-post",
+        "recipientDiffers": "Köpt av {buyer}, skickas till {recipient}. Kontrollera adressen innan du skickar.",
+        "customerNote": "Kundens meddelande",
+        "latestStatusNote": "Senaste anteckning ({status})"
+      }
     },
     "orderStatus": {
       "PENDING": "Väntar",

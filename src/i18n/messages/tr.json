@@ -3142,7 +3142,27 @@
         }
       },
       "downloadOriginal": "Orijinali indir",
-      "fileRemoved": "Saklama süresinden sonra kaldırıldı"
+      "fileRemoved": "Saklama süresinden sonra kaldırıldı",
+      "shippingPanel": {
+        "copyFailed": "Kopyalanamadı",
+        "billingDiffersTitle": "Teslimat adresi fatura adresinden farklı",
+        "billingDiffers": "Fatura adresi: {billing}. Göndermeden önce adresi kontrol edin.",
+        "checkHitta": "Hitta'da kontrol et",
+        "copyAll": "Tümünü kopyala",
+        "copyField": "{field} kopyala",
+        "fieldName": "Ad",
+        "fieldCareOf": "c/o",
+        "fieldStreet": "Sokak ve numara",
+        "fieldLine2": "Daire / 2. satır",
+        "fieldPostcode": "Posta kodu",
+        "fieldCity": "Şehir",
+        "fieldCountry": "Ülke",
+        "fieldPhone": "Telefon",
+        "fieldEmail": "E-posta",
+        "recipientDiffers": "{buyer} tarafından satın alındı, {recipient} adresine gönderiliyor. Göndermeden önce adresi kontrol edin.",
+        "customerNote": "Müşteri notu",
+        "latestStatusNote": "Son not ({status})"
+      }
     },
     "orderStatus": {
       "PENDING": "Beklemede",

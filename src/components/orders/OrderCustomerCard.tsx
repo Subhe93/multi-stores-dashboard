@@ -12,6 +12,7 @@ import { getCustomer, type CustomerScope } from '@/lib/customers.api';
 import { isBlockedStatus, normalizeCustomerDetail, type CustomerDetail } from '@/lib/customers';
 import { CustomerStatusBadge, formatMoney, useDateFormatter } from '@/components/customers/shared';
 import { orderRequiresShipping } from '@/lib/requiresShipping';
+import { sameAddress } from '@/lib/orderRecipient';
 
 /** Address shape shared by the order's shipping address and Kustom's billing address. */
 export interface CardAddress {
@@ -63,11 +64,13 @@ interface Props {
   order: OrderCustomerCardOrder;
   /** Re-fetches the order (a Kustom status read may have corrected it). */
   onOrderChanged?: () => void;
+  /** Called with the Kustom billing address once loaded (null when Kustom has none). */
+  onBillingLoaded?: (billing: CardAddress | null) => void;
   /** Extra rows under the contact block (company snapshot, tax exemption). */
   children?: ReactNode;
+  /** Bigger type (creator order page, where the shop owner reads from print). */
+  large?: boolean;
 }
-
-const norm = (v: string | null | undefined) => (v ?? '').trim().toLowerCase();
 
 function line1Of(a: CardAddress) {
   return a.line1 ?? a.street ?? null;
@@ -77,20 +80,6 @@ function postalOf(a: CardAddress) {
 }
 function countryOf(a: CardAddress) {
   return a.country_code ?? a.country ?? null;
-}
-
-/** Same postal destination (and recipient name when both carry one). */
-function sameAddress(a: CardAddress, b: CardAddress): boolean {
-  const nameA = norm(a.full_name);
-  const nameB = norm(b.full_name);
-  return (
-    (!nameA || !nameB || nameA === nameB) &&
-    norm(line1Of(a)) === norm(line1Of(b)) &&
-    norm(a.line2 ?? a.apartment) === norm(b.line2 ?? b.apartment) &&
-    norm(postalOf(a)).replace(/\s/g, '') === norm(postalOf(b)).replace(/\s/g, '') &&
-    norm(a.city) === norm(b.city) &&
-    norm(countryOf(a)) === norm(countryOf(b))
-  );
 }
 
 function CopyButton({ value, label, copiedLabel }: { value: string; label: string; copiedLabel: string }) {
@@ -122,7 +111,7 @@ function CopyButton({ value, label, copiedLabel }: { value: string; label: strin
  * customer page), contact with copy, store stats of the customer (loaded
  * lazily, skipped on error), billing address, order language / market.
  */
-export function OrderCustomerCard({ scope, token, order, onOrderChanged, children }: Props) {
+export function OrderCustomerCard({ scope, token, order, onOrderChanged, onBillingLoaded, children, large = false }: Props) {
   const t = useTranslations('creator');
   const uiLocale = useLocale();
   const formatDate = useDateFormatter();
@@ -159,6 +148,7 @@ export function OrderCustomerCard({ scope, token, order, onOrderChanged, childre
     try {
       const res = await api<KustomStatusBilling>(`/payments/kustom/orders/${order.id}/status`, { token });
       setBilling(res?.billing_address ?? null);
+      onBillingLoaded?.(res?.billing_address ?? null);
       if (res?.synced) onOrderChanged?.();
     } catch {
       setBillingError(true);
@@ -253,18 +243,18 @@ export function OrderCustomerCard({ scope, token, order, onOrderChanged, childre
   return (
     <Card className="shadow-none">
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-semibold">{t('orderDetail.customer')}</CardTitle>
+        <CardTitle className={`font-semibold ${large ? 'text-base' : 'text-sm'}`}>{t('orderDetail.customer')}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3 text-xs">
+      <CardContent className={`space-y-3 ${large ? 'text-sm' : 'text-xs'}`}>
         {/* Identity + store stats */}
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
             {customerHref ? (
-              <Link href={customerHref} className="font-medium text-sm text-primary hover:underline">
+              <Link href={customerHref} className={`font-medium text-primary hover:underline ${large ? 'text-base' : 'text-sm'}`}>
                 {name || email || '—'}
               </Link>
             ) : (
-              <p className="font-medium text-sm">{name || email || '—'}</p>
+              <p className={`font-medium ${large ? 'text-base' : 'text-sm'}`}>{name || email || '—'}</p>
             )}
             {accountStatus && isBlockedStatus(accountStatus) && <CustomerStatusBadge status={accountStatus} />}
           </div>
@@ -349,7 +339,7 @@ export function OrderCustomerCard({ scope, token, order, onOrderChanged, childre
 
         {/* Order language / market */}
         {(language || order.market) && (
-          <p className="border-t pt-3 text-[11px] text-muted-foreground">
+          <p className={`border-t pt-3 text-muted-foreground ${large ? 'text-xs' : 'text-[11px]'}`}>
             {language && (
               <span>
                 {t('orders.marketLocale')}: {language}
