@@ -116,7 +116,7 @@ test('the pages exist where the links point, and gate every request on the menu 
 test('isolation: the supplier API client is used only by the two supplier routes and their components', () => {
   const allowed = (rel) => rel.startsWith('app/creator/supplier-sync/') || rel.startsWith('components/supplier-sync/');
   const all = sources();
-  const apiUsers = all.filter(([, text]) => /supplierSync\.api['"]/.test(text)).map(([rel]) => rel);
+  const apiUsers = all.filter(([, text]) => /supplierSync(Apply)?\.api['"]/.test(text)).map(([rel]) => rel);
   assert.ok(apiUsers.length >= 5, 'the screens import the client');
   for (const rel of apiUsers) assert.ok(allowed(rel), `unexpected importer of supplierSync.api: ${rel}`);
   // The components are mounted by the two routes only.
@@ -128,7 +128,7 @@ test('isolation: the supplier API client is used only by the two supplier routes
   assert.ok(pathUsers.includes('lib/supplierSync.ts'));
   // Outside the feature, the pure helper is imported by the creator layout alone (menu rule).
   const helperUsers = all
-    .filter(([rel, text]) => /lib\/supplierSync['"]/.test(text) && !allowed(rel) && rel !== 'lib/supplierSync.api.ts')
+    .filter(([rel, text]) => /lib\/supplierSync['"]/.test(text) && !allowed(rel) && !['lib/supplierSync.api.ts', 'lib/supplierSyncApply.api.ts'].includes(rel))
     .map(([rel]) => rel);
   assert.deepEqual(helperUsers, ['app/creator/layout.tsx']);
 });

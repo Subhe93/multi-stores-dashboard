@@ -6888,7 +6888,18 @@
     "SUPPLIER_SHAPE_MISMATCH": "Die Antwort des Lieferanten hatte nicht das erwartete Format. Der Bericht zeigt die Abweichungen.",
     "SUPPLIER_BUDGET_EXCEEDED": "Der Lauf wurde gestoppt, weil er sein Limit an Lieferantenaufrufen erreicht hat.",
     "SUPPLIER_CANCELLED": "Der Lauf wurde abgebrochen.",
-    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Ein Import in den Shop ist aus der Testumgebung des Lieferanten nicht erlaubt. Wechseln Sie zuerst zur Produktion."
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Ein Import in den Shop ist aus der Testumgebung des Lieferanten nicht erlaubt. Wechseln Sie zuerst zur Produktion.",
+    "SUPPLIER_ENV_DEVELOPMENT": "Ein Import in Ihren Shop ist aus der Testumgebung des Lieferanten nicht erlaubt. Stellen Sie die Verbindung zuerst auf Produktion um.",
+    "SUPPLIER_PLATFORM_CATEGORY_REQUIRED": "Wählen Sie zuerst in den Verbindungseinstellungen die Plattformkategorie für importierte Produkte.",
+    "SUPPLIER_DRY_RUN_REQUIRED": "Planen Sie den Import zuerst. Ein Import braucht einen erfolgreichen Plan aus den letzten 24 Stunden, den keine Sicherheitsprüfung blockiert.",
+    "SUPPLIER_LEDGER_STALE": "Es gibt kein vollständiges Einlesen des Katalogs aus den letzten zwei Tagen. Lesen Sie den Lieferantenkatalog erneut.",
+    "SUPPLIER_SHAPES_UNVERIFIED": "Das Datenformat des Lieferanten ist noch nicht bestätigt, daher kann vorerst nur eine Liste mit bis zu 50 Modellen importiert werden.",
+    "SUPPLIER_IMAGE_MODE_REFUSED": "Lieferanten-Bildadressen sind nur für eine Liste mit bis zu 50 Modellen in einem Shop erlaubt, der noch nicht live ist.",
+    "SUPPLIER_MODEL_NOT_FOUND": "Dieses Modell wurde nicht gefunden. Laden Sie die Liste neu.",
+    "SUPPLIER_LOCK_FIELD_INVALID": "Dieses Feld kann nicht dem Import überlassen werden.",
+    "SUPPLIER_CATEGORY_NOT_FOUND": "Diese Lieferantenkategorie wurde nicht gefunden. Laden Sie die Liste neu.",
+    "SUPPLIER_CATEGORY_MODE_INVALID": "Diese Einstellung ist für die Kategorie nicht gültig. Wählen Sie automatisch, zugeordnet oder ignoriert.",
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Wählen Sie eine Kollektion Ihres eigenen Shops."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -9379,11 +9390,14 @@
   },
   "supplierSync": {
     "title": "Lieferantenkatalog",
-    "subtitle": "Verbinden Sie Ihr Lieferantenkonto und sehen Sie sich dessen Katalog an. In diesem Schritt wird Ihrem Shop nichts hinzugefügt.",
+    "subtitle": "Verbinden Sie Ihr Lieferantenkonto, sehen Sie den Katalog als Vorschau an und importieren Sie ihn in Ihren Shop. Bis Sie einen Plan anwenden, wird nichts zu Ihrem Shop hinzugefügt.",
     "noConnector": "Für diesen Shop ist noch kein Lieferant eingerichtet.",
     "tabs": {
       "connection": "Verbindung",
-      "runs": "Probeläufe"
+      "runs": "Probeläufe",
+      "import": "Import",
+      "models": "Modelle",
+      "categories": "Kategorien"
     },
     "connectors": {
       "roly": "Roly und Stamina (Gorfactory)"
@@ -9484,7 +9498,11 @@
         "batched": "In Modellgruppen",
         "brand_stream": "Ganze Marke in einem Stream"
       },
-      "fetchModeHint": "Gruppen sind sicherer. Der einzelne Stream ist schneller, braucht aber eine sehr große Antwort."
+      "fetchModeHint": "Gruppen sind sicherer. Der einzelne Stream ist schneller, braucht aber eine sehr große Antwort.",
+      "platformCategory": "Plattformkategorie für importierte Produkte",
+      "platformCategoryPlaceholder": "Kategorie wählen",
+      "platformCategorySearch": "Kategorien suchen…",
+      "platformCategoryHint": "Jedes importierte Produkt wird dieser Kategorie der Plattform zugeordnet. Sie ist vor dem ersten Import erforderlich."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9527,7 +9545,12 @@
       "details": "Modelldetails",
       "stock": "Bestand",
       "finalize": "Bericht",
-      "prices": "Preise"
+      "prices": "Preise",
+      "fetch": "Katalog wird gelesen",
+      "plan": "Planung",
+      "collections": "Kollektionen",
+      "products": "Produkte",
+      "report": "Bericht"
     },
     "history": {
       "title": "Frühere Läufe",
@@ -9658,7 +9681,9 @@
         "list_separators": "Listentrennzeichen",
         "envelopes": "Antwortstrukturen (Preise, Bestand)",
         "field_case": "Schreibweise der Feldnamen"
-      }
+      },
+      "applyResult": "Ergebnis des Imports",
+      "applyPreview": "Importplan"
     },
     "issueLevel": {
       "INFO": "Hinweis",
@@ -9685,7 +9710,33 @@
       "ITEMCODE_COMPOSITION": "Artikelcode passt nicht zu seinen Teilen",
       "MODEL_FIELD_VARIES": "Modellfeld unterscheidet sich zwischen Zeilen",
       "PVP_MISMATCH": "Empfohlener Preis ist nicht das Doppelte des Basispreises",
-      "MISSING_SWEEP_SKIPPED": "Fehlende Artikel wurden in diesem Lauf nicht markiert"
+      "MISSING_SWEEP_SKIPPED": "Fehlende Artikel wurden in diesem Lauf nicht markiert",
+      "MODEL_TOO_LARGE": "Modell übersprungen: zu viele Varianten",
+      "OPTION_MISSING": "Modell ohne Farbe oder Größe",
+      "COLOR_NAME_DUPLICATE": "Zwei Farben mit gleichem Namen in einem Modell",
+      "GENDER_UNMAPPED": "Unbekannter Zielgruppencode: keine Zielgruppen-Kollektion verknüpft",
+      "CATEGORY_DEPTH_FLATTENED": "Kategorie zu tief: mit höherer Ebene verknüpft",
+      "CATEGORY_UNMAPPED": "Lieferantenkategorie nicht zugeordnet",
+      "OPTION_CONFIG_INVALID": "Ungültige Optionseinstellungen in einem Modell",
+      "SLUG_COLLISION": "Webadresse bereits vergeben: eine neue wurde verwendet",
+      "FIELD_LOCKED": "Ein von Ihnen bearbeitetes Feld blieb unverändert",
+      "PRODUCT_DELETED_BY_OWNER": "In Ihrem Shop gelöschtes Produkt: nicht neu angelegt",
+      "VARIANT_RECREATED": "Eine in Ihrem Shop entfernte Variante wurde neu angelegt",
+      "VARIANT_UNLINKED": "Eine Variante mit denselben Optionen existiert bereits in Ihrem Shop ohne Importverknüpfung; sie wurde nicht erneut angelegt",
+      "WRITE_LOCK_TIMEOUT": "Produkt war gesperrt: wird im nächsten Lauf erneut versucht",
+      "WRITE_FAILED": "Ein Produkt konnte nicht gespeichert werden",
+      "MODEL_ARCHIVED": "Produkt archiviert: der Lieferant führt es nicht mehr",
+      "MODEL_RESTORED": "Produkt wiederhergestellt: der Lieferant führt es wieder",
+      "MODEL_EXCLUDED": "Von Ihnen ausgeschlossenes Modell",
+      "TITLE_MISSING": "Modell ohne Namen: übersprungen",
+      "IMAGE_REFUSED": "Eine Bildadresse wurde ausgelassen",
+      "GUARD_DEACTIVATION_SHARE": "Import gestoppt: mehr als ein Zehntel Ihrer importierten Produkte wäre deaktiviert oder archiviert worden. Prüfen Sie die Verbindung und planen Sie erneut.",
+      "GUARD_EMPTY_LEDGER": "Import gestoppt: Es gibt keine Katalogdaten des Lieferanten zum Importieren. Lesen Sie zuerst den Katalog.",
+      "GUARD_STORE_UNREADABLE": "Import gestoppt: Ihre Shop-Einstellungen (Inhaber, Sprache oder Kategorie) konnten nicht gelesen werden. Versuchen Sie es später erneut.",
+      "GUARD_APP_OFF": "Import gestoppt: Die App Lieferantenkatalog ist für Ihren Shop nicht mehr eingeschaltet.",
+      "GUARD_SHORT_LIST": "Import gestoppt: Der Lieferant hat eine viel kürzere Modellliste als beim letzten Mal geliefert, daher wurde nichts archiviert. Planen Sie später erneut.",
+      "GUARD_ENV_DEVELOPMENT": "Import gestoppt: Die Daten stammen aus der Testumgebung des Lieferanten. Wechseln Sie zur Produktion und lesen Sie den Katalog erneut.",
+      "GUARD_LEDGER_UNQUALIFIED": "Import gestoppt: Das letzte Einlesen des Katalogs war unvollständig und kann nicht verwendet werden. Lesen Sie den gesamten Katalog erneut."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Der Lauf wurde mehrmals unterbrochen und gestoppt. Starten Sie einen neuen Lauf.",
@@ -9693,6 +9744,232 @@
       "SUPPLIER_APP_OFF": "Der Lauf wurde nicht gestartet, weil die Lieferanten-Synchronisierung für diesen Shop ausgeschaltet ist.",
       "RUN_KIND_UNSUPPORTED": "Diese Art von Lauf wird in dieser Version nicht unterstützt.",
       "INTERNAL_ERROR": "Der Lauf wurde wegen eines unerwarteten Fehlers gestoppt. Versuchen Sie es erneut und wenden Sie sich an den Support, falls es wieder passiert."
+    },
+    "apply": {
+      "title": "Produkte importieren",
+      "intro": "Planen Sie den Import zuerst: Ein Probelauf liest, was angelegt, geändert oder archiviert würde, ohne Ihren Shop zu berühren. Wenden Sie danach genau diesen Plan an. Produkte werden als Entwurf angelegt und vom Import nie veröffentlicht.",
+      "developmentNotice": "Die Verbindung nutzt die Testumgebung des Lieferanten. Ein Import in Ihren Shop ist daraus nicht erlaubt.",
+      "categoryNotice": "Wählen Sie zuerst in den Verbindungseinstellungen die Plattformkategorie für importierte Produkte.",
+      "cancel": "Abbrechen",
+      "runnerMissing": "Der Sync-Prozess läuft nicht, daher wartet dieser Lauf. Das Plattform-Team startet ihn.",
+      "runKind": {
+        "DRY_RUN": "Plan",
+        "APPLY": "Import"
+      },
+      "source": {
+        "label": "Quelle",
+        "fetch": "Lieferanten jetzt lesen",
+        "ledger": "Letztes Einlesen verwenden",
+        "hint": {
+          "fetch": "Liest zuerst den Katalog beim Lieferanten und plant dann daraus.",
+          "ledger": "Ruft den Lieferanten nicht auf. Erfordert ein vollständiges Einlesen des Katalogs innerhalb der letzten zwei Tage."
+        }
+      },
+      "codes": {
+        "label": "Nur diese Modelle (optional)",
+        "placeholder": "Ein Modellcode pro Zeile oder durch Kommas getrennt",
+        "hint": "Leer lassen, um alle Modelle zu importieren. Eine kurze Liste ist ein guter erster Versuch.",
+        "count": "{count} Modelle aufgelistet"
+      },
+      "origin": {
+        "label": "Marke",
+        "all": "Beide Marken"
+      },
+      "advanced": "Weitere Optionen",
+      "refreshText": {
+        "label": "Produkttexte aktualisieren",
+        "hint": "Schreibt Titel, Beschreibung, Marke und Artikelnummer vom Lieferanten neu. Ein von Ihnen selbst bearbeitetes Feld wird nie überschrieben."
+      },
+      "imageMode": {
+        "label": "Produktbilder",
+        "none": "Keine Bilder",
+        "supplier_url": "Lieferantenadressen (Pilot)",
+        "hint": "Bilder werden noch nicht kopiert. Die Pilotoption verweist direkt auf den Lieferanten und funktioniert nur für eine kurze Modellliste in einem Shop, der noch nicht live ist."
+      },
+      "publishMode": {
+        "label": "Veröffentlichung",
+        "never": "Als Entwurf belassen",
+        "when_ready": "Veröffentlichen, wenn bereit",
+        "hint": "Ein Produkt ist nur mit Preis bereit. Preise gehören nicht zu diesem Schritt, daher wird noch nichts veröffentlicht."
+      },
+      "issues": {
+        "codesTooMany": "Es sind höchstens {max} Modellcodes erlaubt.",
+        "codesTooLong": "Ein Modellcode ist zu lang.",
+        "imageNeedsAllowlist": "Lieferanten-Bildadressen erfordern eine Liste mit 1 bis {max} Modellen."
+      },
+      "plan": "Import planen",
+      "needsVerified": "Verbinden und prüfen Sie zuerst das Lieferanten-Login.",
+      "planTitle": "Plan",
+      "noPlan": "Kein Plan aus dem letzten Tag. Planen Sie den Import, um zu sehen, was er tun würde.",
+      "planFrom": "Plan erstellt am {date}",
+      "apply": "Diesen Plan anwenden",
+      "blocker": {
+        "needsVerified": "Verbinden und prüfen Sie zuerst das Lieferanten-Login.",
+        "runActive": "Ein anderer Lauf läuft noch. Warten Sie, bis er fertig ist.",
+        "noPlan": "Planen Sie zuerst den Import.",
+        "planBlocked": "Eine Schutzprüfung stoppt diesen Plan. Beheben Sie die Ursache oben und planen Sie erneut.",
+        "planEmpty": "Dieser Plan ändert nichts in Ihrem Shop.",
+        "categoryRequired": "Wählen Sie zuerst die Plattformkategorie in den Verbindungseinstellungen.",
+        "developmentEnvironment": "Stellen Sie die Verbindung zuerst auf Produktion um."
+      },
+      "lastRun": "Letzter Lauf",
+      "confirm": {
+        "title": "Diesen Plan auf Ihren Shop anwenden?",
+        "description": "Produkte werden als Entwurf angelegt, nichts wird veröffentlicht. Von Ihnen bearbeitete Texte bleiben erhalten.",
+        "confirm": "Plan anwenden",
+        "create": "Zu erstellende Produkte: {count}",
+        "update": "Zu aktualisierende Produkte: {count}",
+        "archive": "Zu archivierende Produkte: {count}",
+        "collections": "Zu erstellende Kollektionen: {count}",
+        "total": "Änderungen an Ihrem Shop: {count}"
+      },
+      "action": {
+        "CREATE": "Anlegen",
+        "UPDATE": "Aktualisieren",
+        "UNCHANGED": "Unverändert",
+        "SKIP": "Übersprungen",
+        "ARCHIVE": "Archivieren",
+        "RESTORE": "Wiederherstellen",
+        "ERROR": "Fehlgeschlagen"
+      },
+      "field": {
+        "title": "Titel",
+        "description": "Beschreibung",
+        "brand": "Marke",
+        "mpn": "Artikelnummer",
+        "status": "Status"
+      },
+      "productStatus": {
+        "DRAFT": "Entwurf",
+        "PENDING_REVIEW": "In Prüfung",
+        "REJECTED": "Abgelehnt",
+        "PUBLISHED": "Veröffentlicht",
+        "ARCHIVED": "Archiviert"
+      },
+      "preview": {
+        "noGuards": "Keine Schutzprüfung stoppt diesen Plan.",
+        "guardBlocking": "Stoppt den Import",
+        "guardWarning": "Warnung",
+        "guardUnknown": "Eine Sicherheitsprüfung meldet ein Problem.",
+        "notPrimary": "Der Lieferantentext ist in {lang}, nicht in der Sprache Ihres Shops. Er wird unverändert importiert und die Produkte bleiben Entwürfe.",
+        "guards": "Sicherheitsprüfungen",
+        "models": "Modelle",
+        "details": "Details",
+        "variantsCreate": "Neue Varianten",
+        "variantsActivate": "Varianten einzuschalten",
+        "variantsDeactivate": "Varianten auszuschalten",
+        "variantsRelink": "Varianten neu zu verknüpfen",
+        "collectionsCreate": "Neue Kollektionen",
+        "collectionsUpdate": "Kollektionen zu aktualisieren",
+        "linksAdd": "Hinzuzufügende Kollektionsverknüpfungen",
+        "linksRemove": "Zu entfernende Kollektionsverknüpfungen",
+        "publish": "Zu veröffentlichende Produkte",
+        "locks": "Von Ihnen bearbeitete Felder",
+        "locksHint": "Diese Felder behalten Ihre Version. Auf dem Tab Modelle können Sie ein Feld wieder dem Import überlassen.",
+        "skipped": "Übersprungen, nach Grund",
+        "issues": "Hinweise",
+        "samples": "Beispielmodelle, vorher und nachher",
+        "sample": {
+          "code": "Code",
+          "action": "Aktion",
+          "before": "Jetzt",
+          "after": "Nach dem Import"
+        },
+        "noProduct": "Noch kein Produkt",
+        "variantsActive": "{active} von {total} Varianten aktiv",
+        "colors": "Farben: {values}",
+        "sizes": "Größen: {values}"
+      },
+      "result": {
+        "models": "Modelle nach Ergebnis",
+        "details": "Was geschrieben wurde",
+        "variantsCreate": "Angelegte Varianten",
+        "variantsActivate": "Eingeschaltete Varianten",
+        "variantsDeactivate": "Ausgeschaltete Varianten",
+        "collectionsCreated": "Angelegte Kollektionen",
+        "collectionsUpdated": "Aktualisierte Kollektionen",
+        "collectionsAdopted": "Übernommene Kollektionen",
+        "linksAdded": "Hinzugefügte Kollektionsverknüpfungen",
+        "linksRemoved": "Entfernte Kollektionsverknüpfungen",
+        "published": "Veröffentlichte Produkte",
+        "locks": "Von Ihnen bearbeitete Felder, unverändert",
+        "timings": "Zeiten",
+        "txMedian": "Typische Zeit pro Produkt",
+        "txSlow": "Langsame Produkte (95 %)",
+        "txMax": "Langsamstes Produkt",
+        "lockTimeouts": "Gesperrte Produkte",
+        "retries": "Zweimal versuchte Produkte",
+        "revalidations": "Shopfront-Aktualisierungen",
+        "indexRebuilds": "Aktualisierungen der Produktliste",
+        "rankRefreshes": "Aktualisierungen der Rangfolge"
+      }
+    },
+    "models": {
+      "title": "Modelle",
+      "intro": "Alle Lieferantenmodelle, die der Import kennt, und was der letzte Import damit getan hat. Schließen Sie ein Modell aus, um es aus Ihrem Shop herauszuhalten, oder überlassen Sie ein bearbeitetes Feld wieder dem Import.",
+      "runActive": "Ein Lauf ist aktiv. Änderungen sind nach seinem Ende wieder möglich.",
+      "filter": "Nach Status filtern",
+      "all": "Alle",
+      "state": {
+        "ACTIVE": "Aktiv",
+        "MISSING": "Nicht geliefert",
+        "ARCHIVED": "Archiviert",
+        "EXCLUDED": "Ausgeschlossen"
+      },
+      "search": "Suchen",
+      "searchPlaceholder": "Modellcode",
+      "empty": "Noch keine Modelle. Planen Sie einen Import, um den Lieferantenkatalog zu lesen.",
+      "col": {
+        "model": "Modell",
+        "state": "Zustand",
+        "variants": "Varianten",
+        "product": "Produkt",
+        "lastAction": "Letzter Import",
+        "locks": "Ihre Änderungen"
+      },
+      "reason": {
+        "owner": "Von Ihnen ausgeschlossen",
+        "product_deleted": "Produkt in Ihrem Shop gelöscht"
+      },
+      "missingCount": "In {count} Abrufen nicht geliefert",
+      "openProduct": "Produkt öffnen",
+      "noProduct": "Noch nicht importiert",
+      "unlock": "{field} wieder dem Import überlassen",
+      "unlockHint": "Der nächste Import darf dieses Feld wieder schreiben.",
+      "importAgain": "Erneut importieren",
+      "include": "Wieder einbeziehen",
+      "exclude": "Ausschließen",
+      "pageOf": "Seite {page} von {pages}"
+    },
+    "categories": {
+      "title": "Kategoriezuordnung",
+      "intro": "Jede Lieferantenkategorie wird zu einer Kollektion in Ihrem Shop (automatisch), verweist auf eine vorhandene Kollektion (zugeordnet) oder wird ausgelassen (ignoriert). Der Import ändert eine zugeordnete Kollektion nie.",
+      "runActive": "Ein Lauf ist aktiv. Änderungen sind nach seinem Ende wieder möglich.",
+      "empty": "Noch keine Kategorien. Planen Sie einen Import, um den Lieferantenkatalog zu lesen.",
+      "missing": "nicht mehr beim Lieferanten",
+      "mode": {
+        "label": "Wie der Import damit umgeht",
+        "AUTO": "Automatisch",
+        "MAPPED": "Zugeordnet",
+        "IGNORED": "Ignoriert"
+      },
+      "collectionPlaceholder": "Kollektion wählen",
+      "collectionSearch": "Kollektionen suchen…",
+      "noCollection": "Keine Kollektion, keine Verknüpfungen",
+      "managed": "Vom Import angelegt",
+      "collectionPending": "Wird beim nächsten Import angelegt",
+      "save": "Speichern",
+      "collectionRequired": "Wählen Sie zuerst eine Kollektion.",
+      "filter": "Kategorien filtern",
+      "filterPlaceholder": "Name oder ID",
+      "total": "{count} Kategorien",
+      "col": {
+        "category": "Lieferantenkategorie",
+        "models": "Modelle",
+        "mode": "Behandlung",
+        "collection": "Kollektion"
+      },
+      "pageOf": "Seite {page} von {pages}"
     }
   },
   "quoteRequests": {

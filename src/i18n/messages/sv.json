@@ -6888,7 +6888,18 @@
     "SUPPLIER_SHAPE_MISMATCH": "Leverantörens svar hade inte det förväntade formatet. Rapporten visar vad som skilde sig.",
     "SUPPLIER_BUDGET_EXCEEDED": "Körningen stoppades eftersom den nådde sin gräns för leverantörsanrop.",
     "SUPPLIER_CANCELLED": "Körningen avbröts.",
-    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Import till butiken är inte tillåten från leverantörens testmiljö. Byt först till skarp miljö."
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Import till butiken är inte tillåten från leverantörens testmiljö. Byt först till skarp miljö.",
+    "SUPPLIER_ENV_DEVELOPMENT": "Import till din butik är inte tillåten från leverantörens testmiljö. Byt först anslutningen till skarp miljö.",
+    "SUPPLIER_PLATFORM_CATEGORY_REQUIRED": "Välj först plattformskategori för importerade produkter i anslutningsinställningarna.",
+    "SUPPLIER_DRY_RUN_REQUIRED": "Planera importen först. En import kräver en lyckad plan från de senaste 24 timmarna som ingen säkerhetskontroll blockerar.",
+    "SUPPLIER_LEDGER_STALE": "Det finns ingen fullständig inläsning av katalogen från de senaste två dygnen. Läs in leverantörens katalog igen.",
+    "SUPPLIER_SHAPES_UNVERIFIED": "Leverantörens dataformat är ännu inte bekräftat, så just nu kan bara en lista med upp till 50 modeller importeras.",
+    "SUPPLIER_IMAGE_MODE_REFUSED": "Leverantörens bildadresser är bara tillåtna för en lista med upp till 50 modeller i en butik som inte är live.",
+    "SUPPLIER_MODEL_NOT_FOUND": "Modellen hittades inte. Ladda om listan.",
+    "SUPPLIER_LOCK_FIELD_INVALID": "Det här fältet kan inte lämnas tillbaka till importen.",
+    "SUPPLIER_CATEGORY_NOT_FOUND": "Leverantörskategorin hittades inte. Ladda om listan.",
+    "SUPPLIER_CATEGORY_MODE_INVALID": "Den här inställningen gäller inte för kategorin. Välj automatisk, kopplad eller ignorerad.",
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Välj en kollektion i din egen butik."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -9379,11 +9390,14 @@
   },
   "supplierSync": {
     "title": "Leverantörskatalog",
-    "subtitle": "Anslut ditt leverantörskonto och förhandsgranska dess katalog. Inget läggs till i din butik i det här steget.",
+    "subtitle": "Anslut ditt leverantörskonto, förhandsgranska katalogen och importera den till din butik. Inget läggs till i din butik förrän du tillämpar en plan.",
     "noConnector": "Ingen leverantör är ännu inställd för den här butiken.",
     "tabs": {
       "connection": "Anslutning",
-      "runs": "Testkörningar"
+      "runs": "Testkörningar",
+      "import": "Import",
+      "models": "Modeller",
+      "categories": "Kategorier"
     },
     "connectors": {
       "roly": "Roly och Stamina (Gorfactory)"
@@ -9484,7 +9498,11 @@
         "batched": "I grupper av modeller",
         "brand_stream": "Hela varumärket i en ström"
       },
-      "fetchModeHint": "Grupper är säkrare. Den enda strömmen är snabbare men kräver ett mycket stort svar."
+      "fetchModeHint": "Grupper är säkrare. Den enda strömmen är snabbare men kräver ett mycket stort svar.",
+      "platformCategory": "Plattformskategori för importerade produkter",
+      "platformCategoryPlaceholder": "Välj en kategori",
+      "platformCategorySearch": "Sök kategorier…",
+      "platformCategoryHint": "Varje importerad produkt läggs i den här kategorin på plattformen. Den krävs före den första importen."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9527,7 +9545,12 @@
       "details": "Modelldetaljer",
       "stock": "Lagersaldo",
       "finalize": "Rapport",
-      "prices": "Priser"
+      "prices": "Priser",
+      "fetch": "Läser katalogen",
+      "plan": "Planerar",
+      "collections": "Kollektioner",
+      "products": "Produkter",
+      "report": "Rapport"
     },
     "history": {
       "title": "Tidigare körningar",
@@ -9658,7 +9681,9 @@
         "list_separators": "Listseparatorer",
         "envelopes": "Svarsstrukturer (priser, lager)",
         "field_case": "Skiftläge på fältnamn"
-      }
+      },
+      "applyResult": "Resultat av importen",
+      "applyPreview": "Importplan"
     },
     "issueLevel": {
       "INFO": "Notering",
@@ -9685,7 +9710,33 @@
       "ITEMCODE_COMPOSITION": "Artikelkoden matchar inte sina delar",
       "MODEL_FIELD_VARIES": "Modellfält skiljer sig mellan rader",
       "PVP_MISMATCH": "Rekommenderat pris är inte dubbla grundpriset",
-      "MISSING_SWEEP_SKIPPED": "Saknade artiklar markerades inte i den här körningen"
+      "MISSING_SWEEP_SKIPPED": "Saknade artiklar markerades inte i den här körningen",
+      "MODEL_TOO_LARGE": "Modell hoppades över: för många varianter",
+      "OPTION_MISSING": "Modell utan färg eller storlek",
+      "COLOR_NAME_DUPLICATE": "Två färger har samma namn i en modell",
+      "GENDER_UNMAPPED": "Okänd målgruppskod: ingen målgruppskollektion kopplades",
+      "CATEGORY_DEPTH_FLATTENED": "Kategorin är för djup: kopplad till en högre nivå",
+      "CATEGORY_UNMAPPED": "Leverantörskategorin är inte kopplad",
+      "OPTION_CONFIG_INVALID": "Ogiltiga alternativinställningar i en modell",
+      "SLUG_COLLISION": "Webbadressen är upptagen: en ny användes",
+      "FIELD_LOCKED": "Ett fält du redigerat lämnades som det är",
+      "PRODUCT_DELETED_BY_OWNER": "Produkt raderad i din butik: skapas inte igen",
+      "VARIANT_RECREATED": "En variant som tagits bort i din butik skapades igen",
+      "VARIANT_UNLINKED": "En variant med samma alternativ finns redan i din butik utan koppling till importen; den skapades inte igen",
+      "WRITE_LOCK_TIMEOUT": "Produkten var upptagen: nytt försök i nästa körning",
+      "WRITE_FAILED": "En produkt kunde inte sparas",
+      "MODEL_ARCHIVED": "Produkten arkiverades: leverantören listar den inte längre",
+      "MODEL_RESTORED": "Produkten återställdes: leverantören listar den igen",
+      "MODEL_EXCLUDED": "Modell som du uteslutit",
+      "TITLE_MISSING": "Modell utan namn: hoppades över",
+      "IMAGE_REFUSED": "En bildadress utelämnades",
+      "GUARD_DEACTIVATION_SHARE": "Importen stoppades: mer än en tiondel av dina importerade produkter hade stängts av eller arkiverats. Kontrollera anslutningen och planera igen.",
+      "GUARD_EMPTY_LEDGER": "Importen stoppades: det finns inga katalogdata från leverantören att importera. Läs in katalogen först.",
+      "GUARD_STORE_UNREADABLE": "Importen stoppades: dina butiksinställningar (ägare, språk eller kategori) kunde inte läsas. Försök igen senare.",
+      "GUARD_APP_OFF": "Importen stoppades: appen för leverantörskatalogen är inte längre påslagen för din butik.",
+      "GUARD_SHORT_LIST": "Importen stoppades: leverantören skickade en mycket kortare modellista än förra gången, så ingenting arkiverades. Planera igen senare.",
+      "GUARD_ENV_DEVELOPMENT": "Importen stoppades: data kommer från leverantörens testmiljö. Byt till skarp miljö och läs in katalogen igen.",
+      "GUARD_LEDGER_UNQUALIFIED": "Importen stoppades: den senaste inläsningen av katalogen var ofullständig och kan inte användas. Läs in hela katalogen igen."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Körningen avbröts flera gånger och stoppades. Starta en ny körning.",
@@ -9693,6 +9744,232 @@
       "SUPPLIER_APP_OFF": "Körningen startade inte eftersom appen för leverantörssynk är avstängd för den här butiken.",
       "RUN_KIND_UNSUPPORTED": "Den här typen av körning stöds inte i den här versionen.",
       "INTERNAL_ERROR": "Körningen stoppades på grund av ett oväntat fel. Försök igen, och kontakta supporten om det händer igen."
+    },
+    "apply": {
+      "title": "Importera produkter",
+      "intro": "Planera importen först: en testkörning läser vad som skulle skapas, ändras eller arkiveras utan att röra din butik. Tillämpa sedan exakt den planen. Produkter skapas som utkast och publiceras aldrig av importen.",
+      "developmentNotice": "Anslutningen använder leverantörens testmiljö. Import till din butik är inte tillåten därifrån.",
+      "categoryNotice": "Välj först plattformskategori för importerade produkter i anslutningsinställningarna.",
+      "cancel": "Avbryt",
+      "runnerMissing": "Synkprocessen är inte igång, så den här körningen väntar. Plattformsteamet startar den.",
+      "runKind": {
+        "DRY_RUN": "Plan",
+        "APPLY": "Import"
+      },
+      "source": {
+        "label": "Läs från",
+        "fetch": "Läs leverantören nu",
+        "ledger": "Använd senaste inläsningen",
+        "hint": {
+          "fetch": "Läser först katalogen hos leverantören och planerar sedan utifrån den.",
+          "ledger": "Anropar inte leverantören. Kräver en fullständig inläsning av katalogen från de senaste två dygnen."
+        }
+      },
+      "codes": {
+        "label": "Endast dessa modeller (valfritt)",
+        "placeholder": "En modellkod per rad, eller åtskilda med kommatecken",
+        "hint": "Lämna tomt för att importera alla modeller. En kort lista är ett bra första försök.",
+        "count": "{count} modeller angivna"
+      },
+      "origin": {
+        "label": "Varumärke",
+        "all": "Båda varumärkena"
+      },
+      "advanced": "Fler alternativ",
+      "refreshText": {
+        "label": "Uppdatera produkttexter",
+        "hint": "Skriver om titel, beskrivning, varumärke och artikelnummer från leverantören. Ett fält du redigerat själv skrivs aldrig över."
+      },
+      "imageMode": {
+        "label": "Produktbilder",
+        "none": "Inga bilder",
+        "supplier_url": "Leverantörens adresser (pilot)",
+        "hint": "Bilder kopieras inte ännu. Pilotalternativet pekar direkt på leverantören och fungerar bara för en kort lista modeller i en butik som inte är live."
+      },
+      "publishMode": {
+        "label": "Publicering",
+        "never": "Behåll som utkast",
+        "when_ready": "Publicera när redo",
+        "hint": "En produkt är bara redo med ett pris. Priser ingår inte i det här steget, så ingenting publiceras ännu."
+      },
+      "issues": {
+        "codesTooMany": "Högst {max} modellkoder är tillåtna.",
+        "codesTooLong": "En modellkod är för lång.",
+        "imageNeedsAllowlist": "Leverantörens bildadresser kräver en lista med 1 till {max} modeller."
+      },
+      "plan": "Planera importen",
+      "needsVerified": "Anslut och verifiera först leverantörsinloggningen.",
+      "planTitle": "Plan",
+      "noPlan": "Ingen plan från det senaste dygnet. Planera importen för att se vad den skulle göra.",
+      "planFrom": "Plan gjord {date}",
+      "apply": "Tillämpa den här planen",
+      "blocker": {
+        "needsVerified": "Anslut och verifiera först leverantörsinloggningen.",
+        "runActive": "En annan körning pågår fortfarande. Vänta tills den är klar.",
+        "noPlan": "Planera importen först.",
+        "planBlocked": "Ett skydd stoppar den här planen. Åtgärda orsaken ovan och planera igen.",
+        "planEmpty": "Den här planen ändrar ingenting i din butik.",
+        "categoryRequired": "Välj först plattformskategori i anslutningsinställningarna.",
+        "developmentEnvironment": "Byt först anslutningen till skarp miljö."
+      },
+      "lastRun": "Senaste körning",
+      "confirm": {
+        "title": "Tillämpa den här planen på din butik?",
+        "description": "Produkter skapas som utkast och ingenting publiceras. Texter du redigerat själv behålls.",
+        "confirm": "Tillämpa planen",
+        "create": "Produkter att skapa: {count}",
+        "update": "Produkter att uppdatera: {count}",
+        "archive": "Produkter att arkivera: {count}",
+        "collections": "Kollektioner att skapa: {count}",
+        "total": "Ändringar i din butik: {count}"
+      },
+      "action": {
+        "CREATE": "Skapa",
+        "UPDATE": "Uppdatera",
+        "UNCHANGED": "Oförändrad",
+        "SKIP": "Överhoppad",
+        "ARCHIVE": "Arkivera",
+        "RESTORE": "Återställ",
+        "ERROR": "Misslyckades"
+      },
+      "field": {
+        "title": "Titel",
+        "description": "Beskrivning",
+        "brand": "Varumärke",
+        "mpn": "Artikelnummer",
+        "status": "Status"
+      },
+      "productStatus": {
+        "DRAFT": "Utkast",
+        "PENDING_REVIEW": "Under granskning",
+        "REJECTED": "Avslagen",
+        "PUBLISHED": "Publicerad",
+        "ARCHIVED": "Arkiverad"
+      },
+      "preview": {
+        "noGuards": "Inget skydd stoppar den här planen.",
+        "guardBlocking": "Stoppar importen",
+        "guardWarning": "Varning",
+        "guardUnknown": "En säkerhetskontroll rapporterade ett problem.",
+        "notPrimary": "Leverantörens text är på {lang}, inte på din butiks språk. Den importeras som den är och produkterna förblir utkast.",
+        "guards": "Säkerhetskontroller",
+        "models": "Modeller",
+        "details": "Detaljer",
+        "variantsCreate": "Varianter att skapa",
+        "variantsActivate": "Varianter att slå på",
+        "variantsDeactivate": "Varianter att stänga av",
+        "variantsRelink": "Varianter att koppla om",
+        "collectionsCreate": "Kollektioner att skapa",
+        "collectionsUpdate": "Kollektioner att uppdatera",
+        "linksAdd": "Kollektionslänkar att lägga till",
+        "linksRemove": "Kollektionslänkar att ta bort",
+        "publish": "Produkter att publicera",
+        "locks": "Fält du redigerat",
+        "locksHint": "De här fälten behåller din version. På fliken Modeller kan du lämna tillbaka ett fält till importen.",
+        "skipped": "Överhoppade, efter orsak",
+        "issues": "Anmärkningar",
+        "samples": "Exempelmodeller, före och efter",
+        "sample": {
+          "code": "Kod",
+          "action": "Åtgärd",
+          "before": "Nu",
+          "after": "Efter importen"
+        },
+        "noProduct": "Ingen produkt ännu",
+        "variantsActive": "{active} av {total} varianter påslagna",
+        "colors": "Färger: {values}",
+        "sizes": "Storlekar: {values}"
+      },
+      "result": {
+        "models": "Modeller efter resultat",
+        "details": "Vad som skrevs",
+        "variantsCreate": "Skapade varianter",
+        "variantsActivate": "Påslagna varianter",
+        "variantsDeactivate": "Avstängda varianter",
+        "collectionsCreated": "Skapade kollektioner",
+        "collectionsUpdated": "Uppdaterade kollektioner",
+        "collectionsAdopted": "Återanvända kollektioner",
+        "linksAdded": "Tillagda kollektionslänkar",
+        "linksRemoved": "Borttagna kollektionslänkar",
+        "published": "Publicerade produkter",
+        "locks": "Fält som behölls som du redigerade dem",
+        "timings": "Tider",
+        "txMedian": "Typisk tid per produkt",
+        "txSlow": "Långsamma produkter (95 %)",
+        "txMax": "Långsammaste produkten",
+        "lockTimeouts": "Upptagna produkter",
+        "retries": "Produkter som provades två gånger",
+        "revalidations": "Uppdateringar av butiksfronten",
+        "indexRebuilds": "Uppdateringar av produktlistan",
+        "rankRefreshes": "Uppdateringar av rangordningen"
+      }
+    },
+    "models": {
+      "title": "Modeller",
+      "intro": "Alla leverantörsmodeller som importen känner till och vad den senaste importen gjorde med dem. Uteslut en modell för att hålla den utanför din butik, eller lämna tillbaka ett redigerat fält till importen.",
+      "runActive": "En körning pågår. Ändringar går att göra igen när den är klar.",
+      "filter": "Filtrera efter tillstånd",
+      "all": "Alla",
+      "state": {
+        "ACTIVE": "Aktiv",
+        "MISSING": "Inte levererad",
+        "ARCHIVED": "Arkiverad",
+        "EXCLUDED": "Utesluten"
+      },
+      "search": "Sök",
+      "searchPlaceholder": "Modellkod",
+      "empty": "Inga modeller ännu. Planera en import för att läsa leverantörens katalog.",
+      "col": {
+        "model": "Modell",
+        "state": "Tillstånd",
+        "variants": "Varianter",
+        "product": "Produkt",
+        "lastAction": "Senaste import",
+        "locks": "Dina ändringar"
+      },
+      "reason": {
+        "owner": "Utesluten av dig",
+        "product_deleted": "Produkt raderad i din butik"
+      },
+      "missingCount": "Inte levererad vid {count} inläsningar",
+      "openProduct": "Öppna produkten",
+      "noProduct": "Inte importerad ännu",
+      "unlock": "Lämna tillbaka {field} till importen",
+      "unlockHint": "Nästa import får skriva det här fältet igen.",
+      "importAgain": "Importera igen",
+      "include": "Ta med igen",
+      "exclude": "Uteslut",
+      "pageOf": "Sida {page} av {pages}"
+    },
+    "categories": {
+      "title": "Kategorikoppling",
+      "intro": "Varje leverantörskategori blir en kollektion i din butik (automatiskt), pekar på en kollektion du redan har (kopplad) eller utelämnas (ignorerad). Importen ändrar aldrig en kopplad kollektion.",
+      "runActive": "En körning pågår. Ändringar går att göra igen när den är klar.",
+      "empty": "Inga kategorier ännu. Planera en import för att läsa leverantörens katalog.",
+      "missing": "finns inte längre hos leverantören",
+      "mode": {
+        "label": "Hur importen behandlar den",
+        "AUTO": "Automatisk",
+        "MAPPED": "Kopplad",
+        "IGNORED": "Ignorerad"
+      },
+      "collectionPlaceholder": "Välj en kollektion",
+      "collectionSearch": "Sök kollektioner…",
+      "noCollection": "Ingen kollektion, inga länkar",
+      "managed": "Skapad av importen",
+      "collectionPending": "Skapas vid nästa import",
+      "save": "Spara",
+      "collectionRequired": "Välj först en kollektion.",
+      "filter": "Filtrera kategorier",
+      "filterPlaceholder": "Namn eller id",
+      "total": "{count} kategorier",
+      "col": {
+        "category": "Leverantörskategori",
+        "models": "Modeller",
+        "mode": "Hantering",
+        "collection": "Kollektion"
+      },
+      "pageOf": "Sida {page} av {pages}"
     }
   },
   "quoteRequests": {

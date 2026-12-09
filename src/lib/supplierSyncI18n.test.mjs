@@ -21,6 +21,22 @@ import {
   SUPPLIER_ISSUE_CODES,
   SUPPLIER_RUN_ERROR_CODES,
 } from './supplierSync.ts';
+import {
+  APPLY_ERROR_CODES,
+  APPLY_ISSUE_CODES,
+  APPLY_REFUSAL_CODES,
+  APPLY_STAGES,
+  CATEGORY_MODES,
+  FIELD_GROUPS,
+  IMAGE_MODES,
+  LAST_APPLY_ACTIONS,
+  LEDGER_MODEL_STATES,
+  MAPPING_ERROR_CODES,
+  PUBLISH_MODES,
+  APPLY_SOURCES,
+  SHOP_PRODUCT_STATUSES,
+  SUPPLIER_ORIGINS,
+} from './supplierSyncApply.ts';
 
 const UI_LOCALES = ['en', 'ar', 'tr', 'de', 'fr', 'sv'];
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
@@ -42,6 +58,7 @@ const args = (text) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
 
 const SINGLE_KEYS = [
   ...SUPPLIER_ERROR_CODES.map((code) => `errors.${code}`),
+  ...APPLY_ERROR_CODES.map((code) => `errors.${code}`),
   'nav.supplierSync',
   'security.log.actions.supplier_sync_credentials_updated',
   'security.log.actions.supplier_sync_credentials_removed',
@@ -98,7 +115,7 @@ test('every message has the same arguments in every locale', () => {
 
 test('the feature texts are translated, not copied from English', () => {
   const en = messages('en');
-  const own = [...leaves(en.supplierSync, 'supplierSync'), ...SUPPLIER_ERROR_CODES.map((code) => `errors.${code}`), 'nav.supplierSync'];
+  const own = [...leaves(en.supplierSync, 'supplierSync'), ...SUPPLIER_ERROR_CODES.map((code) => `errors.${code}`), ...APPLY_ERROR_CODES.map((code) => `errors.${code}`), 'nav.supplierSync'];
   for (const locale of UI_LOCALES.filter((l) => l !== 'en')) {
     const same = own.filter((path) => !SAME_IN_EVERY_LOCALE.has(path) && get(messages(locale), path) === get(en, path));
     // A few short words coincide between languages (Status, Code, Model, …).
@@ -155,7 +172,7 @@ test('the error lists match the API (route, connector and runner codes)', () => 
 
 test('the texts say what the step does and does not do', () => {
   const en = messages('en').supplierSync;
-  assert.match(en.subtitle, /Nothing is added to your store/);
+  assert.match(en.subtitle, /Nothing is added to your store until you apply a plan/);
   assert.match(en.dryRun.intro, /No product is created or changed/);
   assert.match(en.connection.hint, /Extranet user/);
   assert.match(en.connection.hint, /API access/);
@@ -223,5 +240,58 @@ test('every value of the new settings has its label in all six locales', () => {
     // The renamed and removed keys are gone, so no screen can read a stale one.
     assert.equal(get(m, 'supplierSync.settings.catalog'), undefined, locale);
     assert.equal(get(m, 'supplierSync.dryRun.countOutlet'), undefined, locale);
+  }
+});
+
+// ─── Phase 2: the import writer screens ──────────────────────────────────────
+
+test('every import label exists in all six locales', () => {
+  for (const locale of UI_LOCALES) {
+    const m = messages(locale);
+    const need = (path) => assert.ok(filled(get(m, path)), `${locale}: ${path}`);
+    for (const code of APPLY_ISSUE_CODES) need(`supplierSync.issueCode.${code}`);
+    for (const stage of APPLY_STAGES) need(`supplierSync.stage.${stage}`);
+    for (const code of APPLY_ERROR_CODES) need(`errors.${code}`);
+    for (const a of LAST_APPLY_ACTIONS) need(`supplierSync.apply.action.${a}`);
+    for (const f of FIELD_GROUPS) need(`supplierSync.apply.field.${f}`);
+    for (const s of SHOP_PRODUCT_STATUSES) need(`supplierSync.apply.productStatus.${s}`);
+    for (const s of LEDGER_MODEL_STATES) need(`supplierSync.models.state.${s}`);
+    for (const c of CATEGORY_MODES) need(`supplierSync.categories.mode.${c}`);
+    for (const v of APPLY_SOURCES) {
+      need(`supplierSync.apply.source.${v}`);
+      need(`supplierSync.apply.source.hint.${v}`);
+    }
+    for (const v of IMAGE_MODES) need(`supplierSync.apply.imageMode.${v}`);
+    for (const v of PUBLISH_MODES) need(`supplierSync.apply.publishMode.${v}`);
+    for (const v of SUPPLIER_ORIGINS) need(`supplierSync.catalogs.${v}`);
+    for (const v of ['DRY_RUN', 'APPLY']) need(`supplierSync.apply.runKind.${v}`);
+    for (const v of ['needsVerified', 'runActive', 'noPlan', 'planBlocked', 'planEmpty', 'categoryRequired', 'developmentEnvironment']) need(`supplierSync.apply.blocker.${v}`);
+    for (const v of ['owner', 'product_deleted']) need(`supplierSync.models.reason.${v}`);
+    for (const v of ['tabs.import', 'tabs.models', 'tabs.categories', 'report.applyResult', 'report.applyPreview', 'settings.platformCategory']) need(`supplierSync.${v}`);
+  }
+});
+
+test('the refusal and mapping codes all have a friendly sentence', () => {
+  for (const locale of UI_LOCALES) {
+    const m = messages(locale);
+    for (const code of [...APPLY_REFUSAL_CODES, ...MAPPING_ERROR_CODES]) {
+      assert.ok(filled(get(m, `errors.${code}`)), `${locale}: ${code}`);
+    }
+  }
+});
+
+test('the import texts say what the step does and does not do', () => {
+  const en = messages('en').supplierSync;
+  assert.match(en.apply.intro, /Products are created as drafts/);
+  assert.match(en.apply.intro, /never published by the import/);
+  assert.match(en.apply.confirm.description, /nothing is published/);
+  assert.match(en.apply.refreshText.hint, /never overwritten/);
+  assert.match(en.apply.publishMode.hint, /nothing is published yet/);
+});
+
+test('the import texts never mention a price figure, a cost or a login', () => {
+  for (const locale of UI_LOCALES) {
+    const apply = JSON.stringify(messages(locale).supplierSync.apply);
+    assert.ok(!/\d+[.,]\d{2}\s?(SEK|EUR|kr)/i.test(apply), locale);
   }
 });

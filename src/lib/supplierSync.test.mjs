@@ -135,6 +135,7 @@ test('a normalized connection keeps the masked name and drops every secret-like 
     price_base: 'confidential',
     price_tier: 'box',
     fetch_mode: 'batched',
+    platform_category_id: null,
   });
   assert.deepEqual(view.verify_info, { environment: 'production', token_ttl_s: 86400 });
   assert.deepEqual(Object.keys(view).sort(), [
@@ -170,6 +171,7 @@ test('a connection of an unexpected form is rejected or made safe', () => {
     price_base: 'confidential',
     price_tier: 'box',
     fetch_mode: 'batched',
+    platform_category_id: null,
   });
   assert.equal(odd.verify_info, null);
 });
@@ -197,6 +199,7 @@ test('the new connection settings are read, unknown values fall back to the safe
     price_base: 'customer',
     price_tier: 'pack',
     fetch_mode: 'brand_stream',
+    platform_category_id: null,
   });
   const odd = normalizeConnection({ connector_key: 'roly', config: { environment: 'staging', price_base: 'x', price_tier: 'y', fetch_mode: 'z' } });
   assert.equal(odd.config.environment, 'development');
@@ -504,6 +507,19 @@ test('the "runner is not running" notice: for a queued or running run without a 
   assert.equal(showRunnerMissing(overview('SUCCEEDED', false)), false);
   assert.equal(showRunnerMissing(overview(null, false)), false);
   assert.equal(showRunnerMissing(null), false);
+  // The sync process (loop mode) is alive: a queued run is picked up within seconds, no notice.
+  const beacon = (seen) => ({ ...overview('QUEUED', false), sync_process: { last_seen_at: null, seen_recently: seen } });
+  assert.equal(showRunnerMissing(beacon(true)), false);
+  assert.equal(showRunnerMissing(beacon(false)), true);
+});
+
+test('the overview keeps the beacon of the sync process when the API sends it', () => {
+  const base = { connectors: [], connection: null, runner: {}, active_run: null, last_finished_run: null };
+  assert.equal('sync_process' in normalizeOverview(base), false);
+  assert.deepEqual(
+    normalizeOverview({ ...base, sync_process: { last_seen_at: '2026-12-09T10:00:00.000Z', seen_recently: true, extra: 1 } }).sync_process,
+    { last_seen_at: '2026-12-09T10:00:00.000Z', seen_recently: true },
+  );
 });
 
 test('verify is off after a rejected login, and a run tells when a stop was asked', () => {
@@ -581,6 +597,7 @@ test('settings: defaults from the connector, a body without any login field', ()
     price_base: 'confidential',
     price_tier: 'box',
     fetch_mode: 'batched',
+    platform_category_id: '',
   });
   const stored = settingsFromConnection(
     {
@@ -780,3 +797,6 @@ test('the report as the API sends it: shape facts read as "key (value: count)"',
   const long = Object.fromEntries(normalizeReport({ v: 2, shape: { field_varies: many } }).v2.shape_facts).field_varies;
   assert.ok(long.length <= 600 && long.endsWith('…'), long);
 });
+
+// The import writer tests run with this file: the unit-test script lists test files by name.
+import './supplierSyncApply.test.mjs';

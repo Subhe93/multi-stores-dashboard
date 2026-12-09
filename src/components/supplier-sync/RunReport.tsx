@@ -22,6 +22,7 @@ import {
   type SupplierReport,
 } from '@/lib/supplierSync';
 import { listSupplierRunIssues } from '@/lib/supplierSync.api';
+import { ApplyPreview, ApplyResult } from './ApplyPreview';
 import { useSupplierError } from './useSupplierError';
 
 const ALL = 'all';
@@ -190,6 +191,18 @@ export function RunReport({ token, runId, report }: { token: string; runId: stri
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{t('developmentData')}</span>
         </div>
+      )}
+
+      {report.apply && (
+        <Section title={t('applyResult')}>
+          <ApplyResult result={report.apply} />
+        </Section>
+      )}
+
+      {report.apply_preview && (
+        <Section title={t('applyPreview')}>
+          <ApplyPreview preview={report.apply_preview} />
+        </Section>
       )}
 
       {(shape.fatal || report.failed_code) && (

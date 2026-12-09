@@ -6888,7 +6888,18 @@
     "SUPPLIER_SHAPE_MISMATCH": "La réponse du fournisseur n’avait pas le format attendu. Le rapport montre ce qui différait.",
     "SUPPLIER_BUDGET_EXCEEDED": "L’essai s’est arrêté car il a atteint sa limite d’appels au fournisseur.",
     "SUPPLIER_CANCELLED": "L’essai a été annulé.",
-    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "L'import dans la boutique n'est pas autorisé depuis l'environnement de test du fournisseur. Passez d'abord à la production."
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "L'import dans la boutique n'est pas autorisé depuis l'environnement de test du fournisseur. Passez d'abord à la production.",
+    "SUPPLIER_ENV_DEVELOPMENT": "L’import dans votre boutique n’est pas autorisé depuis l’environnement de test du fournisseur. Passez d’abord la connexion en production.",
+    "SUPPLIER_PLATFORM_CATEGORY_REQUIRED": "Choisissez d’abord dans les réglages de connexion la catégorie de la plateforme pour les produits importés.",
+    "SUPPLIER_DRY_RUN_REQUIRED": "Planifiez d’abord l’import. Un import nécessite un plan réussi datant de moins de 24 heures et qu’aucun contrôle de sécurité ne bloque.",
+    "SUPPLIER_LEDGER_STALE": "Il n’y a aucune lecture complète du catalogue datant de moins de deux jours. Relisez le catalogue du fournisseur.",
+    "SUPPLIER_SHAPES_UNVERIFIED": "Le format des données du fournisseur n’est pas encore confirmé, seule une liste de 50 modèles au plus peut donc être importée pour l’instant.",
+    "SUPPLIER_IMAGE_MODE_REFUSED": "Les adresses d’images du fournisseur ne sont autorisées que pour une liste de 50 modèles au plus dans une boutique qui n’est pas en ligne.",
+    "SUPPLIER_MODEL_NOT_FOUND": "Ce modèle est introuvable. Rechargez la liste.",
+    "SUPPLIER_LOCK_FIELD_INVALID": "Ce champ ne peut pas être rendu à l’import.",
+    "SUPPLIER_CATEGORY_NOT_FOUND": "Cette catégorie du fournisseur est introuvable. Rechargez la liste.",
+    "SUPPLIER_CATEGORY_MODE_INVALID": "Ce réglage n’est pas valide pour la catégorie. Choisissez automatique, associée ou ignorée.",
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Choisissez une collection de votre propre boutique."
   },
   "builder": {
     "failedToLoadPage": "Échec du chargement de la page",
@@ -9379,11 +9390,14 @@
   },
   "supplierSync": {
     "title": "Catalogue fournisseur",
-    "subtitle": "Connectez votre compte fournisseur et prévisualisez son catalogue. Rien n’est ajouté à votre boutique à cette étape.",
+    "subtitle": "Connectez votre compte fournisseur, prévisualisez son catalogue et importez-le dans votre boutique. Rien n’est ajouté à votre boutique tant que vous n’appliquez pas un plan.",
     "noConnector": "Aucun fournisseur n’est encore configuré pour cette boutique.",
     "tabs": {
       "connection": "Connexion",
-      "runs": "Essais à blanc"
+      "runs": "Essais à blanc",
+      "import": "Import",
+      "models": "Modèles",
+      "categories": "Catégories"
     },
     "connectors": {
       "roly": "Roly et Stamina (Gorfactory)"
@@ -9484,7 +9498,11 @@
         "batched": "Par lots de modèles",
         "brand_stream": "Toute la marque en un flux"
       },
-      "fetchModeHint": "Les lots sont plus sûrs. Le flux unique est plus rapide mais exige une seule réponse très volumineuse."
+      "fetchModeHint": "Les lots sont plus sûrs. Le flux unique est plus rapide mais exige une seule réponse très volumineuse.",
+      "platformCategory": "Catégorie de la plateforme pour les produits importés",
+      "platformCategoryPlaceholder": "Choisir une catégorie",
+      "platformCategorySearch": "Rechercher une catégorie…",
+      "platformCategoryHint": "Chaque produit importé est classé dans cette catégorie de la plateforme. Elle est obligatoire avant le premier import."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9527,7 +9545,12 @@
       "details": "Détails des modèles",
       "stock": "Stock",
       "finalize": "Rapport",
-      "prices": "Prix"
+      "prices": "Prix",
+      "fetch": "Lecture du catalogue",
+      "plan": "Planification",
+      "collections": "Collections",
+      "products": "Produits",
+      "report": "Rapport"
     },
     "history": {
       "title": "Essais précédents",
@@ -9658,7 +9681,9 @@
         "list_separators": "Séparateurs de liste",
         "envelopes": "Enveloppes des réponses (prix, stock)",
         "field_case": "Casse des noms de champs"
-      }
+      },
+      "applyResult": "Résultat de l’import",
+      "applyPreview": "Plan d’import"
     },
     "issueLevel": {
       "INFO": "Remarque",
@@ -9685,7 +9710,33 @@
       "ITEMCODE_COMPOSITION": "Le code article ne correspond pas à ses parties",
       "MODEL_FIELD_VARIES": "Champ du modèle différent selon les lignes",
       "PVP_MISMATCH": "Le prix conseillé n'est pas le double du prix de base",
-      "MISSING_SWEEP_SKIPPED": "Les articles manquants n'ont pas été marqués lors de cette exécution"
+      "MISSING_SWEEP_SKIPPED": "Les articles manquants n'ont pas été marqués lors de cette exécution",
+      "MODEL_TOO_LARGE": "Modèle ignoré : trop de variantes",
+      "OPTION_MISSING": "Modèle sans couleur ou sans taille",
+      "COLOR_NAME_DUPLICATE": "Deux couleurs portent le même nom dans un modèle",
+      "GENDER_UNMAPPED": "Code de public inconnu : aucune collection de public liée",
+      "CATEGORY_DEPTH_FLATTENED": "Catégorie trop profonde : liée à un niveau supérieur",
+      "CATEGORY_UNMAPPED": "Catégorie du fournisseur non associée",
+      "OPTION_CONFIG_INVALID": "Réglages d’options invalides dans un modèle",
+      "SLUG_COLLISION": "Adresse web déjà prise : une nouvelle a été utilisée",
+      "FIELD_LOCKED": "Un champ que vous avez modifié a été conservé",
+      "PRODUCT_DELETED_BY_OWNER": "Produit supprimé dans votre boutique : non recréé",
+      "VARIANT_RECREATED": "Une variante supprimée dans votre boutique a été recréée",
+      "VARIANT_UNLINKED": "Une variante avec les mêmes options existe déjà dans votre boutique sans lien avec l’import ; elle n’a pas été recréée",
+      "WRITE_LOCK_TIMEOUT": "Produit occupé : nouvel essai à la prochaine exécution",
+      "WRITE_FAILED": "Un produit n’a pas pu être enregistré",
+      "MODEL_ARCHIVED": "Produit archivé : le fournisseur ne le propose plus",
+      "MODEL_RESTORED": "Produit restauré : le fournisseur le propose à nouveau",
+      "MODEL_EXCLUDED": "Modèle exclu par vous",
+      "TITLE_MISSING": "Modèle sans nom : ignoré",
+      "IMAGE_REFUSED": "Une adresse d’image a été écartée",
+      "GUARD_DEACTIVATION_SHARE": "Import arrêté : plus d’un dixième de vos produits importés aurait été désactivé ou archivé. Vérifiez la connexion et planifiez à nouveau.",
+      "GUARD_EMPTY_LEDGER": "Import arrêté : il n’y a aucune donnée de catalogue du fournisseur à importer. Lisez d’abord le catalogue.",
+      "GUARD_STORE_UNREADABLE": "Import arrêté : les réglages de votre boutique (propriétaire, langue ou catégorie) n’ont pas pu être lus. Réessayez plus tard.",
+      "GUARD_APP_OFF": "Import arrêté : l’application de catalogue fournisseur n’est plus activée pour votre boutique.",
+      "GUARD_SHORT_LIST": "Import arrêté : le fournisseur a renvoyé une liste de modèles bien plus courte que la dernière fois, rien n’a donc été archivé. Planifiez à nouveau plus tard.",
+      "GUARD_ENV_DEVELOPMENT": "Import arrêté : les données viennent de l’environnement de test du fournisseur. Passez à la production et relisez le catalogue.",
+      "GUARD_LEDGER_UNQUALIFIED": "Import arrêté : la dernière lecture du catalogue était incomplète et ne peut pas être utilisée. Relisez tout le catalogue."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "L’essai a été interrompu plusieurs fois et a été arrêté. Lancez un nouvel essai.",
@@ -9693,6 +9744,232 @@
       "SUPPLIER_APP_OFF": "L’essai n’a pas démarré, car l’application de synchronisation fournisseur est désactivée pour cette boutique.",
       "RUN_KIND_UNSUPPORTED": "Ce type d’essai n’est pas pris en charge dans cette version.",
       "INTERNAL_ERROR": "L’essai s’est arrêté à cause d’une erreur inattendue. Réessayez, et contactez le support si cela se reproduit."
+    },
+    "apply": {
+      "title": "Importer les produits",
+      "intro": "Planifiez d’abord l’import : un essai à blanc lit ce qui serait créé, modifié ou archivé, sans toucher à votre boutique. Appliquez ensuite exactement ce plan. Les produits sont créés en brouillon et ne sont jamais publiés par l’import.",
+      "developmentNotice": "La connexion utilise l’environnement de test du fournisseur. L’import dans votre boutique n’y est pas autorisé.",
+      "categoryNotice": "Choisissez d’abord dans les réglages de connexion la catégorie de la plateforme pour les produits importés.",
+      "cancel": "Annuler",
+      "runnerMissing": "Le processus de synchronisation ne fonctionne pas, cette exécution attend donc. L’équipe de la plateforme le démarre.",
+      "runKind": {
+        "DRY_RUN": "Plan",
+        "APPLY": "Import"
+      },
+      "source": {
+        "label": "Source de lecture",
+        "fetch": "Lire le fournisseur maintenant",
+        "ledger": "Utiliser la dernière lecture du catalogue",
+        "hint": {
+          "fetch": "Lit d’abord le catalogue chez le fournisseur, puis planifie à partir de celui-ci.",
+          "ledger": "N’appelle pas le fournisseur. Nécessite une lecture complète du catalogue datant de moins de deux jours."
+        }
+      },
+      "codes": {
+        "label": "Seulement ces modèles (facultatif)",
+        "placeholder": "Un code de modèle par ligne, ou séparés par des virgules",
+        "hint": "Laissez vide pour importer tous les modèles. Une courte liste est un bon premier essai.",
+        "count": "{count} modèles listés"
+      },
+      "origin": {
+        "label": "Marque",
+        "all": "Les deux marques"
+      },
+      "advanced": "Plus d’options",
+      "refreshText": {
+        "label": "Actualiser les textes des produits",
+        "hint": "Réécrit le titre, la description, la marque et la référence depuis le fournisseur. Un champ que vous avez modifié n’est jamais écrasé."
+      },
+      "imageMode": {
+        "label": "Images des produits",
+        "none": "Sans images",
+        "supplier_url": "Adresses du fournisseur (pilote)",
+        "hint": "Les images ne sont pas encore copiées. L’option pilote pointe directement vers le fournisseur et ne fonctionne que pour une courte liste de modèles dans une boutique qui n’est pas en ligne."
+      },
+      "publishMode": {
+        "label": "Publication",
+        "never": "Garder en brouillon",
+        "when_ready": "Publier quand prêt",
+        "hint": "Un produit n’est prêt qu’avec un prix. Les prix ne font pas partie de cette étape, rien n’est donc publié pour l’instant."
+      },
+      "issues": {
+        "codesTooMany": "Au maximum {max} codes de modèle sont autorisés.",
+        "codesTooLong": "Un code de modèle est trop long.",
+        "imageNeedsAllowlist": "Les adresses d’images du fournisseur demandent une liste de 1 à {max} modèles."
+      },
+      "plan": "Planifier l’import",
+      "needsVerified": "Connectez et vérifiez d’abord l’identifiant du fournisseur.",
+      "planTitle": "Plan",
+      "noPlan": "Aucun plan depuis hier. Planifiez l’import pour voir ce qu’il ferait.",
+      "planFrom": "Plan établi le {date}",
+      "apply": "Appliquer ce plan",
+      "blocker": {
+        "needsVerified": "Connectez et vérifiez d’abord l’identifiant du fournisseur.",
+        "runActive": "Une autre exécution est en cours. Attendez qu’elle se termine.",
+        "noPlan": "Planifiez d’abord l’import.",
+        "planBlocked": "Une protection bloque ce plan. Corrigez la cause ci-dessus et planifiez à nouveau.",
+        "planEmpty": "Ce plan ne change rien dans votre boutique.",
+        "categoryRequired": "Choisissez d’abord la catégorie de la plateforme dans les réglages de connexion.",
+        "developmentEnvironment": "Passez d’abord la connexion en production."
+      },
+      "lastRun": "Dernière exécution",
+      "confirm": {
+        "title": "Appliquer ce plan à votre boutique ?",
+        "description": "Les produits sont créés en brouillon et rien n’est publié. Les textes que vous avez modifiés sont conservés.",
+        "confirm": "Appliquer le plan",
+        "create": "Produits à créer : {count}",
+        "update": "Produits à mettre à jour : {count}",
+        "archive": "Produits à archiver : {count}",
+        "collections": "Collections à créer : {count}",
+        "total": "Modifications de votre boutique : {count}"
+      },
+      "action": {
+        "CREATE": "Créer",
+        "UPDATE": "Mettre à jour",
+        "UNCHANGED": "Inchangé",
+        "SKIP": "Ignoré",
+        "ARCHIVE": "Archiver",
+        "RESTORE": "Restaurer",
+        "ERROR": "Échec"
+      },
+      "field": {
+        "title": "Titre",
+        "description": "Description",
+        "brand": "Marque",
+        "mpn": "Référence",
+        "status": "Statut"
+      },
+      "productStatus": {
+        "DRAFT": "Brouillon",
+        "PENDING_REVIEW": "En révision",
+        "REJECTED": "Refusé",
+        "PUBLISHED": "Publié",
+        "ARCHIVED": "Archivé"
+      },
+      "preview": {
+        "noGuards": "Aucune protection ne bloque ce plan.",
+        "guardBlocking": "Bloque l’import",
+        "guardWarning": "Avertissement",
+        "guardUnknown": "Un contrôle de sécurité a signalé un problème.",
+        "notPrimary": "Le texte du fournisseur est en {lang}, pas dans la langue de votre boutique. Il est importé tel quel et les produits restent en brouillon.",
+        "guards": "Contrôles de sécurité",
+        "models": "Modèles",
+        "details": "Détails",
+        "variantsCreate": "Variantes à créer",
+        "variantsActivate": "Variantes à activer",
+        "variantsDeactivate": "Variantes à désactiver",
+        "variantsRelink": "Variantes à relier à nouveau",
+        "collectionsCreate": "Collections à créer",
+        "collectionsUpdate": "Collections à mettre à jour",
+        "linksAdd": "Liens de collection à ajouter",
+        "linksRemove": "Liens de collection à retirer",
+        "publish": "Produits à publier",
+        "locks": "Champs que vous avez modifiés",
+        "locksHint": "Ces champs gardent votre version. Vous pouvez rendre un champ à l’import dans l’onglet Modèles.",
+        "skipped": "Ignorés, par motif",
+        "issues": "Remarques",
+        "samples": "Modèles en exemple, avant et après",
+        "sample": {
+          "code": "Code",
+          "action": "Action",
+          "before": "Actuellement",
+          "after": "Après l’import"
+        },
+        "noProduct": "Pas encore de produit",
+        "variantsActive": "{active} variantes actives sur {total}",
+        "colors": "Couleurs : {values}",
+        "sizes": "Tailles : {values}"
+      },
+      "result": {
+        "models": "Modèles par résultat",
+        "details": "Ce qui a été écrit",
+        "variantsCreate": "Variantes créées",
+        "variantsActivate": "Variantes activées",
+        "variantsDeactivate": "Variantes désactivées",
+        "collectionsCreated": "Collections créées",
+        "collectionsUpdated": "Collections mises à jour",
+        "collectionsAdopted": "Collections réutilisées",
+        "linksAdded": "Liens de collection ajoutés",
+        "linksRemoved": "Liens de collection retirés",
+        "published": "Produits publiés",
+        "locks": "Champs conservés tels que vous les avez modifiés",
+        "timings": "Durées",
+        "txMedian": "Durée habituelle par produit",
+        "txSlow": "Produits lents (95 %)",
+        "txMax": "Produit le plus lent",
+        "lockTimeouts": "Produits occupés",
+        "retries": "Produits essayés deux fois",
+        "revalidations": "Rafraîchissements de la vitrine",
+        "indexRebuilds": "Mises à jour de la liste de produits",
+        "rankRefreshes": "Mises à jour du classement"
+      }
+    },
+    "models": {
+      "title": "Modèles",
+      "intro": "Tous les modèles du fournisseur connus de l’import et ce que le dernier import en a fait. Excluez un modèle pour le garder hors de votre boutique, ou rendez un champ modifié à l’import.",
+      "runActive": "Une exécution est en cours. Les modifications seront de nouveau possibles à sa fin.",
+      "filter": "Filtrer par état",
+      "all": "Tous",
+      "state": {
+        "ACTIVE": "Actif",
+        "MISSING": "Non renvoyé",
+        "ARCHIVED": "Archivé",
+        "EXCLUDED": "Exclu"
+      },
+      "search": "Rechercher",
+      "searchPlaceholder": "Code du modèle",
+      "empty": "Aucun modèle pour l’instant. Planifiez un import pour lire le catalogue du fournisseur.",
+      "col": {
+        "model": "Modèle",
+        "state": "État",
+        "variants": "Variantes",
+        "product": "Produit",
+        "lastAction": "Dernier import",
+        "locks": "Vos modifications"
+      },
+      "reason": {
+        "owner": "Exclu par vous",
+        "product_deleted": "Produit supprimé dans votre boutique"
+      },
+      "missingCount": "Non renvoyé lors de {count} lectures",
+      "openProduct": "Ouvrir le produit",
+      "noProduct": "Pas encore importé",
+      "unlock": "Rendre {field} à l’import",
+      "unlockHint": "Le prochain import pourra écrire de nouveau ce champ.",
+      "importAgain": "Importer à nouveau",
+      "include": "Inclure à nouveau",
+      "exclude": "Exclure",
+      "pageOf": "Page {page} sur {pages}"
+    },
+    "categories": {
+      "title": "Association des catégories",
+      "intro": "Chaque catégorie du fournisseur devient une collection dans votre boutique (automatique), pointe vers une collection existante (associée) ou est écartée (ignorée). L’import ne modifie jamais une collection associée.",
+      "runActive": "Une exécution est en cours. Les modifications seront de nouveau possibles à sa fin.",
+      "empty": "Aucune catégorie pour l’instant. Planifiez un import pour lire le catalogue du fournisseur.",
+      "missing": "n’existe plus chez le fournisseur",
+      "mode": {
+        "label": "Comment l’import le traite",
+        "AUTO": "Automatique",
+        "MAPPED": "Associée",
+        "IGNORED": "Ignorée"
+      },
+      "collectionPlaceholder": "Choisir une collection",
+      "collectionSearch": "Rechercher une collection…",
+      "noCollection": "Pas de collection, pas de liens",
+      "managed": "Créée par l’import",
+      "collectionPending": "Créée lors du prochain import",
+      "save": "Enregistrer",
+      "collectionRequired": "Choisissez d’abord une collection.",
+      "filter": "Filtrer les catégories",
+      "filterPlaceholder": "Nom ou identifiant",
+      "total": "{count} catégories",
+      "col": {
+        "category": "Catégorie du fournisseur",
+        "models": "Modèles",
+        "mode": "Traitement",
+        "collection": "Collection"
+      },
+      "pageOf": "Page {page} sur {pages}"
     }
   },
   "quoteRequests": {

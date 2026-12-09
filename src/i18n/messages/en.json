@@ -6888,7 +6888,18 @@
     "SUPPLIER_SHAPE_MISMATCH": "The supplier’s answer did not have the expected format. The report shows what differed.",
     "SUPPLIER_BUDGET_EXCEEDED": "The run stopped because it reached its limit of supplier calls.",
     "SUPPLIER_CANCELLED": "The run was cancelled.",
-    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Importing into the shop is not allowed from the supplier test environment. Switch to production first."
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Importing into the shop is not allowed from the supplier test environment. Switch to production first.",
+    "SUPPLIER_ENV_DEVELOPMENT": "An import into your store is not allowed from the supplier test environment. Switch the connection to production first.",
+    "SUPPLIER_PLATFORM_CATEGORY_REQUIRED": "Choose the platform category for imported products in the connection settings first.",
+    "SUPPLIER_DRY_RUN_REQUIRED": "Plan the import first. An import needs a successful plan from the last 24 hours that no safety check blocks.",
+    "SUPPLIER_LEDGER_STALE": "There is no complete catalog read from the last two days to import from. Read the supplier catalog again.",
+    "SUPPLIER_SHAPES_UNVERIFIED": "The supplier data format is not confirmed yet, so only a list of up to 50 models can be imported for now.",
+    "SUPPLIER_IMAGE_MODE_REFUSED": "Supplier image addresses are allowed only for a list of up to 50 models in a store that is not live.",
+    "SUPPLIER_MODEL_NOT_FOUND": "This model was not found. Reload the list.",
+    "SUPPLIER_LOCK_FIELD_INVALID": "This field cannot be given back to the import.",
+    "SUPPLIER_CATEGORY_NOT_FOUND": "This supplier category was not found. Reload the list.",
+    "SUPPLIER_CATEGORY_MODE_INVALID": "This setting is not valid for the category. Choose automatic, mapped or ignored.",
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Choose a collection of your own store."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -9379,11 +9390,14 @@
   },
   "supplierSync": {
     "title": "Supplier catalog",
-    "subtitle": "Connect your supplier account and preview its catalog. Nothing is added to your store in this step.",
+    "subtitle": "Connect your supplier account, preview its catalog and import it into your store. Nothing is added to your store until you apply a plan.",
     "noConnector": "No supplier is set up for this store yet.",
     "tabs": {
       "connection": "Connection",
-      "runs": "Dry runs"
+      "runs": "Dry runs",
+      "import": "Import",
+      "models": "Models",
+      "categories": "Categories"
     },
     "connectors": {
       "roly": "Roly and Stamina (Gorfactory)"
@@ -9484,7 +9498,11 @@
         "batched": "In batches of models",
         "brand_stream": "Whole brand in one stream"
       },
-      "fetchModeHint": "Batches are safer. The single stream is faster but needs one very large answer."
+      "fetchModeHint": "Batches are safer. The single stream is faster but needs one very large answer.",
+      "platformCategory": "Platform category for imported products",
+      "platformCategoryPlaceholder": "Choose a category",
+      "platformCategorySearch": "Search categories…",
+      "platformCategoryHint": "Every imported product is filed under this category of the platform. It is required before the first import."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9527,7 +9545,12 @@
       "details": "Model details",
       "stock": "Stock",
       "finalize": "Report",
-      "prices": "Prices"
+      "prices": "Prices",
+      "fetch": "Reading the catalog",
+      "plan": "Planning",
+      "collections": "Collections",
+      "products": "Products",
+      "report": "Report"
     },
     "history": {
       "title": "Earlier runs",
@@ -9658,7 +9681,9 @@
         "list_separators": "List separators",
         "envelopes": "Answer envelopes (prices, stock)",
         "field_case": "Field name case"
-      }
+      },
+      "applyResult": "Import result",
+      "applyPreview": "Import plan"
     },
     "issueLevel": {
       "INFO": "Note",
@@ -9685,7 +9710,33 @@
       "ITEMCODE_COMPOSITION": "Item code does not match its parts",
       "MODEL_FIELD_VARIES": "Model field differs between rows",
       "PVP_MISMATCH": "Retail price is not twice the base price",
-      "MISSING_SWEEP_SKIPPED": "Missing items were not marked in this run"
+      "MISSING_SWEEP_SKIPPED": "Missing items were not marked in this run",
+      "MODEL_TOO_LARGE": "Model skipped: too many variants",
+      "OPTION_MISSING": "Model without colour or size",
+      "COLOR_NAME_DUPLICATE": "Two colours share a name in one model",
+      "GENDER_UNMAPPED": "Unknown audience code: no audience collection linked",
+      "CATEGORY_DEPTH_FLATTENED": "Category too deep: linked to a higher level",
+      "CATEGORY_UNMAPPED": "Supplier category not mapped",
+      "OPTION_CONFIG_INVALID": "Invalid option settings in a model",
+      "SLUG_COLLISION": "Web address already taken: a new one was used",
+      "FIELD_LOCKED": "A field you edited was kept as it is",
+      "PRODUCT_DELETED_BY_OWNER": "Product deleted in your store: not created again",
+      "VARIANT_RECREATED": "A variant removed in your store was created again",
+      "VARIANT_UNLINKED": "A variant with the same options already exists in your store without the import link; it was not created again",
+      "WRITE_LOCK_TIMEOUT": "Product was busy: it is tried again in the next run",
+      "WRITE_FAILED": "A product could not be saved",
+      "MODEL_ARCHIVED": "Product archived: the supplier no longer lists it",
+      "MODEL_RESTORED": "Product restored: the supplier lists it again",
+      "MODEL_EXCLUDED": "Model left out by you",
+      "TITLE_MISSING": "Model without a name: skipped",
+      "IMAGE_REFUSED": "An image address was left out",
+      "GUARD_DEACTIVATION_SHARE": "Import stopped: it would have switched off or archived more than a tenth of your imported products. Check the connection and plan again.",
+      "GUARD_EMPTY_LEDGER": "Import stopped: there is no supplier catalog data to import from. Read the catalog first.",
+      "GUARD_STORE_UNREADABLE": "Import stopped: your store settings (owner, language or category) could not be read. Try again later.",
+      "GUARD_APP_OFF": "Import stopped: the supplier catalog app is no longer switched on for your store.",
+      "GUARD_SHORT_LIST": "Import stopped: the supplier returned a much shorter model list than last time, so nothing was archived. Plan again later.",
+      "GUARD_ENV_DEVELOPMENT": "Import stopped: the data comes from the supplier test environment. Switch to production and read the catalog again.",
+      "GUARD_LEDGER_UNQUALIFIED": "Import stopped: the last catalog read was not complete, so it cannot be used. Read the whole catalog again."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "The run was interrupted several times and was stopped. Start a new run.",
@@ -9693,6 +9744,232 @@
       "SUPPLIER_APP_OFF": "The run did not start because the supplier sync app is switched off for this store.",
       "RUN_KIND_UNSUPPORTED": "This kind of run is not supported in this version.",
       "INTERNAL_ERROR": "The run stopped because of an unexpected error. Try again, and contact support if it happens again."
+    },
+    "apply": {
+      "title": "Import products",
+      "intro": "First plan the import: a dry run reads what would be created, changed or archived, without touching your store. Then apply exactly that plan. Products are created as drafts and are never published by the import.",
+      "developmentNotice": "The connection uses the supplier test environment. An import into your store is not allowed from it.",
+      "categoryNotice": "Choose the platform category for imported products in the connection settings first.",
+      "cancel": "Cancel",
+      "runnerMissing": "The sync process is not running, so this run waits. The platform team starts it.",
+      "runKind": {
+        "DRY_RUN": "Plan",
+        "APPLY": "Import"
+      },
+      "source": {
+        "label": "Where to read from",
+        "fetch": "Read the supplier now",
+        "ledger": "Use the last catalog read",
+        "hint": {
+          "fetch": "Reads the catalog from the supplier first, then plans from it.",
+          "ledger": "Makes no call to the supplier. It needs a complete catalog read from the last two days."
+        }
+      },
+      "codes": {
+        "label": "Only these models (optional)",
+        "placeholder": "One model code per line, or separated by commas",
+        "hint": "Leave empty to import every model. A short list is a good first try.",
+        "count": "{count} models listed"
+      },
+      "origin": {
+        "label": "Brand",
+        "all": "Both brands"
+      },
+      "advanced": "More options",
+      "refreshText": {
+        "label": "Refresh product texts",
+        "hint": "Rewrites title, description, brand and part number from the supplier. A field you edited yourself is never overwritten."
+      },
+      "imageMode": {
+        "label": "Product images",
+        "none": "No images",
+        "supplier_url": "Supplier addresses (pilot)",
+        "hint": "Images are not copied yet. The pilot option points to the supplier directly and works only for a short list of models in a store that is not live."
+      },
+      "publishMode": {
+        "label": "Publishing",
+        "never": "Keep as drafts",
+        "when_ready": "Publish when ready",
+        "hint": "A product is ready only with a price. Prices are not part of this step, so nothing is published yet."
+      },
+      "issues": {
+        "codesTooMany": "At most {max} model codes are allowed.",
+        "codesTooLong": "A model code is too long.",
+        "imageNeedsAllowlist": "Supplier image addresses need a list of 1 to {max} models."
+      },
+      "plan": "Plan the import",
+      "needsVerified": "Connect and verify the supplier login first.",
+      "planTitle": "Plan",
+      "noPlan": "No plan from the last day. Plan the import to see what it would do.",
+      "planFrom": "Plan made {date}",
+      "apply": "Apply this plan",
+      "blocker": {
+        "needsVerified": "Connect and verify the supplier login first.",
+        "runActive": "Another run is still going. Wait for it to finish.",
+        "noPlan": "Plan the import first.",
+        "planBlocked": "A guard stops this plan. Fix the cause above and plan again.",
+        "planEmpty": "This plan changes nothing in your store.",
+        "categoryRequired": "Choose the platform category in the connection settings first.",
+        "developmentEnvironment": "Switch the connection to production first."
+      },
+      "lastRun": "Last run",
+      "confirm": {
+        "title": "Apply this plan to your store?",
+        "description": "Products are created as drafts and nothing is published. Texts you edited yourself are kept.",
+        "confirm": "Apply plan",
+        "create": "Products to create: {count}",
+        "update": "Products to update: {count}",
+        "archive": "Products to archive: {count}",
+        "collections": "Collections to create: {count}",
+        "total": "Changes to your store: {count}"
+      },
+      "action": {
+        "CREATE": "Create",
+        "UPDATE": "Update",
+        "UNCHANGED": "Unchanged",
+        "SKIP": "Skipped",
+        "ARCHIVE": "Archive",
+        "RESTORE": "Restore",
+        "ERROR": "Failed"
+      },
+      "field": {
+        "title": "Title",
+        "description": "Description",
+        "brand": "Brand",
+        "mpn": "Part number",
+        "status": "Status"
+      },
+      "productStatus": {
+        "DRAFT": "Draft",
+        "PENDING_REVIEW": "In review",
+        "REJECTED": "Rejected",
+        "PUBLISHED": "Published",
+        "ARCHIVED": "Archived"
+      },
+      "preview": {
+        "noGuards": "No guard stops this plan.",
+        "guardBlocking": "Stops the import",
+        "guardWarning": "Warning",
+        "guardUnknown": "A safety check reported a problem.",
+        "notPrimary": "The supplier text is in {lang}, not in the language of your store. It is imported as it is and the products stay drafts.",
+        "guards": "Safety checks",
+        "models": "Models",
+        "details": "Details",
+        "variantsCreate": "Variants to create",
+        "variantsActivate": "Variants to switch on",
+        "variantsDeactivate": "Variants to switch off",
+        "variantsRelink": "Variants to relink",
+        "collectionsCreate": "Collections to create",
+        "collectionsUpdate": "Collections to update",
+        "linksAdd": "Collection links to add",
+        "linksRemove": "Collection links to remove",
+        "publish": "Products to publish",
+        "locks": "Fields you edited",
+        "locksHint": "These fields keep your version. You can give a field back to the import on the Models tab.",
+        "skipped": "Skipped, by reason",
+        "issues": "Notices",
+        "samples": "Sample models, before and after",
+        "sample": {
+          "code": "Code",
+          "action": "Action",
+          "before": "Now",
+          "after": "After the import"
+        },
+        "noProduct": "No product yet",
+        "variantsActive": "{active} of {total} variants on",
+        "colors": "Colours: {values}",
+        "sizes": "Sizes: {values}"
+      },
+      "result": {
+        "models": "Models by outcome",
+        "details": "What was written",
+        "variantsCreate": "Variants created",
+        "variantsActivate": "Variants switched on",
+        "variantsDeactivate": "Variants switched off",
+        "collectionsCreated": "Collections created",
+        "collectionsUpdated": "Collections updated",
+        "collectionsAdopted": "Collections reused",
+        "linksAdded": "Collection links added",
+        "linksRemoved": "Collection links removed",
+        "published": "Products published",
+        "locks": "Fields kept as you edited them",
+        "timings": "Timing",
+        "txMedian": "Typical time per product",
+        "txSlow": "Slow products (95%)",
+        "txMax": "Slowest product",
+        "lockTimeouts": "Products that were busy",
+        "retries": "Products tried twice",
+        "revalidations": "Storefront refreshes",
+        "indexRebuilds": "Product list updates",
+        "rankRefreshes": "Ranking refreshes"
+      }
+    },
+    "models": {
+      "title": "Models",
+      "intro": "Every supplier model the import knows, and what the last import did with it. Leave a model out to keep it out of your store, or give an edited field back to the import.",
+      "runActive": "A run is going. Changes are possible again when it has finished.",
+      "filter": "Filter by state",
+      "all": "All",
+      "state": {
+        "ACTIVE": "Active",
+        "MISSING": "Not returned",
+        "ARCHIVED": "Archived",
+        "EXCLUDED": "Left out"
+      },
+      "search": "Search",
+      "searchPlaceholder": "Model code",
+      "empty": "No models yet. Plan an import to read the supplier catalog.",
+      "col": {
+        "model": "Model",
+        "state": "State",
+        "variants": "Variants",
+        "product": "Product",
+        "lastAction": "Last import",
+        "locks": "Your edits"
+      },
+      "reason": {
+        "owner": "Left out by you",
+        "product_deleted": "Product deleted in your store"
+      },
+      "missingCount": "Not returned in {count} reads",
+      "openProduct": "Open product",
+      "noProduct": "Not imported yet",
+      "unlock": "Give {field} back to the import",
+      "unlockHint": "The next import may write this field again.",
+      "importAgain": "Import again",
+      "include": "Include again",
+      "exclude": "Leave out",
+      "pageOf": "Page {page} of {pages}"
+    },
+    "categories": {
+      "title": "Category mapping",
+      "intro": "Each supplier category becomes a collection in your store (automatic), points at a collection you already have (mapped), or is left out (ignored). The import never edits a mapped collection.",
+      "runActive": "A run is going. Changes are possible again when it has finished.",
+      "empty": "No categories yet. Plan an import to read the supplier catalog.",
+      "missing": "no longer at the supplier",
+      "mode": {
+        "label": "How the import treats it",
+        "AUTO": "Automatic",
+        "MAPPED": "Mapped",
+        "IGNORED": "Ignored"
+      },
+      "collectionPlaceholder": "Choose a collection",
+      "collectionSearch": "Search collections…",
+      "noCollection": "No collection, no links",
+      "managed": "Created by the import",
+      "collectionPending": "Created at the next import",
+      "save": "Save",
+      "collectionRequired": "Choose a collection first.",
+      "filter": "Filter categories",
+      "filterPlaceholder": "Name or id",
+      "total": "{count} categories",
+      "col": {
+        "category": "Supplier category",
+        "models": "Models",
+        "mode": "Treatment",
+        "collection": "Collection"
+      },
+      "pageOf": "Page {page} of {pages}"
     }
   },
   "quoteRequests": {

@@ -6888,7 +6888,18 @@
     "SUPPLIER_SHAPE_MISMATCH": "Tedarikçinin yanıtı beklenen biçimde değildi. Rapor, neyin farklı olduğunu gösterir.",
     "SUPPLIER_BUDGET_EXCEEDED": "Çalıştırma, tedarikçi çağrısı sınırına ulaştığı için durdu.",
     "SUPPLIER_CANCELLED": "Çalıştırma iptal edildi.",
-    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Tedarikçinin test ortamından mağazaya aktarım yapılamaz. Önce canlı ortama geçin."
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Tedarikçinin test ortamından mağazaya aktarım yapılamaz. Önce canlı ortama geçin.",
+    "SUPPLIER_ENV_DEVELOPMENT": "Tedarikçinin test ortamından mağazanıza içe aktarma yapılamaz. Önce bağlantıyı canlı ortama geçirin.",
+    "SUPPLIER_PLATFORM_CATEGORY_REQUIRED": "Önce bağlantı ayarlarında içe aktarılan ürünler için platform kategorisini seçin.",
+    "SUPPLIER_DRY_RUN_REQUIRED": "Önce içe aktarmayı planlayın. İçe aktarma için son 24 saatte yapılmış, hiçbir güvenlik kontrolünün engellemediği başarılı bir plan gerekir.",
+    "SUPPLIER_LEDGER_STALE": "İçe aktarılabilecek, son iki günde yapılmış eksiksiz bir katalog okuması yok. Tedarikçi kataloğunu yeniden okuyun.",
+    "SUPPLIER_SHAPES_UNVERIFIED": "Tedarikçi veri biçimi henüz doğrulanmadı, bu yüzden şimdilik yalnızca en fazla 50 modellik bir liste içe aktarılabilir.",
+    "SUPPLIER_IMAGE_MODE_REFUSED": "Tedarikçi görsel adreslerine yalnızca canlı olmayan bir mağazada en fazla 50 modellik bir liste için izin verilir.",
+    "SUPPLIER_MODEL_NOT_FOUND": "Bu model bulunamadı. Listeyi yeniden yükleyin.",
+    "SUPPLIER_LOCK_FIELD_INVALID": "Bu alan içe aktarmaya geri verilemez.",
+    "SUPPLIER_CATEGORY_NOT_FOUND": "Bu tedarikçi kategorisi bulunamadı. Listeyi yeniden yükleyin.",
+    "SUPPLIER_CATEGORY_MODE_INVALID": "Bu ayar kategori için geçerli değil. Otomatik, eşlenmiş veya yok sayılan seçeneklerinden birini seçin.",
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Kendi mağazanızın bir koleksiyonunu seçin."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -9379,11 +9390,14 @@
   },
   "supplierSync": {
     "title": "Tedarikçi kataloğu",
-    "subtitle": "Tedarikçi hesabınızı bağlayın ve kataloğunu önizleyin. Bu adımda mağazanıza hiçbir şey eklenmez.",
+    "subtitle": "Tedarikçi hesabınızı bağlayın, kataloğunu önizleyin ve mağazanıza aktarın. Bir planı uygulamadan mağazanıza hiçbir şey eklenmez.",
     "noConnector": "Bu mağaza için henüz bir tedarikçi ayarlanmadı.",
     "tabs": {
       "connection": "Bağlantı",
-      "runs": "Deneme çalıştırmaları"
+      "runs": "Deneme çalıştırmaları",
+      "import": "İçe aktarma",
+      "models": "Modeller",
+      "categories": "Kategoriler"
     },
     "connectors": {
       "roly": "Roly ve Stamina (Gorfactory)"
@@ -9484,7 +9498,11 @@
         "batched": "Model gruplarıyla",
         "brand_stream": "Tüm marka tek akışta"
       },
-      "fetchModeHint": "Gruplar daha güvenlidir. Tek akış daha hızlıdır ama çok büyük tek bir yanıt gerektirir."
+      "fetchModeHint": "Gruplar daha güvenlidir. Tek akış daha hızlıdır ama çok büyük tek bir yanıt gerektirir.",
+      "platformCategory": "İçe aktarılan ürünler için platform kategorisi",
+      "platformCategoryPlaceholder": "Bir kategori seçin",
+      "platformCategorySearch": "Kategorilerde ara…",
+      "platformCategoryHint": "İçe aktarılan her ürün platformun bu kategorisine eklenir. İlk içe aktarmadan önce gereklidir."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9527,7 +9545,12 @@
       "details": "Model ayrıntıları",
       "stock": "Stok",
       "finalize": "Rapor",
-      "prices": "Fiyatlar"
+      "prices": "Fiyatlar",
+      "fetch": "Katalog okunuyor",
+      "plan": "Planlanıyor",
+      "collections": "Koleksiyonlar",
+      "products": "Ürünler",
+      "report": "Rapor"
     },
     "history": {
       "title": "Önceki çalıştırmalar",
@@ -9658,7 +9681,9 @@
         "list_separators": "Liste ayırıcıları",
         "envelopes": "Yanıt zarfları (fiyatlar, stok)",
         "field_case": "Alan adı harf biçimi"
-      }
+      },
+      "applyResult": "İçe aktarma sonucu",
+      "applyPreview": "İçe aktarma planı"
     },
     "issueLevel": {
       "INFO": "Not",
@@ -9685,7 +9710,33 @@
       "ITEMCODE_COMPOSITION": "Ürün kodu parçalarıyla eşleşmiyor",
       "MODEL_FIELD_VARIES": "Model alanı satırlar arasında farklı",
       "PVP_MISMATCH": "Tavsiye edilen fiyat taban fiyatın iki katı değil",
-      "MISSING_SWEEP_SKIPPED": "Bu çalıştırmada eksik ürünler işaretlenmedi"
+      "MISSING_SWEEP_SKIPPED": "Bu çalıştırmada eksik ürünler işaretlenmedi",
+      "MODEL_TOO_LARGE": "Model atlandı: çok fazla varyant",
+      "OPTION_MISSING": "Rengi veya bedeni olmayan model",
+      "COLOR_NAME_DUPLICATE": "Bir modelde iki renk aynı ada sahip",
+      "GENDER_UNMAPPED": "Bilinmeyen hedef kitle kodu: kitle koleksiyonu bağlanmadı",
+      "CATEGORY_DEPTH_FLATTENED": "Kategori çok derin: üst düzeye bağlandı",
+      "CATEGORY_UNMAPPED": "Tedarikçi kategorisi eşlenmedi",
+      "OPTION_CONFIG_INVALID": "Bir modelde geçersiz seçenek ayarları",
+      "SLUG_COLLISION": "Web adresi kullanımda: yeni bir adres kullanıldı",
+      "FIELD_LOCKED": "Düzenlediğiniz bir alan olduğu gibi bırakıldı",
+      "PRODUCT_DELETED_BY_OWNER": "Mağazanızda silinen ürün: yeniden oluşturulmadı",
+      "VARIANT_RECREATED": "Mağazanızda kaldırılan bir varyant yeniden oluşturuldu",
+      "VARIANT_UNLINKED": "Aynı seçeneklere sahip bir varyant mağazanızda içe aktarma bağlantısı olmadan zaten var; yeniden oluşturulmadı",
+      "WRITE_LOCK_TIMEOUT": "Ürün meşguldü: sonraki çalıştırmada yeniden denenecek",
+      "WRITE_FAILED": "Bir ürün kaydedilemedi",
+      "MODEL_ARCHIVED": "Ürün arşivlendi: tedarikçi artık listelemiyor",
+      "MODEL_RESTORED": "Ürün geri yüklendi: tedarikçi yeniden listeliyor",
+      "MODEL_EXCLUDED": "Sizin hariç tuttuğunuz model",
+      "TITLE_MISSING": "Adı olmayan model: atlandı",
+      "IMAGE_REFUSED": "Bir görsel adresi dışarıda bırakıldı",
+      "GUARD_DEACTIVATION_SHARE": "İçe aktarma durduruldu: içe aktarılan ürünlerinizin onda birinden fazlasını kapatacak veya arşivleyecekti. Bağlantıyı kontrol edip yeniden planlayın.",
+      "GUARD_EMPTY_LEDGER": "İçe aktarma durduruldu: içe aktarılacak tedarikçi katalog verisi yok. Önce kataloğu okuyun.",
+      "GUARD_STORE_UNREADABLE": "İçe aktarma durduruldu: mağaza ayarlarınız (sahip, dil veya kategori) okunamadı. Daha sonra tekrar deneyin.",
+      "GUARD_APP_OFF": "İçe aktarma durduruldu: tedarikçi kataloğu uygulaması mağazanız için artık açık değil.",
+      "GUARD_SHORT_LIST": "İçe aktarma durduruldu: tedarikçi geçen seferden çok daha kısa bir model listesi döndürdü, bu yüzden hiçbir şey arşivlenmedi. Daha sonra yeniden planlayın.",
+      "GUARD_ENV_DEVELOPMENT": "İçe aktarma durduruldu: veriler tedarikçinin test ortamından geliyor. Canlı ortama geçip kataloğu yeniden okuyun.",
+      "GUARD_LEDGER_UNQUALIFIED": "İçe aktarma durduruldu: son katalog okuması tamamlanmadığı için kullanılamaz. Kataloğun tamamını yeniden okuyun."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Çalıştırma birkaç kez kesintiye uğradı ve durduruldu. Yeni bir çalıştırma başlatın.",
@@ -9693,6 +9744,232 @@
       "SUPPLIER_APP_OFF": "Tedarikçi eşitleme uygulaması bu mağaza için kapalı olduğundan çalıştırma başlamadı.",
       "RUN_KIND_UNSUPPORTED": "Bu çalıştırma türü bu sürümde desteklenmiyor.",
       "INTERNAL_ERROR": "Çalıştırma beklenmeyen bir hata nedeniyle durdu. Tekrar deneyin; yinelenirse destek ekibiyle iletişime geçin."
+    },
+    "apply": {
+      "title": "Ürünleri içe aktar",
+      "intro": "Önce içe aktarmayı planlayın: deneme çalıştırması, mağazanıza dokunmadan nelerin oluşturulacağını, değişeceğini veya arşivleneceğini okur. Ardından tam olarak bu planı uygulayın. Ürünler taslak olarak oluşturulur ve içe aktarma onları hiçbir zaman yayımlamaz.",
+      "developmentNotice": "Bağlantı tedarikçinin test ortamını kullanıyor. Bu ortamdan mağazanıza içe aktarma yapılamaz.",
+      "categoryNotice": "Önce bağlantı ayarlarında içe aktarılan ürünler için platform kategorisini seçin.",
+      "cancel": "İptal",
+      "runnerMissing": "Eşitleme işlemi çalışmıyor, bu yüzden bu çalıştırma bekliyor. Platform ekibi onu başlatır.",
+      "runKind": {
+        "DRY_RUN": "Plan",
+        "APPLY": "İçe aktarma"
+      },
+      "source": {
+        "label": "Okuma kaynağı",
+        "fetch": "Tedarikçiyi şimdi oku",
+        "ledger": "Son katalog okumasını kullan",
+        "hint": {
+          "fetch": "Önce kataloğu tedarikçiden okur, sonra buna göre planlar.",
+          "ledger": "Tedarikçiyi hiç aramaz. Son iki gün içinde yapılmış eksiksiz bir katalog okuması gerekir."
+        }
+      },
+      "codes": {
+        "label": "Yalnızca bu modeller (isteğe bağlı)",
+        "placeholder": "Her satıra bir model kodu veya virgülle ayrılmış",
+        "hint": "Tüm modelleri içe aktarmak için boş bırakın. Kısa bir liste iyi bir ilk denemedir.",
+        "count": "{count} model listelendi"
+      },
+      "origin": {
+        "label": "Marka",
+        "all": "Her iki marka"
+      },
+      "advanced": "Daha fazla seçenek",
+      "refreshText": {
+        "label": "Ürün metinlerini yenile",
+        "hint": "Başlık, açıklama, marka ve parça numarasını tedarikçiden yeniden yazar. Kendi düzenlediğiniz bir alanın üzerine asla yazılmaz."
+      },
+      "imageMode": {
+        "label": "Ürün görselleri",
+        "none": "Görsel yok",
+        "supplier_url": "Tedarikçi adresleri (pilot)",
+        "hint": "Görseller henüz kopyalanmıyor. Pilot seçenek doğrudan tedarikçiye işaret eder ve yalnızca canlı olmayan bir mağazada kısa bir model listesi için çalışır."
+      },
+      "publishMode": {
+        "label": "Yayınlama",
+        "never": "Taslak olarak tut",
+        "when_ready": "Hazır olunca yayımla",
+        "hint": "Bir ürün yalnızca fiyatla hazır sayılır. Fiyatlar bu adımın parçası değildir, bu yüzden henüz hiçbir şey yayımlanmaz."
+      },
+      "issues": {
+        "codesTooMany": "En fazla {max} model koduna izin verilir.",
+        "codesTooLong": "Bir model kodu çok uzun.",
+        "imageNeedsAllowlist": "Tedarikçi görsel adresleri için 1 ile {max} arasında model listesi gerekir."
+      },
+      "plan": "İçe aktarmayı planla",
+      "needsVerified": "Önce tedarikçi girişini bağlayıp doğrulayın.",
+      "planTitle": "Plan",
+      "noPlan": "Son bir günde plan yok. Ne yapacağını görmek için içe aktarmayı planlayın.",
+      "planFrom": "Plan tarihi: {date}",
+      "apply": "Bu planı uygula",
+      "blocker": {
+        "needsVerified": "Önce tedarikçi girişini bağlayıp doğrulayın.",
+        "runActive": "Başka bir çalıştırma sürüyor. Bitmesini bekleyin.",
+        "noPlan": "Önce içe aktarmayı planlayın.",
+        "planBlocked": "Bir koruma bu planı durduruyor. Yukarıdaki nedeni giderip yeniden planlayın.",
+        "planEmpty": "Bu plan mağazanızda hiçbir şeyi değiştirmez.",
+        "categoryRequired": "Önce bağlantı ayarlarında platform kategorisini seçin.",
+        "developmentEnvironment": "Önce bağlantıyı canlı ortama geçirin."
+      },
+      "lastRun": "Son çalıştırma",
+      "confirm": {
+        "title": "Bu plan mağazanıza uygulansın mı?",
+        "description": "Ürünler taslak olarak oluşturulur ve hiçbir şey yayımlanmaz. Kendi düzenlediğiniz metinler korunur.",
+        "confirm": "Planı uygula",
+        "create": "Oluşturulacak ürün: {count}",
+        "update": "Güncellenecek ürün: {count}",
+        "archive": "Arşivlenecek ürün: {count}",
+        "collections": "Oluşturulacak koleksiyon: {count}",
+        "total": "Mağazanızdaki değişiklik: {count}"
+      },
+      "action": {
+        "CREATE": "Oluştur",
+        "UPDATE": "Güncelle",
+        "UNCHANGED": "Değişmedi",
+        "SKIP": "Atlandı",
+        "ARCHIVE": "Arşivle",
+        "RESTORE": "Geri yükle",
+        "ERROR": "Başarısız"
+      },
+      "field": {
+        "title": "Başlık",
+        "description": "Açıklama",
+        "brand": "Marka",
+        "mpn": "Parça numarası",
+        "status": "Durum"
+      },
+      "productStatus": {
+        "DRAFT": "Taslak",
+        "PENDING_REVIEW": "İncelemede",
+        "REJECTED": "Reddedildi",
+        "PUBLISHED": "Yayında",
+        "ARCHIVED": "Arşivlendi"
+      },
+      "preview": {
+        "noGuards": "Hiçbir koruma bu planı durdurmuyor.",
+        "guardBlocking": "İçe aktarmayı durdurur",
+        "guardWarning": "Uyarı",
+        "guardUnknown": "Bir güvenlik kontrolü sorun bildirdi.",
+        "notPrimary": "Tedarikçi metni mağazanızın dilinde değil, {lang} dilinde. Olduğu gibi içe aktarılır ve ürünler taslak kalır.",
+        "guards": "Güvenlik kontrolleri",
+        "models": "Modeller",
+        "details": "Ayrıntılar",
+        "variantsCreate": "Oluşturulacak varyant",
+        "variantsActivate": "Açılacak varyant",
+        "variantsDeactivate": "Kapatılacak varyant",
+        "variantsRelink": "Yeniden bağlanacak varyant",
+        "collectionsCreate": "Oluşturulacak koleksiyon",
+        "collectionsUpdate": "Güncellenecek koleksiyon",
+        "linksAdd": "Eklenecek koleksiyon bağlantısı",
+        "linksRemove": "Kaldırılacak koleksiyon bağlantısı",
+        "publish": "Yayımlanacak ürün",
+        "locks": "Düzenlediğiniz alanlar",
+        "locksHint": "Bu alanlar sizin sürümünüzü korur. Bir alanı Modeller sekmesinden içe aktarmaya geri verebilirsiniz.",
+        "skipped": "Atlananlar, nedene göre",
+        "issues": "Bildirimler",
+        "samples": "Örnek modeller, önce ve sonra",
+        "sample": {
+          "code": "Kod",
+          "action": "İşlem",
+          "before": "Şimdi",
+          "after": "İçe aktarmadan sonra"
+        },
+        "noProduct": "Henüz ürün yok",
+        "variantsActive": "{total} varyantın {active} tanesi açık",
+        "colors": "Renkler: {values}",
+        "sizes": "Bedenler: {values}"
+      },
+      "result": {
+        "models": "Sonuca göre modeller",
+        "details": "Neler yazıldı",
+        "variantsCreate": "Oluşturulan varyant",
+        "variantsActivate": "Açılan varyant",
+        "variantsDeactivate": "Kapatılan varyant",
+        "collectionsCreated": "Oluşturulan koleksiyon",
+        "collectionsUpdated": "Güncellenen koleksiyon",
+        "collectionsAdopted": "Yeniden kullanılan koleksiyon",
+        "linksAdded": "Eklenen koleksiyon bağlantısı",
+        "linksRemoved": "Kaldırılan koleksiyon bağlantısı",
+        "published": "Yayımlanan ürün",
+        "locks": "Sizin düzenlediğiniz haliyle bırakılan alanlar",
+        "timings": "Süre",
+        "txMedian": "Ürün başına tipik süre",
+        "txSlow": "Yavaş ürünler (%95)",
+        "txMax": "En yavaş ürün",
+        "lockTimeouts": "Meşgul olan ürünler",
+        "retries": "İki kez denenen ürünler",
+        "revalidations": "Mağaza vitrini yenilemeleri",
+        "indexRebuilds": "Ürün listesi güncellemeleri",
+        "rankRefreshes": "Sıralama yenilemeleri"
+      }
+    },
+    "models": {
+      "title": "Modeller",
+      "intro": "İçe aktarmanın bildiği her tedarikçi modeli ve son içe aktarmanın onunla ne yaptığı. Bir modeli mağazanızın dışında tutmak için hariç bırakın veya düzenlediğiniz bir alanı içe aktarmaya geri verin.",
+      "runActive": "Bir çalıştırma sürüyor. Bittiğinde değişiklikler yeniden mümkün olur.",
+      "filter": "Duruma göre filtrele",
+      "all": "Tümü",
+      "state": {
+        "ACTIVE": "Etkin",
+        "MISSING": "Dönmedi",
+        "ARCHIVED": "Arşivlendi",
+        "EXCLUDED": "Hariç tutuldu"
+      },
+      "search": "Ara",
+      "searchPlaceholder": "Model kodu",
+      "empty": "Henüz model yok. Tedarikçi kataloğunu okumak için bir içe aktarma planlayın.",
+      "col": {
+        "model": "Model",
+        "state": "Durum",
+        "variants": "Varyantlar",
+        "product": "Ürün",
+        "lastAction": "Son içe aktarma",
+        "locks": "Düzenlemeleriniz"
+      },
+      "reason": {
+        "owner": "Sizin tarafınızdan hariç tutuldu",
+        "product_deleted": "Ürün mağazanızda silindi"
+      },
+      "missingCount": "{count} okumada dönmedi",
+      "openProduct": "Ürünü aç",
+      "noProduct": "Henüz içe aktarılmadı",
+      "unlock": "{field} alanını içe aktarmaya geri ver",
+      "unlockHint": "Bir sonraki içe aktarma bu alanı yeniden yazabilir.",
+      "importAgain": "Yeniden içe aktar",
+      "include": "Yeniden dahil et",
+      "exclude": "Hariç tut",
+      "pageOf": "Sayfa {page} / {pages}"
+    },
+    "categories": {
+      "title": "Kategori eşleme",
+      "intro": "Her tedarikçi kategorisi mağazanızda bir koleksiyon olur (otomatik), mevcut bir koleksiyonunuza bağlanır (eşlenmiş) veya dışarıda bırakılır (yok sayılan). İçe aktarma eşlenmiş bir koleksiyonu asla düzenlemez.",
+      "runActive": "Bir çalıştırma sürüyor. Bittiğinde değişiklikler yeniden mümkün olur.",
+      "empty": "Henüz kategori yok. Tedarikçi kataloğunu okumak için bir içe aktarma planlayın.",
+      "missing": "artık tedarikçide yok",
+      "mode": {
+        "label": "İçe aktarmanın bunu ele alışı",
+        "AUTO": "Otomatik",
+        "MAPPED": "Eşlenmiş",
+        "IGNORED": "Yok sayılan"
+      },
+      "collectionPlaceholder": "Bir koleksiyon seçin",
+      "collectionSearch": "Koleksiyonlarda ara…",
+      "noCollection": "Koleksiyon yok, bağlantı yok",
+      "managed": "İçe aktarma tarafından oluşturuldu",
+      "collectionPending": "Sonraki içe aktarmada oluşturulur",
+      "save": "Kaydet",
+      "collectionRequired": "Önce bir koleksiyon seçin.",
+      "filter": "Kategorileri filtrele",
+      "filterPlaceholder": "Ad veya kimlik",
+      "total": "{count} kategori",
+      "col": {
+        "category": "Tedarikçi kategorisi",
+        "models": "Modeller",
+        "mode": "İşleme",
+        "collection": "Koleksiyon"
+      },
+      "pageOf": "Sayfa {page} / {pages}"
     }
   },
   "quoteRequests": {

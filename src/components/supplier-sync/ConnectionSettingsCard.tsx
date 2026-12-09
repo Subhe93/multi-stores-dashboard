@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,6 +31,8 @@ import {
   type SupplierConnectorView,
 } from '@/lib/supplierSync';
 import { saveSupplierSettings } from '@/lib/supplierSync.api';
+import { platformCategoryOptions } from '@/lib/supplierSyncApply';
+import { listPlatformCategories } from '@/lib/supplierSyncApply.api';
 import { useSupplierError } from './useSupplierError';
 
 interface ConnectionSettingsCardProps {
@@ -58,10 +60,32 @@ export function ConnectionSettingsCard({ token, connector, connection, onChange 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, flashSaved] = useTransientFlag();
+  const [platformCategories, setPlatformCategories] = useState<{ value: string; label: string }[] | null>(null);
   const form = draft ?? stored;
   const dirty = settingsDirty(form, stored);
   const issues = settingsIssues(form);
   const envChanged = environmentChanged(form, stored);
+
+  // The platform category tree for the "file imported products under" select.
+  useEffect(() => {
+    let cancelled = false;
+    listPlatformCategories(token)
+      .then((nodes) => {
+        if (!cancelled) setPlatformCategories(platformCategoryOptions(nodes, locale));
+      })
+      .catch(() => {
+        // Without the list the select stays empty and the stored choice is kept.
+        if (!cancelled) setPlatformCategories([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, locale]);
+  const categoryChoices = useMemo(() => {
+    const list = platformCategories ?? [];
+    const stored = form.platform_category_id;
+    return stored && !list.some((c) => c.value === stored) ? [{ value: stored, label: stored }, ...list] : list;
+  }, [platformCategories, form.platform_category_id]);
 
   const brandChoices = useMemo(
     () => brandOptions(connector).map((value) => ({ value, label: tcat.has(value) ? tcat(value) : value })),
@@ -160,6 +184,20 @@ export function ConnectionSettingsCard({ token, connector, connection, onChange 
               {issues.includes('languageInvalid') ? t('issues.languageInvalid') : t('languageHint')}
             </p>
           </div>
+        </div>
+
+        <div className="space-y-1.5 sm:max-w-md">
+          <Label htmlFor="supplier-platform-category" className="text-xs">{t('platformCategory')}</Label>
+          <SearchableSelect
+            id="supplier-platform-category"
+            options={categoryChoices}
+            value={form.platform_category_id}
+            onChange={(platform_category_id) => patch({ platform_category_id })}
+            placeholder={t('platformCategoryPlaceholder')}
+            searchPlaceholder={t('platformCategorySearch')}
+            loading={platformCategories === null}
+          />
+          <p className="text-[11px] text-muted-foreground">{t('platformCategoryHint')}</p>
         </div>
 
         <div className="flex items-start justify-between gap-4">

@@ -33,6 +33,7 @@ import {
   type SupplierRunView,
   type SupplierRunsPage,
 } from '@/lib/supplierSync';
+import { applyBlocksOf, reportInput } from '@/lib/supplierSyncApply';
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -107,9 +108,10 @@ export async function getSupplierRun(token: string, runId: string): Promise<Supp
   return must(normalizeRun(await api<unknown>(`${SUPPLIER_SYNC_BASE}/runs/${id(runId)}`, { token })));
 }
 
-/** 8. The report of a finished run. */
+/** 8. The report of a finished run, with its import blocks (plan preview, executed result). */
 export async function getSupplierRunReport(token: string, runId: string): Promise<SupplierReport> {
-  return must(normalizeReport(await api<unknown>(`${SUPPLIER_SYNC_BASE}/runs/${id(runId)}/report`, { token })));
+  const raw = await api<unknown>(`${SUPPLIER_SYNC_BASE}/runs/${id(runId)}/report`, { token });
+  return { ...must(normalizeReport(reportInput(raw))), ...applyBlocksOf(raw) };
 }
 
 /** 9. Issues of a run, filtered and paged. */

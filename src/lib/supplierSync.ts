@@ -10,7 +10,7 @@ export const SUPPLIER_SYNC_APP_KEY = 'supplier_sync';
 export const SUPPLIER_SYNC_BASE = '/stores/my/supplier-sync';
 export const SUPPLIER_SYNC_HREF = '/creator/supplier-sync';
 
-export const SUPPLIER_TABS = ['connection', 'runs'] as const;
+export const SUPPLIER_TABS = ['connection', 'import', 'models', 'categories', 'runs'] as const;
 export type SupplierTab = (typeof SUPPLIER_TABS)[number];
 
 export const CONNECTION_STATUSES = ['UNVERIFIED', 'ACTIVE', 'NEEDS_RECONNECT', 'DISABLED'] as const;
@@ -21,6 +21,10 @@ export type RunStatus = (typeof RUN_STATUSES)[number];
 
 export const RUN_STAGES = ['token', 'categories', 'list', 'prices', 'details', 'stock', 'finalize'] as const;
 export type RunStage = (typeof RUN_STAGES)[number];
+
+// Stages of an import run (dry run or apply); labels under `supplierSync.stage`.
+export const APPLY_RUN_STAGES = ['fetch', 'plan', 'collections', 'products', 'finalize', 'report'] as const;
+export type ApplyRunStage = (typeof APPLY_RUN_STAGES)[number];
 
 export const ISSUE_LEVELS = ['INFO', 'WARN', 'ERROR'] as const;
 export type IssueLevel = (typeof ISSUE_LEVELS)[number];
@@ -128,6 +132,8 @@ export const SUPPLIER_ISSUE_CODES = [
   'MISSING_SWEEP_SKIPPED',
 ] as const;
 
+import type { ApplyPreviewBlock, ApplyReportBlock } from './supplierSyncApply.ts';
+
 // ─── Views ───────────────────────────────────────────────────────────────────
 
 export interface SupplierFieldSpec {
@@ -157,6 +163,8 @@ export interface SupplierConnectionConfig {
   price_base: PriceBase;
   price_tier: PriceTier;
   fetch_mode: FetchMode;
+  /** Platform category new imported products are filed under; null until the owner chose one. */
+  platform_category_id: string | null;
 }
 
 export interface SupplierVerifyInfo {
@@ -187,6 +195,8 @@ export interface SupplierRunProgress {
 
 export interface SupplierRunView {
   id: string;
+  /** A dry run plans, an apply writes to the shop. */
+  mode: 'DRY_RUN' | 'APPLY';
   status: RunStatus;
   options: { outlet: OutletMode; model_limit: number | null };
   progress: SupplierRunProgress | null;
@@ -208,6 +218,8 @@ export interface SupplierOverview {
   connectors: SupplierConnectorView[];
   connection: SupplierConnectionView | null;
   runner: { last_seen_at: string | null; seen_recently: boolean };
+  /** Beacon of the sync process (loop mode); absent in an answer of an older API. */
+  sync_process?: { last_seen_at: string | null; seen_recently: boolean };
   active_run: SupplierRunView | null;
   last_finished_run: SupplierRunView | null;
 }
@@ -347,6 +359,9 @@ export interface SupplierReport {
     mismatches: ReportMismatch[];
   };
   issues: { total: number; stored: number; truncated: boolean; by_level: Record<string, number>; by_code: Record<string, number> };
+  /** Import blocks (filled by the report request; absent in a plain dry-run report). */
+  apply_preview?: ApplyPreviewBlock | null;
+  apply?: ApplyReportBlock | null;
 }
 
 // ─── Small readers ───────────────────────────────────────────────────────────
@@ -429,6 +444,7 @@ export function normalizeConnection(raw: unknown): SupplierConnectionView | null
       price_base: oneOf(config.price_base, PRICE_BASES, 'confidential'),
       price_tier: oneOf(config.price_tier, PRICE_TIERS, 'box'),
       fetch_mode: oneOf(config.fetch_mode, FETCH_MODES, 'batched'),
+      platform_category_id: strOrNull(config.platform_category_id, 64),
     },
     verify_info: verifyInfo(o.verify_info),
   };
@@ -451,6 +467,7 @@ export function normalizeRun(raw: unknown): SupplierRunView | null {
   const error = typeof o.error === 'string' && o.error ? o.error : null;
   return {
     id,
+    mode: o.mode === 'APPLY' ? 'APPLY' : 'DRY_RUN',
     status: oneOf(o.status, RUN_STATUSES, 'QUEUED'),
     options: {
       outlet: oneOf(options.outlet, [...OUTLET_MODES, 'compare'] as const, 'exclude'),
@@ -473,10 +490,14 @@ export function normalizeRun(raw: unknown): SupplierRunView | null {
 export function normalizeOverview(raw: unknown): SupplierOverview | null {
   if (!isRecord(raw)) return null;
   const runner = rec(raw.runner);
+  const syncProcess = isRecord(raw.sync_process) ? raw.sync_process : null;
   return {
     connectors: list(raw.connectors).map(normalizeConnector).filter((c): c is SupplierConnectorView => !!c),
     connection: normalizeConnection(raw.connection),
     runner: { last_seen_at: strOrNull(runner.last_seen_at, 40), seen_recently: runner.seen_recently === true },
+    ...(syncProcess
+      ? { sync_process: { last_seen_at: strOrNull(syncProcess.last_seen_at, 40), seen_recently: syncProcess.seen_recently === true } }
+      : {}),
     active_run: normalizeRun(raw.active_run),
     last_finished_run: normalizeRun(raw.last_finished_run),
   };
@@ -819,9 +840,11 @@ export function isRunActive(run: Pick<SupplierRunView, 'status'> | null | undefi
 }
 
 /** A known stage, else null (the bar then shows the status text only). */
-export function runStage(run: Pick<SupplierRunView, 'progress'> | null | undefined): RunStage | null {
+export function runStage(run: Pick<SupplierRunView, 'progress'> | null | undefined): RunStage | ApplyRunStage | null {
   const stage = run?.progress?.stage;
-  return typeof stage === 'string' && (RUN_STAGES as readonly string[]).includes(stage) ? (stage as RunStage) : null;
+  if (typeof stage !== 'string') return null;
+  if ((RUN_STAGES as readonly string[]).includes(stage)) return stage as RunStage;
+  return (APPLY_RUN_STAGES as readonly string[]).includes(stage) ? (stage as ApplyRunStage) : null;
 }
 
 /**
@@ -836,12 +859,16 @@ export function progressPercent(run: Pick<SupplierRunView, 'status' | 'progress'
 }
 
 /**
- * "The sync runner is not running": a run is queued or running and no run of
- * this connection had a heartbeat lately. A RUNNING run counts too: its
- * runner may have been killed, and Cancel then ends the run at once.
+ * "The sync runner is not running": a run is queued or running, no run of
+ * this connection had a heartbeat lately, and the sync process (loop mode)
+ * left no recent beacon either. A RUNNING run counts too: its runner may
+ * have been killed, and Cancel then ends the run at once.
  */
-export function showRunnerMissing(overview: Pick<SupplierOverview, 'active_run' | 'runner'> | null | undefined): boolean {
-  return isRunActive(overview?.active_run) && !overview!.runner.seen_recently;
+export function showRunnerMissing(
+  overview: Pick<SupplierOverview, 'active_run' | 'runner' | 'sync_process'> | null | undefined,
+): boolean {
+  if (!isRunActive(overview?.active_run)) return false;
+  return !overview!.runner.seen_recently && overview!.sync_process?.seen_recently !== true;
 }
 
 /** Total of rows that did not fit the expected format, over every answer kind. */
@@ -927,6 +954,8 @@ export interface SettingsForm {
   price_base: PriceBase;
   price_tier: PriceTier;
   fetch_mode: FetchMode;
+  /** '' = none chosen yet. */
+  platform_category_id: string;
 }
 
 /** Brands to offer: the connector's list, or the known three when it sent none. */
@@ -953,6 +982,7 @@ export function settingsFromConnection(
     price_base: config?.price_base ?? 'confidential',
     price_tier: config?.price_tier ?? 'box',
     fetch_mode: config?.fetch_mode ?? 'batched',
+    platform_category_id: config?.platform_category_id ?? '',
   };
 }
 
@@ -987,6 +1017,8 @@ export function settingsBody(connectorKey: string, form: SettingsForm) {
       price_base: form.price_base,
       price_tier: form.price_tier,
       fetch_mode: form.fetch_mode,
+      // Sent only once chosen: the API refuses an import without it.
+      ...(form.platform_category_id ? { platform_category_id: form.platform_category_id } : {}),
     },
   };
 }
@@ -999,6 +1031,7 @@ export const settingsDirty = (a: SettingsForm, b: SettingsForm): boolean =>
   a.price_base !== b.price_base ||
   a.price_tier !== b.price_tier ||
   a.fetch_mode !== b.fetch_mode ||
+  a.platform_category_id !== b.platform_category_id ||
   a.warehouses.join(',') !== b.warehouses.join(',');
 
 /** Changing the environment needs a new verify: the form asks first. */

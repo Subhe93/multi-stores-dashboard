@@ -5,9 +5,12 @@ import { useTranslations } from 'next-intl';
 import { FlaskConical, Loader2, RefreshCw } from 'lucide-react';
 import { AppPageHeader } from '@/components/apps/AppPageHeader';
 import { AppTurnedOff } from '@/components/apps/AppTurnedOff';
+import { ApplyCard } from '@/components/supplier-sync/ApplyCard';
+import { CategoryMapTable } from '@/components/supplier-sync/CategoryMapTable';
 import { ConnectionCard } from '@/components/supplier-sync/ConnectionCard';
 import { ConnectionSettingsCard } from '@/components/supplier-sync/ConnectionSettingsCard';
 import { DryRunCard } from '@/components/supplier-sync/DryRunCard';
+import { ModelsTable } from '@/components/supplier-sync/ModelsTable';
 import { RunHistoryTable } from '@/components/supplier-sync/RunHistoryTable';
 import { useSupplierError } from '@/components/supplier-sync/useSupplierError';
 import { Button } from '@/components/ui/button';
@@ -27,9 +30,11 @@ import { useStoreType } from '@/lib/useStoreType';
 import { useUrlTab } from '@/lib/useUrlTab';
 
 /**
- * Store owner page of the "supplier_sync" app (phase 1): the supplier login,
- * the catalog settings and dry runs. A dry run reads the supplier catalog and
- * reports on it; nothing is added to the store.
+ * Store owner page of the "supplier_sync" app: the supplier login and the
+ * catalog settings, the import (plan with a dry run, then apply), the models
+ * the import knows, the category mapping and the run history. A dry run reads
+ * the supplier catalog and reports on it; nothing is added to the store until
+ * the owner applies a plan.
  *
  * The page exists only for an independent store with the app available and
  * switched on. Any other store gets the "app is off" card and this page makes
@@ -92,6 +97,8 @@ function SupplierSyncScreen() {
 
   // While a run is queued or running: poll every 5 s, only in a visible tab.
   const active = isRunActive(overview?.active_run);
+  // Changes when a run started, finished or was cancelled: the lists read again.
+  const runVersion = `${overview?.active_run?.id ?? ''}:${overview?.active_run?.status ?? ''}:${overview?.last_finished_run?.id ?? ''}`;
   useEffect(() => {
     if (!active) return;
     const tick = () => {
@@ -175,6 +182,16 @@ function SupplierSyncScreen() {
               <TabsTrigger value="connection" className="flex-none px-3">
                 {t('tabs.connection')}
               </TabsTrigger>
+              <TabsTrigger value="import" className="flex-none px-3">
+                {t('tabs.import')}
+                {active && <span className="ms-1 size-1.5 rounded-full bg-sky-500" aria-hidden />}
+              </TabsTrigger>
+              <TabsTrigger value="models" className="flex-none px-3">
+                {t('tabs.models')}
+              </TabsTrigger>
+              <TabsTrigger value="categories" className="flex-none px-3">
+                {t('tabs.categories')}
+              </TabsTrigger>
               <TabsTrigger value="runs" className="flex-none px-3">
                 {t('tabs.runs')}
                 {active && <span className="ms-1 size-1.5 rounded-full bg-sky-500" aria-hidden />}
@@ -184,6 +201,18 @@ function SupplierSyncScreen() {
             <TabsContent value="connection" className="space-y-5 pt-4">
               <ConnectionCard token={token} connector={connector} connection={overview.connection} onChange={applyConnection} />
               <ConnectionSettingsCard token={token} connector={connector} connection={overview.connection} onChange={applyConnection} />
+            </TabsContent>
+
+            <TabsContent value="import" className="space-y-5 pt-4">
+              <ApplyCard token={token} overview={overview} onRefresh={reload} />
+            </TabsContent>
+
+            <TabsContent value="models" className="space-y-5 pt-4">
+              <ModelsTable token={token} runActive={active} version={runVersion} />
+            </TabsContent>
+
+            <TabsContent value="categories" className="space-y-5 pt-4">
+              <CategoryMapTable token={token} runActive={active} version={runVersion} />
             </TabsContent>
 
             <TabsContent value="runs" className="space-y-5 pt-4">
