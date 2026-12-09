@@ -18,6 +18,10 @@ import { presetLeafKeys, visibleSectionsWithKeys } from '@/lib/productBlocksPres
 // Palette rule: `pageTypes` whitelist, default "not HEADER/FOOTER", and the
 // `chrome` flag that adds HEADER/FOOTER (embed-code).
 import { isAvailableForPageType } from '@/lib/sectionAvailability';
+// Sections that belong to a store app (optional `requiresApp` on the schema)
+// are listed only while that app is enabled. Schemas without it: unchanged.
+import { anySectionRequiresApp, sectionAppAllowed } from '@/lib/sectionRequiresApp';
+import { useStoreApps } from '@/lib/useStoreApps';
 import { canDropInto, flattenTree } from '@/lib/sectionTree';
 import { cn } from '@/lib/utils';
 import { SectionPreview } from './SectionPreviews';
@@ -75,6 +79,8 @@ const MAGIC_SECTION_KEYS = new Set([
   'add-to-cart',
 ]);
 
+const ANY_SECTION_NEEDS_APP = anySectionRequiresApp(SECTION_SCHEMAS);
+
 export function AddSectionDialog({
   pageType,
   onAdd,
@@ -87,6 +93,8 @@ export function AddSectionDialog({
 }: AddSectionDialogProps) {
   const t = useTranslations();
   const uiLabel = useUiLabel();
+  // No request unless some schema in the static list needs an app.
+  const { apps } = useStoreApps({ enabled: ANY_SECTION_NEEDS_APP });
   const [openState, setOpenState] = useState(false);
   const open = openProp ?? openState;
   const setOpen = (next: boolean) => {
@@ -137,6 +145,7 @@ export function AddSectionDialog({
   //   (isAvailableForPageType), never a container.
   const visible = SECTION_SCHEMAS.filter((s) => {
     if (!isAvailableForPageType(s, pageType, { layoutContainers: containersOn })) return false;
+    if (!sectionAppAllowed(s, apps)) return false;
     // Product blocks (category 'product') need the product context too.
     if (!isProductTemplate && (MAGIC_SECTION_KEYS.has(s.id) || s.category === 'product')) return false;
     // The product content slot (M180) only sits at the page root.

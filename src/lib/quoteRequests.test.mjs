@@ -311,8 +311,10 @@ test('settings: lenient read fills the defaults', () => {
     privacy_path: '//evil.example',
     number_prefix: 'of',
     mail: { sv: { owner_subject: 'Ny {number}', nope: 'x' }, de: { owner_subject: 'x' } },
+    // Phase 7: a stored band list that is not valid reads as "no bands".
     tiers: [1, 2],
   });
+  assert.deepEqual(s.tiers, []);
   assert.equal(s.mode, 'catalog');
   assert.equal(s.price_visibility, 'public');
   assert.equal(s.org_number_required, true);
@@ -321,7 +323,7 @@ test('settings: lenient read fills the defaults', () => {
   assert.equal(s.number_prefix, 'OF');
   assert.equal(s.mail.sv.owner_subject, 'Ny {number}');
   assert.equal(s.mail.en.owner_subject, '');
-  assert.deepEqual(Object.keys(s).sort(), ['form', 'mail', 'mode', 'number_prefix', 'org_number_required', 'price_visibility', 'privacy_path']);
+  assert.deepEqual(Object.keys(s).sort(), ['form', 'from_basis', 'mail', 'mode', 'number_prefix', 'org_number_required', 'price_visibility', 'privacy_path', 'stock_display', 'stock_note', 'tier_scope', 'tiers']);
   assert.deepEqual(Object.keys(s.mail).sort(), ['en', 'sv']);
 });
 
@@ -336,7 +338,7 @@ test('settings: what is sent holds exactly the keys the API validator knows', ()
   assert.equal(sent.privacy_path, '/integritet');
   assert.equal(sent.mail.sv.owner_subject, 'Ny förfrågan {number}');
   assert.equal(sent.mail.en.customer_intro, '');
-  assert.deepEqual(Object.keys(sent).sort(), ['form', 'mail', 'mode', 'number_prefix', 'org_number_required', 'price_visibility', 'privacy_path']);
+  assert.deepEqual(Object.keys(sent).sort(), ['form', 'from_basis', 'mail', 'mode', 'number_prefix', 'org_number_required', 'price_visibility', 'privacy_path', 'stock_display', 'stock_note', 'tier_scope', 'tiers']);
   assert.deepEqual(Object.keys(sent.form).sort(), ['needed_by', 'phone', 'print_choice']);
   for (const locale of ['sv', 'en']) {
     assert.deepEqual(Object.keys(sent.mail[locale]).sort(), ['customer_intro', 'customer_subject', 'owner_intro', 'owner_subject']);

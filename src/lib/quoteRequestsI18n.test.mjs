@@ -248,6 +248,15 @@ test('every key of the namespace is used by a screen (no dead text)', () => {
     'quoteRequests.settings.mail.customer_',
     'quoteRequests.settings.issues.',
     'quoteRequests.settings.payment.methods.',
+    // Phase 7: band issue sentences are chosen by the validator's code; the
+    // pricing choices and the note languages come from lists.
+    'quoteRequests.settings.bands.issues.',
+    'quoteRequests.settings.pricing.scopes.',
+    'quoteRequests.settings.pricing.bases.',
+    'quoteRequests.settings.pricing.stockModes.',
+    'quoteRequests.settings.pricing.noteModes.',
+    'quoteRequests.settings.pricing.noteLocale.',
+    'quoteRequests.detail.lines.bandScope.',
   ];
   for (const path of leaves(messages('en').quoteRequests, 'quoteRequests')) {
     if (dynamic.some((prefix) => path.startsWith(prefix))) continue;

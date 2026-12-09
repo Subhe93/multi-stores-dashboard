@@ -78,7 +78,9 @@ export function isAppEnabled(apps: MyStoreAppView[] | null | undefined, key: Sto
  * Returns null while loading (unless cached) or when the request fails with
  * nothing cached.
  */
-export function useStoreApps(): { apps: MyStoreAppView[] | null; loading: boolean } {
+export function useStoreApps(options?: { enabled?: boolean }): { apps: MyStoreAppView[] | null; loading: boolean } {
+  // `enabled: false` skips the network request (cache and events still work).
+  const enabled = options?.enabled !== false;
   const { token, user } = useAuth();
   // Only creators own a store (and its apps); the route is CREATOR-only, so
   // other roles (provider, admin) skip the request and see no apps.
@@ -98,7 +100,7 @@ export function useStoreApps(): { apps: MyStoreAppView[] | null; loading: boolea
   }, []);
 
   useEffect(() => {
-    if (!token || !isCreator) return;
+    if (!enabled || !token || !isCreator) return;
     let cancelled = false;
     // `loading` starts as true, so no synchronous setState is needed here.
     api<MyStoreAppView[]>('/stores/my/apps', { token })
@@ -120,7 +122,7 @@ export function useStoreApps(): { apps: MyStoreAppView[] | null; loading: boolea
     return () => {
       cancelled = true;
     };
-  }, [token, isCreator]);
+  }, [token, isCreator, enabled]);
 
   // A signed-in non-creator has no apps; never surface a cached list for them.
   if (user && !isCreator) return { apps: null, loading: false };

@@ -9682,12 +9682,18 @@
         "unitPrice": "Unit price",
         "lineTotal": "Line total",
         "model": "Model {model}",
-        "discount": "{label} · list price {price}",
+        "discount": "{label} · -{pct} % · list price {price}",
         "totalPieces": "Total pieces",
         "estimatedTotal": "Estimated total",
         "estimateNote": "Estimate as shown to the customer. It is not an order and not a binding price.",
         "estimateNoteExcl": "Estimate excluding VAT, as shown to the customer. It is not an order and not a binding price.",
-        "estimateNoteIncl": "Estimate including VAT, as shown to the customer. It is not an order and not a binding price."
+        "estimateNoteIncl": "Estimate including VAT, as shown to the customer. It is not an order and not a binding price.",
+        "band": "Band",
+        "bandValue": "{label} pieces · -{pct} %",
+        "bandScope": {
+          "basket": "Counted over all pieces in the request",
+          "model": "Counted per product"
+        }
       },
       "mail": {
         "title": "Emails",
@@ -9813,7 +9819,9 @@
         "subjectChars": "The subject cannot contain angle brackets or line breaks.",
         "introTooLong": "The text can be at most {max} characters.",
         "placeholder": "Only the three placeholders named above can be used in curly brackets.",
-        "customerPlaceholder": "Emails to the customer can use only the placeholders for the request number and the store name, not the one for the company."
+        "customerPlaceholder": "Emails to the customer can use only the placeholders for the request number and the store name, not the one for the company.",
+        "stockNoteChars": "The stock note cannot contain angle brackets or line breaks.",
+        "stockNoteTooLong": "The stock note can be at most {max} characters."
       },
       "payment": {
         "title": "A payment method is configured",
@@ -9825,6 +9833,83 @@
           "card": "Card payment (Stripe) is available",
           "cod": "Cash on delivery is switched on",
           "kustom": "Kustom checkout is available"
+        }
+      },
+      "bands": {
+        "hint": "Each band gives a discount when the customer requests at least this many pieces. A band starts one piece above the end of the band before it, and the last band has no end.",
+        "reset": "Reset to default bands",
+        "none": "No bands. Customers see the listed price at every quantity.",
+        "from": "From {min} pieces",
+        "upTo": "Up to (pieces)",
+        "andUp": "and up",
+        "andUpLabel": "Band {row}: and up",
+        "discount": "Discount %",
+        "removeRow": "Remove band {row}",
+        "addRow": "Add band",
+        "maxRows": "At most {max} bands.",
+        "issues": {
+          "tierList": "The band list has the wrong shape. Reset to the default bands and try again.",
+          "tierTooMany": "There can be at most 8 bands.",
+          "tierMin": "Band {row}: the start must be a whole number from 1.",
+          "tierMax": "Band {row}: the end must be a whole number that is not below the start.",
+          "tierPct": "Band {row}: the discount must be between 0 and 90 percent with at most two decimals.",
+          "tierFirstMin": "The first band must start at 1 piece.",
+          "tierGap": "Band {row}: there is a gap after the band before it. Each band must start one piece after the end of the previous one.",
+          "tierOverlap": "Band {row}: it overlaps the band before it. Each band must start one piece after the end of the previous one.",
+          "tierOpenEnd": "Band {row}: only the last band can have no end.",
+          "tierLastNotOpen": "Band {row}: the last band must be open (and up), or larger quantities have no price.",
+          "tierPctOrder": "Band {row}: the discount cannot be lower than in the band before it.",
+          "upToFormat": "Enter a whole number from 1 to {max}.",
+          "pctFormat": "Enter a percentage from 0 to {max} with at most two decimals."
+        },
+        "example": {
+          "title": "Live example",
+          "price": "Listed price of one piece",
+          "currency": "Currency",
+          "badPrice": "Enter a price above zero.",
+          "noBands": "No bands: every quantity gets the listed price.",
+          "caption": "Unit price in each band",
+          "pieces": "Pieces",
+          "unitPrice": "Unit price",
+          "note": "Calculated with the same function as the store and the saved request. The price is rounded up to a whole krona in SEK, to 0.05 in EUR and to the smallest coin unit in other currencies."
+        }
+      },
+      "pricing": {
+        "title": "Prices and quantities",
+        "scope": "Which pieces count towards a band",
+        "scopes": {
+          "basket": "All pieces in the request",
+          "model": "Pieces of the same product"
+        },
+        "scopeHint": "The default is the whole request, so a mix of products reaches a better band.",
+        "basis": "Price shown as “from”",
+        "bases": {
+          "single": "Price of one piece",
+          "best_tier": "Price in the best band"
+        },
+        "basisHint": "Used on the product page. Product cards always show the price of one piece.",
+        "stock": "Stock quantity shown",
+        "stockModes": {
+          "exact": "Exact number",
+          "banded": "In ranges (10+, 50+, 100+ and so on)",
+          "hidden": "Not shown"
+        },
+        "stockHint": "Stock never limits how many pieces can be requested.",
+        "note": "Stock note",
+        "noteModes": {
+          "builtin": "Built-in text",
+          "custom": "Own text",
+          "hidden": "No note"
+        },
+        "noteHint": "Shown under the size rows. The built-in text follows the language of the page.",
+        "noteTexts": "Own text per language",
+        "noteLocale": {
+          "sv": "Swedish",
+          "en": "English",
+          "ar": "Arabic",
+          "tr": "Turkish",
+          "de": "German",
+          "fr": "French"
         }
       }
     }

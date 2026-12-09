@@ -9682,12 +9682,18 @@
         "unitPrice": "Styckpris",
         "lineTotal": "Radsumma",
         "model": "Modell {model}",
-        "discount": "{label} · listpris {price}",
+        "discount": "{label} · -{pct} % · listpris {price}",
         "totalPieces": "Antal totalt",
         "estimatedTotal": "Uppskattad summa",
         "estimateNote": "Uppskattning så som kunden såg den. Det är ingen beställning och inget bindande pris.",
         "estimateNoteExcl": "Uppskattning exklusive moms, så som kunden såg den. Det är ingen beställning och inget bindande pris.",
-        "estimateNoteIncl": "Uppskattning inklusive moms, så som kunden såg den. Det är ingen beställning och inget bindande pris."
+        "estimateNoteIncl": "Uppskattning inklusive moms, så som kunden såg den. Det är ingen beställning och inget bindande pris.",
+        "band": "Nivå",
+        "bandValue": "{label} st · -{pct} %",
+        "bandScope": {
+          "basket": "Räknat på alla styck i förfrågan",
+          "model": "Räknat per produkt"
+        }
       },
       "mail": {
         "title": "Mejl",
@@ -9813,7 +9819,9 @@
         "subjectChars": "Ämnet får inte innehålla vinkelparenteser eller radbrytningar.",
         "introTooLong": "Texten får vara högst {max} tecken.",
         "placeholder": "Bara de tre platshållarna som nämns ovan får användas inom klammerparenteser.",
-        "customerPlaceholder": "Mejl till kunden får bara använda platshållarna för förfrågningsnummer och butiksnamn, inte den för företag."
+        "customerPlaceholder": "Mejl till kunden får bara använda platshållarna för förfrågningsnummer och butiksnamn, inte den för företag.",
+        "stockNoteChars": "Lageranmärkningen får inte innehålla vinkelparenteser eller radbrytningar.",
+        "stockNoteTooLong": "Lageranmärkningen får vara högst {max} tecken."
       },
       "payment": {
         "title": "En betalmetod är konfigurerad",
@@ -9825,6 +9833,83 @@
           "card": "Kortbetalning (Stripe) är tillgänglig",
           "cod": "Betalning vid leverans är påslagen",
           "kustom": "Kustom-kassan är tillgänglig"
+        }
+      },
+      "bands": {
+        "hint": "Varje nivå ger rabatt när kunden begär minst så många styck. En nivå börjar ett styck efter slutet på nivån före, och den sista nivån har inget slut.",
+        "reset": "Återställ standardnivåer",
+        "none": "Inga nivåer. Kunden ser listpriset vid alla kvantiteter.",
+        "from": "Från {min} st",
+        "upTo": "Till och med (st)",
+        "andUp": "och uppåt",
+        "andUpLabel": "Nivå {row}: och uppåt",
+        "discount": "Rabatt %",
+        "removeRow": "Ta bort nivå {row}",
+        "addRow": "Lägg till nivå",
+        "maxRows": "Högst {max} nivåer.",
+        "issues": {
+          "tierList": "Nivålistan har fel form. Återställ standardnivåer och försök igen.",
+          "tierTooMany": "Det får finnas högst 8 nivåer.",
+          "tierMin": "Nivå {row}: starten måste vara ett heltal från 1.",
+          "tierMax": "Nivå {row}: slutet måste vara ett heltal som inte är mindre än starten.",
+          "tierPct": "Nivå {row}: rabatten måste vara mellan 0 och 90 procent med högst två decimaler.",
+          "tierFirstMin": "Den första nivån måste börja på 1 styck.",
+          "tierGap": "Nivå {row}: det finns ett glapp mot nivån före. Varje nivå måste börja ett styck efter slutet på den förra.",
+          "tierOverlap": "Nivå {row}: den överlappar nivån före. Varje nivå måste börja ett styck efter slutet på den förra.",
+          "tierOpenEnd": "Nivå {row}: bara den sista nivån kan sakna slut.",
+          "tierLastNotOpen": "Nivå {row}: den sista nivån måste vara öppen (och uppåt), annars saknas pris för större antal.",
+          "tierPctOrder": "Nivå {row}: rabatten får inte vara lägre än i nivån före.",
+          "upToFormat": "Skriv ett heltal från 1 till {max}.",
+          "pctFormat": "Skriv en procentsats från 0 till {max} med högst två decimaler."
+        },
+        "example": {
+          "title": "Livsexempel",
+          "price": "Listpris för ett styck",
+          "currency": "Valuta",
+          "badPrice": "Ange ett pris över noll.",
+          "noBands": "Inga nivåer: alla kvantiteter får listpriset.",
+          "caption": "Styckpris i varje nivå",
+          "pieces": "Antal",
+          "unitPrice": "Styckpris",
+          "note": "Räknas med samma funktion som butiken och den sparade förfrågan. Priset avrundas uppåt till hel krona i SEK, till 0,05 i EUR och till minsta myntenhet i andra valutor."
+        }
+      },
+      "pricing": {
+        "title": "Priser och kvantiteter",
+        "scope": "Vilka styck som räknas mot en nivå",
+        "scopes": {
+          "basket": "Alla styck i förfrågan",
+          "model": "Styck av samma produkt"
+        },
+        "scopeHint": "Standard är hela förfrågan, så en blandning av produkter når en bättre nivå.",
+        "basis": "Pris som visas som ”från”",
+        "bases": {
+          "single": "Pris för ett styck",
+          "best_tier": "Pris i den bästa nivån"
+        },
+        "basisHint": "Gäller produktsidan. Produktkorten visar alltid priset för ett styck.",
+        "stock": "Visat lagersaldo",
+        "stockModes": {
+          "exact": "Exakt antal",
+          "banded": "I intervall (10+, 50+, 100+ och så vidare)",
+          "hidden": "Visas inte"
+        },
+        "stockHint": "Lagret begränsar aldrig hur många styck som kan begäras.",
+        "note": "Lageranmärkning",
+        "noteModes": {
+          "builtin": "Inbyggd text",
+          "custom": "Egen text",
+          "hidden": "Ingen anmärkning"
+        },
+        "noteHint": "Visas under storleksraderna. Den inbyggda texten följer sidans språk.",
+        "noteTexts": "Egen text per språk",
+        "noteLocale": {
+          "sv": "Svenska",
+          "en": "Engelska",
+          "ar": "Arabiska",
+          "tr": "Turkiska",
+          "de": "Tyska",
+          "fr": "Franska"
         }
       }
     }

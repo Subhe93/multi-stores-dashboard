@@ -9682,12 +9682,18 @@
         "unitPrice": "Birim fiyat",
         "lineTotal": "Satır toplamı",
         "model": "Model: {model}",
-        "discount": "{label} · liste fiyatı {price}",
+        "discount": "{label} · -{pct} % · liste fiyatı {price}",
         "totalPieces": "Toplam adet",
         "estimatedTotal": "Tahmini toplam",
         "estimateNote": "Müşteriye gösterildiği haliyle tahmindir. Sipariş değildir ve bağlayıcı bir fiyat değildir.",
         "estimateNoteExcl": "Müşteriye gösterildiği haliyle KDV hariç tahmindir. Sipariş değildir ve bağlayıcı bir fiyat değildir.",
-        "estimateNoteIncl": "Müşteriye gösterildiği haliyle KDV dahil tahmindir. Sipariş değildir ve bağlayıcı bir fiyat değildir."
+        "estimateNoteIncl": "Müşteriye gösterildiği haliyle KDV dahil tahmindir. Sipariş değildir ve bağlayıcı bir fiyat değildir.",
+        "band": "Kademe",
+        "bandValue": "{label} adet · -{pct} %",
+        "bandScope": {
+          "basket": "Talepteki tüm adetler üzerinden sayıldı",
+          "model": "Ürün bazında sayıldı"
+        }
       },
       "mail": {
         "title": "E-postalar",
@@ -9813,7 +9819,9 @@
         "subjectChars": "Konu açılı ayraç veya satır sonu içeremez.",
         "introTooLong": "Metin en fazla {max} karakter olabilir.",
         "placeholder": "Süslü ayraç içinde yalnızca yukarıda sayılan üç yer tutucu kullanılabilir.",
-        "customerPlaceholder": "Müşteriye giden e-postalarda yalnızca talep numarası ve mağaza adı yer tutucuları kullanılabilir; şirket yer tutucusu kullanılamaz."
+        "customerPlaceholder": "Müşteriye giden e-postalarda yalnızca talep numarası ve mağaza adı yer tutucuları kullanılabilir; şirket yer tutucusu kullanılamaz.",
+        "stockNoteChars": "Stok notu açılı parantez veya satır sonu içeremez.",
+        "stockNoteTooLong": "Stok notu en fazla {max} karakter olabilir."
       },
       "payment": {
         "title": "Bir ödeme yöntemi ayarlı",
@@ -9825,6 +9833,83 @@
           "card": "Kartla ödeme (Stripe) kullanılabilir",
           "cod": "Kapıda ödeme açık",
           "kustom": "Kustom ödeme sayfası kullanılabilir"
+        }
+      },
+      "bands": {
+        "hint": "Her kademe, müşteri en az bu kadar adet talep ettiğinde indirim sağlar. Bir kademe, öncekinin bittiği adetten bir sonra başlar; son kademenin sonu yoktur.",
+        "reset": "Varsayılan kademelere dön",
+        "none": "Kademe yok. Müşteri her adette liste fiyatını görür.",
+        "from": "{min} adetten",
+        "upTo": "Şu adede kadar",
+        "andUp": "ve üzeri",
+        "andUpLabel": "Kademe {row}: ve üzeri",
+        "discount": "İndirim %",
+        "removeRow": "Kademe {row} sil",
+        "addRow": "Kademe ekle",
+        "maxRows": "En fazla {max} kademe.",
+        "issues": {
+          "tierList": "Kademe listesinin biçimi hatalı. Varsayılan kademelere dönüp tekrar deneyin.",
+          "tierTooMany": "En fazla 8 kademe olabilir.",
+          "tierMin": "Kademe {row}: başlangıç 1 veya daha büyük bir tam sayı olmalı.",
+          "tierMax": "Kademe {row}: bitiş, başlangıçtan küçük olmayan bir tam sayı olmalı.",
+          "tierPct": "Kademe {row}: indirim yüzde 0 ile 90 arasında olmalı ve en fazla iki ondalık içermeli.",
+          "tierFirstMin": "İlk kademe 1 adetten başlamalı.",
+          "tierGap": "Kademe {row}: önceki kademeyle arasında boşluk var. Her kademe, öncekinin bitişinden bir adet sonra başlamalı.",
+          "tierOverlap": "Kademe {row}: önceki kademeyle çakışıyor. Her kademe, öncekinin bitişinden bir adet sonra başlamalı.",
+          "tierOpenEnd": "Kademe {row}: yalnızca son kademenin sonu olmayabilir.",
+          "tierLastNotOpen": "Kademe {row}: son kademe açık olmalı (ve üzeri); aksi halde daha büyük adetlerin fiyatı olmaz.",
+          "tierPctOrder": "Kademe {row}: indirim, önceki kademeden düşük olamaz.",
+          "upToFormat": "1 ile {max} arasında bir tam sayı girin.",
+          "pctFormat": "0 ile {max} arasında, en fazla iki ondalıklı bir yüzde girin."
+        },
+        "example": {
+          "title": "Canlı örnek",
+          "price": "Bir adedin liste fiyatı",
+          "currency": "Para birimi",
+          "badPrice": "Sıfırdan büyük bir fiyat girin.",
+          "noBands": "Kademe yok: her adet liste fiyatından satılır.",
+          "caption": "Her kademedeki birim fiyat",
+          "pieces": "Adet",
+          "unitPrice": "Birim fiyat",
+          "note": "Mağaza ve kaydedilen talep ile aynı işlevle hesaplanır. Fiyat, SEK için tam krona, EUR için 0,05, diğer para birimleri için en küçük birime yukarı yuvarlanır."
+        }
+      },
+      "pricing": {
+        "title": "Fiyatlar ve adetler",
+        "scope": "Kademe için hangi adetler sayılır",
+        "scopes": {
+          "basket": "Talepteki tüm adetler",
+          "model": "Aynı ürünün adetleri"
+        },
+        "scopeHint": "Varsayılan tüm taleptir; böylece karışık ürünler daha iyi bir kademeye ulaşır.",
+        "basis": "“Başlayan” fiyat olarak gösterilen",
+        "bases": {
+          "single": "Bir adedin fiyatı",
+          "best_tier": "En iyi kademedeki fiyat"
+        },
+        "basisHint": "Ürün sayfasında kullanılır. Ürün kartları her zaman bir adedin fiyatını gösterir.",
+        "stock": "Gösterilen stok miktarı",
+        "stockModes": {
+          "exact": "Tam sayı",
+          "banded": "Aralıklarla (10+, 50+, 100+ gibi)",
+          "hidden": "Gösterilmez"
+        },
+        "stockHint": "Stok, talep edilebilecek adedi hiçbir zaman sınırlamaz.",
+        "note": "Stok notu",
+        "noteModes": {
+          "builtin": "Hazır metin",
+          "custom": "Kendi metniniz",
+          "hidden": "Not yok"
+        },
+        "noteHint": "Beden satırlarının altında gösterilir. Hazır metin sayfanın dilini izler.",
+        "noteTexts": "Dil başına kendi metniniz",
+        "noteLocale": {
+          "sv": "İsveççe",
+          "en": "İngilizce",
+          "ar": "Arapça",
+          "tr": "Türkçe",
+          "de": "Almanca",
+          "fr": "Fransızca"
         }
       }
     }

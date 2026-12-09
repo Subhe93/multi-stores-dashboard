@@ -9682,12 +9682,18 @@
         "unitPrice": "Stückpreis",
         "lineTotal": "Positionssumme",
         "model": "Modell {model}",
-        "discount": "{label} · Listenpreis {price}",
+        "discount": "{label} · -{pct} % · Listenpreis {price}",
         "totalPieces": "Stück gesamt",
         "estimatedTotal": "Geschätzte Summe",
         "estimateNote": "Schätzung, wie sie dem Kunden angezeigt wurde. Sie ist keine Bestellung und kein verbindlicher Preis.",
         "estimateNoteExcl": "Schätzung ohne Mehrwertsteuer, wie sie dem Kunden angezeigt wurde. Sie ist keine Bestellung und kein verbindlicher Preis.",
-        "estimateNoteIncl": "Schätzung inklusive Mehrwertsteuer, wie sie dem Kunden angezeigt wurde. Sie ist keine Bestellung und kein verbindlicher Preis."
+        "estimateNoteIncl": "Schätzung inklusive Mehrwertsteuer, wie sie dem Kunden angezeigt wurde. Sie ist keine Bestellung und kein verbindlicher Preis.",
+        "band": "Staffel",
+        "bandValue": "{label} Stück · -{pct} %",
+        "bandScope": {
+          "basket": "Über alle Stücke der Anfrage gezählt",
+          "model": "Je Produkt gezählt"
+        }
       },
       "mail": {
         "title": "E-Mails",
@@ -9813,7 +9819,9 @@
         "subjectChars": "Der Betreff darf keine spitzen Klammern und keine Zeilenumbrüche enthalten.",
         "introTooLong": "Der Text darf höchstens {max} Zeichen lang sein.",
         "placeholder": "In geschweiften Klammern dürfen nur die drei oben genannten Platzhalter stehen.",
-        "customerPlaceholder": "In E-Mails an den Kunden sind nur die Platzhalter für Anfragenummer und Shopname erlaubt, nicht der für die Firma."
+        "customerPlaceholder": "In E-Mails an den Kunden sind nur die Platzhalter für Anfragenummer und Shopname erlaubt, nicht der für die Firma.",
+        "stockNoteChars": "Der Lagerhinweis darf keine spitzen Klammern und keine Zeilenumbrüche enthalten.",
+        "stockNoteTooLong": "Der Lagerhinweis darf höchstens {max} Zeichen lang sein."
       },
       "payment": {
         "title": "Eine Zahlungsart ist eingerichtet",
@@ -9825,6 +9833,83 @@
           "card": "Kartenzahlung (Stripe) ist verfügbar",
           "cod": "Zahlung bei Lieferung ist eingeschaltet",
           "kustom": "Der Kustom-Checkout ist verfügbar"
+        }
+      },
+      "bands": {
+        "hint": "Jede Staffel gewährt einen Rabatt, wenn der Kunde mindestens so viele Stück anfragt. Eine Staffel beginnt ein Stück nach dem Ende der vorherigen, die letzte Staffel hat kein Ende.",
+        "reset": "Standardstaffeln wiederherstellen",
+        "none": "Keine Staffeln. Kunden sehen bei jeder Menge den Listenpreis.",
+        "from": "Ab {min} Stück",
+        "upTo": "Bis einschließlich (Stück)",
+        "andUp": "und mehr",
+        "andUpLabel": "Staffel {row}: und mehr",
+        "discount": "Rabatt %",
+        "removeRow": "Staffel {row} entfernen",
+        "addRow": "Staffel hinzufügen",
+        "maxRows": "Höchstens {max} Staffeln.",
+        "issues": {
+          "tierList": "Die Staffelliste hat die falsche Form. Stellen Sie die Standardstaffeln wieder her und versuchen Sie es erneut.",
+          "tierTooMany": "Es sind höchstens 8 Staffeln möglich.",
+          "tierMin": "Staffel {row}: Der Beginn muss eine ganze Zahl ab 1 sein.",
+          "tierMax": "Staffel {row}: Das Ende muss eine ganze Zahl sein, die nicht unter dem Beginn liegt.",
+          "tierPct": "Staffel {row}: Der Rabatt muss zwischen 0 und 90 Prozent liegen, mit höchstens zwei Nachkommastellen.",
+          "tierFirstMin": "Die erste Staffel muss bei 1 Stück beginnen.",
+          "tierGap": "Staffel {row}: Zur vorherigen Staffel besteht eine Lücke. Jede Staffel muss ein Stück nach dem Ende der vorherigen beginnen.",
+          "tierOverlap": "Staffel {row}: Sie überschneidet sich mit der vorherigen Staffel. Jede Staffel muss ein Stück nach dem Ende der vorherigen beginnen.",
+          "tierOpenEnd": "Staffel {row}: Nur die letzte Staffel darf kein Ende haben.",
+          "tierLastNotOpen": "Staffel {row}: Die letzte Staffel muss offen sein (und mehr), sonst haben größere Mengen keinen Preis.",
+          "tierPctOrder": "Staffel {row}: Der Rabatt darf nicht niedriger sein als in der vorherigen Staffel.",
+          "upToFormat": "Geben Sie eine ganze Zahl von 1 bis {max} ein.",
+          "pctFormat": "Geben Sie einen Prozentsatz von 0 bis {max} mit höchstens zwei Nachkommastellen ein."
+        },
+        "example": {
+          "title": "Live-Beispiel",
+          "price": "Listenpreis für ein Stück",
+          "currency": "Währung",
+          "badPrice": "Geben Sie einen Preis über null ein.",
+          "noBands": "Keine Staffeln: Jede Menge erhält den Listenpreis.",
+          "caption": "Stückpreis in jeder Staffel",
+          "pieces": "Stück",
+          "unitPrice": "Stückpreis",
+          "note": "Berechnet mit derselben Funktion wie im Shop und in der gespeicherten Anfrage. Der Preis wird bei SEK auf eine ganze Krone, bei EUR auf 0,05 und bei anderen Währungen auf die kleinste Einheit aufgerundet."
+        }
+      },
+      "pricing": {
+        "title": "Preise und Mengen",
+        "scope": "Welche Stücke für die Staffel zählen",
+        "scopes": {
+          "basket": "Alle Stücke der Anfrage",
+          "model": "Stücke desselben Produkts"
+        },
+        "scopeHint": "Standard ist die gesamte Anfrage, so erreicht eine Mischung aus Produkten eine bessere Staffel.",
+        "basis": "Als „ab“-Preis gezeigt",
+        "bases": {
+          "single": "Preis für ein Stück",
+          "best_tier": "Preis in der besten Staffel"
+        },
+        "basisHint": "Gilt auf der Produktseite. Produktkarten zeigen immer den Preis für ein Stück.",
+        "stock": "Angezeigter Lagerbestand",
+        "stockModes": {
+          "exact": "Genaue Zahl",
+          "banded": "In Stufen (10+, 50+, 100+ usw.)",
+          "hidden": "Nicht angezeigt"
+        },
+        "stockHint": "Der Bestand begrenzt nie, wie viele Stücke angefragt werden können.",
+        "note": "Hinweis zum Lager",
+        "noteModes": {
+          "builtin": "Eingebauter Text",
+          "custom": "Eigener Text",
+          "hidden": "Kein Hinweis"
+        },
+        "noteHint": "Wird unter den Größenzeilen angezeigt. Der eingebaute Text folgt der Sprache der Seite.",
+        "noteTexts": "Eigener Text je Sprache",
+        "noteLocale": {
+          "sv": "Schwedisch",
+          "en": "Englisch",
+          "ar": "Arabisch",
+          "tr": "Türkisch",
+          "de": "Deutsch",
+          "fr": "Französisch"
         }
       }
     }

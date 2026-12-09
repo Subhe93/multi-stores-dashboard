@@ -9682,12 +9682,18 @@
         "unitPrice": "Prix unitaire",
         "lineTotal": "Total de la ligne",
         "model": "Modèle {model}",
-        "discount": "{label} · prix catalogue {price}",
+        "discount": "{label} · -{pct} % · prix catalogue {price}",
         "totalPieces": "Nombre total de pièces",
         "estimatedTotal": "Total estimé",
         "estimateNote": "Estimation telle qu’elle a été affichée au client. Ce n’est ni une commande ni un prix ferme.",
         "estimateNoteExcl": "Estimation hors TVA, telle qu’elle a été affichée au client. Ce n’est ni une commande ni un prix ferme.",
-        "estimateNoteIncl": "Estimation TTC, telle qu’elle a été affichée au client. Ce n’est ni une commande ni un prix ferme."
+        "estimateNoteIncl": "Estimation TTC, telle qu’elle a été affichée au client. Ce n’est ni une commande ni un prix ferme.",
+        "band": "Palier",
+        "bandValue": "{label} pièces · -{pct} %",
+        "bandScope": {
+          "basket": "Compté sur toutes les pièces de la demande",
+          "model": "Compté par produit"
+        }
       },
       "mail": {
         "title": "E-mails envoyés",
@@ -9813,7 +9819,9 @@
         "subjectChars": "L’objet ne peut contenir ni chevrons ni retours à la ligne.",
         "introTooLong": "Le texte peut contenir au plus {max} caractères.",
         "placeholder": "Seuls les trois espaces réservés cités ci-dessus peuvent figurer entre accolades.",
-        "customerPlaceholder": "Les e-mails au client n’acceptent que les espaces réservés du numéro de demande et du nom de la boutique, pas celui de la société."
+        "customerPlaceholder": "Les e-mails au client n’acceptent que les espaces réservés du numéro de demande et du nom de la boutique, pas celui de la société.",
+        "stockNoteChars": "La note sur le stock ne peut contenir ni chevrons ni retours à la ligne.",
+        "stockNoteTooLong": "La note sur le stock peut contenir {max} caractères au maximum."
       },
       "payment": {
         "title": "Un moyen de paiement est configuré",
@@ -9825,6 +9833,83 @@
           "card": "Le paiement par carte (Stripe) est disponible",
           "cod": "Le paiement à la livraison est activé",
           "kustom": "Le paiement Kustom est disponible"
+        }
+      },
+      "bands": {
+        "hint": "Chaque palier accorde une remise lorsque le client demande au moins ce nombre de pièces. Un palier commence une pièce après la fin du précédent, et le dernier palier n’a pas de fin.",
+        "reset": "Rétablir les paliers par défaut",
+        "none": "Aucun palier. Les clients voient le prix catalogue pour toute quantité.",
+        "from": "À partir de {min} pièces",
+        "upTo": "Jusqu’à (pièces)",
+        "andUp": "et plus",
+        "andUpLabel": "Palier {row} : et plus",
+        "discount": "Remise %",
+        "removeRow": "Supprimer le palier {row}",
+        "addRow": "Ajouter un palier",
+        "maxRows": "{max} paliers au maximum.",
+        "issues": {
+          "tierList": "La liste des paliers a un format incorrect. Rétablissez les paliers par défaut et réessayez.",
+          "tierTooMany": "Il peut y avoir 8 paliers au maximum.",
+          "tierMin": "Palier {row} : le début doit être un nombre entier à partir de 1.",
+          "tierMax": "Palier {row} : la fin doit être un nombre entier qui n’est pas inférieur au début.",
+          "tierPct": "Palier {row} : la remise doit être comprise entre 0 et 90 pour cent, avec deux décimales au maximum.",
+          "tierFirstMin": "Le premier palier doit commencer à 1 pièce.",
+          "tierGap": "Palier {row} : il y a un trou avec le palier précédent. Chaque palier doit commencer une pièce après la fin du précédent.",
+          "tierOverlap": "Palier {row} : il chevauche le palier précédent. Chaque palier doit commencer une pièce après la fin du précédent.",
+          "tierOpenEnd": "Palier {row} : seul le dernier palier peut ne pas avoir de fin.",
+          "tierLastNotOpen": "Palier {row} : le dernier palier doit être ouvert (et plus), sinon les quantités supérieures n’ont pas de prix.",
+          "tierPctOrder": "Palier {row} : la remise ne peut pas être inférieure à celle du palier précédent.",
+          "upToFormat": "Saisissez un nombre entier de 1 à {max}.",
+          "pctFormat": "Saisissez un pourcentage de 0 à {max} avec deux décimales au maximum."
+        },
+        "example": {
+          "title": "Exemple en direct",
+          "price": "Prix catalogue d’une pièce",
+          "currency": "Devise",
+          "badPrice": "Saisissez un prix supérieur à zéro.",
+          "noBands": "Aucun palier : toute quantité au prix catalogue.",
+          "caption": "Prix unitaire dans chaque palier",
+          "pieces": "Pièces",
+          "unitPrice": "Prix unitaire",
+          "note": "Calculé avec la même fonction que la boutique et la demande enregistrée. Le prix est arrondi à la couronne entière pour SEK, à 0,05 pour EUR et à la plus petite unité pour les autres devises."
+        }
+      },
+      "pricing": {
+        "title": "Prix et quantités",
+        "scope": "Quelles pièces comptent pour le palier",
+        "scopes": {
+          "basket": "Toutes les pièces de la demande",
+          "model": "Pièces du même produit"
+        },
+        "scopeHint": "Par défaut, c’est toute la demande : un mélange de produits atteint un meilleur palier.",
+        "basis": "Prix affiché comme « à partir de »",
+        "bases": {
+          "single": "Prix d’une pièce",
+          "best_tier": "Prix dans le meilleur palier"
+        },
+        "basisHint": "Utilisé sur la page produit. Les cartes produit affichent toujours le prix d’une pièce.",
+        "stock": "Quantité en stock affichée",
+        "stockModes": {
+          "exact": "Nombre exact",
+          "banded": "Par tranches (10+, 50+, 100+ et ainsi de suite)",
+          "hidden": "Non affichée"
+        },
+        "stockHint": "Le stock ne limite jamais le nombre de pièces demandées.",
+        "note": "Note sur le stock",
+        "noteModes": {
+          "builtin": "Texte intégré",
+          "custom": "Texte personnalisé",
+          "hidden": "Aucune note"
+        },
+        "noteHint": "Affichée sous les lignes de tailles. Le texte intégré suit la langue de la page.",
+        "noteTexts": "Texte personnalisé par langue",
+        "noteLocale": {
+          "sv": "Suédois",
+          "en": "Anglais",
+          "ar": "Arabe",
+          "tr": "Turc",
+          "de": "Allemand",
+          "fr": "Français"
         }
       }
     }

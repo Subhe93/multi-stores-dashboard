@@ -10,6 +10,7 @@ import {
   formatQuoteDateTime,
   formatQuoteDay,
   formatQuoteMoney,
+  formatTierPct,
   quoteEventActorKey,
   quoteEstimateNoteKey,
   quoteEventTextKey,
@@ -131,7 +132,11 @@ export function QuoteLinesCard({ detail }: { detail: QuoteDetail }) {
                         {money(line.unit_price)}
                         {discounted && (
                           <span className="block text-[11px] text-muted-foreground">
-                            {tLines('discount', { label: line.tier_label ?? `${line.tier_pct}%`, price: money(line.list_unit_price) })}
+                            {tLines('discount', {
+                              label: line.tier_label ?? '–',
+                              pct: formatTierPct(line.tier_pct),
+                              price: money(line.list_unit_price),
+                            })}
                           </span>
                         )}
                       </TableCell>
@@ -152,6 +157,15 @@ export function QuoteLinesCard({ detail }: { detail: QuoteDetail }) {
             <dt>{tLines('estimatedTotal')}</dt>
             <dd className="tabular-nums">{money(detail.estimated_total)}</dd>
           </div>
+          {detail.band && detail.band.label && (
+            <div className="flex items-start justify-between gap-4">
+              <dt className="text-muted-foreground">{tLines('band')}</dt>
+              <dd className="text-end tabular-nums">
+                {tLines('bandValue', { label: detail.band.label, pct: formatTierPct(detail.band.pct) })}
+                <span className="block text-[11px] text-muted-foreground">{tLines(`bandScope.${detail.band.scope}`)}</span>
+              </dd>
+            </div>
+          )}
           <p className="text-[11px] text-muted-foreground">{tLines(quoteEstimateNoteKey(detail.tax_mode))}</p>
         </dl>
       </CardContent>
