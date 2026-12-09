@@ -3,13 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { supplierCodeKey, supplierErrorKey } from '@/lib/supplierSync';
 import { isApplyGuardCode } from '@/lib/supplierSyncApply';
+import { isPriceGuardCode } from '@/lib/supplierSyncPrices';
 
 /**
  * Friendly message of a failed supplier request (`describe`) or of a stored
  * error code (`describeCode`): the translated sentence of the code, or the
  * generic message. Raw API or validator text is never shown.
  *
- * An import that a guard stopped stores the guard code as its error; those
+ * An import or a price run that a guard stopped stores the guard code as its error; those
  * sentences live next to the issue labels (`supplierSync.issueCode`).
  */
 export function useSupplierError() {
@@ -20,7 +21,7 @@ export function useSupplierError() {
   return {
     describe: (err: unknown): string => t(supplierErrorKey(err, has)),
     describeCode: (code: string | null | undefined): string => {
-      if (code && isApplyGuardCode(code)) return ti(code);
+      if (code && (isApplyGuardCode(code) || isPriceGuardCode(code))) return ti(code);
       const { namespace, key } = supplierCodeKey(code, has);
       return namespace === 'runErrors' ? tr(key) : t(key);
     },

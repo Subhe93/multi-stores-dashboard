@@ -128,7 +128,7 @@ test('isolation: the supplier API client is used only by the two supplier routes
   assert.ok(pathUsers.includes('lib/supplierSync.ts'));
   // Outside the feature, the pure helper is imported by the creator layout alone (menu rule).
   const helperUsers = all
-    .filter(([rel, text]) => /lib\/supplierSync['"]/.test(text) && !allowed(rel) && !['lib/supplierSync.api.ts', 'lib/supplierSyncApply.api.ts'].includes(rel))
+    .filter(([rel, text]) => /lib\/supplierSync['"]/.test(text) && !allowed(rel) && !['lib/supplierSync.api.ts', 'lib/supplierSyncApply.api.ts', 'lib/supplierSyncPrices.api.ts'].includes(rel))
     .map(([rel]) => rel);
   assert.deepEqual(helperUsers, ['app/creator/layout.tsx']);
 });

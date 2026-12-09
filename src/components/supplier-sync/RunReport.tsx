@@ -23,6 +23,7 @@ import {
 } from '@/lib/supplierSync';
 import { listSupplierRunIssues } from '@/lib/supplierSync.api';
 import { ApplyPreview, ApplyResult } from './ApplyPreview';
+import { RepricePreview, RepriceResult } from './RepricePreview';
 import { useSupplierError } from './useSupplierError';
 
 const ALL = 'all';
@@ -176,6 +177,25 @@ export function RunReport({ token, runId, report }: { token: string; runId: stri
       </Table>
     </div>
   );
+
+  // A sale price run reads no supplier catalog: only its own blocks and issues are shown.
+  if (report.reprice || report.reprice_preview) {
+    return (
+      <div className="space-y-5">
+        {report.reprice && (
+          <Section title={t('repriceResult')}>
+            <RepriceResult result={report.reprice} />
+          </Section>
+        )}
+        {report.reprice_preview && (
+          <Section title={t('repricePreview')}>
+            <RepricePreview preview={report.reprice_preview} />
+          </Section>
+        )}
+        <IssuesSection token={token} runId={runId} report={report} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

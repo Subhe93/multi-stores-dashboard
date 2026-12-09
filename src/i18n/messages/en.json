@@ -6899,7 +6899,19 @@
     "SUPPLIER_LOCK_FIELD_INVALID": "This field cannot be given back to the import.",
     "SUPPLIER_CATEGORY_NOT_FOUND": "This supplier category was not found. Reload the list.",
     "SUPPLIER_CATEGORY_MODE_INVALID": "This setting is not valid for the category. Choose automatic, mapped or ignored.",
-    "SUPPLIER_COLLECTION_NOT_FOUND": "Choose a collection of your own store."
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Choose a collection of your own store.",
+    "PRICE_RULE_SET_MISSING": "That set of price rules does not exist. Save your rules and try again.",
+    "PRICE_RULE_SET_INVALID": "This set of price rules no longer passes the checks. Correct and save it again.",
+    "PRICE_STORE_CURRENCY": "The rules have no rule for your store’s currency. Add one for all brands.",
+    "PRICE_LEDGER_NOT_QUALIFIED": "Prices can only be calculated after a complete read of the supplier catalog in the production environment. Plan the import first.",
+    "PRICE_DRY_RUN_REQUIRED": "Preview these prices first. A plan can be applied within 24 hours of its preview, and only with the same settings.",
+    "PRICE_NOTHING_IMPORTED": "None of these models is in your store yet. Import them first.",
+    "PRICE_RULES_INVALID": "The rules did not pass the checks. Correct the marked fields and save again.",
+    "PRICE_RULES_CONFIRM_REQUIRED": "Some values look unusual and need your confirmation before saving.",
+    "PRICE_DRAFT_MISSING": "There is no draft to discard.",
+    "PRICE_PENDING_NOT_FOUND": "These changes are no longer waiting. Reload the list.",
+    "PRICE_PENDING_INVALID": "That choice is not valid. Reload the page and try again.",
+    "PRICE_MODEL_NOT_MANUAL": "This model has no hand-typed price to give back."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -9396,6 +9408,7 @@
       "connection": "Connection",
       "runs": "Dry runs",
       "import": "Import",
+      "prices": "Prices",
       "models": "Models",
       "categories": "Categories"
     },
@@ -9683,7 +9696,9 @@
         "field_case": "Field name case"
       },
       "applyResult": "Import result",
-      "applyPreview": "Import plan"
+      "applyPreview": "Import plan",
+      "repriceResult": "Price update result",
+      "repricePreview": "Price preview"
     },
     "issueLevel": {
       "INFO": "Note",
@@ -9736,7 +9751,22 @@
       "GUARD_APP_OFF": "Import stopped: the supplier catalog app is no longer switched on for your store.",
       "GUARD_SHORT_LIST": "Import stopped: the supplier returned a much shorter model list than last time, so nothing was archived. Plan again later.",
       "GUARD_ENV_DEVELOPMENT": "Import stopped: the data comes from the supplier test environment. Switch to production and read the catalog again.",
-      "GUARD_LEDGER_UNQUALIFIED": "Import stopped: the last catalog read was not complete, so it cannot be used. Read the whole catalog again."
+      "GUARD_LEDGER_UNQUALIFIED": "Import stopped: the last catalog read was not complete, so it cannot be used. Read the whole catalog again.",
+      "PRICE_MISSING": "A variant has no supplier price and was hidden.",
+      "PRICE_MANUAL": "You typed this product’s price by hand, so it was left alone.",
+      "PRICE_HELD": "A large supplier price change is waiting for your approval.",
+      "PRICE_ZERO_UNPUBLISHED": "A published product without a price was put back to draft.",
+      "PRICE_ROWS_MOVED": "A product was edited during the run, so it was skipped. Apply again to price it.",
+      "PRICE_VARIANT_UNLINKED": "A variant is not in your store yet. The next import links it.",
+      "PRICE_OUT_OF_RANGE": "A calculated price is too large to store and was skipped.",
+      "PRICE_RULE_INVALID": "The saved rules did not pass the checks, so no price was changed. Save the rules again.",
+      "REPRICE_PLAN_CHANGED": "Prices or products changed since the preview, so nothing was applied. Preview again.",
+      "GUARD_PRICE_LOSS": "More than half of the priced variants would lose their price. The supplier’s price list looks broken, so nothing was applied.",
+      "GUARD_UNPRICED_SHARE": "More than 10 % of the variants that have a price today would be hidden.",
+      "GUARD_MEDIAN_JUMP": "The typical price would change by more than 25 %.",
+      "GUARD_EXTREME": "Some prices would change by more than a factor of 3.",
+      "GUARD_BELOW_COST": "Some prices would be below cost.",
+      "GUARD_RULE_NOT_EXPLAINING": "The price change is not explained by your rule change alone: supplier prices moved too."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "The run was interrupted several times and was stopped. Start a new run.",
@@ -9970,6 +10000,399 @@
         "collection": "Collection"
       },
       "pageOf": "Page {page} of {pages}"
+    },
+    "prices": {
+      "intro": "Set how your sale prices are calculated from the supplier’s prices, preview the result and apply it. Nothing changes in your store until you apply a previewed plan.",
+      "retry": "Try again",
+      "unfinished": "Version {version} was not applied completely. Some prices follow it, others the earlier version. Apply it again to finish.",
+      "neverApplied": "No price rules have been applied yet. Until you apply a set, products keep the prices they have.",
+      "runActive": "A run is in progress. Prices can be edited again when it has finished.",
+      "startFrom": {
+        "draft": "You are editing draft version {version}.",
+        "applied": "The form shows the applied version {version}. Saving creates a new draft.",
+        "defaults": "The form shows the suggested starting values. Save it to create your first draft."
+      },
+      "frozen": "A run already uses this draft, so it can no longer be edited. Saving creates a new version.",
+      "note": {
+        "label": "Note for this version (optional)",
+        "placeholder": "For example: new exchange rate"
+      },
+      "save": "Save draft",
+      "discard": "Discard draft",
+      "unsaved": "You have unsaved changes.",
+      "saved": "Draft saved.",
+      "warning": {
+        "title": "Check these before saving",
+        "description": "These values look unusual. Save only if they are what you mean.",
+        "confirm": "Save anyway",
+        "BELOW_ONE": "A multiplier below 1 sells products for less than the supplier price.",
+        "FACTOR_JUMP": "The multiplier times the exchange rate differs from the applied version by more than 25 %. Check for a typing slip.",
+        "FX_RANGE": "The SEK exchange rate is outside the usual range of 8 to 16.",
+        "UNKNOWN": "This value looks unusual."
+      },
+      "discardConfirm": {
+        "title": "Discard this draft?",
+        "description": "The draft is removed. Applied prices are not changed."
+      },
+      "rules": {
+        "title": "Price rules",
+        "intro": "Sale price = supplier price in {base} × multiplier × exchange rate, rounded to the step. The rules below are only used when you apply a previewed plan.",
+        "allBrands": "All brands",
+        "globalRule": "Rule for all brands",
+        "brandRule": "Override for {brand}",
+        "removeOverride": "Remove override",
+        "multiplier": "Multiplier",
+        "fxRate": "Exchange rate ({base} to {currency})",
+        "fxBase": "The supplier’s currency: the rate stays 1.",
+        "fxToday": "Dated today when saved.",
+        "fxSetOn": "Rate set on {date}",
+        "fxStale": "Rate set on {date}, {days} days ago.",
+        "fxNever": "No date saved for this rate.",
+        "roundStep": "Rounding step",
+        "bandStep": "A whole multiple of {step}, the step of the quantity discounts.",
+        "roundMode": "Rounding",
+        "roundModes": {
+          "up": "Always up",
+          "nearest": "To the nearest step"
+        },
+        "fxReminder": "The {currency} exchange rate is {days} days old. Check that it is still right.",
+        "addOverride": "Add an override for one brand",
+        "overrideButton": "{brand} in {currency}",
+        "overrideHint": "A brand with its own rule uses it instead of the rule for all brands.",
+        "example": {
+          "title": "Try a price",
+          "hint": "Type a supplier price to see what the rules above make of it. The number stays in your browser.",
+          "label": "Supplier price in {base}",
+          "placeholder": "e.g. 3.13",
+          "brand": "Brand",
+          "empty": "Type a price above.",
+          "invalid": "Enter a price above zero with at most four decimals, and fix the rules above.",
+          "line": "Supplier price {base} {baseCurrency} × {multiplier} × {fx} = {exact} {currency}, shown {shown}",
+          "lineNoFx": "Supplier price {base} {baseCurrency} × {multiplier} = {exact} {currency}, shown {shown}"
+        }
+      },
+      "ruleIssue": {
+        "MULTIPLIER": "The multiplier must be a number from 0.0001 to 1000 with at most four decimals.",
+        "FX_RATE": "The exchange rate must be a number from 0.000001 to 100000 with at most six decimals.",
+        "ROUND_STEP": "The rounding step must be a number from 0.01 to 1000 with at most two decimals.",
+        "ROUND_MODE": "Choose how to round: always up, or to the nearest step.",
+        "RULE_SET_SHAPE": "The rules are incomplete. Reload the page and try again.",
+        "RULE_SET_TOO_MANY": "There are too many rules. Remove an override.",
+        "BASE_CURRENCY": "The supplier currency is not supported. Reload the page and try again.",
+        "RULE_CURRENCY": "A rule has no valid currency.",
+        "RULE_SCOPE": "A rule applies to neither all brands nor one brand.",
+        "RULE_SCOPE_REF": "Choose the brand this override is for.",
+        "RULE_DUPLICATE": "Two rules are for the same currency and brand. Remove one.",
+        "RULE_GLOBAL_MISSING": "A brand override needs a rule for all brands in the same currency.",
+        "RULE_STORE_CURRENCY": "There must be a rule for all brands in your store currency.",
+        "RULE_BASE_FX": "A rule in the supplier’s own currency must use the exchange rate 1.",
+        "ROUND_STEP_BAND": "The rounding step must be a whole multiple of the step of the quantity discounts, so the discount prices fit the same grid.",
+        "FX_SET_AT": "The date of the exchange rate is not valid.",
+        "ZERO_PRICE": "The setting for products without a price is not valid.",
+        "MANUAL_PRICES": "Choose what happens to prices you typed by hand.",
+        "UPDATE_MODE": "Choose how prices are updated.",
+        "HOLD_PCT": "The limit must be a whole number from 1 to 100.",
+        "ALLOW_BELOW_COST": "The below-cost setting is not valid.",
+        "FX_REMINDER_DAYS": "The reminder must be a whole number of days from 7 to 730."
+      },
+      "policy": {
+        "title": "Price policy",
+        "intro": "How large supplier price changes, hand-typed prices and missing prices are handled.",
+        "hold": {
+          "label": "Hold a supplier price change above",
+          "hint": "A variant whose supplier price moved by more than this keeps its price and waits on the list of pending changes until you approve it."
+        },
+        "manual": {
+          "label": "A price you typed by hand",
+          "keep": "Keep it",
+          "overwrite": "Replace it",
+          "hint": {
+            "keep": "The product is left alone until you give it back to the rules on the price look-up below.",
+            "overwrite": "The rule price replaces what you typed."
+          }
+        },
+        "update": {
+          "label": "Price updates",
+          "manual": "Only when I apply",
+          "auto": "Automatic",
+          "hint": {
+            "manual": "Prices change only when you apply a previewed plan.",
+            "auto": "Saved for the scheduled updates that come later. For now prices still change only when you apply."
+          }
+        },
+        "belowCost": {
+          "label": "Allow prices below cost",
+          "hint": "Off: a plan with a price below cost is stopped. On: you can still apply it by confirming the warning."
+        },
+        "reminder": {
+          "label": "Remind me when an exchange rate is older than",
+          "unit": "days",
+          "hint": "Shown as a note on the rule when the rate has not been checked for that long."
+        },
+        "zero": {
+          "label": "A variant with no supplier price",
+          "value": "Hidden",
+          "hint": "It is never shown with a price of 0. A product with no priced variant is not published."
+        }
+      },
+      "preview": {
+        "title": "Preview and apply prices",
+        "intro": "A preview calculates every price and shows what would change. It writes nothing to your store. You can apply only a plan you have previewed.",
+        "version": {
+          "label": "Rule set to use",
+          "option": "Version {version} ({status})",
+          "placeholder": "Choose a version",
+          "hint": "The draft is used by default, otherwise the applied version. Save your changes first."
+        },
+        "codes": {
+          "label": "Only these models (optional)",
+          "placeholder": "One model code per line",
+          "hint": "Leave empty to price every imported model.",
+          "count": "{count} models selected",
+          "tooMany": "At most {max} model codes.",
+          "tooLong": "A model code is too long."
+        },
+        "origin": "Brand",
+        "plan": "Preview prices",
+        "planBlocker": {
+          "runActive": "Another run is still going. Wait for it to finish.",
+          "noVersion": "Save a draft of your rules first.",
+          "unsaved": "Save your changes first, so the preview uses them.",
+          "codes": "Fix the model codes first."
+        },
+        "planTitle": "The latest preview",
+        "noPlan": "No preview from the last 24 hours. Preview prices first.",
+        "planFrom": "Preview from {date}",
+        "heldChoice": "{count} variants have a large supplier price change and keep their price for now. You can preview again with those changes included.",
+        "heldInclude": "Preview including them",
+        "apply": "Apply this plan",
+        "blocker": {
+          "runActive": "Another run is still going. Wait for it to finish.",
+          "noPlan": "Preview the prices first.",
+          "planBlocked": "A check stops this plan. Fix the cause shown above and preview again.",
+          "planEmpty": "This plan changes no price in your store.",
+          "versionMoved": "This preview is for version {version}, not the one chosen above. Preview again."
+        },
+        "lastRun": "Last price run",
+        "summary": "Rule set version {version}. Prices in {currency}.",
+        "models": "Models",
+        "variants": "Variants",
+        "pricedCount": "Variants with a price: {before} now, {after} after this plan.",
+        "heldIncluded": "{count} large supplier price changes are included in this plan.",
+        "heldWaiting": "{count} large supplier price changes wait for your approval and keep their price.",
+        "zeroGuard": "{count} published products have no price and would go back to draft.",
+        "change": {
+          "title": "How prices move",
+          "direction": "Direction",
+          "variants": "Variants",
+          "min": "Smallest",
+          "median": "Median",
+          "p95": "95th percentile",
+          "max": "Largest",
+          "up": "Increases",
+          "down": "Decreases"
+        },
+        "histogram": {
+          "title": "Variants by size of change",
+          "range": "{from} to {to} %",
+          "above": "Above {from} %"
+        },
+        "samples": {
+          "model": "Model",
+          "item": "Item code",
+          "before": "Now",
+          "after": "New",
+          "change": "Change",
+          "none": "None yet",
+          "up": "Largest increases",
+          "down": "Largest decreases",
+          "even": "Picked evenly across the list"
+        },
+        "alt": {
+          "title": "Other currencies",
+          "note": "Not shown to visitors yet. Nothing of this is written to your store.",
+          "priced": "{count} prices calculated in {currency}"
+        },
+        "margin": {
+          "title": "Margin check",
+          "skipped": "Skipped: the quantity discount table is not available.",
+          "checked": "Variants checked",
+          "belowCost": "Below cost at some quantity",
+          "thin": "Thin margin (under 10 %)",
+          "band": "From {qty} pieces (−{pct} %): {below} below cost, {thin} thin",
+          "models": "Models concerned (codes only)"
+        },
+        "guards": "Checks",
+        "noGuards": "All checks passed.",
+        "guardUnknown": "A check stopped this plan.",
+        "guardBlocks": "Stops the apply",
+        "guardNeedsAccept": "Needs your confirmation",
+        "issues": "Notes from the plan",
+        "fingerprint": "Plan fingerprint: {value}",
+        "runnerMissing": "The sync process is not running, so this run waits. The platform team starts it."
+      },
+      "apply": {
+        "allBrands": "All brands",
+        "title": "Apply the new prices?",
+        "description": "The prices of your products are changed as previewed. Nothing is published, and your texts and images are not touched.",
+        "heldIncluded": "Large supplier changes included",
+        "heldWaiting": "Large supplier changes kept waiting",
+        "total": "Changes to your store",
+        "acceptTitle": "Confirm these warnings to continue",
+        "acceptBox": "I accept this warning",
+        "accept": {
+          "GUARD_UNPRICED_SHARE": "I accept that more than 10 % of the variants that have a price today will be hidden.",
+          "GUARD_MEDIAN_JUMP": "I accept that the typical price changes by more than 25 %.",
+          "GUARD_EXTREME": "I accept that some prices change by more than a factor of 3.",
+          "GUARD_BELOW_COST": "I accept that some prices are below cost.",
+          "GUARD_RULE_NOT_EXPLAINING": "I accept that the price change is not explained by the rule change alone, so supplier prices moved too."
+        },
+        "acceptUnknown": "I accept the warning of this plan.",
+        "typeName": "Type the name of your store to confirm: {name}",
+        "confirm": "Apply prices"
+      },
+      "runKind": {
+        "DRY_RUN": "Price preview",
+        "APPLY": "Price update",
+        "IMPORT_DRY_RUN": "Import plan",
+        "IMPORT_APPLY": "Product import"
+      },
+      "change": {
+        "first_price": "First price",
+        "up": "Price goes up",
+        "down": "Price goes down",
+        "same": "Price unchanged",
+        "held": "Waiting for approval",
+        "hidden": "Hidden (no price)",
+        "unhidden": "Shown again",
+        "unlinked": "Not in your store yet",
+        "none": "Nothing to do"
+      },
+      "modelAction": {
+        "PRICE": "To price",
+        "UNCHANGED": "Unchanged",
+        "MANUAL": "Your own price",
+        "UNPRICED": "No price",
+        "SKIP": "Not in your store"
+      },
+      "saleState": {
+        "PRICED": "Priced",
+        "HELD": "Waiting",
+        "UNPRICED": "No price",
+        "MANUAL": "Your own price"
+      },
+      "pendingStatus": {
+        "PENDING": "Waiting",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "APPLIED": "Applied",
+        "SUPERSEDED": "Replaced"
+      },
+      "ruleStatus": {
+        "DRAFT": "Draft",
+        "APPLIED": "Applied",
+        "SUPERSEDED": "Replaced",
+        "DISCARDED": "Discarded"
+      },
+      "stage": {
+        "plan": "Planning",
+        "prices": "Writing prices",
+        "finalize": "Finishing",
+        "report": "Report"
+      },
+      "result": {
+        "finished": "Version {version} was applied completely.",
+        "notFinished": "The run did not reach the end. Version {version} is only partly applied. Apply it again to finish.",
+        "models": "Models",
+        "error": "Failed",
+        "variants": "Variants by outcome",
+        "changes": "What changed",
+        "after": "Afterwards",
+        "zeroGuard": "Published products without a price put back to draft",
+        "pending": "Changes waiting for approval",
+        "rowsMoved": "Products you edited during the run (skipped)",
+        "lockTimeouts": "Products busy for too long (skipped)",
+        "retries": "Products written on a second try",
+        "revalidations": "Storefront refreshes",
+        "timing": "Timing",
+        "transactions": "Products written",
+        "p50": "Typical time per product",
+        "p95": "Slowest 5 % take",
+        "max": "Slowest product",
+        "ms": "{value} ms"
+      },
+      "lookup": {
+        "title": "Look up one model",
+        "hint": "See the price of every variant now and under the chosen rule set. Nothing is changed.",
+        "placeholder": "Model code",
+        "label": "Model code to look up",
+        "show": "Show prices",
+        "version": "Rule set version {version}",
+        "fromPrice": "Starting price: {before} now, {after} after",
+        "zeroGuard": "This published product has no price and would go back to draft.",
+        "manual": "You typed a price for this product by hand, so the rules leave it alone.",
+        "release": "Use the rule price again",
+        "col": {
+          "item": "Item code",
+          "state": "State",
+          "change": "Change",
+          "before": "Now",
+          "after": "New",
+          "pct": "Change in %",
+          "shown": "Visibility"
+        },
+        "shown": "Shown",
+        "hidden": "Hidden"
+      },
+      "pending": {
+        "title": "Price changes waiting for you",
+        "intro": "The supplier’s price moved by more than your limit for these variants. They keep their price until you decide. An approved change is priced by the next price update; a rejected one stays unchanged until the supplier’s price moves again.",
+        "filter": "Filter by status",
+        "runActive": "A run is in progress. You can decide when it has finished.",
+        "decided": "{count} changes updated.",
+        "approveSelected": "Approve selected ({count})",
+        "rejectSelected": "Reject selected ({count})",
+        "approveAll": "Approve all",
+        "rejectAll": "Reject all",
+        "empty": "No price changes here.",
+        "selectAll": "Select all rows",
+        "select": "Select {item}",
+        "col": {
+          "item": "Item code",
+          "model": "Model",
+          "before": "Current price",
+          "after": "New price",
+          "change": "Change",
+          "age": "Waiting for",
+          "status": "Status"
+        },
+        "today": "today",
+        "days": "{days} d",
+        "pageOf": "Page {page} of {pages}",
+        "confirmApprove": {
+          "title": "Approve all waiting changes?",
+          "description": "{count} changes are approved. Their prices change with the next price update."
+        },
+        "confirmReject": {
+          "title": "Reject all waiting changes?",
+          "description": "{count} changes are rejected. Their prices stay as they are until the supplier’s price moves again."
+        }
+      },
+      "history": {
+        "title": "Rule set history",
+        "intro": "Every saved set of rules. Use an old set again to bring prices back to what it gave: it becomes a new draft that you preview and apply.",
+        "empty": "No rule sets saved yet.",
+        "col": {
+          "version": "Version",
+          "status": "Status",
+          "created": "Created",
+          "applied": "Applied",
+          "note": "Note"
+        },
+        "by": "by user {user}",
+        "useAgain": "Use again",
+        "invalid": "This set no longer passes the checks and cannot be used again."
+      }
     }
   },
   "quoteRequests": {

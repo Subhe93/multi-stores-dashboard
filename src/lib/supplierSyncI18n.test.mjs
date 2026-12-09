@@ -90,6 +90,15 @@ const SAME_IN_EVERY_LOCALE = new Set([
   'supplierSync.settings.warehouse.2010',
   'supplierSync.settings.warehouse.2020',
   'supplierSync.settings.warehouse.2030',
+  // Price screens: argument-only texts and words that are the same in several languages.
+  'supplierSync.prices.rules.overrideButton',
+  'supplierSync.prices.preview.version.option',
+  'supplierSync.prices.preview.change.median',
+  'supplierSync.prices.result.ms',
+  'supplierSync.prices.pending.col.status',
+  'supplierSync.prices.history.col.version',
+  'supplierSync.prices.history.col.status',
+  'supplierSync.prices.history.col.note',
 ]);
 
 test('the namespace exists with the same keys in all six locales, no empty value', () => {

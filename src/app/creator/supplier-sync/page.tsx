@@ -11,6 +11,7 @@ import { ConnectionCard } from '@/components/supplier-sync/ConnectionCard';
 import { ConnectionSettingsCard } from '@/components/supplier-sync/ConnectionSettingsCard';
 import { DryRunCard } from '@/components/supplier-sync/DryRunCard';
 import { ModelsTable } from '@/components/supplier-sync/ModelsTable';
+import { PricesTab } from '@/components/supplier-sync/PricesTab';
 import { RunHistoryTable } from '@/components/supplier-sync/RunHistoryTable';
 import { useSupplierError } from '@/components/supplier-sync/useSupplierError';
 import { Button } from '@/components/ui/button';
@@ -31,8 +32,9 @@ import { useUrlTab } from '@/lib/useUrlTab';
 
 /**
  * Store owner page of the "supplier_sync" app: the supplier login and the
- * catalog settings, the import (plan with a dry run, then apply), the models
- * the import knows, the category mapping and the run history. A dry run reads
+ * catalog settings, the import (plan with a dry run, then apply), the sale
+ * prices (rules, preview, apply, pending changes), the models the import
+ * knows, the category mapping and the run history. A dry run reads
  * the supplier catalog and reports on it; nothing is added to the store until
  * the owner applies a plan.
  *
@@ -186,6 +188,9 @@ function SupplierSyncScreen() {
                 {t('tabs.import')}
                 {active && <span className="ms-1 size-1.5 rounded-full bg-sky-500" aria-hidden />}
               </TabsTrigger>
+              <TabsTrigger value="prices" className="flex-none px-3">
+                {t('tabs.prices')}
+              </TabsTrigger>
               <TabsTrigger value="models" className="flex-none px-3">
                 {t('tabs.models')}
               </TabsTrigger>
@@ -205,6 +210,10 @@ function SupplierSyncScreen() {
 
             <TabsContent value="import" className="space-y-5 pt-4">
               <ApplyCard token={token} overview={overview} onRefresh={reload} />
+            </TabsContent>
+
+            <TabsContent value="prices" className="space-y-5 pt-4">
+              <PricesTab token={token} overview={overview} runVersion={runVersion} onRefresh={reload} />
             </TabsContent>
 
             <TabsContent value="models" className="space-y-5 pt-4">

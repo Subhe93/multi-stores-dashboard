@@ -97,6 +97,7 @@ export function ApplyCard({ token, overview, onRefresh }: ApplyCardProps) {
   const t = useTranslations('supplierSync.apply');
   const th = useTranslations('supplierSync.history');
   const tc = useTranslations('supplierSync.catalogs');
+  const tpr = useTranslations('supplierSync.prices.runKind');
   const locale = useLocale();
   const { describe, describeCode } = useSupplierError();
   const [form, setForm] = useState<ApplyForm>({ ...DEFAULT_APPLY_FORM });
@@ -225,7 +226,7 @@ export function ApplyCard({ token, overview, onRefresh }: ApplyCardProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <RunStatusBadge status={active.status} />
-                <span className="text-xs text-muted-foreground">{active.mode === 'APPLY' ? t('runKind.APPLY') : t('runKind.DRY_RUN')}</span>
+                <span className="text-xs text-muted-foreground">{active.kind === 'REPRICE' ? tpr(active.mode) : active.mode === 'APPLY' ? t('runKind.APPLY') : t('runKind.DRY_RUN')}</span>
               </div>
               <Button size="sm" variant="outline" className="bg-white" onClick={() => void cancel()} disabled={busy !== null}>
                 {busy === 'cancel' ? <Loader2 className="animate-spin" /> : <Square />}
@@ -341,7 +342,7 @@ export function ApplyCard({ token, overview, onRefresh }: ApplyCardProps) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted-foreground">{t('lastRun')}</span>
               <RunStatusBadge status={last.status} />
-              <span className="text-muted-foreground">{last.mode === 'APPLY' ? t('runKind.APPLY') : t('runKind.DRY_RUN')}</span>
+              <span className="text-muted-foreground">{last.kind === 'REPRICE' ? tpr(last.mode) : last.mode === 'APPLY' ? t('runKind.APPLY') : t('runKind.DRY_RUN')}</span>
               <span className="text-muted-foreground">{formatDateTime(last.finished_at ?? last.created_at, locale) ?? ''}</span>
               {last.status === 'FAILED' && last.error_code && <span className="text-red-600">{describeCode(last.error_code)}</span>}
             </div>

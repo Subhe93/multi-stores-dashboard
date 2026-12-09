@@ -10,7 +10,7 @@ export const SUPPLIER_SYNC_APP_KEY = 'supplier_sync';
 export const SUPPLIER_SYNC_BASE = '/stores/my/supplier-sync';
 export const SUPPLIER_SYNC_HREF = '/creator/supplier-sync';
 
-export const SUPPLIER_TABS = ['connection', 'import', 'models', 'categories', 'runs'] as const;
+export const SUPPLIER_TABS = ['connection', 'import', 'prices', 'models', 'categories', 'runs'] as const;
 export type SupplierTab = (typeof SUPPLIER_TABS)[number];
 
 export const CONNECTION_STATUSES = ['UNVERIFIED', 'ACTIVE', 'NEEDS_RECONNECT', 'DISABLED'] as const;
@@ -133,6 +133,7 @@ export const SUPPLIER_ISSUE_CODES = [
 ] as const;
 
 import type { ApplyPreviewBlock, ApplyReportBlock } from './supplierSyncApply.ts';
+import type { RepricePreviewBlock, RepriceReportBlock } from './supplierSyncPrices.ts';
 
 // ─── Views ───────────────────────────────────────────────────────────────────
 
@@ -195,6 +196,8 @@ export interface SupplierRunProgress {
 
 export interface SupplierRunView {
   id: string;
+  /** What the run does: an import (catalog, plan, apply) or a sale price run. */
+  kind: 'IMPORT' | 'REPRICE';
   /** A dry run plans, an apply writes to the shop. */
   mode: 'DRY_RUN' | 'APPLY';
   status: RunStatus;
@@ -362,6 +365,9 @@ export interface SupplierReport {
   /** Import blocks (filled by the report request; absent in a plain dry-run report). */
   apply_preview?: ApplyPreviewBlock | null;
   apply?: ApplyReportBlock | null;
+  /** Sale price blocks of a REPRICE run (the preview of a dry run, the result of an apply). */
+  reprice_preview?: RepricePreviewBlock | null;
+  reprice?: RepriceReportBlock | null;
 }
 
 // ─── Small readers ───────────────────────────────────────────────────────────
@@ -467,6 +473,8 @@ export function normalizeRun(raw: unknown): SupplierRunView | null {
   const error = typeof o.error === 'string' && o.error ? o.error : null;
   return {
     id,
+    // An older API answer has no kind: the run is an import.
+    kind: o.kind === 'REPRICE' ? 'REPRICE' : 'IMPORT',
     mode: o.mode === 'APPLY' ? 'APPLY' : 'DRY_RUN',
     status: oneOf(o.status, RUN_STATUSES, 'QUEUED'),
     options: {

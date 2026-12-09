@@ -6899,7 +6899,19 @@
     "SUPPLIER_LOCK_FIELD_INVALID": "Bu alan içe aktarmaya geri verilemez.",
     "SUPPLIER_CATEGORY_NOT_FOUND": "Bu tedarikçi kategorisi bulunamadı. Listeyi yeniden yükleyin.",
     "SUPPLIER_CATEGORY_MODE_INVALID": "Bu ayar kategori için geçerli değil. Otomatik, eşlenmiş veya yok sayılan seçeneklerinden birini seçin.",
-    "SUPPLIER_COLLECTION_NOT_FOUND": "Kendi mağazanızın bir koleksiyonunu seçin."
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Kendi mağazanızın bir koleksiyonunu seçin.",
+    "PRICE_RULE_SET_MISSING": "Böyle bir fiyat kuralı seti yok. Kurallarınızı kaydedip tekrar deneyin.",
+    "PRICE_RULE_SET_INVALID": "Bu fiyat kuralı seti artık kontrollerden geçmiyor. Düzeltip yeniden kaydedin.",
+    "PRICE_STORE_CURRENCY": "Kuralların mağazanızın para birimi için bir kuralı yok. Tüm markalar için bir tane ekleyin.",
+    "PRICE_LEDGER_NOT_QUALIFIED": "Fiyatlar yalnızca tedarikçi kataloğu üretim ortamında tam olarak okunduktan sonra hesaplanabilir. Önce içe aktarmayı planlayın.",
+    "PRICE_DRY_RUN_REQUIRED": "Önce bu fiyatları önizleyin. Bir plan, önizlemesinden sonraki 24 saat içinde ve yalnızca aynı ayarlarla uygulanabilir.",
+    "PRICE_NOTHING_IMPORTED": "Bu modellerin hiçbiri henüz mağazanızda yok. Önce içe aktarın.",
+    "PRICE_RULES_INVALID": "Kurallar kontrollerden geçmedi. İşaretli alanları düzeltip yeniden kaydedin.",
+    "PRICE_RULES_CONFIRM_REQUIRED": "Bazı değerler alışılmadık görünüyor ve kaydetmeden önce onayınızı gerektiriyor.",
+    "PRICE_DRAFT_MISSING": "Silinecek taslak yok.",
+    "PRICE_PENDING_NOT_FOUND": "Bu değişiklikler artık beklemiyor. Listeyi yenileyin.",
+    "PRICE_PENDING_INVALID": "Bu seçim geçerli değil. Sayfayı yenileyip tekrar deneyin.",
+    "PRICE_MODEL_NOT_MANUAL": "Bu modelin geri verilecek elle yazılmış fiyatı yok."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -9396,6 +9408,7 @@
       "connection": "Bağlantı",
       "runs": "Deneme çalıştırmaları",
       "import": "İçe aktarma",
+      "prices": "Fiyatlar",
       "models": "Modeller",
       "categories": "Kategoriler"
     },
@@ -9683,7 +9696,9 @@
         "field_case": "Alan adı harf biçimi"
       },
       "applyResult": "İçe aktarma sonucu",
-      "applyPreview": "İçe aktarma planı"
+      "applyPreview": "İçe aktarma planı",
+      "repriceResult": "Fiyat güncelleme sonucu",
+      "repricePreview": "Fiyat önizlemesi"
     },
     "issueLevel": {
       "INFO": "Not",
@@ -9736,7 +9751,22 @@
       "GUARD_APP_OFF": "İçe aktarma durduruldu: tedarikçi kataloğu uygulaması mağazanız için artık açık değil.",
       "GUARD_SHORT_LIST": "İçe aktarma durduruldu: tedarikçi geçen seferden çok daha kısa bir model listesi döndürdü, bu yüzden hiçbir şey arşivlenmedi. Daha sonra yeniden planlayın.",
       "GUARD_ENV_DEVELOPMENT": "İçe aktarma durduruldu: veriler tedarikçinin test ortamından geliyor. Canlı ortama geçip kataloğu yeniden okuyun.",
-      "GUARD_LEDGER_UNQUALIFIED": "İçe aktarma durduruldu: son katalog okuması tamamlanmadığı için kullanılamaz. Kataloğun tamamını yeniden okuyun."
+      "GUARD_LEDGER_UNQUALIFIED": "İçe aktarma durduruldu: son katalog okuması tamamlanmadığı için kullanılamaz. Kataloğun tamamını yeniden okuyun.",
+      "PRICE_MISSING": "Bir varyantın tedarikçi fiyatı yok ve gizlendi.",
+      "PRICE_MANUAL": "Bu ürünün fiyatını elle yazdınız, bu yüzden dokunulmadı.",
+      "PRICE_HELD": "Büyük bir tedarikçi fiyat değişikliği onayınızı bekliyor.",
+      "PRICE_ZERO_UNPUBLISHED": "Fiyatı olmayan yayınlanmış bir ürün taslağa alındı.",
+      "PRICE_ROWS_MOVED": "Bir ürün çalıştırma sırasında düzenlendi, bu yüzden atlandı. Fiyatlandırmak için yeniden uygulayın.",
+      "PRICE_VARIANT_UNLINKED": "Bir varyant henüz mağazanızda yok. Sonraki içe aktarma onu bağlar.",
+      "PRICE_OUT_OF_RANGE": "Hesaplanan bir fiyat saklanamayacak kadar büyük ve atlandı.",
+      "PRICE_RULE_INVALID": "Kayıtlı kurallar kontrollerden geçmedi, bu yüzden hiçbir fiyat değişmedi. Kuralları yeniden kaydedin.",
+      "REPRICE_PLAN_CHANGED": "Önizlemeden sonra fiyatlar veya ürünler değişti, bu yüzden hiçbir şey uygulanmadı. Yeniden önizleyin.",
+      "GUARD_PRICE_LOSS": "Fiyatlı varyantların yarısından fazlası fiyatını kaybedecekti. Tedarikçi fiyat listesi bozuk görünüyor, bu yüzden hiçbir şey uygulanmadı.",
+      "GUARD_UNPRICED_SHARE": "Bugün fiyatı olan varyantların %10’undan fazlası gizlenecekti.",
+      "GUARD_MEDIAN_JUMP": "Tipik fiyat %25’ten fazla değişecekti.",
+      "GUARD_EXTREME": "Bazı fiyatlar 3 katından fazla değişecekti.",
+      "GUARD_BELOW_COST": "Bazı fiyatlar maliyetin altında olacaktı.",
+      "GUARD_RULE_NOT_EXPLAINING": "Fiyat değişimi yalnızca kural değişikliğinizle açıklanamıyor: tedarikçi fiyatları da değişti."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Çalıştırma birkaç kez kesintiye uğradı ve durduruldu. Yeni bir çalıştırma başlatın.",
@@ -9970,6 +10000,399 @@
         "collection": "Koleksiyon"
       },
       "pageOf": "Sayfa {page} / {pages}"
+    },
+    "prices": {
+      "intro": "Satış fiyatlarınızın tedarikçi fiyatlarından nasıl hesaplanacağını belirleyin, sonucu önizleyin ve uygulayın. Önizlenmiş bir planı uygulayana kadar mağazanızda hiçbir şey değişmez.",
+      "retry": "Tekrar dene",
+      "unfinished": "{version}. sürüm tam olarak uygulanmadı. Bazı fiyatlar bu sürümü, bazıları önceki sürümü izliyor. Tamamlamak için yeniden uygulayın.",
+      "neverApplied": "Henüz hiçbir fiyat kuralı uygulanmadı. Bir set uygulayana kadar ürünler mevcut fiyatlarını korur.",
+      "runActive": "Bir çalıştırma sürüyor. Bittiğinde fiyatlar yeniden düzenlenebilir.",
+      "startFrom": {
+        "draft": "Taslak sürüm {version} düzenleniyor.",
+        "applied": "Form, uygulanan {version}. sürümü gösteriyor. Kaydetmek yeni bir taslak oluşturur.",
+        "defaults": "Form, önerilen başlangıç değerlerini gösteriyor. İlk taslağınızı oluşturmak için kaydedin."
+      },
+      "frozen": "Bu taslağı bir çalıştırma zaten kullanıyor, bu yüzden artık düzenlenemez. Kaydetmek yeni bir sürüm oluşturur.",
+      "note": {
+        "label": "Bu sürüm için not (isteğe bağlı)",
+        "placeholder": "Örneğin: yeni döviz kuru"
+      },
+      "save": "Taslağı kaydet",
+      "discard": "Taslağı sil",
+      "unsaved": "Kaydedilmemiş değişiklikleriniz var.",
+      "saved": "Taslak kaydedildi.",
+      "warning": {
+        "title": "Kaydetmeden önce bunları kontrol edin",
+        "description": "Bu değerler alışılmadık görünüyor. Yalnızca bunları kastediyorsanız kaydedin.",
+        "confirm": "Yine de kaydet",
+        "BELOW_ONE": "1’den küçük bir çarpan, ürünleri tedarikçi fiyatının altında satar.",
+        "FACTOR_JUMP": "Çarpan ile döviz kurunun çarpımı uygulanan sürümden %25’ten fazla farklı. Yazım hatası olup olmadığına bakın.",
+        "FX_RANGE": "SEK döviz kuru olağan 8–16 aralığının dışında.",
+        "UNKNOWN": "Bu değer alışılmadık görünüyor."
+      },
+      "discardConfirm": {
+        "title": "Bu taslak silinsin mi?",
+        "description": "Taslak kaldırılır. Uygulanmış fiyatlar değişmez."
+      },
+      "rules": {
+        "title": "Fiyat kuralları",
+        "intro": "Satış fiyatı = {base} cinsinden tedarikçi fiyatı × çarpan × döviz kuru, adıma yuvarlanır. Aşağıdaki kurallar yalnızca önizlenmiş bir planı uyguladığınızda kullanılır.",
+        "allBrands": "Tüm markalar",
+        "globalRule": "Tüm markalar için kural",
+        "brandRule": "{brand} için istisna",
+        "removeOverride": "İstisnayı kaldır",
+        "multiplier": "Çarpan",
+        "fxRate": "Döviz kuru ({base} → {currency})",
+        "fxBase": "Tedarikçinin para birimi: kur 1 olarak kalır.",
+        "fxToday": "Kaydedildiğinde bugünün tarihi atanır.",
+        "fxSetOn": "Kur {date} tarihinde belirlendi",
+        "fxStale": "Kur {date} tarihinde belirlendi, {days} gün önce.",
+        "fxNever": "Bu kur için kayıtlı tarih yok.",
+        "roundStep": "Yuvarlama adımı",
+        "bandStep": "Miktar indirimlerinin adımı olan {step} değerinin tam katı.",
+        "roundMode": "Yuvarlama",
+        "roundModes": {
+          "up": "Her zaman yukarı",
+          "nearest": "En yakın adıma"
+        },
+        "fxReminder": "{currency} döviz kuru {days} günlük. Hâlâ doğru olup olmadığını kontrol edin.",
+        "addOverride": "Tek bir marka için istisna ekle",
+        "overrideButton": "{currency} cinsinden {brand}",
+        "overrideHint": "Kendi kuralı olan marka, tüm markalar için olan kural yerine onu kullanır.",
+        "example": {
+          "title": "Bir fiyat deneyin",
+          "hint": "Yukarıdaki kuralların ne ürettiğini görmek için bir tedarikçi fiyatı yazın. Sayı tarayıcınızda kalır.",
+          "label": "{base} cinsinden tedarikçi fiyatı",
+          "placeholder": "örn. 3.13",
+          "brand": "Marka",
+          "empty": "Yukarıya bir fiyat yazın.",
+          "invalid": "Sıfırdan büyük, en çok dört ondalıklı bir fiyat girin ve yukarıdaki kuralları düzeltin.",
+          "line": "Tedarikçi fiyatı {base} {baseCurrency} × {multiplier} × {fx} = {exact} {currency}, gösterilen {shown}",
+          "lineNoFx": "Tedarikçi fiyatı {base} {baseCurrency} × {multiplier} = {exact} {currency}, gösterilen {shown}"
+        }
+      },
+      "ruleIssue": {
+        "MULTIPLIER": "Çarpan, en çok dört ondalıklı, 0.0001 ile 1000 arasında bir sayı olmalıdır.",
+        "FX_RATE": "Döviz kuru, en çok altı ondalıklı, 0.000001 ile 100000 arasında bir sayı olmalıdır.",
+        "ROUND_STEP": "Yuvarlama adımı, en çok iki ondalıklı, 0.01 ile 1000 arasında bir sayı olmalıdır.",
+        "ROUND_MODE": "Yuvarlama şeklini seçin: her zaman yukarı veya en yakın adıma.",
+        "RULE_SET_SHAPE": "Kurallar eksik. Sayfayı yenileyip tekrar deneyin.",
+        "RULE_SET_TOO_MANY": "Çok fazla kural var. Bir istisnayı kaldırın.",
+        "BASE_CURRENCY": "Tedarikçi para birimi desteklenmiyor. Sayfayı yenileyip tekrar deneyin.",
+        "RULE_CURRENCY": "Bir kuralın geçerli bir para birimi yok.",
+        "RULE_SCOPE": "Bir kural ne tüm markalara ne de tek bir markaya uygulanıyor.",
+        "RULE_SCOPE_REF": "Bu istisnanın hangi marka için olduğunu seçin.",
+        "RULE_DUPLICATE": "İki kural aynı para birimi ve marka için. Birini kaldırın.",
+        "RULE_GLOBAL_MISSING": "Marka istisnası, aynı para biriminde tüm markalar için bir kural gerektirir.",
+        "RULE_STORE_CURRENCY": "Mağaza para biriminiz için tüm markalara yönelik bir kural olmalı.",
+        "RULE_BASE_FX": "Tedarikçinin kendi para birimindeki kural, 1 döviz kurunu kullanmalıdır.",
+        "ROUND_STEP_BAND": "Yuvarlama adımı, miktar indirimlerinin adımının tam katı olmalıdır; böylece indirim fiyatları aynı ızgaraya oturur.",
+        "FX_SET_AT": "Döviz kuru tarihi geçerli değil.",
+        "ZERO_PRICE": "Fiyatsız ürünler ayarı geçerli değil.",
+        "MANUAL_PRICES": "Elle yazdığınız fiyatlara ne olacağını seçin.",
+        "UPDATE_MODE": "Fiyatların nasıl güncelleneceğini seçin.",
+        "HOLD_PCT": "Sınır, 1 ile 100 arasında tam bir sayı olmalıdır.",
+        "ALLOW_BELOW_COST": "Maliyetin altında satış ayarı geçerli değil.",
+        "FX_REMINDER_DAYS": "Hatırlatma, 7 ile 730 arasında tam sayıda gün olmalıdır."
+      },
+      "policy": {
+        "title": "Fiyat politikası",
+        "intro": "Büyük tedarikçi fiyat değişikliklerinin, elle yazılan fiyatların ve eksik fiyatların nasıl ele alınacağı.",
+        "hold": {
+          "label": "Şundan büyük tedarikçi fiyat değişikliğini beklet",
+          "hint": "Tedarikçi fiyatı bundan fazla değişen bir varyant fiyatını korur ve siz onaylayana kadar bekleyen değişiklikler listesinde bekler."
+        },
+        "manual": {
+          "label": "Elle yazdığınız fiyat",
+          "keep": "Koru",
+          "overwrite": "Değiştir",
+          "hint": {
+            "keep": "Aşağıdaki fiyat sorgusundan kurallara geri verene kadar ürüne dokunulmaz.",
+            "overwrite": "Kural fiyatı, yazdığınızın yerine geçer."
+          }
+        },
+        "update": {
+          "label": "Fiyat güncellemeleri",
+          "manual": "Yalnızca ben uyguladığımda",
+          "auto": "Otomatik",
+          "hint": {
+            "manual": "Fiyatlar yalnızca önizlenmiş bir planı uyguladığınızda değişir.",
+            "auto": "Daha sonra gelecek zamanlanmış güncellemeler için kaydedilir. Şimdilik fiyatlar yine yalnızca siz uyguladığınızda değişir."
+          }
+        },
+        "belowCost": {
+          "label": "Maliyetin altındaki fiyatlara izin ver",
+          "hint": "Kapalı: maliyetin altında fiyat içeren plan durdurulur. Açık: uyarıyı onaylayarak yine de uygulayabilirsiniz."
+        },
+        "reminder": {
+          "label": "Bir döviz kuru şundan eskiyse hatırlat",
+          "unit": "gün",
+          "hint": "Kur bu kadar süredir kontrol edilmediğinde kuralın üzerinde not olarak gösterilir."
+        },
+        "zero": {
+          "label": "Tedarikçi fiyatı olmayan varyant",
+          "value": "Gizli",
+          "hint": "Asla 0 fiyatıyla gösterilmez. Fiyatlı varyantı olmayan ürün yayınlanmaz."
+        }
+      },
+      "preview": {
+        "title": "Fiyatları önizle ve uygula",
+        "intro": "Önizleme her fiyatı hesaplar ve nelerin değişeceğini gösterir. Mağazanıza hiçbir şey yazmaz. Yalnızca önizlediğiniz bir planı uygulayabilirsiniz.",
+        "version": {
+          "label": "Kullanılacak kural seti",
+          "option": "Sürüm {version} ({status})",
+          "placeholder": "Bir sürüm seçin",
+          "hint": "Varsayılan olarak taslak kullanılır, yoksa uygulanan sürüm. Önce değişikliklerinizi kaydedin."
+        },
+        "codes": {
+          "label": "Yalnızca bu modeller (isteğe bağlı)",
+          "placeholder": "Her satıra bir model kodu",
+          "hint": "Tüm içe aktarılan modelleri fiyatlandırmak için boş bırakın.",
+          "count": "{count} model seçildi",
+          "tooMany": "En fazla {max} model kodu.",
+          "tooLong": "Bir model kodu çok uzun."
+        },
+        "origin": "Marka",
+        "plan": "Fiyatları önizle",
+        "planBlocker": {
+          "runActive": "Başka bir çalıştırma sürüyor. Bitmesini bekleyin.",
+          "noVersion": "Önce kurallarınızın bir taslağını kaydedin.",
+          "unsaved": "Önce değişikliklerinizi kaydedin, önizleme onları kullansın.",
+          "codes": "Önce model kodlarını düzeltin."
+        },
+        "planTitle": "Son önizleme",
+        "noPlan": "Son 24 saatte önizleme yok. Önce fiyatları önizleyin.",
+        "planFrom": "{date} tarihli önizleme",
+        "heldChoice": "{count} varyantın tedarikçi fiyatı çok değişti ve şimdilik fiyatını koruyor. Bu değişiklikler dahil olarak yeniden önizleyebilirsiniz.",
+        "heldInclude": "Bunlar dahil önizle",
+        "apply": "Bu planı uygula",
+        "blocker": {
+          "runActive": "Başka bir çalıştırma sürüyor. Bitmesini bekleyin.",
+          "noPlan": "Önce fiyatları önizleyin.",
+          "planBlocked": "Bir kontrol bu planı durduruyor. Yukarıda gösterilen nedeni düzeltip yeniden önizleyin.",
+          "planEmpty": "Bu plan mağazanızdaki hiçbir fiyatı değiştirmiyor.",
+          "versionMoved": "Bu önizleme yukarıda seçilen sürüm için değil, {version}. sürüm için. Yeniden önizleyin."
+        },
+        "lastRun": "Son fiyat çalıştırması",
+        "summary": "Kural seti sürümü {version}. Fiyatlar {currency} cinsinden.",
+        "models": "Modeller",
+        "variants": "Varyantlar",
+        "pricedCount": "Fiyatlı varyantlar: şimdi {before}, bu plandan sonra {after}.",
+        "heldIncluded": "{count} büyük tedarikçi fiyat değişikliği bu plana dahil.",
+        "heldWaiting": "{count} büyük tedarikçi fiyat değişikliği onayınızı bekliyor ve fiyatını koruyor.",
+        "zeroGuard": "Fiyatı olmayan {count} yayınlanmış ürün taslağa döndürülür.",
+        "change": {
+          "title": "Fiyatlar nasıl değişiyor",
+          "direction": "Yön",
+          "variants": "Varyantlar",
+          "min": "En küçük",
+          "median": "Medyan",
+          "p95": "95. yüzdelik",
+          "max": "En büyük",
+          "up": "Artışlar",
+          "down": "Düşüşler"
+        },
+        "histogram": {
+          "title": "Değişim büyüklüğüne göre varyantlar",
+          "range": "{from} – {to} %",
+          "above": "{from} % üzeri"
+        },
+        "samples": {
+          "model": "Model",
+          "item": "Ürün kodu",
+          "before": "Şimdi",
+          "after": "Yeni",
+          "change": "Değişim",
+          "none": "Henüz yok",
+          "up": "En büyük artışlar",
+          "down": "En büyük düşüşler",
+          "even": "Listeden eşit aralıklarla seçilenler"
+        },
+        "alt": {
+          "title": "Diğer para birimleri",
+          "note": "Henüz ziyaretçilere gösterilmiyor. Bunların hiçbiri mağazanıza yazılmaz.",
+          "priced": "{currency} cinsinden {count} fiyat hesaplandı"
+        },
+        "margin": {
+          "title": "Marj kontrolü",
+          "skipped": "Atlandı: miktar indirimi tablosu kullanılamıyor.",
+          "checked": "Kontrol edilen varyantlar",
+          "belowCost": "Bazı miktarlarda maliyetin altında",
+          "thin": "İnce marj (%10’un altı)",
+          "band": "{qty} adetten itibaren (−{pct} %): {below} maliyetin altında, {thin} ince marj",
+          "models": "İlgili modeller (yalnızca kodlar)"
+        },
+        "guards": "Kontroller",
+        "noGuards": "Tüm kontroller geçti.",
+        "guardUnknown": "Bir kontrol bu planı durdurdu.",
+        "guardBlocks": "Uygulamayı durdurur",
+        "guardNeedsAccept": "Onayınızı gerektirir",
+        "issues": "Plandan notlar",
+        "fingerprint": "Plan parmak izi: {value}",
+        "runnerMissing": "Eşitleme işlemi çalışmıyor, bu yüzden bu çalıştırma bekliyor. Platform ekibi onu başlatır."
+      },
+      "apply": {
+        "allBrands": "Tüm markalar",
+        "title": "Yeni fiyatlar uygulansın mı?",
+        "description": "Ürünlerinizin fiyatları önizlendiği gibi değişir. Hiçbir şey yayınlanmaz; metinlerinize ve görsellerinize dokunulmaz.",
+        "heldIncluded": "Dahil edilen büyük tedarikçi değişiklikleri",
+        "heldWaiting": "Bekletilen büyük tedarikçi değişiklikleri",
+        "total": "Mağazanızdaki değişiklikler",
+        "acceptTitle": "Devam etmek için bu uyarıları onaylayın",
+        "acceptBox": "Bu uyarıyı kabul ediyorum",
+        "accept": {
+          "GUARD_UNPRICED_SHARE": "Bugün fiyatı olan varyantların %10’undan fazlasının gizleneceğini kabul ediyorum.",
+          "GUARD_MEDIAN_JUMP": "Tipik fiyatın %25’ten fazla değişeceğini kabul ediyorum.",
+          "GUARD_EXTREME": "Bazı fiyatların 3 katından fazla değişeceğini kabul ediyorum.",
+          "GUARD_BELOW_COST": "Bazı fiyatların maliyetin altında olduğunu kabul ediyorum.",
+          "GUARD_RULE_NOT_EXPLAINING": "Fiyat değişiminin yalnızca kural değişikliğiyle açıklanmadığını, yani tedarikçi fiyatlarının da değiştiğini kabul ediyorum."
+        },
+        "acceptUnknown": "Bu planın uyarısını kabul ediyorum.",
+        "typeName": "Onaylamak için mağazanızın adını yazın: {name}",
+        "confirm": "Fiyatları uygula"
+      },
+      "runKind": {
+        "DRY_RUN": "Fiyat önizlemesi",
+        "APPLY": "Fiyat güncellemesi",
+        "IMPORT_DRY_RUN": "İçe aktarma planı",
+        "IMPORT_APPLY": "Ürün içe aktarma"
+      },
+      "change": {
+        "first_price": "İlk fiyat",
+        "up": "Fiyat artıyor",
+        "down": "Fiyat düşüyor",
+        "same": "Fiyat değişmiyor",
+        "held": "Onay bekliyor",
+        "hidden": "Gizlendi (fiyat yok)",
+        "unhidden": "Yeniden gösteriliyor",
+        "unlinked": "Henüz mağazanızda yok",
+        "none": "Yapılacak bir şey yok"
+      },
+      "modelAction": {
+        "PRICE": "Fiyatlanacak",
+        "UNCHANGED": "Değişmeyen",
+        "MANUAL": "Kendi fiyatınız",
+        "UNPRICED": "Fiyatsız",
+        "SKIP": "Mağazanızda yok"
+      },
+      "saleState": {
+        "PRICED": "Fiyatlı",
+        "HELD": "Bekliyor",
+        "UNPRICED": "Fiyatsız",
+        "MANUAL": "Kendi fiyatınız"
+      },
+      "pendingStatus": {
+        "PENDING": "Bekliyor",
+        "APPROVED": "Onaylandı",
+        "REJECTED": "Reddedildi",
+        "APPLIED": "Uygulandı",
+        "SUPERSEDED": "Yerine geçildi"
+      },
+      "ruleStatus": {
+        "DRAFT": "Taslak",
+        "APPLIED": "Uygulandı",
+        "SUPERSEDED": "Yerine geçildi",
+        "DISCARDED": "Silindi"
+      },
+      "stage": {
+        "plan": "Planlama",
+        "prices": "Fiyatlar yazılıyor",
+        "finalize": "Tamamlanıyor",
+        "report": "Rapor"
+      },
+      "result": {
+        "finished": "{version}. sürüm tamamen uygulandı.",
+        "notFinished": "Çalıştırma sonuna ulaşmadı. {version}. sürüm yalnızca kısmen uygulandı. Tamamlamak için yeniden uygulayın.",
+        "models": "Modeller",
+        "error": "Başarısız",
+        "variants": "Sonuca göre varyantlar",
+        "changes": "Neler değişti",
+        "after": "Sonrasında",
+        "zeroGuard": "Fiyatsız olduğu için taslağa alınan yayınlanmış ürünler",
+        "pending": "Onay bekleyen değişiklikler",
+        "rowsMoved": "Çalıştırma sırasında düzenlediğiniz ürünler (atlandı)",
+        "lockTimeouts": "Çok uzun süre meşgul olan ürünler (atlandı)",
+        "retries": "İkinci denemede yazılan ürünler",
+        "revalidations": "Mağaza vitrini yenilemeleri",
+        "timing": "Zamanlama",
+        "transactions": "Yazılan ürünler",
+        "p50": "Ürün başına tipik süre",
+        "p95": "En yavaş %5",
+        "max": "En yavaş ürün",
+        "ms": "{value} ms"
+      },
+      "lookup": {
+        "title": "Tek bir modeli sorgula",
+        "hint": "Her varyantın şimdiki fiyatını ve seçilen kural setine göre fiyatını görün. Hiçbir şey değişmez.",
+        "placeholder": "Model kodu",
+        "label": "Sorgulanacak model kodu",
+        "show": "Fiyatları göster",
+        "version": "Kural seti sürümü {version}",
+        "fromPrice": "Başlangıç fiyatı: şimdi {before}, sonra {after}",
+        "zeroGuard": "Bu yayınlanmış ürünün fiyatı yok ve taslağa döner.",
+        "manual": "Bu ürünün fiyatını elle yazdınız, bu yüzden kurallar ona dokunmaz.",
+        "release": "Kural fiyatını yeniden kullan",
+        "col": {
+          "item": "Ürün kodu",
+          "state": "Durum",
+          "change": "Değişim",
+          "before": "Şimdi",
+          "after": "Yeni",
+          "pct": "Değişim %",
+          "shown": "Görünürlük"
+        },
+        "shown": "Gösteriliyor",
+        "hidden": "Gizli"
+      },
+      "pending": {
+        "title": "Sizi bekleyen fiyat değişiklikleri",
+        "intro": "Bu varyantlar için tedarikçi fiyatı sınırınızdan fazla değişti. Siz karar verene kadar fiyatlarını korurlar. Onaylanan değişiklik bir sonraki fiyat güncellemesinde uygulanır; reddedilen, tedarikçi fiyatı yeniden değişene kadar olduğu gibi kalır.",
+        "filter": "Duruma göre filtrele",
+        "runActive": "Bir çalıştırma sürüyor. Bitince karar verebilirsiniz.",
+        "decided": "{count} değişiklik güncellendi.",
+        "approveSelected": "Seçilenleri onayla ({count})",
+        "rejectSelected": "Seçilenleri reddet ({count})",
+        "approveAll": "Tümünü onayla",
+        "rejectAll": "Tümünü reddet",
+        "empty": "Burada fiyat değişikliği yok.",
+        "selectAll": "Tüm satırları seç",
+        "select": "{item} seç",
+        "col": {
+          "item": "Ürün kodu",
+          "model": "Model",
+          "before": "Mevcut fiyat",
+          "after": "Yeni fiyat",
+          "change": "Değişim",
+          "age": "Bekleme süresi",
+          "status": "Durum"
+        },
+        "today": "bugün",
+        "days": "{days} g",
+        "pageOf": "Sayfa {page} / {pages}",
+        "confirmApprove": {
+          "title": "Bekleyen tüm değişiklikler onaylansın mı?",
+          "description": "{count} değişiklik onaylanır. Fiyatları bir sonraki fiyat güncellemesiyle değişir."
+        },
+        "confirmReject": {
+          "title": "Bekleyen tüm değişiklikler reddedilsin mi?",
+          "description": "{count} değişiklik reddedilir. Tedarikçi fiyatı yeniden değişene kadar fiyatları olduğu gibi kalır."
+        }
+      },
+      "history": {
+        "title": "Kural seti geçmişi",
+        "intro": "Kaydedilmiş her kural seti. Fiyatları eski haline getirmek için eski bir seti yeniden kullanın: yeni bir taslak olur, onu önizleyip uygularsınız.",
+        "empty": "Henüz kaydedilmiş kural seti yok.",
+        "col": {
+          "version": "Sürüm",
+          "status": "Durum",
+          "created": "Oluşturuldu",
+          "applied": "Uygulandı",
+          "note": "Not"
+        },
+        "by": "kullanıcı {user}",
+        "useAgain": "Yeniden kullan",
+        "invalid": "Bu set artık kontrollerden geçmiyor ve yeniden kullanılamaz."
+      }
     }
   },
   "quoteRequests": {

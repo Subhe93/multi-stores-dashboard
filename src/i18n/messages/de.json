@@ -6899,7 +6899,19 @@
     "SUPPLIER_LOCK_FIELD_INVALID": "Dieses Feld kann nicht dem Import überlassen werden.",
     "SUPPLIER_CATEGORY_NOT_FOUND": "Diese Lieferantenkategorie wurde nicht gefunden. Laden Sie die Liste neu.",
     "SUPPLIER_CATEGORY_MODE_INVALID": "Diese Einstellung ist für die Kategorie nicht gültig. Wählen Sie automatisch, zugeordnet oder ignoriert.",
-    "SUPPLIER_COLLECTION_NOT_FOUND": "Wählen Sie eine Kollektion Ihres eigenen Shops."
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Wählen Sie eine Kollektion Ihres eigenen Shops.",
+    "PRICE_RULE_SET_MISSING": "Diesen Satz Preisregeln gibt es nicht. Speichern Sie Ihre Regeln und versuchen Sie es erneut.",
+    "PRICE_RULE_SET_INVALID": "Dieser Satz Preisregeln besteht die Prüfungen nicht mehr. Korrigieren Sie ihn und speichern Sie erneut.",
+    "PRICE_STORE_CURRENCY": "Die Regeln enthalten keine Regel für die Währung Ihres Shops. Fügen Sie eine für alle Marken hinzu.",
+    "PRICE_LEDGER_NOT_QUALIFIED": "Preise lassen sich erst nach einem vollständigen Lesen des Lieferantenkatalogs in der Produktivumgebung berechnen. Planen Sie zuerst den Import.",
+    "PRICE_DRY_RUN_REQUIRED": "Prüfen Sie diese Preise zuerst in der Vorschau. Ein Plan lässt sich innerhalb von 24 Stunden nach der Vorschau und nur mit denselben Einstellungen anwenden.",
+    "PRICE_NOTHING_IMPORTED": "Keines dieser Modelle ist bereits in Ihrem Shop. Importieren Sie sie zuerst.",
+    "PRICE_RULES_INVALID": "Die Regeln haben die Prüfungen nicht bestanden. Korrigieren Sie die markierten Felder und speichern Sie erneut.",
+    "PRICE_RULES_CONFIRM_REQUIRED": "Einige Werte sehen ungewöhnlich aus und brauchen vor dem Speichern Ihre Bestätigung.",
+    "PRICE_DRAFT_MISSING": "Es gibt keinen Entwurf zum Verwerfen.",
+    "PRICE_PENDING_NOT_FOUND": "Diese Änderungen warten nicht mehr. Laden Sie die Liste neu.",
+    "PRICE_PENDING_INVALID": "Diese Auswahl ist ungültig. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "PRICE_MODEL_NOT_MANUAL": "Dieses Modell hat keinen von Hand eingegebenen Preis, der zurückgegeben werden könnte."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -9396,6 +9408,7 @@
       "connection": "Verbindung",
       "runs": "Probeläufe",
       "import": "Import",
+      "prices": "Preise",
       "models": "Modelle",
       "categories": "Kategorien"
     },
@@ -9683,7 +9696,9 @@
         "field_case": "Schreibweise der Feldnamen"
       },
       "applyResult": "Ergebnis des Imports",
-      "applyPreview": "Importplan"
+      "applyPreview": "Importplan",
+      "repriceResult": "Ergebnis der Preisaktualisierung",
+      "repricePreview": "Preisvorschau"
     },
     "issueLevel": {
       "INFO": "Hinweis",
@@ -9736,7 +9751,22 @@
       "GUARD_APP_OFF": "Import gestoppt: Die App Lieferantenkatalog ist für Ihren Shop nicht mehr eingeschaltet.",
       "GUARD_SHORT_LIST": "Import gestoppt: Der Lieferant hat eine viel kürzere Modellliste als beim letzten Mal geliefert, daher wurde nichts archiviert. Planen Sie später erneut.",
       "GUARD_ENV_DEVELOPMENT": "Import gestoppt: Die Daten stammen aus der Testumgebung des Lieferanten. Wechseln Sie zur Produktion und lesen Sie den Katalog erneut.",
-      "GUARD_LEDGER_UNQUALIFIED": "Import gestoppt: Das letzte Einlesen des Katalogs war unvollständig und kann nicht verwendet werden. Lesen Sie den gesamten Katalog erneut."
+      "GUARD_LEDGER_UNQUALIFIED": "Import gestoppt: Das letzte Einlesen des Katalogs war unvollständig und kann nicht verwendet werden. Lesen Sie den gesamten Katalog erneut.",
+      "PRICE_MISSING": "Eine Variante hat keinen Lieferantenpreis und wurde ausgeblendet.",
+      "PRICE_MANUAL": "Sie haben den Preis dieses Produkts von Hand eingegeben, daher wurde er nicht verändert.",
+      "PRICE_HELD": "Eine große Preisänderung des Lieferanten wartet auf Ihre Freigabe.",
+      "PRICE_ZERO_UNPUBLISHED": "Ein veröffentlichtes Produkt ohne Preis wurde in den Entwurf zurückgesetzt.",
+      "PRICE_ROWS_MOVED": "Ein Produkt wurde während des Laufs bearbeitet und deshalb übersprungen. Wenden Sie erneut an, um es zu bepreisen.",
+      "PRICE_VARIANT_UNLINKED": "Eine Variante ist noch nicht in Ihrem Shop. Der nächste Import verknüpft sie.",
+      "PRICE_OUT_OF_RANGE": "Ein berechneter Preis ist zu groß zum Speichern und wurde übersprungen.",
+      "PRICE_RULE_INVALID": "Die gespeicherten Regeln haben die Prüfungen nicht bestanden, deshalb wurde kein Preis geändert. Speichern Sie die Regeln erneut.",
+      "REPRICE_PLAN_CHANGED": "Preise oder Produkte haben sich seit der Vorschau geändert, deshalb wurde nichts angewendet. Erstellen Sie die Vorschau erneut.",
+      "GUARD_PRICE_LOSS": "Mehr als die Hälfte der bepreisten Varianten würde ihren Preis verlieren. Die Preisliste des Lieferanten wirkt fehlerhaft, deshalb wurde nichts angewendet.",
+      "GUARD_UNPRICED_SHARE": "Mehr als 10 % der heute bepreisten Varianten würden ausgeblendet.",
+      "GUARD_MEDIAN_JUMP": "Der typische Preis würde sich um mehr als 25 % ändern.",
+      "GUARD_EXTREME": "Manche Preise würden sich um mehr als das Dreifache ändern.",
+      "GUARD_BELOW_COST": "Manche Preise lägen unter dem Einkaufspreis.",
+      "GUARD_RULE_NOT_EXPLAINING": "Die Preisänderung wird nicht allein durch Ihre Regeländerung erklärt: Auch die Lieferantenpreise haben sich bewegt."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Der Lauf wurde mehrmals unterbrochen und gestoppt. Starten Sie einen neuen Lauf.",
@@ -9970,6 +10000,399 @@
         "collection": "Kollektion"
       },
       "pageOf": "Seite {page} von {pages}"
+    },
+    "prices": {
+      "intro": "Legen Sie fest, wie Ihre Verkaufspreise aus den Preisen des Lieferanten berechnet werden, prüfen Sie das Ergebnis in der Vorschau und wenden Sie es an. In Ihrem Shop ändert sich nichts, bis Sie einen geprüften Plan anwenden.",
+      "retry": "Erneut versuchen",
+      "unfinished": "Version {version} wurde nicht vollständig angewendet. Einige Preise folgen ihr, andere der früheren Version. Wenden Sie sie erneut an, um den Vorgang abzuschließen.",
+      "neverApplied": "Es wurden noch keine Preisregeln angewendet. Bis Sie einen Satz anwenden, behalten die Produkte ihre Preise.",
+      "runActive": "Ein Lauf ist in Arbeit. Die Preise lassen sich wieder bearbeiten, sobald er beendet ist.",
+      "startFrom": {
+        "draft": "Sie bearbeiten den Entwurf, Version {version}.",
+        "applied": "Das Formular zeigt die angewendete Version {version}. Beim Speichern entsteht ein neuer Entwurf.",
+        "defaults": "Das Formular zeigt die vorgeschlagenen Startwerte. Speichern Sie es, um Ihren ersten Entwurf anzulegen."
+      },
+      "frozen": "Ein Lauf verwendet diesen Entwurf bereits, er lässt sich daher nicht mehr ändern. Beim Speichern entsteht eine neue Version.",
+      "note": {
+        "label": "Notiz zu dieser Version (optional)",
+        "placeholder": "Zum Beispiel: neuer Wechselkurs"
+      },
+      "save": "Entwurf speichern",
+      "discard": "Entwurf verwerfen",
+      "unsaved": "Sie haben ungespeicherte Änderungen.",
+      "saved": "Entwurf gespeichert.",
+      "warning": {
+        "title": "Bitte vor dem Speichern prüfen",
+        "description": "Diese Werte sehen ungewöhnlich aus. Speichern Sie nur, wenn sie beabsichtigt sind.",
+        "confirm": "Trotzdem speichern",
+        "BELOW_ONE": "Ein Faktor unter 1 verkauft Produkte unter dem Lieferantenpreis.",
+        "FACTOR_JUMP": "Faktor mal Wechselkurs weicht um mehr als 25 % von der angewendeten Version ab. Prüfen Sie auf einen Tippfehler.",
+        "FX_RANGE": "Der SEK-Wechselkurs liegt außerhalb des üblichen Bereichs von 8 bis 16.",
+        "UNKNOWN": "Dieser Wert sieht ungewöhnlich aus."
+      },
+      "discardConfirm": {
+        "title": "Diesen Entwurf verwerfen?",
+        "description": "Der Entwurf wird entfernt. Angewendete Preise bleiben unverändert."
+      },
+      "rules": {
+        "title": "Preisregeln",
+        "intro": "Verkaufspreis = Lieferantenpreis in {base} × Faktor × Wechselkurs, auf die Stufe gerundet. Die Regeln unten werden nur verwendet, wenn Sie einen geprüften Plan anwenden.",
+        "allBrands": "Alle Marken",
+        "globalRule": "Regel für alle Marken",
+        "brandRule": "Ausnahme für {brand}",
+        "removeOverride": "Ausnahme entfernen",
+        "multiplier": "Faktor",
+        "fxRate": "Wechselkurs ({base} zu {currency})",
+        "fxBase": "Währung des Lieferanten: der Kurs bleibt 1.",
+        "fxToday": "Wird beim Speichern mit dem heutigen Datum versehen.",
+        "fxSetOn": "Kurs festgelegt am {date}",
+        "fxStale": "Kurs festgelegt am {date}, vor {days} Tagen.",
+        "fxNever": "Für diesen Kurs ist kein Datum gespeichert.",
+        "roundStep": "Rundungsstufe",
+        "bandStep": "Ein ganzes Vielfaches von {step}, der Stufe der Mengenrabatte.",
+        "roundMode": "Rundung",
+        "roundModes": {
+          "up": "Immer aufrunden",
+          "nearest": "Auf die nächste Stufe"
+        },
+        "fxReminder": "Der {currency}-Wechselkurs ist {days} Tage alt. Prüfen Sie, ob er noch stimmt.",
+        "addOverride": "Ausnahme für eine Marke hinzufügen",
+        "overrideButton": "{brand} in {currency}",
+        "overrideHint": "Eine Marke mit eigener Regel verwendet diese statt der Regel für alle Marken.",
+        "example": {
+          "title": "Preis ausprobieren",
+          "hint": "Geben Sie einen Lieferantenpreis ein, um das Ergebnis der Regeln oben zu sehen. Die Zahl bleibt in Ihrem Browser.",
+          "label": "Lieferantenpreis in {base}",
+          "placeholder": "z. B. 3.13",
+          "brand": "Marke",
+          "empty": "Geben Sie oben einen Preis ein.",
+          "invalid": "Geben Sie einen Preis über null mit höchstens vier Nachkommastellen ein und korrigieren Sie die Regeln oben.",
+          "line": "Lieferantenpreis {base} {baseCurrency} × {multiplier} × {fx} = {exact} {currency}, angezeigt {shown}",
+          "lineNoFx": "Lieferantenpreis {base} {baseCurrency} × {multiplier} = {exact} {currency}, angezeigt {shown}"
+        }
+      },
+      "ruleIssue": {
+        "MULTIPLIER": "Der Faktor muss eine Zahl von 0.0001 bis 1000 mit höchstens vier Nachkommastellen sein.",
+        "FX_RATE": "Der Wechselkurs muss eine Zahl von 0.000001 bis 100000 mit höchstens sechs Nachkommastellen sein.",
+        "ROUND_STEP": "Die Rundungsstufe muss eine Zahl von 0.01 bis 1000 mit höchstens zwei Nachkommastellen sein.",
+        "ROUND_MODE": "Wählen Sie die Rundung: immer aufrunden oder auf die nächste Stufe.",
+        "RULE_SET_SHAPE": "Die Regeln sind unvollständig. Laden Sie die Seite neu und versuchen Sie es erneut.",
+        "RULE_SET_TOO_MANY": "Es gibt zu viele Regeln. Entfernen Sie eine Ausnahme.",
+        "BASE_CURRENCY": "Die Währung des Lieferanten wird nicht unterstützt. Laden Sie die Seite neu und versuchen Sie es erneut.",
+        "RULE_CURRENCY": "Eine Regel hat keine gültige Währung.",
+        "RULE_SCOPE": "Eine Regel gilt weder für alle Marken noch für eine einzelne Marke.",
+        "RULE_SCOPE_REF": "Wählen Sie die Marke, für die diese Ausnahme gilt.",
+        "RULE_DUPLICATE": "Zwei Regeln gelten für dieselbe Währung und Marke. Entfernen Sie eine.",
+        "RULE_GLOBAL_MISSING": "Eine Markenausnahme braucht eine Regel für alle Marken in derselben Währung.",
+        "RULE_STORE_CURRENCY": "Es muss eine Regel für alle Marken in Ihrer Shop-Währung geben.",
+        "RULE_BASE_FX": "Eine Regel in der eigenen Währung des Lieferanten muss den Wechselkurs 1 verwenden.",
+        "ROUND_STEP_BAND": "Die Rundungsstufe muss ein ganzes Vielfaches der Stufe der Mengenrabatte sein, damit die Rabattpreise in dasselbe Raster passen.",
+        "FX_SET_AT": "Das Datum des Wechselkurses ist ungültig.",
+        "ZERO_PRICE": "Die Einstellung für Produkte ohne Preis ist ungültig.",
+        "MANUAL_PRICES": "Wählen Sie, was mit von Hand eingegebenen Preisen geschieht.",
+        "UPDATE_MODE": "Wählen Sie, wie Preise aktualisiert werden.",
+        "HOLD_PCT": "Der Grenzwert muss eine ganze Zahl von 1 bis 100 sein.",
+        "ALLOW_BELOW_COST": "Die Einstellung für Preise unter Einkaufspreis ist ungültig.",
+        "FX_REMINDER_DAYS": "Die Erinnerung muss eine ganze Zahl von Tagen zwischen 7 und 730 sein."
+      },
+      "policy": {
+        "title": "Preisrichtlinie",
+        "intro": "Wie große Preisänderungen des Lieferanten, von Hand eingegebene Preise und fehlende Preise behandelt werden.",
+        "hold": {
+          "label": "Preisänderung des Lieferanten zurückhalten ab",
+          "hint": "Eine Variante, deren Lieferantenpreis sich um mehr als diesen Wert verändert hat, behält ihren Preis und wartet in der Liste der ausstehenden Änderungen auf Ihre Freigabe."
+        },
+        "manual": {
+          "label": "Von Hand eingegebener Preis",
+          "keep": "Behalten",
+          "overwrite": "Ersetzen",
+          "hint": {
+            "keep": "Das Produkt bleibt unberührt, bis Sie es in der Preisabfrage unten wieder den Regeln übergeben.",
+            "overwrite": "Der Regelpreis ersetzt, was Sie eingegeben haben."
+          }
+        },
+        "update": {
+          "label": "Preisaktualisierungen",
+          "manual": "Nur wenn ich anwende",
+          "auto": "Automatisch",
+          "hint": {
+            "manual": "Preise ändern sich nur, wenn Sie einen geprüften Plan anwenden.",
+            "auto": "Für die geplanten Aktualisierungen gespeichert, die später kommen. Vorerst ändern sich Preise weiterhin nur, wenn Sie anwenden."
+          }
+        },
+        "belowCost": {
+          "label": "Preise unter Einkaufspreis erlauben",
+          "hint": "Aus: Ein Plan mit einem Preis unter Einkaufspreis wird gestoppt. An: Sie können ihn mit Bestätigung der Warnung dennoch anwenden."
+        },
+        "reminder": {
+          "label": "Erinnern, wenn ein Wechselkurs älter ist als",
+          "unit": "Tage",
+          "hint": "Wird als Hinweis an der Regel angezeigt, wenn der Kurs so lange nicht geprüft wurde."
+        },
+        "zero": {
+          "label": "Variante ohne Lieferantenpreis",
+          "value": "Ausgeblendet",
+          "hint": "Sie wird nie mit dem Preis 0 angezeigt. Ein Produkt ohne bepreiste Variante wird nicht veröffentlicht."
+        }
+      },
+      "preview": {
+        "title": "Preise prüfen und anwenden",
+        "intro": "Die Vorschau berechnet jeden Preis und zeigt, was sich ändern würde. Sie schreibt nichts in Ihren Shop. Anwenden können Sie nur einen Plan, den Sie geprüft haben.",
+        "version": {
+          "label": "Zu verwendender Regelsatz",
+          "option": "Version {version} ({status})",
+          "placeholder": "Version wählen",
+          "hint": "Standardmäßig wird der Entwurf verwendet, sonst die angewendete Version. Speichern Sie zuerst Ihre Änderungen."
+        },
+        "codes": {
+          "label": "Nur diese Modelle (optional)",
+          "placeholder": "Ein Modellcode pro Zeile",
+          "hint": "Leer lassen, um alle importierten Modelle zu bepreisen.",
+          "count": "{count} Modelle ausgewählt",
+          "tooMany": "Höchstens {max} Modellcodes.",
+          "tooLong": "Ein Modellcode ist zu lang."
+        },
+        "origin": "Marke",
+        "plan": "Preise prüfen",
+        "planBlocker": {
+          "runActive": "Ein anderer Lauf ist noch aktiv. Warten Sie, bis er beendet ist.",
+          "noVersion": "Speichern Sie zuerst einen Entwurf Ihrer Regeln.",
+          "unsaved": "Speichern Sie zuerst Ihre Änderungen, damit die Vorschau sie verwendet.",
+          "codes": "Korrigieren Sie zuerst die Modellcodes."
+        },
+        "planTitle": "Letzte Vorschau",
+        "noPlan": "Keine Vorschau aus den letzten 24 Stunden. Prüfen Sie zuerst die Preise.",
+        "planFrom": "Vorschau vom {date}",
+        "heldChoice": "{count} Varianten haben eine große Preisänderung des Lieferanten und behalten vorerst ihren Preis. Sie können die Vorschau mit diesen Änderungen erneut erstellen.",
+        "heldInclude": "Vorschau mit diesen Änderungen",
+        "apply": "Diesen Plan anwenden",
+        "blocker": {
+          "runActive": "Ein anderer Lauf ist noch aktiv. Warten Sie, bis er beendet ist.",
+          "noPlan": "Prüfen Sie zuerst die Preise.",
+          "planBlocked": "Eine Prüfung stoppt diesen Plan. Beheben Sie die oben genannte Ursache und erstellen Sie die Vorschau erneut.",
+          "planEmpty": "Dieser Plan ändert keinen Preis in Ihrem Shop.",
+          "versionMoved": "Diese Vorschau gilt für Version {version}, nicht für die oben gewählte. Erstellen Sie sie erneut."
+        },
+        "lastRun": "Letzter Preislauf",
+        "summary": "Regelsatz Version {version}. Preise in {currency}.",
+        "models": "Modelle",
+        "variants": "Varianten",
+        "pricedCount": "Varianten mit Preis: jetzt {before}, nach diesem Plan {after}.",
+        "heldIncluded": "{count} große Preisänderungen des Lieferanten sind in diesem Plan enthalten.",
+        "heldWaiting": "{count} große Preisänderungen des Lieferanten warten auf Ihre Freigabe und behalten ihren Preis.",
+        "zeroGuard": "{count} veröffentlichte Produkte haben keinen Preis und würden in den Entwurf zurückgesetzt.",
+        "change": {
+          "title": "Wie sich die Preise verändern",
+          "direction": "Richtung",
+          "variants": "Varianten",
+          "min": "Kleinste",
+          "median": "Median",
+          "p95": "95. Perzentil",
+          "max": "Größte",
+          "up": "Erhöhungen",
+          "down": "Senkungen"
+        },
+        "histogram": {
+          "title": "Varianten nach Größe der Änderung",
+          "range": "{from} bis {to} %",
+          "above": "Über {from} %"
+        },
+        "samples": {
+          "model": "Modell",
+          "item": "Artikelnummer",
+          "before": "Jetzt",
+          "after": "Neu",
+          "change": "Änderung",
+          "none": "Noch keiner",
+          "up": "Größte Erhöhungen",
+          "down": "Größte Senkungen",
+          "even": "Gleichmäßig aus der Liste gewählt"
+        },
+        "alt": {
+          "title": "Weitere Währungen",
+          "note": "Noch nicht für Besucher sichtbar. Davon wird nichts in Ihren Shop geschrieben.",
+          "priced": "{count} Preise in {currency} berechnet"
+        },
+        "margin": {
+          "title": "Margenprüfung",
+          "skipped": "Übersprungen: Die Tabelle der Mengenrabatte ist nicht verfügbar.",
+          "checked": "Geprüfte Varianten",
+          "belowCost": "Bei manchen Mengen unter Einkaufspreis",
+          "thin": "Dünne Marge (unter 10 %)",
+          "band": "Ab {qty} Stück (−{pct} %): {below} unter Einkaufspreis, {thin} dünn",
+          "models": "Betroffene Modelle (nur Codes)"
+        },
+        "guards": "Prüfungen",
+        "noGuards": "Alle Prüfungen bestanden.",
+        "guardUnknown": "Eine Prüfung hat diesen Plan gestoppt.",
+        "guardBlocks": "Stoppt das Anwenden",
+        "guardNeedsAccept": "Braucht Ihre Bestätigung",
+        "issues": "Hinweise zum Plan",
+        "fingerprint": "Plan-Kennung: {value}",
+        "runnerMissing": "Der Sync-Prozess läuft nicht, daher wartet dieser Lauf. Das Plattform-Team startet ihn."
+      },
+      "apply": {
+        "allBrands": "Alle Marken",
+        "title": "Neue Preise anwenden?",
+        "description": "Die Preise Ihrer Produkte werden wie in der Vorschau geändert. Es wird nichts veröffentlicht, und Ihre Texte und Bilder bleiben unberührt.",
+        "heldIncluded": "Enthaltene große Lieferantenänderungen",
+        "heldWaiting": "Zurückgehaltene große Lieferantenänderungen",
+        "total": "Änderungen an Ihrem Shop",
+        "acceptTitle": "Bestätigen Sie diese Warnungen, um fortzufahren",
+        "acceptBox": "Ich akzeptiere diese Warnung",
+        "accept": {
+          "GUARD_UNPRICED_SHARE": "Ich akzeptiere, dass mehr als 10 % der heute bepreisten Varianten ausgeblendet werden.",
+          "GUARD_MEDIAN_JUMP": "Ich akzeptiere, dass sich der typische Preis um mehr als 25 % ändert.",
+          "GUARD_EXTREME": "Ich akzeptiere, dass sich manche Preise um mehr als das Dreifache ändern.",
+          "GUARD_BELOW_COST": "Ich akzeptiere, dass einige Preise unter dem Einkaufspreis liegen.",
+          "GUARD_RULE_NOT_EXPLAINING": "Ich akzeptiere, dass die Preisänderung nicht allein durch die Regeländerung erklärt wird, die Lieferantenpreise sich also auch bewegt haben."
+        },
+        "acceptUnknown": "Ich akzeptiere die Warnung dieses Plans.",
+        "typeName": "Geben Sie zur Bestätigung den Namen Ihres Shops ein: {name}",
+        "confirm": "Preise anwenden"
+      },
+      "runKind": {
+        "DRY_RUN": "Preisvorschau",
+        "APPLY": "Preisaktualisierung",
+        "IMPORT_DRY_RUN": "Importplan",
+        "IMPORT_APPLY": "Produktimport"
+      },
+      "change": {
+        "first_price": "Erster Preis",
+        "up": "Preis steigt",
+        "down": "Preis sinkt",
+        "same": "Preis unverändert",
+        "held": "Wartet auf Freigabe",
+        "hidden": "Ausgeblendet (kein Preis)",
+        "unhidden": "Wieder angezeigt",
+        "unlinked": "Noch nicht in Ihrem Shop",
+        "none": "Nichts zu tun"
+      },
+      "modelAction": {
+        "PRICE": "Zu bepreisen",
+        "UNCHANGED": "Unverändert",
+        "MANUAL": "Ihr eigener Preis",
+        "UNPRICED": "Ohne Preis",
+        "SKIP": "Nicht in Ihrem Shop"
+      },
+      "saleState": {
+        "PRICED": "Bepreist",
+        "HELD": "Wartet",
+        "UNPRICED": "Ohne Preis",
+        "MANUAL": "Ihr eigener Preis"
+      },
+      "pendingStatus": {
+        "PENDING": "Wartend",
+        "APPROVED": "Freigegeben",
+        "REJECTED": "Abgelehnt",
+        "APPLIED": "Angewendet",
+        "SUPERSEDED": "Ersetzt"
+      },
+      "ruleStatus": {
+        "DRAFT": "Entwurf",
+        "APPLIED": "Angewendet",
+        "SUPERSEDED": "Ersetzt",
+        "DISCARDED": "Verworfen"
+      },
+      "stage": {
+        "plan": "Planung",
+        "prices": "Preise werden geschrieben",
+        "finalize": "Abschluss",
+        "report": "Bericht"
+      },
+      "result": {
+        "finished": "Version {version} wurde vollständig angewendet.",
+        "notFinished": "Der Lauf wurde nicht zu Ende geführt. Version {version} ist nur teilweise angewendet. Wenden Sie sie erneut an, um sie abzuschließen.",
+        "models": "Modelle",
+        "error": "Fehlgeschlagen",
+        "variants": "Varianten nach Ergebnis",
+        "changes": "Was sich geändert hat",
+        "after": "Danach",
+        "zeroGuard": "Veröffentlichte Produkte ohne Preis, in den Entwurf zurückgesetzt",
+        "pending": "Änderungen, die auf Freigabe warten",
+        "rowsMoved": "Während des Laufs von Ihnen bearbeitete Produkte (übersprungen)",
+        "lockTimeouts": "Zu lange gesperrte Produkte (übersprungen)",
+        "retries": "Im zweiten Versuch geschriebene Produkte",
+        "revalidations": "Aktualisierungen der Storefront",
+        "timing": "Zeiten",
+        "transactions": "Geschriebene Produkte",
+        "p50": "Typische Zeit pro Produkt",
+        "p95": "Langsamste 5 % brauchen",
+        "max": "Langsamstes Produkt",
+        "ms": "{value} ms"
+      },
+      "lookup": {
+        "title": "Ein Modell nachschlagen",
+        "hint": "Sehen Sie den Preis jeder Variante jetzt und mit dem gewählten Regelsatz. Es wird nichts geändert.",
+        "placeholder": "Modellcode",
+        "label": "Nachzuschlagender Modellcode",
+        "show": "Preise anzeigen",
+        "version": "Regelsatz Version {version}",
+        "fromPrice": "Startpreis: jetzt {before}, danach {after}",
+        "zeroGuard": "Dieses veröffentlichte Produkt hat keinen Preis und würde in den Entwurf zurückgesetzt.",
+        "manual": "Sie haben den Preis dieses Produkts von Hand eingegeben, daher lassen die Regeln es unberührt.",
+        "release": "Regelpreis wieder verwenden",
+        "col": {
+          "item": "Artikelnummer",
+          "state": "Zustand",
+          "change": "Änderung",
+          "before": "Jetzt",
+          "after": "Neu",
+          "pct": "Änderung in %",
+          "shown": "Sichtbarkeit"
+        },
+        "shown": "Sichtbar",
+        "hidden": "Ausgeblendet"
+      },
+      "pending": {
+        "title": "Preisänderungen, die auf Sie warten",
+        "intro": "Der Lieferantenpreis hat sich bei diesen Varianten stärker als Ihr Grenzwert verändert. Sie behalten ihren Preis, bis Sie entscheiden. Eine freigegebene Änderung wird bei der nächsten Preisaktualisierung übernommen; eine abgelehnte bleibt unverändert, bis sich der Lieferantenpreis erneut ändert.",
+        "filter": "Nach Status filtern",
+        "runActive": "Ein Lauf ist in Arbeit. Sie können entscheiden, sobald er beendet ist.",
+        "decided": "{count} Änderungen aktualisiert.",
+        "approveSelected": "Ausgewählte freigeben ({count})",
+        "rejectSelected": "Ausgewählte ablehnen ({count})",
+        "approveAll": "Alle freigeben",
+        "rejectAll": "Alle ablehnen",
+        "empty": "Hier gibt es keine Preisänderungen.",
+        "selectAll": "Alle Zeilen auswählen",
+        "select": "{item} auswählen",
+        "col": {
+          "item": "Artikelnummer",
+          "model": "Modell",
+          "before": "Aktueller Preis",
+          "after": "Neuer Preis",
+          "change": "Änderung",
+          "age": "Wartet seit",
+          "status": "Status"
+        },
+        "today": "heute",
+        "days": "{days} T",
+        "pageOf": "Seite {page} von {pages}",
+        "confirmApprove": {
+          "title": "Alle wartenden Änderungen freigeben?",
+          "description": "{count} Änderungen werden freigegeben. Ihre Preise ändern sich bei der nächsten Preisaktualisierung."
+        },
+        "confirmReject": {
+          "title": "Alle wartenden Änderungen ablehnen?",
+          "description": "{count} Änderungen werden abgelehnt. Ihre Preise bleiben unverändert, bis sich der Lieferantenpreis erneut ändert."
+        }
+      },
+      "history": {
+        "title": "Verlauf der Regelsätze",
+        "intro": "Jeder gespeicherte Regelsatz. Verwenden Sie einen alten Satz erneut, um die Preise auf dessen Ergebnis zurückzusetzen: Er wird zu einem neuen Entwurf, den Sie prüfen und anwenden.",
+        "empty": "Noch keine Regelsätze gespeichert.",
+        "col": {
+          "version": "Version",
+          "status": "Status",
+          "created": "Erstellt",
+          "applied": "Angewendet",
+          "note": "Notiz"
+        },
+        "by": "von Benutzer {user}",
+        "useAgain": "Erneut verwenden",
+        "invalid": "Dieser Satz besteht die Prüfungen nicht mehr und kann nicht erneut verwendet werden."
+      }
     }
   },
   "quoteRequests": {

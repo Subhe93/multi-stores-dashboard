@@ -456,7 +456,7 @@ export function normalizeApplyReport(raw: unknown): ApplyReportBlock | null {
  * may hold the blocks alone) is read as version 2.
  */
 export function reportInput(raw: unknown): unknown {
-  if (isRecord(raw) && raw.v === undefined && (isRecord(raw.apply) || isRecord(raw.apply_preview))) return { ...raw, v: 2 };
+  if (isRecord(raw) && raw.v === undefined && (isRecord(raw.apply) || isRecord(raw.apply_preview) || isRecord(raw.reprice) || isRecord(raw.reprice_preview))) return { ...raw, v: 2 };
   return raw;
 }
 
@@ -493,11 +493,12 @@ export interface PlannedRun {
 
 /** The newest successful dry run that has a report and is young enough to allow an apply. */
 export function latestPlannedRun(
-  runs: readonly { id: string; mode: string; status: string; has_report: boolean; finished_at: string | null; created_at: string | null }[],
+  runs: readonly { id: string; kind?: string; mode: string; status: string; has_report: boolean; finished_at: string | null; created_at: string | null }[],
   now: number,
 ): PlannedRun | null {
   for (const run of runs) {
-    if (run.mode !== 'DRY_RUN' || run.status !== 'SUCCEEDED' || !run.has_report) continue;
+    // A sale price dry run is another plan: it never stands in for an import plan.
+    if (run.kind === 'REPRICE' || run.mode !== 'DRY_RUN' || run.status !== 'SUCCEEDED' || !run.has_report) continue;
     const at = Date.parse(run.finished_at ?? run.created_at ?? '');
     if (!Number.isFinite(at)) continue;
     return now - at <= DRY_RUN_MAX_AGE_MS ? { id: run.id, finished_at: run.finished_at } : null;

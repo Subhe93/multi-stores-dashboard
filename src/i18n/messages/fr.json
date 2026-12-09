@@ -6899,7 +6899,19 @@
     "SUPPLIER_LOCK_FIELD_INVALID": "Ce champ ne peut pas être rendu à l’import.",
     "SUPPLIER_CATEGORY_NOT_FOUND": "Cette catégorie du fournisseur est introuvable. Rechargez la liste.",
     "SUPPLIER_CATEGORY_MODE_INVALID": "Ce réglage n’est pas valide pour la catégorie. Choisissez automatique, associée ou ignorée.",
-    "SUPPLIER_COLLECTION_NOT_FOUND": "Choisissez une collection de votre propre boutique."
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Choisissez une collection de votre propre boutique.",
+    "PRICE_RULE_SET_MISSING": "Ce jeu de règles de prix n’existe pas. Enregistrez vos règles et réessayez.",
+    "PRICE_RULE_SET_INVALID": "Ce jeu de règles de prix ne passe plus les contrôles. Corrigez-le et enregistrez-le de nouveau.",
+    "PRICE_STORE_CURRENCY": "Les règles n’ont pas de règle pour la devise de votre boutique. Ajoutez-en une pour toutes les marques.",
+    "PRICE_LEDGER_NOT_QUALIFIED": "Les prix ne peuvent être calculés qu’après une lecture complète du catalogue du fournisseur en environnement de production. Planifiez d’abord l’import.",
+    "PRICE_DRY_RUN_REQUIRED": "Prévisualisez d’abord ces prix. Un plan peut être appliqué dans les 24 heures suivant son aperçu, et seulement avec les mêmes réglages.",
+    "PRICE_NOTHING_IMPORTED": "Aucun de ces modèles n’est encore dans votre boutique. Importez-les d’abord.",
+    "PRICE_RULES_INVALID": "Les règles n’ont pas passé les contrôles. Corrigez les champs signalés et enregistrez de nouveau.",
+    "PRICE_RULES_CONFIRM_REQUIRED": "Certaines valeurs semblent inhabituelles et demandent votre confirmation avant l’enregistrement.",
+    "PRICE_DRAFT_MISSING": "Il n’y a pas de brouillon à supprimer.",
+    "PRICE_PENDING_NOT_FOUND": "Ces changements ne sont plus en attente. Rechargez la liste.",
+    "PRICE_PENDING_INVALID": "Ce choix n’est pas valide. Rechargez la page et réessayez.",
+    "PRICE_MODEL_NOT_MANUAL": "Ce modèle n’a pas de prix saisi à la main à rendre."
   },
   "builder": {
     "failedToLoadPage": "Échec du chargement de la page",
@@ -9396,6 +9408,7 @@
       "connection": "Connexion",
       "runs": "Essais à blanc",
       "import": "Import",
+      "prices": "Prix",
       "models": "Modèles",
       "categories": "Catégories"
     },
@@ -9683,7 +9696,9 @@
         "field_case": "Casse des noms de champs"
       },
       "applyResult": "Résultat de l’import",
-      "applyPreview": "Plan d’import"
+      "applyPreview": "Plan d’import",
+      "repriceResult": "Résultat de la mise à jour des prix",
+      "repricePreview": "Aperçu des prix"
     },
     "issueLevel": {
       "INFO": "Remarque",
@@ -9736,7 +9751,22 @@
       "GUARD_APP_OFF": "Import arrêté : l’application de catalogue fournisseur n’est plus activée pour votre boutique.",
       "GUARD_SHORT_LIST": "Import arrêté : le fournisseur a renvoyé une liste de modèles bien plus courte que la dernière fois, rien n’a donc été archivé. Planifiez à nouveau plus tard.",
       "GUARD_ENV_DEVELOPMENT": "Import arrêté : les données viennent de l’environnement de test du fournisseur. Passez à la production et relisez le catalogue.",
-      "GUARD_LEDGER_UNQUALIFIED": "Import arrêté : la dernière lecture du catalogue était incomplète et ne peut pas être utilisée. Relisez tout le catalogue."
+      "GUARD_LEDGER_UNQUALIFIED": "Import arrêté : la dernière lecture du catalogue était incomplète et ne peut pas être utilisée. Relisez tout le catalogue.",
+      "PRICE_MISSING": "Une variante n’a pas de prix fournisseur et a été masquée.",
+      "PRICE_MANUAL": "Vous avez saisi le prix de ce produit à la main, il n’a donc pas été modifié.",
+      "PRICE_HELD": "Un grand changement de prix fournisseur attend votre approbation.",
+      "PRICE_ZERO_UNPUBLISHED": "Un produit publié sans prix a été remis en brouillon.",
+      "PRICE_ROWS_MOVED": "Un produit a été modifié pendant l’exécution et a donc été ignoré. Appliquez de nouveau pour le tarifer.",
+      "PRICE_VARIANT_UNLINKED": "Une variante n’est pas encore dans votre boutique. Le prochain import la reliera.",
+      "PRICE_OUT_OF_RANGE": "Un prix calculé est trop grand pour être enregistré et a été ignoré.",
+      "PRICE_RULE_INVALID": "Les règles enregistrées n’ont pas passé les contrôles, aucun prix n’a donc été modifié. Enregistrez de nouveau les règles.",
+      "REPRICE_PLAN_CHANGED": "Les prix ou les produits ont changé depuis l’aperçu, rien n’a donc été appliqué. Prévisualisez de nouveau.",
+      "GUARD_PRICE_LOSS": "Plus de la moitié des variantes tarifées perdraient leur prix. La liste de prix du fournisseur semble défectueuse, rien n’a donc été appliqué.",
+      "GUARD_UNPRICED_SHARE": "Plus de 10 % des variantes qui ont un prix aujourd’hui seraient masquées.",
+      "GUARD_MEDIAN_JUMP": "Le prix typique changerait de plus de 25 %.",
+      "GUARD_EXTREME": "Certains prix changeraient de plus d’un facteur 3.",
+      "GUARD_BELOW_COST": "Certains prix seraient inférieurs au coût.",
+      "GUARD_RULE_NOT_EXPLAINING": "La variation des prix ne s’explique pas par votre seul changement de règle : les prix fournisseur ont aussi bougé."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "L’essai a été interrompu plusieurs fois et a été arrêté. Lancez un nouvel essai.",
@@ -9970,6 +10000,399 @@
         "collection": "Collection"
       },
       "pageOf": "Page {page} sur {pages}"
+    },
+    "prices": {
+      "intro": "Définissez comment vos prix de vente sont calculés à partir des prix du fournisseur, prévisualisez le résultat puis appliquez-le. Rien ne change dans votre boutique tant que vous n’appliquez pas un plan prévisualisé.",
+      "retry": "Réessayer",
+      "unfinished": "La version {version} n’a pas été appliquée entièrement. Certains prix la suivent, d’autres suivent la version précédente. Appliquez-la de nouveau pour terminer.",
+      "neverApplied": "Aucune règle de prix n’a encore été appliquée. Tant que vous n’appliquez pas un jeu de règles, les produits gardent leurs prix.",
+      "runActive": "Une exécution est en cours. Les prix pourront être modifiés de nouveau une fois terminée.",
+      "startFrom": {
+        "draft": "Vous modifiez le brouillon, version {version}.",
+        "applied": "Le formulaire affiche la version appliquée {version}. L’enregistrement crée un nouveau brouillon.",
+        "defaults": "Le formulaire affiche les valeurs de départ suggérées. Enregistrez-le pour créer votre premier brouillon."
+      },
+      "frozen": "Une exécution utilise déjà ce brouillon, il n’est donc plus modifiable. L’enregistrement crée une nouvelle version.",
+      "note": {
+        "label": "Note pour cette version (facultatif)",
+        "placeholder": "Par exemple : nouveau taux de change"
+      },
+      "save": "Enregistrer le brouillon",
+      "discard": "Supprimer le brouillon",
+      "unsaved": "Vous avez des modifications non enregistrées.",
+      "saved": "Brouillon enregistré.",
+      "warning": {
+        "title": "À vérifier avant d’enregistrer",
+        "description": "Ces valeurs semblent inhabituelles. N’enregistrez que si c’est bien voulu.",
+        "confirm": "Enregistrer quand même",
+        "BELOW_ONE": "Un multiplicateur inférieur à 1 vend les produits moins cher que le prix du fournisseur.",
+        "FACTOR_JUMP": "Le multiplicateur fois le taux de change diffère de plus de 25 % de la version appliquée. Vérifiez qu’il n’y a pas de faute de frappe.",
+        "FX_RANGE": "Le taux de change SEK est en dehors de la plage habituelle de 8 à 16.",
+        "UNKNOWN": "Cette valeur semble inhabituelle."
+      },
+      "discardConfirm": {
+        "title": "Supprimer ce brouillon ?",
+        "description": "Le brouillon est supprimé. Les prix appliqués ne changent pas."
+      },
+      "rules": {
+        "title": "Règles de prix",
+        "intro": "Prix de vente = prix du fournisseur en {base} × multiplicateur × taux de change, arrondi au pas. Les règles ci-dessous ne servent que lorsque vous appliquez un plan prévisualisé.",
+        "allBrands": "Toutes les marques",
+        "globalRule": "Règle pour toutes les marques",
+        "brandRule": "Exception pour {brand}",
+        "removeOverride": "Supprimer l’exception",
+        "multiplier": "Multiplicateur",
+        "fxRate": "Taux de change ({base} vers {currency})",
+        "fxBase": "La devise du fournisseur : le taux reste 1.",
+        "fxToday": "Daté d’aujourd’hui à l’enregistrement.",
+        "fxSetOn": "Taux fixé le {date}",
+        "fxStale": "Taux fixé le {date}, il y a {days} jours.",
+        "fxNever": "Aucune date enregistrée pour ce taux.",
+        "roundStep": "Pas d’arrondi",
+        "bandStep": "Un multiple entier de {step}, le pas des remises sur quantité.",
+        "roundMode": "Arrondi",
+        "roundModes": {
+          "up": "Toujours vers le haut",
+          "nearest": "Au pas le plus proche"
+        },
+        "fxReminder": "Le taux de change {currency} date de {days} jours. Vérifiez qu’il est toujours exact.",
+        "addOverride": "Ajouter une exception pour une marque",
+        "overrideButton": "{brand} en {currency}",
+        "overrideHint": "Une marque avec sa propre règle l’utilise à la place de la règle commune.",
+        "example": {
+          "title": "Essayer un prix",
+          "hint": "Saisissez un prix fournisseur pour voir ce que donnent les règles ci-dessus. Le nombre reste dans votre navigateur.",
+          "label": "Prix fournisseur en {base}",
+          "placeholder": "p. ex. 3.13",
+          "brand": "Marque",
+          "empty": "Saisissez un prix ci-dessus.",
+          "invalid": "Saisissez un prix supérieur à zéro avec au plus quatre décimales, et corrigez les règles ci-dessus.",
+          "line": "Prix fournisseur {base} {baseCurrency} × {multiplier} × {fx} = {exact} {currency}, affiché {shown}",
+          "lineNoFx": "Prix fournisseur {base} {baseCurrency} × {multiplier} = {exact} {currency}, affiché {shown}"
+        }
+      },
+      "ruleIssue": {
+        "MULTIPLIER": "Le multiplicateur doit être un nombre de 0.0001 à 1000 avec au plus quatre décimales.",
+        "FX_RATE": "Le taux de change doit être un nombre de 0.000001 à 100000 avec au plus six décimales.",
+        "ROUND_STEP": "Le pas d’arrondi doit être un nombre de 0.01 à 1000 avec au plus deux décimales.",
+        "ROUND_MODE": "Choisissez l’arrondi : toujours vers le haut ou au pas le plus proche.",
+        "RULE_SET_SHAPE": "Les règles sont incomplètes. Rechargez la page et réessayez.",
+        "RULE_SET_TOO_MANY": "Il y a trop de règles. Supprimez une exception.",
+        "BASE_CURRENCY": "La devise du fournisseur n’est pas prise en charge. Rechargez la page et réessayez.",
+        "RULE_CURRENCY": "Une règle n’a pas de devise valide.",
+        "RULE_SCOPE": "Une règle ne s’applique ni à toutes les marques ni à une seule.",
+        "RULE_SCOPE_REF": "Choisissez la marque concernée par cette exception.",
+        "RULE_DUPLICATE": "Deux règles concernent la même devise et la même marque. Supprimez-en une.",
+        "RULE_GLOBAL_MISSING": "Une exception de marque nécessite une règle pour toutes les marques dans la même devise.",
+        "RULE_STORE_CURRENCY": "Il faut une règle pour toutes les marques dans la devise de votre boutique.",
+        "RULE_BASE_FX": "Une règle dans la devise du fournisseur doit utiliser le taux de change 1.",
+        "ROUND_STEP_BAND": "Le pas d’arrondi doit être un multiple entier du pas des remises sur quantité, pour que les prix remisés suivent la même grille.",
+        "FX_SET_AT": "La date du taux de change n’est pas valide.",
+        "ZERO_PRICE": "Le réglage des produits sans prix n’est pas valide.",
+        "MANUAL_PRICES": "Choisissez ce qu’il advient des prix saisis à la main.",
+        "UPDATE_MODE": "Choisissez comment les prix sont mis à jour.",
+        "HOLD_PCT": "La limite doit être un nombre entier de 1 à 100.",
+        "ALLOW_BELOW_COST": "Le réglage de la vente sous le coût n’est pas valide.",
+        "FX_REMINDER_DAYS": "Le rappel doit être un nombre entier de jours de 7 à 730."
+      },
+      "policy": {
+        "title": "Politique de prix",
+        "intro": "Comment sont traités les grands changements de prix du fournisseur, les prix saisis à la main et les prix manquants.",
+        "hold": {
+          "label": "Retenir un changement de prix du fournisseur au-delà de",
+          "hint": "Une variante dont le prix fournisseur a varié de plus que cette valeur garde son prix et attend dans la liste des changements en attente jusqu’à votre approbation."
+        },
+        "manual": {
+          "label": "Un prix saisi à la main",
+          "keep": "Le garder",
+          "overwrite": "Le remplacer",
+          "hint": {
+            "keep": "Le produit n’est pas touché tant que vous ne le rendez pas aux règles via la recherche de prix ci-dessous.",
+            "overwrite": "Le prix de la règle remplace ce que vous avez saisi."
+          }
+        },
+        "update": {
+          "label": "Mises à jour des prix",
+          "manual": "Seulement quand j’applique",
+          "auto": "Automatique",
+          "hint": {
+            "manual": "Les prix ne changent que lorsque vous appliquez un plan prévisualisé.",
+            "auto": "Enregistré pour les mises à jour planifiées à venir. Pour l’instant, les prix ne changent que lorsque vous appliquez."
+          }
+        },
+        "belowCost": {
+          "label": "Autoriser les prix inférieurs au coût",
+          "hint": "Désactivé : un plan avec un prix inférieur au coût est bloqué. Activé : vous pouvez l’appliquer en confirmant l’avertissement."
+        },
+        "reminder": {
+          "label": "Me rappeler quand un taux de change date de plus de",
+          "unit": "jours",
+          "hint": "Affiché comme une note sur la règle lorsque le taux n’a pas été vérifié depuis aussi longtemps."
+        },
+        "zero": {
+          "label": "Une variante sans prix fournisseur",
+          "value": "Masquée",
+          "hint": "Elle n’est jamais affichée avec un prix de 0. Un produit sans variante tarifée n’est pas publié."
+        }
+      },
+      "preview": {
+        "title": "Prévisualiser et appliquer les prix",
+        "intro": "L’aperçu calcule chaque prix et montre ce qui changerait. Il n’écrit rien dans votre boutique. Vous ne pouvez appliquer qu’un plan prévisualisé.",
+        "version": {
+          "label": "Jeu de règles à utiliser",
+          "option": "Version {version} ({status})",
+          "placeholder": "Choisir une version",
+          "hint": "Le brouillon est utilisé par défaut, sinon la version appliquée. Enregistrez d’abord vos modifications."
+        },
+        "codes": {
+          "label": "Uniquement ces modèles (facultatif)",
+          "placeholder": "Un code de modèle par ligne",
+          "hint": "Laissez vide pour tarifer tous les modèles importés.",
+          "count": "{count} modèles sélectionnés",
+          "tooMany": "{max} codes de modèle au plus.",
+          "tooLong": "Un code de modèle est trop long."
+        },
+        "origin": "Marque",
+        "plan": "Prévisualiser les prix",
+        "planBlocker": {
+          "runActive": "Une autre exécution est en cours. Attendez qu’elle se termine.",
+          "noVersion": "Enregistrez d’abord un brouillon de vos règles.",
+          "unsaved": "Enregistrez d’abord vos modifications pour que l’aperçu les utilise.",
+          "codes": "Corrigez d’abord les codes de modèle."
+        },
+        "planTitle": "Dernier aperçu",
+        "noPlan": "Aucun aperçu des dernières 24 heures. Prévisualisez d’abord les prix.",
+        "planFrom": "Aperçu du {date}",
+        "heldChoice": "{count} variantes ont un grand changement de prix fournisseur et gardent leur prix pour l’instant. Vous pouvez prévisualiser de nouveau en incluant ces changements.",
+        "heldInclude": "Prévisualiser en les incluant",
+        "apply": "Appliquer ce plan",
+        "blocker": {
+          "runActive": "Une autre exécution est en cours. Attendez qu’elle se termine.",
+          "noPlan": "Prévisualisez d’abord les prix.",
+          "planBlocked": "Un contrôle bloque ce plan. Corrigez la cause indiquée ci-dessus et prévisualisez de nouveau.",
+          "planEmpty": "Ce plan ne modifie aucun prix dans votre boutique.",
+          "versionMoved": "Cet aperçu concerne la version {version}, pas celle choisie ci-dessus. Prévisualisez de nouveau."
+        },
+        "lastRun": "Dernière exécution de prix",
+        "summary": "Jeu de règles version {version}. Prix en {currency}.",
+        "models": "Modèles",
+        "variants": "Variantes",
+        "pricedCount": "Variantes avec un prix : {before} actuellement, {after} après ce plan.",
+        "heldIncluded": "{count} grands changements de prix fournisseur sont inclus dans ce plan.",
+        "heldWaiting": "{count} grands changements de prix fournisseur attendent votre approbation et gardent leur prix.",
+        "zeroGuard": "{count} produits publiés n’ont pas de prix et repasseraient en brouillon.",
+        "change": {
+          "title": "Évolution des prix",
+          "direction": "Sens",
+          "variants": "Variantes",
+          "min": "Plus petit",
+          "median": "Médiane",
+          "p95": "95e centile",
+          "max": "Plus grand",
+          "up": "Hausses",
+          "down": "Baisses"
+        },
+        "histogram": {
+          "title": "Variantes selon l’ampleur du changement",
+          "range": "de {from} à {to} %",
+          "above": "Plus de {from} %"
+        },
+        "samples": {
+          "model": "Modèle",
+          "item": "Code article",
+          "before": "Actuel",
+          "after": "Nouveau",
+          "change": "Variation",
+          "none": "Aucun pour l’instant",
+          "up": "Plus fortes hausses",
+          "down": "Plus fortes baisses",
+          "even": "Choisis régulièrement dans la liste"
+        },
+        "alt": {
+          "title": "Autres devises",
+          "note": "Pas encore visible par les visiteurs. Rien de cela n’est écrit dans votre boutique.",
+          "priced": "{count} prix calculés en {currency}"
+        },
+        "margin": {
+          "title": "Contrôle de marge",
+          "skipped": "Ignoré : le tableau des remises sur quantité n’est pas disponible.",
+          "checked": "Variantes contrôlées",
+          "belowCost": "Sous le coût pour certaines quantités",
+          "thin": "Marge faible (moins de 10 %)",
+          "band": "À partir de {qty} pièces (−{pct} %) : {below} sous le coût, {thin} faible",
+          "models": "Modèles concernés (codes uniquement)"
+        },
+        "guards": "Contrôles",
+        "noGuards": "Tous les contrôles sont passés.",
+        "guardUnknown": "Un contrôle a bloqué ce plan.",
+        "guardBlocks": "Bloque l’application",
+        "guardNeedsAccept": "Nécessite votre confirmation",
+        "issues": "Remarques sur le plan",
+        "fingerprint": "Empreinte du plan : {value}",
+        "runnerMissing": "Le processus de synchronisation ne fonctionne pas, cette exécution attend donc. L’équipe de la plateforme le démarre."
+      },
+      "apply": {
+        "allBrands": "Toutes les marques",
+        "title": "Appliquer les nouveaux prix ?",
+        "description": "Les prix de vos produits sont modifiés comme dans l’aperçu. Rien n’est publié, et vos textes et images ne sont pas touchés.",
+        "heldIncluded": "Grands changements fournisseur inclus",
+        "heldWaiting": "Grands changements fournisseur en attente",
+        "total": "Modifications de votre boutique",
+        "acceptTitle": "Confirmez ces avertissements pour continuer",
+        "acceptBox": "J’accepte cet avertissement",
+        "accept": {
+          "GUARD_UNPRICED_SHARE": "J’accepte que plus de 10 % des variantes qui ont un prix aujourd’hui soient masquées.",
+          "GUARD_MEDIAN_JUMP": "J’accepte que le prix typique change de plus de 25 %.",
+          "GUARD_EXTREME": "J’accepte que certains prix changent de plus d’un facteur 3.",
+          "GUARD_BELOW_COST": "J’accepte que certains prix soient inférieurs au coût.",
+          "GUARD_RULE_NOT_EXPLAINING": "J’accepte que la variation des prix ne s’explique pas par le seul changement de règle : les prix fournisseur ont aussi bougé."
+        },
+        "acceptUnknown": "J’accepte l’avertissement de ce plan.",
+        "typeName": "Saisissez le nom de votre boutique pour confirmer : {name}",
+        "confirm": "Appliquer les prix"
+      },
+      "runKind": {
+        "DRY_RUN": "Aperçu des prix",
+        "APPLY": "Mise à jour des prix",
+        "IMPORT_DRY_RUN": "Plan d’import",
+        "IMPORT_APPLY": "Import de produits"
+      },
+      "change": {
+        "first_price": "Premier prix",
+        "up": "Prix en hausse",
+        "down": "Prix en baisse",
+        "same": "Prix inchangé",
+        "held": "En attente d’approbation",
+        "hidden": "Masquée (pas de prix)",
+        "unhidden": "Affichée de nouveau",
+        "unlinked": "Pas encore dans votre boutique",
+        "none": "Rien à faire"
+      },
+      "modelAction": {
+        "PRICE": "À tarifer",
+        "UNCHANGED": "Inchangés",
+        "MANUAL": "Votre propre prix",
+        "UNPRICED": "Sans prix",
+        "SKIP": "Pas dans votre boutique"
+      },
+      "saleState": {
+        "PRICED": "Tarifée",
+        "HELD": "En attente",
+        "UNPRICED": "Sans prix",
+        "MANUAL": "Votre propre prix"
+      },
+      "pendingStatus": {
+        "PENDING": "En attente",
+        "APPROVED": "Approuvé",
+        "REJECTED": "Refusé",
+        "APPLIED": "Appliqué",
+        "SUPERSEDED": "Remplacé"
+      },
+      "ruleStatus": {
+        "DRAFT": "Brouillon",
+        "APPLIED": "Appliqué",
+        "SUPERSEDED": "Remplacé",
+        "DISCARDED": "Supprimé"
+      },
+      "stage": {
+        "plan": "Planification",
+        "prices": "Écriture des prix",
+        "finalize": "Finalisation",
+        "report": "Rapport"
+      },
+      "result": {
+        "finished": "La version {version} a été appliquée entièrement.",
+        "notFinished": "L’exécution n’est pas allée jusqu’au bout. La version {version} n’est appliquée que partiellement. Appliquez-la de nouveau pour terminer.",
+        "models": "Modèles",
+        "error": "Échec",
+        "variants": "Variantes par résultat",
+        "changes": "Ce qui a changé",
+        "after": "Ensuite",
+        "zeroGuard": "Produits publiés sans prix remis en brouillon",
+        "pending": "Changements en attente d’approbation",
+        "rowsMoved": "Produits modifiés par vous pendant l’exécution (ignorés)",
+        "lockTimeouts": "Produits occupés trop longtemps (ignorés)",
+        "retries": "Produits écrits au second essai",
+        "revalidations": "Actualisations de la vitrine",
+        "timing": "Durées",
+        "transactions": "Produits écrits",
+        "p50": "Durée typique par produit",
+        "p95": "Les 5 % les plus lents",
+        "max": "Produit le plus lent",
+        "ms": "{value} ms"
+      },
+      "lookup": {
+        "title": "Rechercher un modèle",
+        "hint": "Voyez le prix de chaque variante actuellement et avec le jeu de règles choisi. Rien n’est modifié.",
+        "placeholder": "Code du modèle",
+        "label": "Code du modèle à rechercher",
+        "show": "Afficher les prix",
+        "version": "Jeu de règles version {version}",
+        "fromPrice": "Prix de départ : {before} actuellement, {after} après",
+        "zeroGuard": "Ce produit publié n’a pas de prix et repasserait en brouillon.",
+        "manual": "Vous avez saisi le prix de ce produit à la main, les règles ne le touchent donc pas.",
+        "release": "Réutiliser le prix de la règle",
+        "col": {
+          "item": "Code article",
+          "state": "État",
+          "change": "Variation",
+          "before": "Actuel",
+          "after": "Nouveau",
+          "pct": "Variation en %",
+          "shown": "Visibilité"
+        },
+        "shown": "Affichée",
+        "hidden": "Masquée"
+      },
+      "pending": {
+        "title": "Changements de prix en attente de votre décision",
+        "intro": "Le prix fournisseur a varié de plus que votre limite pour ces variantes. Elles gardent leur prix jusqu’à votre décision. Un changement approuvé est appliqué à la prochaine mise à jour des prix ; un changement refusé reste sans effet jusqu’à ce que le prix fournisseur bouge de nouveau.",
+        "filter": "Filtrer par statut",
+        "runActive": "Une exécution est en cours. Vous pourrez décider une fois terminée.",
+        "decided": "{count} changements mis à jour.",
+        "approveSelected": "Approuver la sélection ({count})",
+        "rejectSelected": "Refuser la sélection ({count})",
+        "approveAll": "Tout approuver",
+        "rejectAll": "Tout refuser",
+        "empty": "Aucun changement de prix ici.",
+        "selectAll": "Sélectionner toutes les lignes",
+        "select": "Sélectionner {item}",
+        "col": {
+          "item": "Code article",
+          "model": "Modèle",
+          "before": "Prix actuel",
+          "after": "Nouveau prix",
+          "change": "Variation",
+          "age": "En attente depuis",
+          "status": "Statut"
+        },
+        "today": "aujourd’hui",
+        "days": "{days} j",
+        "pageOf": "Page {page} sur {pages}",
+        "confirmApprove": {
+          "title": "Approuver tous les changements en attente ?",
+          "description": "{count} changements sont approuvés. Leurs prix changent à la prochaine mise à jour des prix."
+        },
+        "confirmReject": {
+          "title": "Refuser tous les changements en attente ?",
+          "description": "{count} changements sont refusés. Leurs prix restent inchangés jusqu’à ce que le prix fournisseur bouge de nouveau."
+        }
+      },
+      "history": {
+        "title": "Historique des jeux de règles",
+        "intro": "Chaque jeu de règles enregistré. Réutilisez un ancien jeu pour ramener les prix à ce qu’il donnait : il devient un nouveau brouillon que vous prévisualisez et appliquez.",
+        "empty": "Aucun jeu de règles enregistré pour l’instant.",
+        "col": {
+          "version": "Version",
+          "status": "Statut",
+          "created": "Créé",
+          "applied": "Appliqué",
+          "note": "Note"
+        },
+        "by": "par l’utilisateur {user}",
+        "useAgain": "Réutiliser",
+        "invalid": "Ce jeu ne passe plus les contrôles et ne peut pas être réutilisé."
+      }
     }
   },
   "quoteRequests": {

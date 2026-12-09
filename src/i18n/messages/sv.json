@@ -6899,7 +6899,19 @@
     "SUPPLIER_LOCK_FIELD_INVALID": "Det här fältet kan inte lämnas tillbaka till importen.",
     "SUPPLIER_CATEGORY_NOT_FOUND": "Leverantörskategorin hittades inte. Ladda om listan.",
     "SUPPLIER_CATEGORY_MODE_INVALID": "Den här inställningen gäller inte för kategorin. Välj automatisk, kopplad eller ignorerad.",
-    "SUPPLIER_COLLECTION_NOT_FOUND": "Välj en kollektion i din egen butik."
+    "SUPPLIER_COLLECTION_NOT_FOUND": "Välj en kollektion i din egen butik.",
+    "PRICE_RULE_SET_MISSING": "Den uppsättningen prisregler finns inte. Spara dina regler och försök igen.",
+    "PRICE_RULE_SET_INVALID": "Den här uppsättningen prisregler klarar inte längre kontrollerna. Rätta den och spara igen.",
+    "PRICE_STORE_CURRENCY": "Reglerna saknar en regel för butikens valuta. Lägg till en för alla varumärken.",
+    "PRICE_LEDGER_NOT_QUALIFIED": "Priser kan bara räknas fram efter en fullständig läsning av leverantörskatalogen i produktionsmiljön. Planera importen först.",
+    "PRICE_DRY_RUN_REQUIRED": "Förhandsgranska priserna först. En plan kan tillämpas inom 24 timmar efter förhandsgranskningen, och bara med samma inställningar.",
+    "PRICE_NOTHING_IMPORTED": "Ingen av de här modellerna finns i din butik ännu. Importera dem först.",
+    "PRICE_RULES_INVALID": "Reglerna klarade inte kontrollerna. Rätta de markerade fälten och spara igen.",
+    "PRICE_RULES_CONFIRM_REQUIRED": "Vissa värden ser ovanliga ut och behöver din bekräftelse innan du sparar.",
+    "PRICE_DRAFT_MISSING": "Det finns inget utkast att slänga.",
+    "PRICE_PENDING_NOT_FOUND": "De här ändringarna väntar inte längre. Ladda om listan.",
+    "PRICE_PENDING_INVALID": "Det valet är inte giltigt. Ladda om sidan och försök igen.",
+    "PRICE_MODEL_NOT_MANUAL": "Den här modellen har inget handskrivet pris att ge tillbaka."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -9396,6 +9408,7 @@
       "connection": "Anslutning",
       "runs": "Testkörningar",
       "import": "Import",
+      "prices": "Priser",
       "models": "Modeller",
       "categories": "Kategorier"
     },
@@ -9683,7 +9696,9 @@
         "field_case": "Skiftläge på fältnamn"
       },
       "applyResult": "Resultat av importen",
-      "applyPreview": "Importplan"
+      "applyPreview": "Importplan",
+      "repriceResult": "Resultat av prisuppdateringen",
+      "repricePreview": "Prisförhandsgranskning"
     },
     "issueLevel": {
       "INFO": "Notering",
@@ -9736,7 +9751,22 @@
       "GUARD_APP_OFF": "Importen stoppades: appen för leverantörskatalogen är inte längre påslagen för din butik.",
       "GUARD_SHORT_LIST": "Importen stoppades: leverantören skickade en mycket kortare modellista än förra gången, så ingenting arkiverades. Planera igen senare.",
       "GUARD_ENV_DEVELOPMENT": "Importen stoppades: data kommer från leverantörens testmiljö. Byt till skarp miljö och läs in katalogen igen.",
-      "GUARD_LEDGER_UNQUALIFIED": "Importen stoppades: den senaste inläsningen av katalogen var ofullständig och kan inte användas. Läs in hela katalogen igen."
+      "GUARD_LEDGER_UNQUALIFIED": "Importen stoppades: den senaste inläsningen av katalogen var ofullständig och kan inte användas. Läs in hela katalogen igen.",
+      "PRICE_MISSING": "En variant saknar leverantörspris och har dolts.",
+      "PRICE_MANUAL": "Du skrev produktens pris för hand, så det lämnades orört.",
+      "PRICE_HELD": "En stor prisändring från leverantören väntar på ditt godkännande.",
+      "PRICE_ZERO_UNPUBLISHED": "En publicerad produkt utan pris sattes tillbaka till utkast.",
+      "PRICE_ROWS_MOVED": "En produkt redigerades under körningen och hoppades därför över. Tillämpa igen för att prissätta den.",
+      "PRICE_VARIANT_UNLINKED": "En variant finns inte i din butik ännu. Nästa import kopplar den.",
+      "PRICE_OUT_OF_RANGE": "Ett beräknat pris är för stort för att sparas och hoppades över.",
+      "PRICE_RULE_INVALID": "De sparade reglerna klarade inte kontrollerna, så inget pris ändrades. Spara reglerna igen.",
+      "REPRICE_PLAN_CHANGED": "Priser eller produkter ändrades sedan förhandsgranskningen, så inget tillämpades. Förhandsgranska igen.",
+      "GUARD_PRICE_LOSS": "Mer än hälften av de prissatta varianterna skulle förlora sitt pris. Leverantörens prislista verkar vara trasig, så inget tillämpades.",
+      "GUARD_UNPRICED_SHARE": "Mer än 10 % av varianterna som har ett pris i dag skulle döljas.",
+      "GUARD_MEDIAN_JUMP": "Det typiska priset skulle ändras med mer än 25 %.",
+      "GUARD_EXTREME": "Vissa priser skulle ändras med mer än en faktor 3.",
+      "GUARD_BELOW_COST": "Vissa priser skulle ligga under inköpspriset.",
+      "GUARD_RULE_NOT_EXPLAINING": "Prisändringen förklaras inte av din regeländring ensam: leverantörspriserna har också rört sig."
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Körningen avbröts flera gånger och stoppades. Starta en ny körning.",
@@ -9970,6 +10000,399 @@
         "collection": "Kollektion"
       },
       "pageOf": "Sida {page} av {pages}"
+    },
+    "prices": {
+      "intro": "Bestäm hur dina försäljningspriser räknas fram från leverantörens priser, förhandsgranska resultatet och tillämpa det. Inget ändras i din butik förrän du tillämpar en förhandsgranskad plan.",
+      "retry": "Försök igen",
+      "unfinished": "Version {version} tillämpades inte helt. Vissa priser följer den, andra den tidigare versionen. Tillämpa den igen för att slutföra.",
+      "neverApplied": "Inga prisregler har tillämpats ännu. Tills du tillämpar en uppsättning behåller produkterna sina priser.",
+      "runActive": "En körning pågår. Priserna kan redigeras igen när den är klar.",
+      "startFrom": {
+        "draft": "Du redigerar utkastet, version {version}.",
+        "applied": "Formuläret visar den tillämpade versionen {version}. När du sparar skapas ett nytt utkast.",
+        "defaults": "Formuläret visar de föreslagna startvärdena. Spara det för att skapa ditt första utkast."
+      },
+      "frozen": "En körning använder redan det här utkastet, så det kan inte längre ändras. När du sparar skapas en ny version.",
+      "note": {
+        "label": "Anteckning för den här versionen (valfritt)",
+        "placeholder": "Till exempel: ny växelkurs"
+      },
+      "save": "Spara utkast",
+      "discard": "Släng utkastet",
+      "unsaved": "Du har osparade ändringar.",
+      "saved": "Utkastet sparades.",
+      "warning": {
+        "title": "Kontrollera detta innan du sparar",
+        "description": "De här värdena ser ovanliga ut. Spara bara om det är vad du menar.",
+        "confirm": "Spara ändå",
+        "BELOW_ONE": "En multiplikator under 1 säljer produkter till ett lägre pris än leverantörens.",
+        "FACTOR_JUMP": "Multiplikatorn gånger växelkursen skiljer sig med mer än 25 % från den tillämpade versionen. Kontrollera att det inte är ett skrivfel.",
+        "FX_RANGE": "Växelkursen för SEK ligger utanför det vanliga intervallet 8 till 16.",
+        "UNKNOWN": "Det här värdet ser ovanligt ut."
+      },
+      "discardConfirm": {
+        "title": "Slänga det här utkastet?",
+        "description": "Utkastet tas bort. Tillämpade priser ändras inte."
+      },
+      "rules": {
+        "title": "Prisregler",
+        "intro": "Försäljningspris = leverantörspris i {base} × multiplikator × växelkurs, avrundat till steget. Reglerna nedan används bara när du tillämpar en förhandsgranskad plan.",
+        "allBrands": "Alla varumärken",
+        "globalRule": "Regel för alla varumärken",
+        "brandRule": "Undantag för {brand}",
+        "removeOverride": "Ta bort undantaget",
+        "multiplier": "Multiplikator",
+        "fxRate": "Växelkurs ({base} till {currency})",
+        "fxBase": "Leverantörens valuta: kursen förblir 1.",
+        "fxToday": "Dateras med dagens datum när du sparar.",
+        "fxSetOn": "Kursen sattes {date}",
+        "fxStale": "Kursen sattes {date}, för {days} dagar sedan.",
+        "fxNever": "Inget datum sparat för den här kursen.",
+        "roundStep": "Avrundningssteg",
+        "bandStep": "En jämn multipel av {step}, steget för mängdrabatterna.",
+        "roundMode": "Avrundning",
+        "roundModes": {
+          "up": "Alltid uppåt",
+          "nearest": "Till närmaste steg"
+        },
+        "fxReminder": "Växelkursen för {currency} är {days} dagar gammal. Kontrollera att den fortfarande stämmer.",
+        "addOverride": "Lägg till ett undantag för ett varumärke",
+        "overrideButton": "{brand} i {currency}",
+        "overrideHint": "Ett varumärke med egen regel använder den i stället för regeln för alla varumärken.",
+        "example": {
+          "title": "Testa ett pris",
+          "hint": "Skriv ett leverantörspris för att se vad reglerna ovan ger. Talet stannar i din webbläsare.",
+          "label": "Leverantörspris i {base}",
+          "placeholder": "t.ex. 3.13",
+          "brand": "Varumärke",
+          "empty": "Skriv ett pris ovan.",
+          "invalid": "Ange ett pris över noll med högst fyra decimaler och rätta reglerna ovan.",
+          "line": "Leverantörspris {base} {baseCurrency} × {multiplier} × {fx} = {exact} {currency}, visas {shown}",
+          "lineNoFx": "Leverantörspris {base} {baseCurrency} × {multiplier} = {exact} {currency}, visas {shown}"
+        }
+      },
+      "ruleIssue": {
+        "MULTIPLIER": "Multiplikatorn måste vara ett tal från 0.0001 till 1000 med högst fyra decimaler.",
+        "FX_RATE": "Växelkursen måste vara ett tal från 0.000001 till 100000 med högst sex decimaler.",
+        "ROUND_STEP": "Avrundningssteget måste vara ett tal från 0.01 till 1000 med högst två decimaler.",
+        "ROUND_MODE": "Välj avrundning: alltid uppåt eller till närmaste steg.",
+        "RULE_SET_SHAPE": "Reglerna är ofullständiga. Ladda om sidan och försök igen.",
+        "RULE_SET_TOO_MANY": "Det finns för många regler. Ta bort ett undantag.",
+        "BASE_CURRENCY": "Leverantörens valuta stöds inte. Ladda om sidan och försök igen.",
+        "RULE_CURRENCY": "En regel saknar giltig valuta.",
+        "RULE_SCOPE": "En regel gäller varken för alla varumärken eller för ett enskilt.",
+        "RULE_SCOPE_REF": "Välj vilket varumärke undantaget gäller.",
+        "RULE_DUPLICATE": "Två regler gäller samma valuta och varumärke. Ta bort en.",
+        "RULE_GLOBAL_MISSING": "Ett varumärkesundantag kräver en regel för alla varumärken i samma valuta.",
+        "RULE_STORE_CURRENCY": "Det måste finnas en regel för alla varumärken i butikens valuta.",
+        "RULE_BASE_FX": "En regel i leverantörens egen valuta måste använda växelkursen 1.",
+        "ROUND_STEP_BAND": "Avrundningssteget måste vara en jämn multipel av steget för mängdrabatterna, så att rabattpriserna passar i samma rutnät.",
+        "FX_SET_AT": "Växelkursens datum är inte giltigt.",
+        "ZERO_PRICE": "Inställningen för produkter utan pris är inte giltig.",
+        "MANUAL_PRICES": "Välj vad som händer med priser du skrivit in för hand.",
+        "UPDATE_MODE": "Välj hur priserna uppdateras.",
+        "HOLD_PCT": "Gränsen måste vara ett heltal från 1 till 100.",
+        "ALLOW_BELOW_COST": "Inställningen för pris under inköpspris är inte giltig.",
+        "FX_REMINDER_DAYS": "Påminnelsen måste vara ett helt antal dagar från 7 till 730."
+      },
+      "policy": {
+        "title": "Prispolicy",
+        "intro": "Hur stora prisändringar från leverantören, handskrivna priser och saknade priser hanteras.",
+        "hold": {
+          "label": "Håll inne en prisändring från leverantören över",
+          "hint": "En variant vars leverantörspris ändrats med mer än så behåller sitt pris och väntar i listan över väntande ändringar tills du godkänner den."
+        },
+        "manual": {
+          "label": "Ett pris du skrivit för hand",
+          "keep": "Behåll",
+          "overwrite": "Ersätt",
+          "hint": {
+            "keep": "Produkten lämnas orörd tills du ger tillbaka den till reglerna i prissökningen nedan.",
+            "overwrite": "Regelpriset ersätter det du skrivit."
+          }
+        },
+        "update": {
+          "label": "Prisuppdateringar",
+          "manual": "Bara när jag tillämpar",
+          "auto": "Automatiskt",
+          "hint": {
+            "manual": "Priserna ändras bara när du tillämpar en förhandsgranskad plan.",
+            "auto": "Sparas för de schemalagda uppdateringarna som kommer senare. Tills vidare ändras priserna bara när du tillämpar."
+          }
+        },
+        "belowCost": {
+          "label": "Tillåt priser under inköpspris",
+          "hint": "Av: en plan med pris under inköpspris stoppas. På: du kan ändå tillämpa den genom att bekräfta varningen."
+        },
+        "reminder": {
+          "label": "Påminn mig när en växelkurs är äldre än",
+          "unit": "dagar",
+          "hint": "Visas som en notering på regeln när kursen inte kontrollerats så länge."
+        },
+        "zero": {
+          "label": "En variant utan leverantörspris",
+          "value": "Dold",
+          "hint": "Den visas aldrig med priset 0. En produkt utan prissatt variant publiceras inte."
+        }
+      },
+      "preview": {
+        "title": "Förhandsgranska och tillämpa priser",
+        "intro": "Förhandsgranskningen räknar fram varje pris och visar vad som skulle ändras. Den skriver inget i din butik. Du kan bara tillämpa en plan du har förhandsgranskat.",
+        "version": {
+          "label": "Regeluppsättning att använda",
+          "option": "Version {version} ({status})",
+          "placeholder": "Välj en version",
+          "hint": "Utkastet används som standard, annars den tillämpade versionen. Spara dina ändringar först."
+        },
+        "codes": {
+          "label": "Bara dessa modeller (valfritt)",
+          "placeholder": "En modellkod per rad",
+          "hint": "Lämna tomt för att prissätta alla importerade modeller.",
+          "count": "{count} modeller valda",
+          "tooMany": "Högst {max} modellkoder.",
+          "tooLong": "En modellkod är för lång."
+        },
+        "origin": "Varumärke",
+        "plan": "Förhandsgranska priser",
+        "planBlocker": {
+          "runActive": "En annan körning pågår. Vänta tills den är klar.",
+          "noVersion": "Spara först ett utkast av dina regler.",
+          "unsaved": "Spara först dina ändringar så att förhandsgranskningen använder dem.",
+          "codes": "Rätta först modellkoderna."
+        },
+        "planTitle": "Senaste förhandsgranskningen",
+        "noPlan": "Ingen förhandsgranskning från de senaste 24 timmarna. Förhandsgranska priserna först.",
+        "planFrom": "Förhandsgranskning från {date}",
+        "heldChoice": "{count} varianter har en stor prisändring från leverantören och behåller sitt pris tills vidare. Du kan förhandsgranska igen med de ändringarna inkluderade.",
+        "heldInclude": "Förhandsgranska med dem",
+        "apply": "Tillämpa den här planen",
+        "blocker": {
+          "runActive": "En annan körning pågår. Vänta tills den är klar.",
+          "noPlan": "Förhandsgranska priserna först.",
+          "planBlocked": "En kontroll stoppar den här planen. Åtgärda orsaken ovan och förhandsgranska igen.",
+          "planEmpty": "Den här planen ändrar inget pris i din butik.",
+          "versionMoved": "Den här förhandsgranskningen gäller version {version}, inte den som valts ovan. Förhandsgranska igen."
+        },
+        "lastRun": "Senaste priskörningen",
+        "summary": "Regeluppsättning version {version}. Priser i {currency}.",
+        "models": "Modeller",
+        "variants": "Varianter",
+        "pricedCount": "Varianter med pris: {before} nu, {after} efter den här planen.",
+        "heldIncluded": "{count} stora prisändringar från leverantören ingår i den här planen.",
+        "heldWaiting": "{count} stora prisändringar från leverantören väntar på ditt godkännande och behåller sitt pris.",
+        "zeroGuard": "{count} publicerade produkter saknar pris och skulle gå tillbaka till utkast.",
+        "change": {
+          "title": "Hur priserna rör sig",
+          "direction": "Riktning",
+          "variants": "Varianter",
+          "min": "Minst",
+          "median": "Median",
+          "p95": "95:e percentilen",
+          "max": "Störst",
+          "up": "Höjningar",
+          "down": "Sänkningar"
+        },
+        "histogram": {
+          "title": "Varianter efter ändringens storlek",
+          "range": "{from} till {to} %",
+          "above": "Över {from} %"
+        },
+        "samples": {
+          "model": "Modell",
+          "item": "Artikelnummer",
+          "before": "Nu",
+          "after": "Nytt",
+          "change": "Ändring",
+          "none": "Ingen ännu",
+          "up": "Största höjningar",
+          "down": "Största sänkningar",
+          "even": "Jämnt utvalda ur listan"
+        },
+        "alt": {
+          "title": "Andra valutor",
+          "note": "Visas inte för besökare ännu. Inget av detta skrivs till din butik.",
+          "priced": "{count} priser beräknade i {currency}"
+        },
+        "margin": {
+          "title": "Marginalkontroll",
+          "skipped": "Hoppades över: tabellen med mängdrabatter är inte tillgänglig.",
+          "checked": "Kontrollerade varianter",
+          "belowCost": "Under inköpspris vid vissa kvantiteter",
+          "thin": "Tunn marginal (under 10 %)",
+          "band": "Från {qty} st (−{pct} %): {below} under inköpspris, {thin} tunn",
+          "models": "Berörda modeller (endast koder)"
+        },
+        "guards": "Kontroller",
+        "noGuards": "Alla kontroller godkändes.",
+        "guardUnknown": "En kontroll stoppade den här planen.",
+        "guardBlocks": "Stoppar tillämpningen",
+        "guardNeedsAccept": "Kräver din bekräftelse",
+        "issues": "Noteringar från planen",
+        "fingerprint": "Planens fingeravtryck: {value}",
+        "runnerMissing": "Synkprocessen är inte igång, så den här körningen väntar. Plattformsteamet startar den."
+      },
+      "apply": {
+        "allBrands": "Alla varumärken",
+        "title": "Tillämpa de nya priserna?",
+        "description": "Produkternas priser ändras som i förhandsgranskningen. Inget publiceras, och dina texter och bilder rörs inte.",
+        "heldIncluded": "Inkluderade stora leverantörsändringar",
+        "heldWaiting": "Stora leverantörsändringar som väntar",
+        "total": "Ändringar i din butik",
+        "acceptTitle": "Bekräfta de här varningarna för att fortsätta",
+        "acceptBox": "Jag accepterar varningen",
+        "accept": {
+          "GUARD_UNPRICED_SHARE": "Jag accepterar att mer än 10 % av varianterna som har ett pris i dag döljs.",
+          "GUARD_MEDIAN_JUMP": "Jag accepterar att det typiska priset ändras med mer än 25 %.",
+          "GUARD_EXTREME": "Jag accepterar att vissa priser ändras med mer än en faktor 3.",
+          "GUARD_BELOW_COST": "Jag accepterar att vissa priser ligger under inköpspriset.",
+          "GUARD_RULE_NOT_EXPLAINING": "Jag accepterar att prisändringen inte förklaras av regeländringen ensam, utan att leverantörspriserna också har rört sig."
+        },
+        "acceptUnknown": "Jag accepterar varningen för den här planen.",
+        "typeName": "Skriv butikens namn för att bekräfta: {name}",
+        "confirm": "Tillämpa priser"
+      },
+      "runKind": {
+        "DRY_RUN": "Prisförhandsgranskning",
+        "APPLY": "Prisuppdatering",
+        "IMPORT_DRY_RUN": "Importplan",
+        "IMPORT_APPLY": "Produktimport"
+      },
+      "change": {
+        "first_price": "Första pris",
+        "up": "Priset höjs",
+        "down": "Priset sänks",
+        "same": "Priset oförändrat",
+        "held": "Väntar på godkännande",
+        "hidden": "Dold (inget pris)",
+        "unhidden": "Visas igen",
+        "unlinked": "Finns inte i din butik ännu",
+        "none": "Inget att göra"
+      },
+      "modelAction": {
+        "PRICE": "Ska prissättas",
+        "UNCHANGED": "Oförändrade",
+        "MANUAL": "Ditt eget pris",
+        "UNPRICED": "Utan pris",
+        "SKIP": "Finns inte i din butik"
+      },
+      "saleState": {
+        "PRICED": "Prissatt",
+        "HELD": "Väntar",
+        "UNPRICED": "Utan pris",
+        "MANUAL": "Ditt eget pris"
+      },
+      "pendingStatus": {
+        "PENDING": "Väntar",
+        "APPROVED": "Godkänd",
+        "REJECTED": "Avvisad",
+        "APPLIED": "Tillämpad",
+        "SUPERSEDED": "Ersatt"
+      },
+      "ruleStatus": {
+        "DRAFT": "Utkast",
+        "APPLIED": "Tillämpad",
+        "SUPERSEDED": "Ersatt",
+        "DISCARDED": "Slängt"
+      },
+      "stage": {
+        "plan": "Planering",
+        "prices": "Skriver priser",
+        "finalize": "Avslutar",
+        "report": "Rapport"
+      },
+      "result": {
+        "finished": "Version {version} tillämpades helt.",
+        "notFinished": "Körningen nådde inte slutet. Version {version} är bara delvis tillämpad. Tillämpa den igen för att slutföra.",
+        "models": "Modeller",
+        "error": "Misslyckades",
+        "variants": "Varianter efter resultat",
+        "changes": "Vad som ändrades",
+        "after": "Efteråt",
+        "zeroGuard": "Publicerade produkter utan pris som återställts till utkast",
+        "pending": "Ändringar som väntar på godkännande",
+        "rowsMoved": "Produkter du redigerade under körningen (hoppades över)",
+        "lockTimeouts": "Produkter som var upptagna för länge (hoppades över)",
+        "retries": "Produkter som skrevs vid andra försöket",
+        "revalidations": "Uppdateringar av butiksfronten",
+        "timing": "Tider",
+        "transactions": "Skrivna produkter",
+        "p50": "Typisk tid per produkt",
+        "p95": "Långsammaste 5 % tar",
+        "max": "Långsammaste produkten",
+        "ms": "{value} ms"
+      },
+      "lookup": {
+        "title": "Slå upp en modell",
+        "hint": "Se priset för varje variant nu och med vald regeluppsättning. Inget ändras.",
+        "placeholder": "Modellkod",
+        "label": "Modellkod att slå upp",
+        "show": "Visa priser",
+        "version": "Regeluppsättning version {version}",
+        "fromPrice": "Startpris: {before} nu, {after} efter",
+        "zeroGuard": "Den här publicerade produkten saknar pris och skulle gå tillbaka till utkast.",
+        "manual": "Du har skrivit priset för den här produkten för hand, så reglerna lämnar den orörd.",
+        "release": "Använd regelpriset igen",
+        "col": {
+          "item": "Artikelnummer",
+          "state": "Tillstånd",
+          "change": "Ändring",
+          "before": "Nu",
+          "after": "Nytt",
+          "pct": "Ändring i %",
+          "shown": "Synlighet"
+        },
+        "shown": "Visas",
+        "hidden": "Dold"
+      },
+      "pending": {
+        "title": "Prisändringar som väntar på dig",
+        "intro": "Leverantörspriset har ändrats mer än din gräns för de här varianterna. De behåller sitt pris tills du bestämmer dig. En godkänd ändring prissätts vid nästa prisuppdatering; en avvisad förblir oförändrad tills leverantörspriset ändras igen.",
+        "filter": "Filtrera efter status",
+        "runActive": "En körning pågår. Du kan bestämma när den är klar.",
+        "decided": "{count} ändringar uppdaterades.",
+        "approveSelected": "Godkänn valda ({count})",
+        "rejectSelected": "Avvisa valda ({count})",
+        "approveAll": "Godkänn alla",
+        "rejectAll": "Avvisa alla",
+        "empty": "Inga prisändringar här.",
+        "selectAll": "Markera alla rader",
+        "select": "Markera {item}",
+        "col": {
+          "item": "Artikelnummer",
+          "model": "Modell",
+          "before": "Nuvarande pris",
+          "after": "Nytt pris",
+          "change": "Ändring",
+          "age": "Väntat i",
+          "status": "Status"
+        },
+        "today": "i dag",
+        "days": "{days} d",
+        "pageOf": "Sida {page} av {pages}",
+        "confirmApprove": {
+          "title": "Godkänna alla väntande ändringar?",
+          "description": "{count} ändringar godkänns. Deras priser ändras vid nästa prisuppdatering."
+        },
+        "confirmReject": {
+          "title": "Avvisa alla väntande ändringar?",
+          "description": "{count} ändringar avvisas. Deras priser förblir oförändrade tills leverantörspriset ändras igen."
+        }
+      },
+      "history": {
+        "title": "Regeluppsättningarnas historik",
+        "intro": "Varje sparad regeluppsättning. Använd en gammal uppsättning igen för att få tillbaka priserna den gav: den blir ett nytt utkast som du förhandsgranskar och tillämpar.",
+        "empty": "Inga regeluppsättningar sparade ännu.",
+        "col": {
+          "version": "Version",
+          "status": "Status",
+          "created": "Skapad",
+          "applied": "Tillämpad",
+          "note": "Anteckning"
+        },
+        "by": "av användare {user}",
+        "useAgain": "Använd igen",
+        "invalid": "Den här uppsättningen klarar inte längre kontrollerna och kan inte användas igen."
+      }
     }
   },
   "quoteRequests": {
