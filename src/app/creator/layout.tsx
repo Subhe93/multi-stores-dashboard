@@ -18,6 +18,8 @@ import { useImporterHistory } from '@/lib/useImporterHistory';
 import { useReviewsPendingCount } from '@/lib/useReviewsPendingCount';
 import { pendingBadge } from '@/lib/reviews';
 import { supplierSyncVisible } from '@/lib/supplierSync';
+import { quoteNewBadge, quoteRequestsVisible } from '@/lib/quoteRequests';
+import { useQuoteRequestsNewCount } from '@/lib/useQuoteRequestsNewCount';
 import { useTranslations } from 'next-intl';
 import {
   Home,
@@ -43,6 +45,7 @@ import {
   Star,
   FlaskConical,
   RefreshCw,
+  MessageSquareQuote,
 } from 'lucide-react';
 
 export default function CreatorLayout({ children }: { children: React.ReactNode }) {
@@ -98,6 +101,11 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
   // app is available AND switched on. False for every other store, so their
   // menu is unchanged.
   const supplierSyncShown = supplierSyncVisible(apps, storeType);
+  // Quote requests (Namez Business): only while the catalog_quote app is
+  // available AND switched on. False for every other store: no menu item and
+  // no request for the badge count.
+  const quoteRequestsShown = quoteRequestsVisible(apps);
+  const quoteRequestsNew = useQuoteRequestsNewCount(token, quoteRequestsShown);
 
   // Products section: the parent links to the store's own product list.
   // Marketplace-only entries are hidden for independent stores, which get
@@ -178,6 +186,15 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
     // Supplier catalog app: supplier login, dry runs and their reports.
     ...(supplierSyncShown
       ? [{ label: t('supplierSync'), href: '/creator/supplier-sync', icon: <RefreshCw className="w-4 h-4" /> }]
+      : []),
+    // Quote requests app: requests sent from the catalog store; the badge is hidden at 0.
+    ...(quoteRequestsShown
+      ? [{
+          label: t('quoteRequests'),
+          href: '/creator/quote-requests',
+          icon: <MessageSquareQuote className="w-4 h-4" />,
+          badge: quoteNewBadge(quoteRequestsNew),
+        }]
       : []),
     // Zoho Mail app: send the store's emails from its own Zoho mailbox.
     ...(zohoMailEnabled

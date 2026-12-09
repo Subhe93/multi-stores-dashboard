@@ -367,7 +367,8 @@
     "redirects": "Redirects",
     "productReviews": "Reviews",
     "abTesting": "A/B experiments",
-    "supplierSync": "Supplier catalog"
+    "supplierSync": "Supplier catalog",
+    "quoteRequests": "Quote requests"
   },
   "table": {
     "searchPlaceholder": "Search...",
@@ -3318,6 +3319,13 @@
         "supplier_sync": {
           "name": "Supplier catalog",
           "description": "Keeps a supplier's catalog in your store: products, prices and stock come from the supplier and are updated by the sync. Filters and sorting of large product lists are answered from a prepared index, so they stay fast. Products of this store are managed by the sync; your own edits to them can be overwritten."
+        },
+        "catalog_quote": {
+          "name": "Catalog with quote requests",
+          "description": "Turns the store into a catalog: visitors see products and prices but cannot order or pay. They collect products in a request basket and send a quote request, which arrives by email and is listed here. While this app is on, the store takes no orders.",
+          "confirmTitle": "Turn the store into a catalog?",
+          "confirmBody": "While this app is on, the store takes no orders and no payments: the cart and the checkout are closed and visitors can only send quote requests. Do not switch it on for a store that sells.",
+          "confirmAction": "Switch on"
         }
       },
       "b2b": {
@@ -6517,6 +6525,10 @@
     "STORE_APP_DEPENDENCY_MISSING": "Enable the required app first",
     "STORE_APP_DEPENDENCY_IN_USE": "Another enabled app depends on this one; disable it first",
     "STORE_APP_NOT_ENABLED": "This app is not enabled for your store",
+    "QUOTE_REQUEST_NOT_FOUND": "This quote request no longer exists.",
+    "QUOTE_RESEND_LIMIT": "This email has already been sent again the maximum number of times.",
+    "QUOTE_RESEND_SPAM": "A request marked as spam gets no email to the customer.",
+    "QUOTE_UPDATE_FAILED": "The request could not be updated. Please try again.",
     "MARKET_NOT_FOUND": "Market not found",
     "MARKET_KEY_TAKEN": "A market with this key already exists",
     "MARKET_DEFAULT_UNDELETABLE": "The default market cannot be deleted",
@@ -9581,6 +9593,240 @@
       "SUPPLIER_APP_OFF": "The run did not start because the supplier sync app is switched off for this store.",
       "RUN_KIND_UNSUPPORTED": "This kind of run is not supported in this version.",
       "INTERNAL_ERROR": "The run stopped because of an unexpected error. Try again, and contact support if it happens again."
+    }
+  },
+  "quoteRequests": {
+    "title": "Quote requests",
+    "subtitle": "Requests sent from your catalog store. Prices are the estimates the customer saw; your offer sets the final price.",
+    "tabs": {
+      "requests": "Requests",
+      "settings": "Settings"
+    },
+    "status": {
+      "NEW": "New",
+      "IN_PROGRESS": "In progress",
+      "QUOTED": "Offer sent",
+      "WON": "Won",
+      "LOST": "Lost",
+      "SPAM": "Spam"
+    },
+    "mailState": {
+      "PENDING": "Sending",
+      "SENT": "Sent",
+      "FAILED": "Failed",
+      "NOT_SENT": "Not sent"
+    },
+    "errors": {
+      "tooMany": "Too many attempts in a short time. Wait a minute and try again."
+    },
+    "list": {
+      "statusFilter": "Filter by state",
+      "allStatuses": "All requests",
+      "optionCount": "{label} ({count})",
+      "search": "Search number, company, name or email",
+      "exportCsv": "Export CSV",
+      "emptyFiltered": "No request matches this filter.",
+      "mailOwner": "Store",
+      "mailCustomer": "Customer",
+      "empty": {
+        "title": "No quote requests yet",
+        "hint": "Requests sent from the request basket of your store appear here."
+      },
+      "columns": {
+        "number": "Number",
+        "date": "Received",
+        "company": "Company",
+        "contact": "Contact",
+        "pieces": "Pieces",
+        "total": "Estimated total",
+        "status": "State",
+        "mail": "Emails"
+      }
+    },
+    "detail": {
+      "title": "Request {number}",
+      "titlePlain": "Quote request",
+      "subtitle": "What the customer asked for, with the prices calculated when the request arrived.",
+      "received": "Received {date}",
+      "language": "Language: {locale}",
+      "site": "Sent from",
+      "statusLabel": "State of the request",
+      "statusSaved": "State saved",
+      "contact": {
+        "title": "Customer",
+        "reply": "Reply by email",
+        "company": "Company",
+        "name": "Contact person",
+        "orgNumber": "Organisation number",
+        "email": "Email",
+        "phone": "Phone",
+        "neededBy": "Needed by",
+        "printChoice": "Print or embroidery",
+        "message": "Message",
+        "none": "Not given"
+      },
+      "printChoice": {
+        "NONE": "No print",
+        "PRINT": "Print",
+        "EMBROIDERY": "Embroidery",
+        "UNSURE": "Not sure yet"
+      },
+      "lines": {
+        "title": "Requested products",
+        "empty": "This request has no lines.",
+        "product": "Product",
+        "article": "Article number",
+        "colour": "Colour",
+        "size": "Size",
+        "quantity": "Quantity",
+        "unitPrice": "Unit price",
+        "lineTotal": "Line total",
+        "model": "Model {model}",
+        "discount": "{label} · list price {price}",
+        "totalPieces": "Total pieces",
+        "estimatedTotal": "Estimated total",
+        "estimateNote": "Estimate as shown to the customer. It is not an order and not a binding price.",
+        "estimateNoteExcl": "Estimate excluding VAT, as shown to the customer. It is not an order and not a binding price.",
+        "estimateNoteIncl": "Estimate including VAT, as shown to the customer. It is not an order and not a binding price."
+      },
+      "mail": {
+        "title": "Emails",
+        "resend": "Send again",
+        "owner": "Email to the store",
+        "customer": "Confirmation to the customer",
+        "noTime": "No send time yet",
+        "resends": "Sent again {count} of {max} times",
+        "hint": "Both emails are sent automatically when a request arrives. If one failed, send it again here.",
+        "resendDone": "The email was handed over for sending."
+      },
+      "resendDialog": {
+        "title": "Send the email again",
+        "body": "Choose which email to send again. Each email can be sent again at most {max} times.",
+        "choose": "Which email?",
+        "send": "Send again",
+        "none": "Neither email can be sent again for this request.",
+        "target": {
+          "owner": "Email to the store",
+          "customer": "Confirmation to the customer",
+          "both": "Both emails"
+        },
+        "blocked": {
+          "limit": "The limit for this email is reached.",
+          "spam": "The request is marked as spam, so the customer gets no email."
+        }
+      },
+      "note": {
+        "title": "Internal note",
+        "hint": "Only you see this note. The customer never does.",
+        "placeholder": "For example: called the customer, offer promised for Friday.",
+        "saved": "Note saved"
+      },
+      "events": {
+        "title": "History",
+        "empty": "Nothing recorded yet.",
+        "actor": {
+          "you": "You",
+          "owner": "Store owner",
+          "customer": "Customer",
+          "system": "Automatic"
+        },
+        "text": {
+          "created": "Request received",
+          "status": "State changed from {from} to {to}",
+          "statusPlain": "State changed",
+          "noteSaved": "Internal note saved",
+          "noteCleared": "Internal note removed",
+          "mailOwnerSent": "Email to the store sent",
+          "mailOwnerFailed": "Email to the store could not be sent",
+          "mailCustomerSent": "Confirmation to the customer sent",
+          "mailCustomerFailed": "Confirmation to the customer could not be sent",
+          "resendOwnerSent": "Email to the store sent again",
+          "resendOwnerFailed": "Sending the email to the store again failed",
+          "resendCustomerSent": "Confirmation to the customer sent again",
+          "resendCustomerFailed": "Sending the confirmation to the customer again failed"
+        }
+      },
+      "delete": {
+        "button": "Delete request",
+        "title": "Delete request {number}?",
+        "body": "The request, its lines and its history are removed for good. This cannot be undone.",
+        "confirm": "Delete for good",
+        "busy": "Deleting…"
+      }
+    },
+    "settings": {
+      "title": "Request form",
+      "saved": "Settings saved",
+      "saveFailed": "The settings could not be saved. Please try again.",
+      "mode": {
+        "label": "Store mode",
+        "value": "Catalog",
+        "hint": "The store shows products and prices and takes quote requests. It takes no orders while this app is on."
+      },
+      "priceVisibility": {
+        "label": "Who sees prices",
+        "public": "Everyone",
+        "loginOnly": "Showing prices only to signed-in customers comes in a later version."
+      },
+      "orgNumber": {
+        "label": "Organisation number is required",
+        "hint": "When off, the field is shown but may be left empty."
+      },
+      "form": {
+        "title": "Fields of the form",
+        "phone": "Phone number",
+        "phoneModes": {
+          "optional": "Shown, optional",
+          "required": "Shown, required",
+          "hidden": "Hidden"
+        },
+        "neededBy": "Ask for a delivery date",
+        "neededByHint": "Shows the field for the date the customer needs the goods by.",
+        "printChoice": "Ask about print or embroidery",
+        "printChoiceHint": "Shows a choice between no print, print, embroidery and not sure yet."
+      },
+      "privacyPath": {
+        "label": "Privacy policy page",
+        "hint": "Path of the page in your store that the form links to. It starts with a slash."
+      },
+      "numberPrefix": {
+        "label": "Request number prefix",
+        "hint": "One to six capital letters. Example: {example}"
+      },
+      "mail": {
+        "title": "Email texts",
+        "hint": "Leave a field empty to use the built-in text. You can use {number} and {store}; they are replaced by the request number and the store name. {company} (the customer company) works only in the emails to the store.",
+        "builtIn": "Built-in text",
+        "locale": {
+          "sv": "Swedish",
+          "en": "English"
+        },
+        "owner_subject": "Subject of the email to the store",
+        "owner_intro": "Opening lines of the email to the store",
+        "customer_subject": "Subject of the confirmation to the customer",
+        "customer_intro": "Opening lines of the confirmation to the customer"
+      },
+      "issues": {
+        "prefix": "Use one to six capital letters from A to Z.",
+        "privacyPath": "Enter a path of your store that starts with one slash and has no spaces, for example /legal/privacy.",
+        "subjectTooLong": "The subject can be at most {max} characters.",
+        "subjectChars": "The subject cannot contain angle brackets or line breaks.",
+        "introTooLong": "The text can be at most {max} characters.",
+        "placeholder": "Only the three placeholders named above can be used in curly brackets.",
+        "customerPlaceholder": "Emails to the customer can use only the placeholders for the request number and the store name, not the one for the company."
+      },
+      "payment": {
+        "title": "A payment method is configured",
+        "body": "Switch it off: this store must not take payments. Orders are refused in any case, but customers should not be offered a way to pay.",
+        "ok": "No payment method is configured for this store. That is correct for a catalog store.",
+        "checkFailed": "The payment methods of the store could not be checked right now.",
+        "link": "Open the store settings",
+        "methods": {
+          "card": "Card payment (Stripe) is available",
+          "cod": "Cash on delivery is switched on",
+          "kustom": "Kustom checkout is available"
+        }
+      }
     }
   }
 }

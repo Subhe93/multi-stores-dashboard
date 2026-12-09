@@ -5,7 +5,7 @@
 // describes each app so the dashboard can render names, badges and
 // dependency hints without an extra request.
 
-export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync'] as const;
+export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync', 'catalog_quote'] as const;
 
 export type StoreAppKey = (typeof STORE_APP_KEYS)[number];
 
@@ -135,6 +135,17 @@ export const STORE_APPS: Record<StoreAppKey, StoreAppDefinition> = {
     requiresIndependent: true,
     dependsOn: [],
   },
+  // Namez Business phase 6: catalog mode with quote requests. The store shows
+  // products and prices but takes no orders; visitors send a quote request.
+  // Independent-only. Unavailable and off by default. Screens:
+  // /creator/quote-requests (request list, request detail, settings).
+  catalog_quote: {
+    key: 'catalog_quote',
+    nameKey: 'creator.apps.items.catalog_quote.name',
+    descriptionKey: 'creator.apps.items.catalog_quote.description',
+    requiresIndependent: true,
+    dependsOn: [],
+  },
 };
 
 // Apps not built yet: kept in the registry (the API still returns them) but
@@ -170,6 +181,8 @@ export const STORE_APP_HREFS: Record<StoreAppKey, string | null> = {
   ab_testing: '/creator/ab-testing',
   // Supplier login, catalog settings and dry runs.
   supplier_sync: '/creator/supplier-sync',
+  // Request form options, number prefix, mail texts and the payment warning.
+  catalog_quote: '/creator/quote-requests?tab=settings',
 };
 
 export function isStoreAppKey(value: unknown): value is StoreAppKey {

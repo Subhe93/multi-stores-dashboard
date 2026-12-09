@@ -16,6 +16,7 @@ import {
   LayoutList,
   LayoutTemplate,
   ListChecks,
+  MessageSquareQuote,
   PenLine,
   PenTool,
   RefreshCw,
@@ -32,6 +33,7 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleSwitch } from '@/components/common/ToggleSwitch';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 
 const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   markets: Globe,
@@ -48,7 +50,12 @@ const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   product_content: LayoutList,
   ab_testing: FlaskConical,
   supplier_sync: RefreshCw,
+  catalog_quote: MessageSquareQuote,
 };
+
+// Apps that stop the store from taking orders: switching one on asks first
+// (texts under creator.apps.items.<key>.confirm*).
+const CONFIRM_ENABLE_APPS: ReadonlySet<StoreAppKey> = new Set<StoreAppKey>(['catalog_quote']);
 
 /**
  * Store-app catalog: one card per app with its enable switch. Settings live
@@ -68,6 +75,8 @@ export default function CreatorAppsPage() {
   const [saving, setSaving] = useState<StoreAppKey | null>(null);
   // Error shown under the card that failed; cleared on the next toggle.
   const [errors, setErrors] = useState<Partial<Record<StoreAppKey, string>>>({});
+  // App waiting for the owner's "yes" before it is switched on.
+  const [confirmEnable, setConfirmEnable] = useState<MyStoreAppView | null>(null);
 
   const describeError = useCallback(
     (err: unknown): string => {
@@ -132,6 +141,13 @@ export default function CreatorAppsPage() {
   };
 
   const appName = (key: StoreAppKey) => t(`items.${key}.name`);
+
+  // An app in CONFIRM_ENABLE_APPS asks before it is switched on; every other
+  // toggle goes straight through as before.
+  const requestToggle = (app: MyStoreAppView, next: boolean) => {
+    if (next && CONFIRM_ENABLE_APPS.has(app.key)) setConfirmEnable(app);
+    else void handleToggle(app, next);
+  };
 
   // The API returns every registry key; only apps the admin made available
   // (and that are not hidden as unfinished) are shown to the creator.
@@ -205,7 +221,7 @@ export default function CreatorAppsPage() {
                   <ToggleSwitch
                     checked={app.enabled}
                     disabled={disabled}
-                    onChange={(next) => handleToggle(app, next)}
+                    onChange={(next) => requestToggle(app, next)}
                     label={appName(app.key)}
                   />
                 </CardHeader>
@@ -246,6 +262,22 @@ export default function CreatorAppsPage() {
             );
           })}
         </div>
+      )}
+      {confirmEnable && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setConfirmEnable(null);
+          }}
+          title={t(`items.${confirmEnable.key}.confirmTitle`)}
+          description={t(`items.${confirmEnable.key}.confirmBody`)}
+          confirmLabel={t(`items.${confirmEnable.key}.confirmAction`)}
+          onConfirm={() => {
+            const app = confirmEnable;
+            setConfirmEnable(null);
+            void handleToggle(app, true);
+          }}
+        />
       )}
     </div>
   );

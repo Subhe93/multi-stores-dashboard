@@ -367,7 +367,8 @@
     "redirects": "Redirections",
     "productReviews": "Avis",
     "abTesting": "Tests A/B",
-    "supplierSync": "Catalogue fournisseur"
+    "supplierSync": "Catalogue fournisseur",
+    "quoteRequests": "Demandes de devis"
   },
   "table": {
     "searchPlaceholder": "Rechercher...",
@@ -3318,6 +3319,13 @@
         "supplier_sync": {
           "name": "Catalogue fournisseur",
           "description": "Garde le catalogue d'un fournisseur dans votre boutique : les produits, les prix et le stock viennent du fournisseur et sont mis à jour par la synchronisation. Les filtres et le tri des grandes listes de produits sont servis depuis un index préparé et restent donc rapides. Les produits de cette boutique sont gérés par la synchronisation ; vos propres modifications peuvent être écrasées."
+        },
+        "catalog_quote": {
+          "name": "Catalogue avec demande de devis",
+          "description": "Transforme la boutique en catalogue : les visiteurs voient les produits et les prix mais ne peuvent ni commander ni payer. Ils rassemblent des produits dans un panier de demande et envoient une demande de devis, qui arrive par e-mail et figure dans cette liste. Tant que cette application est activée, la boutique ne prend aucune commande.",
+          "confirmTitle": "Transformer la boutique en catalogue ?",
+          "confirmBody": "Tant que cette application est activée, la boutique ne prend ni commandes ni paiements : le panier et le paiement sont fermés et les visiteurs peuvent seulement envoyer des demandes de devis. Ne l’activez pas pour une boutique qui vend.",
+          "confirmAction": "Activer"
         }
       },
       "b2b": {
@@ -6517,6 +6525,10 @@
     "STORE_APP_DEPENDENCY_MISSING": "Activez d’abord l’application requise",
     "STORE_APP_DEPENDENCY_IN_USE": "Une autre application activée dépend de celle-ci ; désactivez-la d’abord",
     "STORE_APP_NOT_ENABLED": "Cette application n’est pas activée pour votre boutique",
+    "QUOTE_REQUEST_NOT_FOUND": "Cette demande de devis n’existe plus.",
+    "QUOTE_RESEND_LIMIT": "Cet e-mail a déjà été renvoyé le nombre maximal de fois.",
+    "QUOTE_RESEND_SPAM": "Une demande marquée comme spam n’envoie aucun e-mail au client.",
+    "QUOTE_UPDATE_FAILED": "La demande n’a pas pu être mise à jour. Veuillez réessayer.",
     "MARKET_NOT_FOUND": "Marché introuvable",
     "MARKET_KEY_TAKEN": "Un marché avec cette clé existe déjà",
     "MARKET_DEFAULT_UNDELETABLE": "Le marché par défaut ne peut pas être supprimé",
@@ -9581,6 +9593,240 @@
       "SUPPLIER_APP_OFF": "L’essai n’a pas démarré, car l’application de synchronisation fournisseur est désactivée pour cette boutique.",
       "RUN_KIND_UNSUPPORTED": "Ce type d’essai n’est pas pris en charge dans cette version.",
       "INTERNAL_ERROR": "L’essai s’est arrêté à cause d’une erreur inattendue. Réessayez, et contactez le support si cela se reproduit."
+    }
+  },
+  "quoteRequests": {
+    "title": "Demandes de devis",
+    "subtitle": "Demandes envoyées depuis votre boutique catalogue. Les prix sont les estimations vues par le client ; votre offre fixe le prix final.",
+    "tabs": {
+      "requests": "Demandes",
+      "settings": "Réglages"
+    },
+    "status": {
+      "NEW": "Nouvelle",
+      "IN_PROGRESS": "En cours",
+      "QUOTED": "Offre envoyée",
+      "WON": "Gagnée",
+      "LOST": "Perdue",
+      "SPAM": "Indésirable"
+    },
+    "mailState": {
+      "PENDING": "Envoi en cours",
+      "SENT": "Envoyé",
+      "FAILED": "Échec",
+      "NOT_SENT": "Non envoyé"
+    },
+    "errors": {
+      "tooMany": "Trop de tentatives en peu de temps. Attendez une minute puis réessayez."
+    },
+    "list": {
+      "statusFilter": "Filtrer par état",
+      "allStatuses": "Toutes les demandes",
+      "optionCount": "{label} ({count})",
+      "search": "Rechercher un numéro, une société, un nom ou un e-mail",
+      "exportCsv": "Exporter en CSV",
+      "emptyFiltered": "Aucune demande ne correspond à ce filtre.",
+      "mailOwner": "Boutique",
+      "mailCustomer": "Client",
+      "empty": {
+        "title": "Aucune demande de devis pour le moment",
+        "hint": "Les demandes envoyées depuis le panier de demande de votre boutique apparaissent ici."
+      },
+      "columns": {
+        "number": "Numéro",
+        "date": "Reçue le",
+        "company": "Société",
+        "contact": "Interlocuteur",
+        "pieces": "Pièces",
+        "total": "Total estimé",
+        "status": "État",
+        "mail": "E-mails envoyés"
+      }
+    },
+    "detail": {
+      "title": "Demande {number}",
+      "titlePlain": "Demande de devis",
+      "subtitle": "Ce que le client a demandé, avec les prix calculés à l’arrivée de la demande.",
+      "received": "Reçue le {date}",
+      "language": "Langue : {locale}",
+      "site": "Envoyée depuis",
+      "statusLabel": "État de la demande",
+      "statusSaved": "État enregistré",
+      "contact": {
+        "title": "Client",
+        "reply": "Répondre par e-mail",
+        "company": "Société",
+        "name": "Interlocuteur",
+        "orgNumber": "Numéro d’entreprise",
+        "email": "Adresse e-mail",
+        "phone": "Téléphone",
+        "neededBy": "Souhaité pour le",
+        "printChoice": "Impression ou broderie",
+        "message": "Message du client",
+        "none": "Non renseigné"
+      },
+      "printChoice": {
+        "NONE": "Sans impression",
+        "PRINT": "Impression",
+        "EMBROIDERY": "Broderie",
+        "UNSURE": "Pas encore décidé"
+      },
+      "lines": {
+        "title": "Produits demandés",
+        "empty": "Cette demande ne contient aucune ligne.",
+        "product": "Produit",
+        "article": "Référence",
+        "colour": "Couleur",
+        "size": "Taille",
+        "quantity": "Quantité",
+        "unitPrice": "Prix unitaire",
+        "lineTotal": "Total de la ligne",
+        "model": "Modèle {model}",
+        "discount": "{label} · prix catalogue {price}",
+        "totalPieces": "Nombre total de pièces",
+        "estimatedTotal": "Total estimé",
+        "estimateNote": "Estimation telle qu’elle a été affichée au client. Ce n’est ni une commande ni un prix ferme.",
+        "estimateNoteExcl": "Estimation hors TVA, telle qu’elle a été affichée au client. Ce n’est ni une commande ni un prix ferme.",
+        "estimateNoteIncl": "Estimation TTC, telle qu’elle a été affichée au client. Ce n’est ni une commande ni un prix ferme."
+      },
+      "mail": {
+        "title": "E-mails envoyés",
+        "resend": "Renvoyer",
+        "owner": "E-mail à la boutique",
+        "customer": "Confirmation au client",
+        "noTime": "Pas encore d’heure d’envoi",
+        "resends": "Renvoyé {count} fois sur {max}",
+        "hint": "Les deux e-mails partent automatiquement à l’arrivée d’une demande. Si l’un a échoué, renvoyez-le ici.",
+        "resendDone": "L’e-mail a été remis pour envoi."
+      },
+      "resendDialog": {
+        "title": "Renvoyer l’e-mail",
+        "body": "Choisissez l’e-mail à renvoyer. Chaque e-mail peut être renvoyé au plus {max} fois.",
+        "choose": "Quel e-mail ?",
+        "send": "Renvoyer",
+        "none": "Aucun des deux e-mails ne peut être renvoyé pour cette demande.",
+        "target": {
+          "owner": "E-mail à la boutique",
+          "customer": "Confirmation au client",
+          "both": "Les deux e-mails"
+        },
+        "blocked": {
+          "limit": "La limite est atteinte pour cet e-mail.",
+          "spam": "La demande est marquée comme spam : le client ne reçoit aucun e-mail."
+        }
+      },
+      "note": {
+        "title": "Note interne",
+        "hint": "Vous seul voyez cette note. Le client ne la voit jamais.",
+        "placeholder": "Par exemple : client appelé, offre promise pour vendredi.",
+        "saved": "Note enregistrée"
+      },
+      "events": {
+        "title": "Historique",
+        "empty": "Rien d’enregistré pour le moment.",
+        "actor": {
+          "you": "Vous",
+          "owner": "Propriétaire de la boutique",
+          "customer": "Le client",
+          "system": "Automatique"
+        },
+        "text": {
+          "created": "Demande reçue",
+          "status": "État passé de {from} à {to}",
+          "statusPlain": "État modifié",
+          "noteSaved": "Note interne enregistrée",
+          "noteCleared": "Note interne supprimée",
+          "mailOwnerSent": "E-mail à la boutique envoyé",
+          "mailOwnerFailed": "L’e-mail à la boutique n’a pas pu être envoyé",
+          "mailCustomerSent": "Confirmation au client envoyée",
+          "mailCustomerFailed": "La confirmation au client n’a pas pu être envoyée",
+          "resendOwnerSent": "E-mail à la boutique renvoyé",
+          "resendOwnerFailed": "Le renvoi de l’e-mail à la boutique a échoué",
+          "resendCustomerSent": "Confirmation au client renvoyée",
+          "resendCustomerFailed": "Le renvoi de la confirmation au client a échoué"
+        }
+      },
+      "delete": {
+        "button": "Supprimer la demande",
+        "title": "Supprimer la demande {number} ?",
+        "body": "La demande, ses lignes et son historique sont supprimés définitivement. Cette action est irréversible.",
+        "confirm": "Supprimer définitivement",
+        "busy": "Suppression…"
+      }
+    },
+    "settings": {
+      "title": "Formulaire de demande",
+      "saved": "Réglages enregistrés",
+      "saveFailed": "Les réglages n’ont pas pu être enregistrés. Veuillez réessayer.",
+      "mode": {
+        "label": "Mode de la boutique",
+        "value": "Catalogue",
+        "hint": "La boutique affiche les produits et les prix et reçoit des demandes de devis. Elle ne prend aucune commande tant que cette application est activée."
+      },
+      "priceVisibility": {
+        "label": "Qui voit les prix",
+        "public": "Tout le monde",
+        "loginOnly": "L’affichage des prix aux seuls clients connectés arrivera dans une version ultérieure."
+      },
+      "orgNumber": {
+        "label": "Le numéro d’entreprise est obligatoire",
+        "hint": "Si désactivé, le champ est affiché mais peut rester vide."
+      },
+      "form": {
+        "title": "Champs du formulaire",
+        "phone": "Numéro de téléphone",
+        "phoneModes": {
+          "optional": "Affiché, facultatif",
+          "required": "Affiché, obligatoire",
+          "hidden": "Masqué"
+        },
+        "neededBy": "Demander une date de livraison",
+        "neededByHint": "Affiche le champ de la date à laquelle le client a besoin des articles.",
+        "printChoice": "Demander impression ou broderie",
+        "printChoiceHint": "Affiche un choix entre sans impression, impression, broderie et pas encore décidé."
+      },
+      "privacyPath": {
+        "label": "Page de politique de confidentialité",
+        "hint": "Chemin de la page de votre boutique vers laquelle le formulaire renvoie. Il commence par une barre oblique."
+      },
+      "numberPrefix": {
+        "label": "Préfixe du numéro de demande",
+        "hint": "Une à six lettres majuscules. Exemple : {example}"
+      },
+      "mail": {
+        "title": "Textes des e-mails",
+        "hint": "Laissez un champ vide pour utiliser le texte intégré. Vous pouvez utiliser {number} et {store} ; ils sont remplacés par le numéro de la demande et le nom de la boutique. {company} (la société du client) ne fonctionne que dans les e-mails envoyés à la boutique.",
+        "builtIn": "Texte intégré",
+        "locale": {
+          "sv": "Suédois",
+          "en": "Anglais"
+        },
+        "owner_subject": "Objet de l’e-mail à la boutique",
+        "owner_intro": "Introduction de l’e-mail à la boutique",
+        "customer_subject": "Objet de la confirmation au client",
+        "customer_intro": "Introduction de la confirmation au client"
+      },
+      "issues": {
+        "prefix": "Utilisez une à six lettres majuscules de A à Z.",
+        "privacyPath": "Saisissez un chemin de votre boutique qui commence par une barre oblique et ne contient pas d’espace, par exemple /legal/privacy.",
+        "subjectTooLong": "L’objet peut contenir au plus {max} caractères.",
+        "subjectChars": "L’objet ne peut contenir ni chevrons ni retours à la ligne.",
+        "introTooLong": "Le texte peut contenir au plus {max} caractères.",
+        "placeholder": "Seuls les trois espaces réservés cités ci-dessus peuvent figurer entre accolades.",
+        "customerPlaceholder": "Les e-mails au client n’acceptent que les espaces réservés du numéro de demande et du nom de la boutique, pas celui de la société."
+      },
+      "payment": {
+        "title": "Un moyen de paiement est configuré",
+        "body": "Désactivez-le : cette boutique ne doit accepter aucun paiement. Les commandes sont refusées dans tous les cas, mais aucun moyen de payer ne doit être proposé aux clients.",
+        "ok": "Aucun moyen de paiement n’est configuré pour cette boutique. C’est correct pour une boutique catalogue.",
+        "checkFailed": "Les moyens de paiement de la boutique n’ont pas pu être vérifiés pour le moment.",
+        "link": "Ouvrir les réglages de la boutique",
+        "methods": {
+          "card": "Le paiement par carte (Stripe) est disponible",
+          "cod": "Le paiement à la livraison est activé",
+          "kustom": "Le paiement Kustom est disponible"
+        }
+      }
     }
   }
 }

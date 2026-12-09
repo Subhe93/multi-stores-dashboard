@@ -367,7 +367,8 @@
     "redirects": "Omdirigeringar",
     "productReviews": "Recensioner",
     "abTesting": "A/B-tester",
-    "supplierSync": "Leverantörskatalog"
+    "supplierSync": "Leverantörskatalog",
+    "quoteRequests": "Offertförfrågningar"
   },
   "table": {
     "searchPlaceholder": "Sök...",
@@ -3318,6 +3319,13 @@
         "supplier_sync": {
           "name": "Leverantörskatalog",
           "description": "Håller en leverantörs katalog i din butik: produkter, priser och lager kommer från leverantören och uppdateras av synkroniseringen. Filter och sortering av stora produktlistor besvaras från ett förberett index och förblir därför snabba. Butikens produkter hanteras av synkroniseringen; dina egna ändringar av dem kan skrivas över."
+        },
+        "catalog_quote": {
+          "name": "Katalog med offertförfrågan",
+          "description": "Gör butiken till en katalog: besökare ser produkter och priser men kan inte beställa eller betala. De samlar produkter i en förfrågningskorg och skickar en offertförfrågan, som kommer via e-post och listas här. Så länge appen är på tar butiken inte emot beställningar.",
+          "confirmTitle": "Göra butiken till en katalog?",
+          "confirmBody": "Så länge appen är på tar butiken inga beställningar och inga betalningar: varukorgen och kassan är stängda och besökare kan bara skicka offertförfrågningar. Slå inte på den för en butik som säljer.",
+          "confirmAction": "Slå på"
         }
       },
       "b2b": {
@@ -6517,6 +6525,10 @@
     "STORE_APP_DEPENDENCY_MISSING": "Aktivera den nödvändiga appen först",
     "STORE_APP_DEPENDENCY_IN_USE": "En annan aktiverad app är beroende av den här; inaktivera den först",
     "STORE_APP_NOT_ENABLED": "Den här appen är inte aktiverad för din butik",
+    "QUOTE_REQUEST_NOT_FOUND": "Den här offertförfrågan finns inte längre.",
+    "QUOTE_RESEND_LIMIT": "Det här mejlet har redan skickats om det högsta antalet gånger.",
+    "QUOTE_RESEND_SPAM": "En förfrågan som är markerad som skräp får inget mejl till kunden.",
+    "QUOTE_UPDATE_FAILED": "Förfrågan kunde inte uppdateras. Försök igen.",
     "MARKET_NOT_FOUND": "Marknaden hittades inte",
     "MARKET_KEY_TAKEN": "En marknad med den här nyckeln finns redan",
     "MARKET_DEFAULT_UNDELETABLE": "Standardmarknaden kan inte tas bort",
@@ -9581,6 +9593,240 @@
       "SUPPLIER_APP_OFF": "Körningen startade inte eftersom appen för leverantörssynk är avstängd för den här butiken.",
       "RUN_KIND_UNSUPPORTED": "Den här typen av körning stöds inte i den här versionen.",
       "INTERNAL_ERROR": "Körningen stoppades på grund av ett oväntat fel. Försök igen, och kontakta supporten om det händer igen."
+    }
+  },
+  "quoteRequests": {
+    "title": "Offertförfrågningar",
+    "subtitle": "Förfrågningar som skickats från din katalogbutik. Priserna är de uppskattningar kunden såg; din offert bestämmer slutpriset.",
+    "tabs": {
+      "requests": "Förfrågningar",
+      "settings": "Inställningar"
+    },
+    "status": {
+      "NEW": "Ny",
+      "IN_PROGRESS": "Pågår",
+      "QUOTED": "Offert skickad",
+      "WON": "Vunnen",
+      "LOST": "Förlorad",
+      "SPAM": "Skräp"
+    },
+    "mailState": {
+      "PENDING": "Skickas",
+      "SENT": "Skickat",
+      "FAILED": "Misslyckades",
+      "NOT_SENT": "Inte skickat"
+    },
+    "errors": {
+      "tooMany": "För många försök på kort tid. Vänta en minut och försök igen."
+    },
+    "list": {
+      "statusFilter": "Filtrera på läge",
+      "allStatuses": "Alla förfrågningar",
+      "optionCount": "{label} ({count})",
+      "search": "Sök nummer, företag, namn eller e-post",
+      "exportCsv": "Exportera CSV",
+      "emptyFiltered": "Ingen förfrågan matchar filtret.",
+      "mailOwner": "Butik",
+      "mailCustomer": "Kund",
+      "empty": {
+        "title": "Inga offertförfrågningar ännu",
+        "hint": "Förfrågningar som skickas från butikens förfrågningskorg visas här."
+      },
+      "columns": {
+        "number": "Nummer",
+        "date": "Mottagen",
+        "company": "Företag",
+        "contact": "Kontakt",
+        "pieces": "Antal",
+        "total": "Uppskattad summa",
+        "status": "Läge",
+        "mail": "Mejl"
+      }
+    },
+    "detail": {
+      "title": "Förfrågan {number}",
+      "titlePlain": "Offertförfrågan",
+      "subtitle": "Vad kunden frågade efter, med priserna som räknades ut när förfrågan kom in.",
+      "received": "Mottagen {date}",
+      "language": "Språk: {locale}",
+      "site": "Skickad från",
+      "statusLabel": "Förfrågans läge",
+      "statusSaved": "Läget sparat",
+      "contact": {
+        "title": "Kund",
+        "reply": "Svara via e-post",
+        "company": "Företag",
+        "name": "Kontaktperson",
+        "orgNumber": "Organisationsnummer",
+        "email": "E-post",
+        "phone": "Telefon",
+        "neededBy": "Behövs senast",
+        "printChoice": "Tryck eller brodyr",
+        "message": "Meddelande",
+        "none": "Inte angivet"
+      },
+      "printChoice": {
+        "NONE": "Inget tryck",
+        "PRINT": "Tryck",
+        "EMBROIDERY": "Brodyr",
+        "UNSURE": "Vet inte ännu"
+      },
+      "lines": {
+        "title": "Efterfrågade produkter",
+        "empty": "Den här förfrågan har inga rader.",
+        "product": "Produkt",
+        "article": "Artikelnummer",
+        "colour": "Färg",
+        "size": "Storlek",
+        "quantity": "Antal",
+        "unitPrice": "Styckpris",
+        "lineTotal": "Radsumma",
+        "model": "Modell {model}",
+        "discount": "{label} · listpris {price}",
+        "totalPieces": "Antal totalt",
+        "estimatedTotal": "Uppskattad summa",
+        "estimateNote": "Uppskattning så som kunden såg den. Det är ingen beställning och inget bindande pris.",
+        "estimateNoteExcl": "Uppskattning exklusive moms, så som kunden såg den. Det är ingen beställning och inget bindande pris.",
+        "estimateNoteIncl": "Uppskattning inklusive moms, så som kunden såg den. Det är ingen beställning och inget bindande pris."
+      },
+      "mail": {
+        "title": "Mejl",
+        "resend": "Skicka igen",
+        "owner": "Mejl till butiken",
+        "customer": "Bekräftelse till kunden",
+        "noTime": "Ingen sändningstid ännu",
+        "resends": "Skickat igen {count} av {max} gånger",
+        "hint": "Båda mejlen skickas automatiskt när en förfrågan kommer in. Om ett misslyckades kan du skicka det igen här.",
+        "resendDone": "Mejlet har lämnats för sändning."
+      },
+      "resendDialog": {
+        "title": "Skicka mejlet igen",
+        "body": "Välj vilket mejl som ska skickas igen. Varje mejl kan skickas igen högst {max} gånger.",
+        "choose": "Vilket mejl?",
+        "send": "Skicka igen",
+        "none": "Inget av mejlen kan skickas igen för den här förfrågan.",
+        "target": {
+          "owner": "Mejl till butiken",
+          "customer": "Bekräftelse till kunden",
+          "both": "Båda mejlen"
+        },
+        "blocked": {
+          "limit": "Gränsen för det här mejlet är nådd.",
+          "spam": "Förfrågan är markerad som skräp, så kunden får inget mejl."
+        }
+      },
+      "note": {
+        "title": "Intern anteckning",
+        "hint": "Bara du ser anteckningen. Kunden ser den aldrig.",
+        "placeholder": "Till exempel: ringde kunden, offert utlovad till fredag.",
+        "saved": "Anteckningen sparad"
+      },
+      "events": {
+        "title": "Historik",
+        "empty": "Inget registrerat ännu.",
+        "actor": {
+          "you": "Du",
+          "owner": "Butiksägaren",
+          "customer": "Kunden",
+          "system": "Automatiskt"
+        },
+        "text": {
+          "created": "Förfrågan mottagen",
+          "status": "Läget ändrat från {from} till {to}",
+          "statusPlain": "Läget ändrat",
+          "noteSaved": "Intern anteckning sparad",
+          "noteCleared": "Intern anteckning borttagen",
+          "mailOwnerSent": "Mejl till butiken skickat",
+          "mailOwnerFailed": "Mejlet till butiken kunde inte skickas",
+          "mailCustomerSent": "Bekräftelse till kunden skickad",
+          "mailCustomerFailed": "Bekräftelsen till kunden kunde inte skickas",
+          "resendOwnerSent": "Mejl till butiken skickat igen",
+          "resendOwnerFailed": "Det gick inte att skicka mejlet till butiken igen",
+          "resendCustomerSent": "Bekräftelse till kunden skickad igen",
+          "resendCustomerFailed": "Det gick inte att skicka bekräftelsen till kunden igen"
+        }
+      },
+      "delete": {
+        "button": "Radera förfrågan",
+        "title": "Radera förfrågan {number}?",
+        "body": "Förfrågan, dess rader och dess historik tas bort för gott. Det går inte att ångra.",
+        "confirm": "Radera för gott",
+        "busy": "Raderar…"
+      }
+    },
+    "settings": {
+      "title": "Förfrågningsformulär",
+      "saved": "Inställningarna sparade",
+      "saveFailed": "Inställningarna kunde inte sparas. Försök igen.",
+      "mode": {
+        "label": "Butiksläge",
+        "value": "Katalog",
+        "hint": "Butiken visar produkter och priser och tar emot offertförfrågningar. Den tar inte emot beställningar så länge appen är på."
+      },
+      "priceVisibility": {
+        "label": "Vem ser priser",
+        "public": "Alla",
+        "loginOnly": "Att visa priser bara för inloggade kunder kommer i en senare version."
+      },
+      "orgNumber": {
+        "label": "Organisationsnummer är obligatoriskt",
+        "hint": "När det är av visas fältet men får lämnas tomt."
+      },
+      "form": {
+        "title": "Formulärets fält",
+        "phone": "Telefonnummer",
+        "phoneModes": {
+          "optional": "Visas, valfritt",
+          "required": "Visas, obligatoriskt",
+          "hidden": "Dolt"
+        },
+        "neededBy": "Fråga efter leveransdatum",
+        "neededByHint": "Visar fältet för det datum då kunden behöver varorna.",
+        "printChoice": "Fråga om tryck eller brodyr",
+        "printChoiceHint": "Visar ett val mellan inget tryck, tryck, brodyr och vet inte ännu."
+      },
+      "privacyPath": {
+        "label": "Sida med integritetspolicy",
+        "hint": "Sökväg till sidan i din butik som formuläret länkar till. Den börjar med ett snedstreck."
+      },
+      "numberPrefix": {
+        "label": "Prefix för förfrågningsnummer",
+        "hint": "En till sex versaler. Exempel: {example}"
+      },
+      "mail": {
+        "title": "Mejltexter",
+        "hint": "Lämna ett fält tomt för att använda den inbyggda texten. Du kan använda {number} och {store}; de ersätts med förfrågningsnumret och butikens namn. {company} (kundens företag) fungerar bara i mejlen till butiken.",
+        "builtIn": "Inbyggd text",
+        "locale": {
+          "sv": "Svenska",
+          "en": "Engelska"
+        },
+        "owner_subject": "Ämne för mejlet till butiken",
+        "owner_intro": "Inledning i mejlet till butiken",
+        "customer_subject": "Ämne för bekräftelsen till kunden",
+        "customer_intro": "Inledning i bekräftelsen till kunden"
+      },
+      "issues": {
+        "prefix": "Använd en till sex versaler från A till Z.",
+        "privacyPath": "Ange en sökväg i din butik som börjar med ett snedstreck och saknar mellanslag, till exempel /legal/privacy.",
+        "subjectTooLong": "Ämnet får vara högst {max} tecken.",
+        "subjectChars": "Ämnet får inte innehålla vinkelparenteser eller radbrytningar.",
+        "introTooLong": "Texten får vara högst {max} tecken.",
+        "placeholder": "Bara de tre platshållarna som nämns ovan får användas inom klammerparenteser.",
+        "customerPlaceholder": "Mejl till kunden får bara använda platshållarna för förfrågningsnummer och butiksnamn, inte den för företag."
+      },
+      "payment": {
+        "title": "En betalmetod är konfigurerad",
+        "body": "Stäng av den: den här butiken får inte ta emot betalningar. Beställningar nekas i vilket fall, men kunderna ska inte erbjudas något sätt att betala.",
+        "ok": "Ingen betalmetod är konfigurerad för butiken. Det är rätt för en katalogbutik.",
+        "checkFailed": "Butikens betalmetoder kunde inte kontrolleras just nu.",
+        "link": "Öppna butiksinställningarna",
+        "methods": {
+          "card": "Kortbetalning (Stripe) är tillgänglig",
+          "cod": "Betalning vid leverans är påslagen",
+          "kustom": "Kustom-kassan är tillgänglig"
+        }
+      }
     }
   }
 }

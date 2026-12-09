@@ -367,7 +367,8 @@
     "redirects": "Yönlendirmeler",
     "productReviews": "Yorumlar",
     "abTesting": "A/B deneyleri",
-    "supplierSync": "Tedarikçi kataloğu"
+    "supplierSync": "Tedarikçi kataloğu",
+    "quoteRequests": "Teklif talepleri"
   },
   "table": {
     "searchPlaceholder": "Ara...",
@@ -3318,6 +3319,13 @@
         "supplier_sync": {
           "name": "Tedarikçi kataloğu",
           "description": "Bir tedarikçinin kataloğunu mağazanızda tutar: ürünler, fiyatlar ve stok tedarikçiden gelir ve eşitleme ile güncellenir. Büyük ürün listelerinin filtreleri ve sıralaması hazır bir dizinden yanıtlanır, böylece hızlı kalır. Bu mağazanın ürünlerini eşitleme yönetir; ürünlerde yaptığınız kendi değişikliklerin üzerine yazılabilir."
+        },
+        "catalog_quote": {
+          "name": "Teklif talepli katalog",
+          "description": "Mağazayı kataloğa dönüştürür: ziyaretçiler ürünleri ve fiyatları görür ama sipariş veremez ve ödeme yapamaz. Ürünleri bir talep sepetinde toplar ve teklif talebi gönderirler; talep e-postayla gelir ve burada listelenir. Bu uygulama açıkken mağaza sipariş almaz.",
+          "confirmTitle": "Mağaza kataloğa dönüştürülsün mü?",
+          "confirmBody": "Bu uygulama açıkken mağaza sipariş ve ödeme almaz: sepet ve ödeme sayfası kapanır, ziyaretçiler yalnızca teklif talebi gönderebilir. Satış yapan bir mağazada açmayın.",
+          "confirmAction": "Aç"
         }
       },
       "b2b": {
@@ -6517,6 +6525,10 @@
     "STORE_APP_DEPENDENCY_MISSING": "Önce gerekli uygulamayı etkinleştirin",
     "STORE_APP_DEPENDENCY_IN_USE": "Etkin başka bir uygulama buna bağlı; önce onu devre dışı bırakın",
     "STORE_APP_NOT_ENABLED": "Bu uygulama mağazanız için etkin değil",
+    "QUOTE_REQUEST_NOT_FOUND": "Bu teklif talebi artık yok.",
+    "QUOTE_RESEND_LIMIT": "Bu e-posta zaten izin verilen en fazla sayıda yeniden gönderildi.",
+    "QUOTE_RESEND_SPAM": "İstenmeyen olarak işaretlenen bir talepte müşteriye e-posta gönderilmez.",
+    "QUOTE_UPDATE_FAILED": "Talep güncellenemedi. Lütfen yeniden deneyin.",
     "MARKET_NOT_FOUND": "Pazar bulunamadı",
     "MARKET_KEY_TAKEN": "Bu anahtara sahip bir pazar zaten var",
     "MARKET_DEFAULT_UNDELETABLE": "Varsayılan pazar silinemez",
@@ -9581,6 +9593,240 @@
       "SUPPLIER_APP_OFF": "Tedarikçi eşitleme uygulaması bu mağaza için kapalı olduğundan çalıştırma başlamadı.",
       "RUN_KIND_UNSUPPORTED": "Bu çalıştırma türü bu sürümde desteklenmiyor.",
       "INTERNAL_ERROR": "Çalıştırma beklenmeyen bir hata nedeniyle durdu. Tekrar deneyin; yinelenirse destek ekibiyle iletişime geçin."
+    }
+  },
+  "quoteRequests": {
+    "title": "Teklif talepleri",
+    "subtitle": "Katalog mağazanızdan gönderilen talepler. Fiyatlar müşterinin gördüğü tahminlerdir; son fiyatı sizin teklifiniz belirler.",
+    "tabs": {
+      "requests": "Talepler",
+      "settings": "Ayarlar"
+    },
+    "status": {
+      "NEW": "Yeni",
+      "IN_PROGRESS": "İşlemde",
+      "QUOTED": "Teklif gönderildi",
+      "WON": "Kazanıldı",
+      "LOST": "Kaybedildi",
+      "SPAM": "İstenmeyen"
+    },
+    "mailState": {
+      "PENDING": "Gönderiliyor",
+      "SENT": "Gönderildi",
+      "FAILED": "Başarısız",
+      "NOT_SENT": "Gönderilmedi"
+    },
+    "errors": {
+      "tooMany": "Kısa sürede çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin."
+    },
+    "list": {
+      "statusFilter": "Duruma göre filtrele",
+      "allStatuses": "Tüm talepler",
+      "optionCount": "{label} ({count})",
+      "search": "Numara, şirket, ad veya e-posta ara",
+      "exportCsv": "CSV olarak dışa aktar",
+      "emptyFiltered": "Bu filtreye uyan talep yok.",
+      "mailOwner": "Mağaza",
+      "mailCustomer": "Müşteri",
+      "empty": {
+        "title": "Henüz teklif talebi yok",
+        "hint": "Mağazanızın talep sepetinden gönderilen talepler burada görünür."
+      },
+      "columns": {
+        "number": "Numara",
+        "date": "Alındı",
+        "company": "Şirket",
+        "contact": "İlgili kişi",
+        "pieces": "Adet",
+        "total": "Tahmini toplam",
+        "status": "Durum",
+        "mail": "E-postalar"
+      }
+    },
+    "detail": {
+      "title": "Talep {number}",
+      "titlePlain": "Teklif talebi",
+      "subtitle": "Müşterinin istediği ürünler ve talep geldiğinde hesaplanan fiyatlar.",
+      "received": "Alındı: {date}",
+      "language": "Dil: {locale}",
+      "site": "Gönderildiği site",
+      "statusLabel": "Talebin durumu",
+      "statusSaved": "Durum kaydedildi",
+      "contact": {
+        "title": "Müşteri",
+        "reply": "E-postayla yanıtla",
+        "company": "Şirket",
+        "name": "İlgili kişi",
+        "orgNumber": "Şirket sicil numarası",
+        "email": "E-posta",
+        "phone": "Telefon",
+        "neededBy": "İstenen tarih",
+        "printChoice": "Baskı veya nakış",
+        "message": "Mesaj",
+        "none": "Belirtilmedi"
+      },
+      "printChoice": {
+        "NONE": "Baskısız",
+        "PRINT": "Baskı",
+        "EMBROIDERY": "Nakış",
+        "UNSURE": "Henüz emin değil"
+      },
+      "lines": {
+        "title": "İstenen ürünler",
+        "empty": "Bu talepte satır yok.",
+        "product": "Ürün",
+        "article": "Ürün kodu",
+        "colour": "Renk",
+        "size": "Beden",
+        "quantity": "Miktar",
+        "unitPrice": "Birim fiyat",
+        "lineTotal": "Satır toplamı",
+        "model": "Model: {model}",
+        "discount": "{label} · liste fiyatı {price}",
+        "totalPieces": "Toplam adet",
+        "estimatedTotal": "Tahmini toplam",
+        "estimateNote": "Müşteriye gösterildiği haliyle tahmindir. Sipariş değildir ve bağlayıcı bir fiyat değildir.",
+        "estimateNoteExcl": "Müşteriye gösterildiği haliyle KDV hariç tahmindir. Sipariş değildir ve bağlayıcı bir fiyat değildir.",
+        "estimateNoteIncl": "Müşteriye gösterildiği haliyle KDV dahil tahmindir. Sipariş değildir ve bağlayıcı bir fiyat değildir."
+      },
+      "mail": {
+        "title": "E-postalar",
+        "resend": "Yeniden gönder",
+        "owner": "Mağazaya giden e-posta",
+        "customer": "Müşteriye giden onay",
+        "noTime": "Henüz gönderim zamanı yok",
+        "resends": "{max} hakkın {count} tanesi kullanıldı",
+        "hint": "Bir talep geldiğinde iki e-posta da otomatik gönderilir. Biri başarısız olduysa buradan yeniden gönderin.",
+        "resendDone": "E-posta gönderime verildi."
+      },
+      "resendDialog": {
+        "title": "E-postayı yeniden gönder",
+        "body": "Hangi e-postanın yeniden gönderileceğini seçin. Her e-posta en fazla {max} kez yeniden gönderilebilir.",
+        "choose": "Hangi e-posta?",
+        "send": "Yeniden gönder",
+        "none": "Bu talep için iki e-posta da yeniden gönderilemez.",
+        "target": {
+          "owner": "Mağazaya giden e-posta",
+          "customer": "Müşteriye giden onay",
+          "both": "İki e-posta da"
+        },
+        "blocked": {
+          "limit": "Bu e-posta için sınıra ulaşıldı.",
+          "spam": "Talep istenmeyen olarak işaretli, bu yüzden müşteriye e-posta gitmez."
+        }
+      },
+      "note": {
+        "title": "Dahili not",
+        "hint": "Bu notu yalnızca siz görürsünüz. Müşteri hiçbir zaman görmez.",
+        "placeholder": "Örneğin: müşteri arandı, teklif cuma gününe söz verildi.",
+        "saved": "Not kaydedildi"
+      },
+      "events": {
+        "title": "Geçmiş",
+        "empty": "Henüz kayıt yok.",
+        "actor": {
+          "you": "Siz",
+          "owner": "Mağaza sahibi",
+          "customer": "Müşteri",
+          "system": "Otomatik"
+        },
+        "text": {
+          "created": "Talep alındı",
+          "status": "Durum {from} iken {to} yapıldı",
+          "statusPlain": "Durum değiştirildi",
+          "noteSaved": "Dahili not kaydedildi",
+          "noteCleared": "Dahili not silindi",
+          "mailOwnerSent": "Mağazaya e-posta gönderildi",
+          "mailOwnerFailed": "Mağazaya e-posta gönderilemedi",
+          "mailCustomerSent": "Müşteriye onay gönderildi",
+          "mailCustomerFailed": "Müşteriye onay gönderilemedi",
+          "resendOwnerSent": "Mağazaya e-posta yeniden gönderildi",
+          "resendOwnerFailed": "Mağazaya e-posta yeniden gönderilemedi",
+          "resendCustomerSent": "Müşteriye onay yeniden gönderildi",
+          "resendCustomerFailed": "Müşteriye onay yeniden gönderilemedi"
+        }
+      },
+      "delete": {
+        "button": "Talebi sil",
+        "title": "{number} numaralı talep silinsin mi?",
+        "body": "Talep, satırları ve geçmişi kalıcı olarak silinir. Bu işlem geri alınamaz.",
+        "confirm": "Kalıcı olarak sil",
+        "busy": "Siliniyor…"
+      }
+    },
+    "settings": {
+      "title": "Talep formu",
+      "saved": "Ayarlar kaydedildi",
+      "saveFailed": "Ayarlar kaydedilemedi. Lütfen yeniden deneyin.",
+      "mode": {
+        "label": "Mağaza modu",
+        "value": "Katalog modu",
+        "hint": "Mağaza ürünleri ve fiyatları gösterir ve teklif talebi alır. Bu uygulama açıkken sipariş almaz."
+      },
+      "priceVisibility": {
+        "label": "Fiyatları kim görür",
+        "public": "Herkes",
+        "loginOnly": "Fiyatların yalnızca giriş yapmış müşterilere gösterilmesi sonraki bir sürümde gelecek."
+      },
+      "orgNumber": {
+        "label": "Şirket sicil numarası zorunlu",
+        "hint": "Kapalıyken alan gösterilir ama boş bırakılabilir."
+      },
+      "form": {
+        "title": "Form alanları",
+        "phone": "Telefon numarası",
+        "phoneModes": {
+          "optional": "Gösterilir, isteğe bağlı",
+          "required": "Gösterilir, zorunlu",
+          "hidden": "Gizli"
+        },
+        "neededBy": "Teslim tarihi sor",
+        "neededByHint": "Müşterinin ürünlere ihtiyaç duyduğu tarih alanını gösterir.",
+        "printChoice": "Baskı veya nakış sor",
+        "printChoiceHint": "Baskısız, baskı, nakış ve henüz emin değil arasında bir seçim gösterir."
+      },
+      "privacyPath": {
+        "label": "Gizlilik politikası sayfası",
+        "hint": "Formun bağlantı verdiği, mağazanızdaki sayfanın yolu. Eğik çizgiyle başlar."
+      },
+      "numberPrefix": {
+        "label": "Talep numarası ön eki",
+        "hint": "Bir ile altı arası büyük harf. Örnek: {example}"
+      },
+      "mail": {
+        "title": "E-posta metinleri",
+        "hint": "Hazır metni kullanmak için alanı boş bırakın. {number} ve {store} kullanabilirsiniz; bunların yerine talep numarası ve mağaza adı yazılır. {company} (müşterinin şirketi) yalnızca mağazaya giden e-postalarda kullanılabilir.",
+        "builtIn": "Hazır metin",
+        "locale": {
+          "sv": "İsveççe",
+          "en": "İngilizce"
+        },
+        "owner_subject": "Mağazaya giden e-postanın konusu",
+        "owner_intro": "Mağazaya giden e-postanın giriş metni",
+        "customer_subject": "Müşteriye giden onayın konusu",
+        "customer_intro": "Müşteriye giden onayın giriş metni"
+      },
+      "issues": {
+        "prefix": "A ile Z arasında bir ile altı büyük harf kullanın.",
+        "privacyPath": "Mağazanızda tek eğik çizgiyle başlayan ve boşluk içermeyen bir yol girin, örneğin /legal/privacy.",
+        "subjectTooLong": "Konu en fazla {max} karakter olabilir.",
+        "subjectChars": "Konu açılı ayraç veya satır sonu içeremez.",
+        "introTooLong": "Metin en fazla {max} karakter olabilir.",
+        "placeholder": "Süslü ayraç içinde yalnızca yukarıda sayılan üç yer tutucu kullanılabilir.",
+        "customerPlaceholder": "Müşteriye giden e-postalarda yalnızca talep numarası ve mağaza adı yer tutucuları kullanılabilir; şirket yer tutucusu kullanılamaz."
+      },
+      "payment": {
+        "title": "Bir ödeme yöntemi ayarlı",
+        "body": "Kapatın: bu mağaza ödeme almamalı. Siparişler her durumda reddedilir, ama müşterilere ödeme yolu sunulmamalı.",
+        "ok": "Bu mağaza için ayarlı bir ödeme yöntemi yok. Katalog mağazası için doğrusu budur.",
+        "checkFailed": "Mağazanın ödeme yöntemleri şu anda denetlenemedi.",
+        "link": "Mağaza ayarlarını aç",
+        "methods": {
+          "card": "Kartla ödeme (Stripe) kullanılabilir",
+          "cod": "Kapıda ödeme açık",
+          "kustom": "Kustom ödeme sayfası kullanılabilir"
+        }
+      }
     }
   }
 }

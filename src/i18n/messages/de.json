@@ -367,7 +367,8 @@
     "redirects": "Weiterleitungen",
     "productReviews": "Bewertungen",
     "abTesting": "A/B-Tests",
-    "supplierSync": "Lieferantenkatalog"
+    "supplierSync": "Lieferantenkatalog",
+    "quoteRequests": "Angebotsanfragen"
   },
   "table": {
     "searchPlaceholder": "Suchen...",
@@ -3318,6 +3319,13 @@
         "supplier_sync": {
           "name": "Lieferantenkatalog",
           "description": "Hält den Katalog eines Lieferanten in Ihrem Shop: Produkte, Preise und Bestand kommen vom Lieferanten und werden durch den Abgleich aktualisiert. Filter und Sortierung großer Produktlisten werden aus einem vorbereiteten Index beantwortet und bleiben dadurch schnell. Die Produkte dieses Shops verwaltet der Abgleich; eigene Änderungen daran können überschrieben werden."
+        },
+        "catalog_quote": {
+          "name": "Katalog mit Angebotsanfrage",
+          "description": "Macht den Shop zum Katalog: Besucher sehen Produkte und Preise, können aber weder bestellen noch bezahlen. Sie sammeln Produkte in einem Anfragekorb und senden eine Angebotsanfrage, die per E-Mail ankommt und hier aufgelistet wird. Solange die App eingeschaltet ist, nimmt der Shop keine Bestellungen an.",
+          "confirmTitle": "Shop in einen Katalog umwandeln?",
+          "confirmBody": "Solange diese App aktiv ist, nimmt der Shop keine Bestellungen und keine Zahlungen an: Warenkorb und Kasse sind geschlossen, Besucher können nur Angebotsanfragen senden. Nicht für einen Shop einschalten, der verkauft.",
+          "confirmAction": "Einschalten"
         }
       },
       "b2b": {
@@ -6517,6 +6525,10 @@
     "STORE_APP_DEPENDENCY_MISSING": "Aktivieren Sie zuerst die erforderliche App",
     "STORE_APP_DEPENDENCY_IN_USE": "Eine andere aktivierte App hängt von dieser ab; deaktivieren Sie sie zuerst",
     "STORE_APP_NOT_ENABLED": "Diese App ist für Ihren Shop nicht aktiviert",
+    "QUOTE_REQUEST_NOT_FOUND": "Diese Angebotsanfrage gibt es nicht mehr.",
+    "QUOTE_RESEND_LIMIT": "Diese E-Mail wurde bereits so oft wie möglich erneut gesendet.",
+    "QUOTE_RESEND_SPAM": "Bei einer als Spam markierten Anfrage erhält der Kunde keine E-Mail.",
+    "QUOTE_UPDATE_FAILED": "Die Anfrage konnte nicht aktualisiert werden. Bitte versuche es erneut.",
     "MARKET_NOT_FOUND": "Markt nicht gefunden",
     "MARKET_KEY_TAKEN": "Ein Markt mit diesem Schlüssel existiert bereits",
     "MARKET_DEFAULT_UNDELETABLE": "Der Standardmarkt kann nicht gelöscht werden",
@@ -9581,6 +9593,240 @@
       "SUPPLIER_APP_OFF": "Der Lauf wurde nicht gestartet, weil die Lieferanten-Synchronisierung für diesen Shop ausgeschaltet ist.",
       "RUN_KIND_UNSUPPORTED": "Diese Art von Lauf wird in dieser Version nicht unterstützt.",
       "INTERNAL_ERROR": "Der Lauf wurde wegen eines unerwarteten Fehlers gestoppt. Versuchen Sie es erneut und wenden Sie sich an den Support, falls es wieder passiert."
+    }
+  },
+  "quoteRequests": {
+    "title": "Angebotsanfragen",
+    "subtitle": "Anfragen aus deinem Katalogshop. Die Preise sind die Schätzungen, die der Kunde gesehen hat; dein Angebot legt den Endpreis fest.",
+    "tabs": {
+      "requests": "Anfragen",
+      "settings": "Einstellungen"
+    },
+    "status": {
+      "NEW": "Neu",
+      "IN_PROGRESS": "In Bearbeitung",
+      "QUOTED": "Angebot gesendet",
+      "WON": "Gewonnen",
+      "LOST": "Verloren",
+      "SPAM": "Spam"
+    },
+    "mailState": {
+      "PENDING": "Wird gesendet",
+      "SENT": "Gesendet",
+      "FAILED": "Fehlgeschlagen",
+      "NOT_SENT": "Nicht gesendet"
+    },
+    "errors": {
+      "tooMany": "Zu viele Versuche in kurzer Zeit. Warte eine Minute und versuche es erneut."
+    },
+    "list": {
+      "statusFilter": "Nach Stand filtern",
+      "allStatuses": "Alle Anfragen",
+      "optionCount": "{label} ({count})",
+      "search": "Nummer, Firma, Name oder E-Mail suchen",
+      "exportCsv": "CSV exportieren",
+      "emptyFiltered": "Keine Anfrage passt zu diesem Filter.",
+      "mailOwner": "Shop",
+      "mailCustomer": "Kunde",
+      "empty": {
+        "title": "Noch keine Angebotsanfragen",
+        "hint": "Anfragen aus dem Anfragekorb deines Shops erscheinen hier."
+      },
+      "columns": {
+        "number": "Nummer",
+        "date": "Eingegangen",
+        "company": "Firma",
+        "contact": "Kontakt",
+        "pieces": "Stück",
+        "total": "Geschätzte Summe",
+        "status": "Stand",
+        "mail": "E-Mails"
+      }
+    },
+    "detail": {
+      "title": "Anfrage {number}",
+      "titlePlain": "Angebotsanfrage",
+      "subtitle": "Was der Kunde angefragt hat, mit den Preisen, die beim Eingang der Anfrage berechnet wurden.",
+      "received": "Eingegangen {date}",
+      "language": "Sprache: {locale}",
+      "site": "Gesendet von",
+      "statusLabel": "Stand der Anfrage",
+      "statusSaved": "Stand gespeichert",
+      "contact": {
+        "title": "Kunde",
+        "reply": "Per E-Mail antworten",
+        "company": "Firma",
+        "name": "Ansprechperson",
+        "orgNumber": "Handelsregisternummer",
+        "email": "E-Mail-Adresse",
+        "phone": "Telefon",
+        "neededBy": "Benötigt bis",
+        "printChoice": "Druck oder Stickerei",
+        "message": "Nachricht",
+        "none": "Nicht angegeben"
+      },
+      "printChoice": {
+        "NONE": "Kein Druck",
+        "PRINT": "Druck",
+        "EMBROIDERY": "Stickerei",
+        "UNSURE": "Noch unsicher"
+      },
+      "lines": {
+        "title": "Angefragte Produkte",
+        "empty": "Diese Anfrage hat keine Positionen.",
+        "product": "Produkt",
+        "article": "Artikelnummer",
+        "colour": "Farbe",
+        "size": "Größe",
+        "quantity": "Menge",
+        "unitPrice": "Stückpreis",
+        "lineTotal": "Positionssumme",
+        "model": "Modell {model}",
+        "discount": "{label} · Listenpreis {price}",
+        "totalPieces": "Stück gesamt",
+        "estimatedTotal": "Geschätzte Summe",
+        "estimateNote": "Schätzung, wie sie dem Kunden angezeigt wurde. Sie ist keine Bestellung und kein verbindlicher Preis.",
+        "estimateNoteExcl": "Schätzung ohne Mehrwertsteuer, wie sie dem Kunden angezeigt wurde. Sie ist keine Bestellung und kein verbindlicher Preis.",
+        "estimateNoteIncl": "Schätzung inklusive Mehrwertsteuer, wie sie dem Kunden angezeigt wurde. Sie ist keine Bestellung und kein verbindlicher Preis."
+      },
+      "mail": {
+        "title": "E-Mails",
+        "resend": "Erneut senden",
+        "owner": "E-Mail an den Shop",
+        "customer": "Bestätigung an den Kunden",
+        "noTime": "Noch kein Sendezeitpunkt",
+        "resends": "{count} von {max} Mal erneut gesendet",
+        "hint": "Beide E-Mails werden automatisch gesendet, wenn eine Anfrage eingeht. Ist eine fehlgeschlagen, sende sie hier erneut.",
+        "resendDone": "Die E-Mail wurde zum Versand übergeben."
+      },
+      "resendDialog": {
+        "title": "E-Mail erneut senden",
+        "body": "Wähle, welche E-Mail erneut gesendet werden soll. Jede E-Mail kann höchstens {max} Mal erneut gesendet werden.",
+        "choose": "Welche E-Mail?",
+        "send": "Erneut senden",
+        "none": "Für diese Anfrage kann keine der E-Mails erneut gesendet werden.",
+        "target": {
+          "owner": "E-Mail an den Shop",
+          "customer": "Bestätigung an den Kunden",
+          "both": "Beide E-Mails"
+        },
+        "blocked": {
+          "limit": "Die Grenze für diese E-Mail ist erreicht.",
+          "spam": "Die Anfrage ist als Spam markiert, daher erhält der Kunde keine E-Mail."
+        }
+      },
+      "note": {
+        "title": "Interne Notiz",
+        "hint": "Nur du siehst diese Notiz. Der Kunde sieht sie nie.",
+        "placeholder": "Zum Beispiel: Kunden angerufen, Angebot für Freitag zugesagt.",
+        "saved": "Notiz gespeichert"
+      },
+      "events": {
+        "title": "Verlauf",
+        "empty": "Noch nichts aufgezeichnet.",
+        "actor": {
+          "you": "Du",
+          "owner": "Shopinhaber",
+          "customer": "Kunde",
+          "system": "Automatisch"
+        },
+        "text": {
+          "created": "Anfrage eingegangen",
+          "status": "Stand von {from} auf {to} geändert",
+          "statusPlain": "Stand geändert",
+          "noteSaved": "Interne Notiz gespeichert",
+          "noteCleared": "Interne Notiz entfernt",
+          "mailOwnerSent": "E-Mail an den Shop gesendet",
+          "mailOwnerFailed": "E-Mail an den Shop konnte nicht gesendet werden",
+          "mailCustomerSent": "Bestätigung an den Kunden gesendet",
+          "mailCustomerFailed": "Bestätigung an den Kunden konnte nicht gesendet werden",
+          "resendOwnerSent": "E-Mail an den Shop erneut gesendet",
+          "resendOwnerFailed": "Erneutes Senden der E-Mail an den Shop fehlgeschlagen",
+          "resendCustomerSent": "Bestätigung an den Kunden erneut gesendet",
+          "resendCustomerFailed": "Erneutes Senden der Bestätigung an den Kunden fehlgeschlagen"
+        }
+      },
+      "delete": {
+        "button": "Anfrage löschen",
+        "title": "Anfrage {number} löschen?",
+        "body": "Die Anfrage, ihre Positionen und ihr Verlauf werden endgültig entfernt. Das lässt sich nicht rückgängig machen.",
+        "confirm": "Endgültig löschen",
+        "busy": "Wird gelöscht…"
+      }
+    },
+    "settings": {
+      "title": "Anfrageformular",
+      "saved": "Einstellungen gespeichert",
+      "saveFailed": "Die Einstellungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
+      "mode": {
+        "label": "Shopmodus",
+        "value": "Katalog",
+        "hint": "Der Shop zeigt Produkte und Preise und nimmt Angebotsanfragen an. Solange die App eingeschaltet ist, nimmt er keine Bestellungen an."
+      },
+      "priceVisibility": {
+        "label": "Wer sieht Preise",
+        "public": "Alle",
+        "loginOnly": "Preise nur für angemeldete Kunden anzuzeigen, kommt in einer späteren Version."
+      },
+      "orgNumber": {
+        "label": "Handelsregisternummer ist Pflicht",
+        "hint": "Wenn aus, wird das Feld angezeigt, darf aber leer bleiben."
+      },
+      "form": {
+        "title": "Felder des Formulars",
+        "phone": "Telefonnummer",
+        "phoneModes": {
+          "optional": "Angezeigt, freiwillig",
+          "required": "Angezeigt, Pflicht",
+          "hidden": "Ausgeblendet"
+        },
+        "neededBy": "Nach dem Liefertermin fragen",
+        "neededByHint": "Zeigt das Feld für das Datum, bis zu dem der Kunde die Ware braucht.",
+        "printChoice": "Nach Druck oder Stickerei fragen",
+        "printChoiceHint": "Zeigt eine Auswahl zwischen kein Druck, Druck, Stickerei und noch unsicher."
+      },
+      "privacyPath": {
+        "label": "Seite mit der Datenschutzerklärung",
+        "hint": "Pfad der Seite in deinem Shop, auf die das Formular verweist. Er beginnt mit einem Schrägstrich."
+      },
+      "numberPrefix": {
+        "label": "Präfix der Anfragenummer",
+        "hint": "Ein bis sechs Großbuchstaben. Beispiel: {example}"
+      },
+      "mail": {
+        "title": "E-Mail-Texte",
+        "hint": "Lass ein Feld leer, um den eingebauten Text zu verwenden. Du kannst {number} und {store} verwenden; sie werden durch die Anfragenummer und den Shopnamen ersetzt. {company} (die Firma des Kunden) funktioniert nur in den E-Mails an den Shop.",
+        "builtIn": "Eingebauter Text",
+        "locale": {
+          "sv": "Schwedisch",
+          "en": "Englisch"
+        },
+        "owner_subject": "Betreff der E-Mail an den Shop",
+        "owner_intro": "Einleitung der E-Mail an den Shop",
+        "customer_subject": "Betreff der Bestätigung an den Kunden",
+        "customer_intro": "Einleitung der Bestätigung an den Kunden"
+      },
+      "issues": {
+        "prefix": "Verwende ein bis sechs Großbuchstaben von A bis Z.",
+        "privacyPath": "Gib einen Pfad deines Shops ein, der mit einem Schrägstrich beginnt und keine Leerzeichen enthält, zum Beispiel /legal/privacy.",
+        "subjectTooLong": "Der Betreff darf höchstens {max} Zeichen lang sein.",
+        "subjectChars": "Der Betreff darf keine spitzen Klammern und keine Zeilenumbrüche enthalten.",
+        "introTooLong": "Der Text darf höchstens {max} Zeichen lang sein.",
+        "placeholder": "In geschweiften Klammern dürfen nur die drei oben genannten Platzhalter stehen.",
+        "customerPlaceholder": "In E-Mails an den Kunden sind nur die Platzhalter für Anfragenummer und Shopname erlaubt, nicht der für die Firma."
+      },
+      "payment": {
+        "title": "Eine Zahlungsart ist eingerichtet",
+        "body": "Schalte sie aus: Dieser Shop darf keine Zahlungen annehmen. Bestellungen werden ohnehin abgelehnt, aber Kunden soll kein Zahlungsweg angeboten werden.",
+        "ok": "Für diesen Shop ist keine Zahlungsart eingerichtet. Das ist für einen Katalogshop richtig.",
+        "checkFailed": "Die Zahlungsarten des Shops konnten gerade nicht geprüft werden.",
+        "link": "Shop-Einstellungen öffnen",
+        "methods": {
+          "card": "Kartenzahlung (Stripe) ist verfügbar",
+          "cod": "Zahlung bei Lieferung ist eingeschaltet",
+          "kustom": "Der Kustom-Checkout ist verfügbar"
+        }
+      }
     }
   }
 }
