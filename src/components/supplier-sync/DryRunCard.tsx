@@ -39,7 +39,9 @@ export function DryRunCard({ token, overview, onRefresh }: DryRunCardProps) {
   const th = useTranslations('supplierSync.history');
   const locale = useLocale();
   const { describe, describeCode } = useSupplierError();
-  const [countOutlet, setCountOutlet] = useState(true);
+  // The outlet choice starts from the connection setting.
+  const [outletChoice, setOutletChoice] = useState<boolean | null>(null);
+  const [stockCheck, setStockCheck] = useState(true);
   const [limitText, setLimitText] = useState('');
   const [busy, setBusy] = useState<'start' | 'cancel' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -48,17 +50,15 @@ export function DryRunCard({ token, overview, onRefresh }: DryRunCardProps) {
   const last = overview.last_finished_run;
   const blocker = dryRunBlocker(overview);
   const limit = parseModelLimit(limitText);
+  const includeOutlet = outletChoice ?? overview.connection?.config.include_outlet === true;
+  const development = overview.connection?.config.environment === 'development';
 
   const start = async () => {
     if (busy || blocker || limit === 'invalid') return;
     setBusy('start');
     setError(null);
     try {
-      await startSupplierDryRun(token, {
-        countOutlet,
-        includeOutlet: overview.connection?.config.include_outlet === true,
-        modelLimit: limit,
-      });
+      await startSupplierDryRun(token, { includeOutlet, stockCheck, modelLimit: limit });
       onRefresh();
     } catch (err) {
       setError(describe(err));
@@ -110,12 +110,25 @@ export function DryRunCard({ token, overview, onRefresh }: DryRunCardProps) {
           </div>
         ) : (
           <div className="space-y-4">
+            {development && (
+              <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('developmentNotice')}</span>
+              </div>
+            )}
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 space-y-1">
-                <label htmlFor="supplier-count-outlet" className="block text-sm font-medium">{t('countOutlet')}</label>
-                <p className="text-xs text-muted-foreground">{t('countOutletHint')}</p>
+                <label htmlFor="supplier-include-outlet" className="block text-sm font-medium">{t('includeOutlet')}</label>
+                <p className="text-xs text-muted-foreground">{t('includeOutletHint')}</p>
               </div>
-              <ToggleSwitch id="supplier-count-outlet" checked={countOutlet} onChange={setCountOutlet} disabled={busy !== null} label={t('countOutlet')} />
+              <ToggleSwitch id="supplier-include-outlet" checked={includeOutlet} onChange={setOutletChoice} disabled={busy !== null} label={t('includeOutlet')} />
+            </div>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-1">
+                <label htmlFor="supplier-stock-check" className="block text-sm font-medium">{t('stockCheck')}</label>
+                <p className="text-xs text-muted-foreground">{t('stockCheckHint')}</p>
+              </div>
+              <ToggleSwitch id="supplier-stock-check" checked={stockCheck} onChange={setStockCheck} disabled={busy !== null} label={t('stockCheck')} />
             </div>
             <div className="max-w-xs space-y-1.5">
               <Label htmlFor="supplier-model-limit" className="text-xs">{t('modelLimit')}</Label>

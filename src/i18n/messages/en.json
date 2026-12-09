@@ -6887,7 +6887,8 @@
     "SUPPLIER_NOT_JSON": "The supplier’s answer could not be read. Try again later.",
     "SUPPLIER_SHAPE_MISMATCH": "The supplier’s answer did not have the expected format. The report shows what differed.",
     "SUPPLIER_BUDGET_EXCEEDED": "The run stopped because it reached its limit of supplier calls.",
-    "SUPPLIER_CANCELLED": "The run was cancelled."
+    "SUPPLIER_CANCELLED": "The run was cancelled.",
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Importing into the shop is not allowed from the supplier test environment. Switch to production first."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -9373,7 +9374,6 @@
       "stepUpNote": "Saving new JavaScript and starting an experiment ask for your password.",
       "reauthCode": "You are saving JavaScript that will run on your product pages. Enter your password to continue.",
       "reauthStart": "Starting shows version B to real visitors of your store. Enter your password to continue.",
-
       "reauthStartAfterSave": "Your changes are saved. Starting shows version B to real visitors of your store. Enter your password again to start. If you use two-step verification, wait for a new code: each code works only once."
     }
   },
@@ -9391,10 +9391,10 @@
     "connection": {
       "title": "Supplier account",
       "connector": "Supplier",
-      "username": "API user name",
-      "password": "API password",
-      "hint": "Use the API account the supplier created for this store. Do not use your Extranet login.",
-      "writeOnly": "The login is stored encrypted and is never shown again.",
+      "username": "Extranet user name",
+      "password": "Extranet password",
+      "hint": "Use the supplier Extranet user. The supplier must have switched on API access for it.",
+      "writeOnly": "The login is stored encrypted and is never shown again. It is used to read the catalog only.",
       "saved": "Login saved",
       "notConnected": "No login saved",
       "user": "User",
@@ -9416,7 +9416,14 @@
         "passwordRequired": "Enter the API password.",
         "usernameTooLong": "The user name is too long.",
         "passwordTooLong": "The password is too long."
-      }
+      },
+      "environment": {
+        "production": "Production",
+        "development": "Test environment"
+      },
+      "developmentNotice": "This connection uses the supplier test environment. Its data may be out of date.",
+      "tokenLifetime": "Supplier session",
+      "tokenHours": "about {hours} hours"
     },
     "status": {
       "UNVERIFIED": "Not verified yet",
@@ -9426,13 +9433,58 @@
     },
     "settings": {
       "title": "Catalog settings",
-      "catalog": "Catalog",
       "outlet": "Include outlet items",
       "outletHint": "Outlet items are end-of-line products the supplier sells off.",
       "language": "Source language",
-      "languageHint": "The language the supplier texts are read in.",
+      "languageHint": "The language the supplier texts are read in (format xx-XX, for example en-GB).",
       "save": "Save settings",
-      "saved": "Settings saved."
+      "saved": "Settings saved.",
+      "environment": "Supplier environment",
+      "environments": {
+        "production": "Production",
+        "development": "Test environment"
+      },
+      "environmentHint": "Production holds the supplier's real data. The test environment may hold old data and does not process orders.",
+      "developmentWarning": "The test environment data may be out of date. Use it for connection tests only; importing products into the shop is refused from it.",
+      "environmentConfirm": {
+        "title": "Change the environment?",
+        "production": "You are switching to the production environment. The connection must be verified again before the next run.",
+        "development": "You are switching to the test environment. Its data may be out of date and imports into the shop are refused there. The connection must be verified again.",
+        "confirm": "Change and save"
+      },
+      "brand": "Brand",
+      "issues": {
+        "languageInvalid": "Use the format xx-XX, for example en-GB.",
+        "warehousesRequired": "Choose at least one warehouse."
+      },
+      "warehouses": "Warehouses",
+      "warehousesHint": "The stock shown is the sum over the chosen warehouses.",
+      "warehouse": {
+        "2010": "Murcia",
+        "2020": "Madrid",
+        "2030": "Barcelona",
+        "2040": "Canary Islands"
+      },
+      "priceBase": "Price base",
+      "priceBases": {
+        "confidential": "Supplier list price (confidential)",
+        "customer": "Your own customer price"
+      },
+      "priceBaseHint": "The sale price is calculated from this price. The cost is always your own customer price.",
+      "priceTier": "Price tier",
+      "priceTiers": {
+        "box": "Box",
+        "pack": "Pack",
+        "unit": "Single unit"
+      },
+      "priceTierHint": "Which quantity price counts as the base. The box price is the supplier's base price.",
+      "advanced": "Advanced",
+      "fetchMode": "Catalog read mode",
+      "fetchModes": {
+        "batched": "In batches of models",
+        "brand_stream": "Whole brand in one stream"
+      },
+      "fetchModeHint": "Batches are safer. The single stream is faster but needs one very large answer."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9444,8 +9496,6 @@
       "intro": "Reads the whole supplier catalog and reports what it contains. No product is created or changed.",
       "start": "Start dry run",
       "cancel": "Cancel",
-      "countOutlet": "Count outlet items",
-      "countOutletHint": "Reads the catalog twice, so the run takes about twice as long.",
       "modelLimit": "Only the first models (quick test)",
       "modelLimitPlaceholder": "All models",
       "modelLimitHint": "Leave empty to read the whole catalog.",
@@ -9456,7 +9506,12 @@
       "running": "Reading the catalog",
       "runnerMissing": "The sync runner is not running. In this version the platform team starts it by hand.",
       "progressOf": "{done} of {total}",
-      "lastRun": "Last run"
+      "lastRun": "Last run",
+      "includeOutlet": "Include outlet items",
+      "includeOutletHint": "Outlet items are end-of-line products the supplier sells off. They are read in the same single pass.",
+      "stockCheck": "Check stock",
+      "stockCheckHint": "Also reads the stock of the chosen warehouses, one call per warehouse.",
+      "developmentNotice": "The connection uses the supplier test environment, so the report may show out-of-date data."
     },
     "runStatus": {
       "QUEUED": "Queued",
@@ -9470,8 +9525,9 @@
       "categories": "Categories",
       "list": "Model list",
       "details": "Model details",
-      "stock": "Stock sample",
-      "finalize": "Report"
+      "stock": "Stock",
+      "finalize": "Report",
+      "prices": "Prices"
     },
     "history": {
       "title": "Earlier runs",
@@ -9548,7 +9604,20 @@
         "priceRange": "Price range",
         "priceUnparsed": "Prices that could not be read",
         "unknownCategoryLinks": "Links to unknown categories",
-        "stockSample": "Stock sample (returned / asked)"
+        "stockSample": "Stock sample (returned / asked)",
+        "forChildren": "Children's models",
+        "novelty": "New arrivals",
+        "uncatalog": "Models outside the catalogue",
+        "byOrigin": "By origin brand",
+        "byGender": "By gender code",
+        "currencies": "Currencies",
+        "priceBase": "Sale base (min / median / max)",
+        "priceCost": "Cost (min / median / max)",
+        "priceKinds": "Kinds of price",
+        "withoutPriceRow": "Variants without a price row",
+        "priceRowsWithoutVariant": "Price rows without a variant",
+        "pvpMismatch": "Suggested price differs from twice the confidential price",
+        "customerEqualsConf": "Variants where your price equals the list price"
       },
       "sample": {
         "code": "Code",
@@ -9565,6 +9634,30 @@
         "code": "Kind",
         "ref": "Supplier reference",
         "message": "Technical detail"
+      },
+      "documented": "The formats follow the supplier documentation and are not yet verified with real data.",
+      "developmentData": "This report was read from the supplier test environment, so its data may be out of date.",
+      "scopeEnvironment": "Environment: {environment}",
+      "scopeVersion": "Catalog version: {version}",
+      "scopeFetchMode": "Read mode: {mode}",
+      "modelFacts": "Model facts",
+      "priceTitle": "Prices",
+      "priceNote": "Ranges are minimum / median / maximum. They are shown to you only and are never published.",
+      "stockTitle": "Stock by warehouse",
+      "stock": {
+        "warehouse": "Warehouse",
+        "rows": "Rows",
+        "withOnhand": "With stock",
+        "matched": "Matched",
+        "unmatched": "Unmatched",
+        "withIncoming": "With incoming"
+      },
+      "shapeFact": {
+        "field_varies": "Model fields that differ between rows",
+        "flag_vocab": "Values of the flag fields",
+        "list_separators": "List separators",
+        "envelopes": "Answer envelopes (prices, stock)",
+        "field_case": "Field name case"
       }
     },
     "issueLevel": {
@@ -9585,7 +9678,14 @@
       "EMPTY_TITLE": "Empty title",
       "CATEGORY_UNKNOWN": "Unknown category",
       "LANG_FALLBACK": "Text in the fallback language",
-      "STOCK_NOT_RETURNED": "Stock not returned"
+      "STOCK_NOT_RETURNED": "Stock not returned",
+      "CURRENCY_UNEXPECTED": "Price in an unexpected currency",
+      "CATEGORY_ID_COLLISION": "Category id used twice",
+      "FLAG_UNPARSED": "Yes/no field with an unknown word",
+      "ITEMCODE_COMPOSITION": "Item code does not match its parts",
+      "MODEL_FIELD_VARIES": "Model field differs between rows",
+      "PVP_MISMATCH": "Retail price is not twice the base price",
+      "MISSING_SWEEP_SKIPPED": "Missing items were not marked in this run"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "The run was interrupted several times and was stopped. Start a new run.",

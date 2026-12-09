@@ -6887,7 +6887,8 @@
     "SUPPLIER_NOT_JSON": "Leverantörens svar kunde inte läsas. Försök igen senare.",
     "SUPPLIER_SHAPE_MISMATCH": "Leverantörens svar hade inte det förväntade formatet. Rapporten visar vad som skilde sig.",
     "SUPPLIER_BUDGET_EXCEEDED": "Körningen stoppades eftersom den nådde sin gräns för leverantörsanrop.",
-    "SUPPLIER_CANCELLED": "Körningen avbröts."
+    "SUPPLIER_CANCELLED": "Körningen avbröts.",
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Import till butiken är inte tillåten från leverantörens testmiljö. Byt först till skarp miljö."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -9373,7 +9374,6 @@
       "stepUpNote": "När du sparar ny JavaScript eller startar ett test ber vi om ditt lösenord.",
       "reauthCode": "Du sparar JavaScript som kommer att köras på dina produktsidor. Ange ditt lösenord för att fortsätta.",
       "reauthStart": "När testet startar visas version B för riktiga besökare i din butik. Ange ditt lösenord för att fortsätta.",
-
       "reauthStartAfterSave": "Dina ändringar är sparade. När testet startar visas version B för riktiga besökare i din butik. Ange ditt lösenord igen för att starta. Om du använder tvåstegsverifiering, vänta på en ny kod: varje kod fungerar bara en gång."
     }
   },
@@ -9391,10 +9391,10 @@
     "connection": {
       "title": "Leverantörskonto",
       "connector": "Leverantör",
-      "username": "API-användarnamn",
-      "password": "API-lösenord",
-      "hint": "Använd API-kontot som leverantören har skapat för den här butiken. Använd inte din Extranet-inloggning.",
-      "writeOnly": "Inloggningen lagras krypterad och visas aldrig igen.",
+      "username": "Extranet-användarnamn",
+      "password": "Extranet-lösenord",
+      "hint": "Använd leverantörens Extranet-användare. Leverantören måste ha aktiverat API-åtkomst för den.",
+      "writeOnly": "Inloggningen lagras krypterad och visas aldrig igen. Den används bara för att läsa katalogen.",
       "saved": "Inloggning sparad",
       "notConnected": "Ingen inloggning sparad",
       "user": "Användare",
@@ -9416,7 +9416,14 @@
         "passwordRequired": "Ange API-lösenordet.",
         "usernameTooLong": "Användarnamnet är för långt.",
         "passwordTooLong": "Lösenordet är för långt."
-      }
+      },
+      "environment": {
+        "production": "Skarp miljö",
+        "development": "Testmiljö"
+      },
+      "developmentNotice": "Den här anslutningen använder leverantörens testmiljö. Dess data kan vara inaktuella.",
+      "tokenLifetime": "Leverantörssession",
+      "tokenHours": "cirka {hours} timmar"
     },
     "status": {
       "UNVERIFIED": "Inte verifierad ännu",
@@ -9426,13 +9433,58 @@
     },
     "settings": {
       "title": "Kataloginställningar",
-      "catalog": "Katalog",
       "outlet": "Ta med outletartiklar",
       "outletHint": "Outletartiklar är utgående produkter som leverantören säljer ut.",
       "language": "Källspråk",
-      "languageHint": "Språket som leverantörens texter läses på.",
+      "languageHint": "Språket som leverantörens texter läses på (format xx-XX, till exempel en-GB).",
       "save": "Spara inställningar",
-      "saved": "Inställningarna har sparats."
+      "saved": "Inställningarna har sparats.",
+      "environment": "Leverantörens miljö",
+      "environments": {
+        "production": "Skarp miljö",
+        "development": "Testmiljö"
+      },
+      "environmentHint": "Skarp miljö innehåller leverantörens riktiga data. Testmiljön kan ha gamla data och hanterar inga beställningar.",
+      "developmentWarning": "Data i testmiljön kan vara inaktuella. Använd den bara för anslutningstester; import av produkter till butiken nekas därifrån.",
+      "environmentConfirm": {
+        "title": "Byta miljö?",
+        "production": "Du byter till skarp miljö. Anslutningen måste verifieras på nytt före nästa körning.",
+        "development": "Du byter till testmiljön. Dess data kan vara inaktuella och import till butiken nekas där. Anslutningen måste verifieras på nytt.",
+        "confirm": "Byt och spara"
+      },
+      "brand": "Varumärke",
+      "issues": {
+        "languageInvalid": "Använd formatet xx-XX, till exempel en-GB.",
+        "warehousesRequired": "Välj minst ett lager."
+      },
+      "warehouses": "Lager",
+      "warehousesHint": "Lagersaldot som visas är summan av de valda lagren.",
+      "warehouse": {
+        "2010": "Murcia",
+        "2020": "Madrid",
+        "2030": "Barcelona",
+        "2040": "Kanarieöarna"
+      },
+      "priceBase": "Prisbas",
+      "priceBases": {
+        "confidential": "Leverantörens listpris (konfidentiellt)",
+        "customer": "Ditt eget kundpris"
+      },
+      "priceBaseHint": "Försäljningspriset beräknas från detta pris. Kostnaden är alltid ditt eget kundpris.",
+      "priceTier": "Prisnivå",
+      "priceTiers": {
+        "box": "Kartong",
+        "pack": "Förpackning",
+        "unit": "Enstaka styck"
+      },
+      "priceTierHint": "Vilket mängdpris som gäller som bas. Kartongpriset är leverantörens grundpris.",
+      "advanced": "Avancerat",
+      "fetchMode": "Läsläge för katalogen",
+      "fetchModes": {
+        "batched": "I grupper av modeller",
+        "brand_stream": "Hela varumärket i en ström"
+      },
+      "fetchModeHint": "Grupper är säkrare. Den enda strömmen är snabbare men kräver ett mycket stort svar."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9444,8 +9496,6 @@
       "intro": "Läser hela leverantörskatalogen och rapporterar vad den innehåller. Ingen produkt skapas eller ändras.",
       "start": "Starta testkörning",
       "cancel": "Avbryt",
-      "countOutlet": "Räkna outletartiklar",
-      "countOutletHint": "Katalogen läses två gånger, så körningen tar ungefär dubbelt så lång tid.",
       "modelLimit": "Endast de första modellerna (snabbtest)",
       "modelLimitPlaceholder": "Alla modeller",
       "modelLimitHint": "Lämna tomt för att läsa hela katalogen.",
@@ -9456,7 +9506,12 @@
       "running": "Läser katalogen",
       "runnerMissing": "Synkkörningen är inte igång. I den här versionen startar plattformsteamet den för hand.",
       "progressOf": "{done} av {total}",
-      "lastRun": "Senaste körning"
+      "lastRun": "Senaste körning",
+      "includeOutlet": "Ta med outlet-artiklar",
+      "includeOutletHint": "Outlet-artiklar är utgående produkter som leverantören säljer ut. De läses i samma enda omgång.",
+      "stockCheck": "Kontrollera lagersaldo",
+      "stockCheckHint": "Läser också lagersaldot för de valda lagren, ett anrop per lager.",
+      "developmentNotice": "Anslutningen använder leverantörens testmiljö, så rapporten kan visa inaktuella data."
     },
     "runStatus": {
       "QUEUED": "I kö",
@@ -9470,8 +9525,9 @@
       "categories": "Kategorier",
       "list": "Modellista",
       "details": "Modelldetaljer",
-      "stock": "Lagerstickprov",
-      "finalize": "Rapport"
+      "stock": "Lagersaldo",
+      "finalize": "Rapport",
+      "prices": "Priser"
     },
     "history": {
       "title": "Tidigare körningar",
@@ -9548,7 +9604,20 @@
         "priceRange": "Prisintervall",
         "priceUnparsed": "Priser som inte kunde läsas",
         "unknownCategoryLinks": "Länkar till okända kategorier",
-        "stockSample": "Lagerstickprov (returnerade / efterfrågade)"
+        "stockSample": "Lagerstickprov (returnerade / efterfrågade)",
+        "forChildren": "Barnmodeller",
+        "novelty": "Nyheter",
+        "uncatalog": "Modeller utanför katalogen",
+        "byOrigin": "Per ursprungsvarumärke",
+        "byGender": "Per könskod",
+        "currencies": "Valutor",
+        "priceBase": "Försäljningsbas (min / median / max)",
+        "priceCost": "Kostnad (min / median / max)",
+        "priceKinds": "Typer av pris",
+        "withoutPriceRow": "Varianter utan prisrad",
+        "priceRowsWithoutVariant": "Prisrader utan variant",
+        "pvpMismatch": "Rekommenderat pris avviker från dubbla konfidentiella priset",
+        "customerEqualsConf": "Varianter där ditt pris är lika med listpriset"
       },
       "sample": {
         "code": "Kod",
@@ -9565,6 +9634,30 @@
         "code": "Typ",
         "ref": "Leverantörens referens",
         "message": "Teknisk detalj"
+      },
+      "documented": "Formaten följer leverantörens dokumentation och har ännu inte verifierats med riktiga data.",
+      "developmentData": "Rapporten lästes från leverantörens testmiljö, så dess data kan vara inaktuella.",
+      "scopeEnvironment": "Miljö: {environment}",
+      "scopeVersion": "Katalogversion: {version}",
+      "scopeFetchMode": "Läsläge: {mode}",
+      "modelFacts": "Modelluppgifter",
+      "priceTitle": "Priser",
+      "priceNote": "Intervall är minimum / median / maximum. De visas bara för dig och publiceras aldrig.",
+      "stockTitle": "Lagersaldo per lager",
+      "stock": {
+        "warehouse": "Lager",
+        "rows": "Rader",
+        "withOnhand": "Med lager",
+        "matched": "Matchade",
+        "unmatched": "Ej matchade",
+        "withIncoming": "Med inleveranser"
+      },
+      "shapeFact": {
+        "field_varies": "Modellfält som skiljer sig mellan rader",
+        "flag_vocab": "Värden i flaggfälten",
+        "list_separators": "Listseparatorer",
+        "envelopes": "Svarsstrukturer (priser, lager)",
+        "field_case": "Skiftläge på fältnamn"
       }
     },
     "issueLevel": {
@@ -9585,7 +9678,14 @@
       "EMPTY_TITLE": "Tom titel",
       "CATEGORY_UNKNOWN": "Okänd kategori",
       "LANG_FALLBACK": "Text på reservspråket",
-      "STOCK_NOT_RETURNED": "Lagret returnerades inte"
+      "STOCK_NOT_RETURNED": "Lagret returnerades inte",
+      "CURRENCY_UNEXPECTED": "Pris i oväntad valuta",
+      "CATEGORY_ID_COLLISION": "Kategori-id används två gånger",
+      "FLAG_UNPARSED": "Ja/nej-fält med okänt värde",
+      "ITEMCODE_COMPOSITION": "Artikelkoden matchar inte sina delar",
+      "MODEL_FIELD_VARIES": "Modellfält skiljer sig mellan rader",
+      "PVP_MISMATCH": "Rekommenderat pris är inte dubbla grundpriset",
+      "MISSING_SWEEP_SKIPPED": "Saknade artiklar markerades inte i den här körningen"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Körningen avbröts flera gånger och stoppades. Starta en ny körning.",

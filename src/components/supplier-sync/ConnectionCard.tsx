@@ -58,6 +58,8 @@ export function ConnectionCard({ token, connector, connection, onChange }: Conne
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  const environment = connection?.config.environment ?? null;
+  const tokenHours = conn?.verify_info?.token_ttl_s ? Math.max(1, Math.round(conn.verify_info.token_ttl_s / 3600)) : null;
   const showForm = !saved || replacing;
   const issues = credentialIssues(connector.credential_fields, { username, password });
   const has = (issue: CredentialIssue) => attempted && issues.includes(issue);
@@ -126,9 +128,19 @@ export function ConnectionCard({ token, connector, connection, onChange }: Conne
             <PlugZap className="size-4 text-muted-foreground" aria-hidden="true" />
             {t('title')}
           </CardTitle>
-          <Badge variant="outline" className={`text-[11px] font-semibold ${connectionBadgeClass(conn ? conn.status : 'DISABLED')}`}>
-            {ts(conn ? conn.status : 'DISABLED')}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            {environment && (
+              <Badge
+                variant="outline"
+                className={`text-[11px] font-semibold ${environment === 'development' ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-sky-200 bg-sky-50 text-sky-700'}`}
+              >
+                {t(`environment.${environment}`)}
+              </Badge>
+            )}
+            <Badge variant="outline" className={`text-[11px] font-semibold ${connectionBadgeClass(conn ? conn.status : 'DISABLED')}`}>
+              {ts(conn ? conn.status : 'DISABLED')}
+            </Badge>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -160,9 +172,22 @@ export function ConnectionCard({ token, connector, connection, onChange }: Conne
                 <dt className="text-xs text-muted-foreground">{t('lastVerified')}</dt>
                 <dd>{formatDateTime(conn.last_verified_at, locale) ?? t('never')}</dd>
               </div>
+              {tokenHours !== null && (
+                <div>
+                  <dt className="text-xs text-muted-foreground">{t('tokenLifetime')}</dt>
+                  <dd>{t('tokenHours', { hours: tokenHours })}</dd>
+                </div>
+              )}
             </>
           )}
         </dl>
+
+        {environment === 'development' && (
+          <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <span>{t('developmentNotice')}</span>
+          </div>
+        )}
 
         {conn?.last_error_code && (
           <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-xs text-destructive">

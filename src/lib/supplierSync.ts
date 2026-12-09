@@ -19,14 +19,35 @@ export type ConnectionStatus = (typeof CONNECTION_STATUSES)[number];
 export const RUN_STATUSES = ['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED'] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
 
-export const RUN_STAGES = ['token', 'categories', 'list', 'details', 'stock', 'finalize'] as const;
+export const RUN_STAGES = ['token', 'categories', 'list', 'prices', 'details', 'stock', 'finalize'] as const;
 export type RunStage = (typeof RUN_STAGES)[number];
 
 export const ISSUE_LEVELS = ['INFO', 'WARN', 'ERROR'] as const;
 export type IssueLevel = (typeof ISSUE_LEVELS)[number];
 
-export const OUTLET_MODES = ['exclude', 'include', 'compare'] as const;
-export type OutletMode = (typeof OUTLET_MODES)[number];
+/** Outlet choices a run can be started with (the two-pass 'compare' is gone). */
+export const OUTLET_MODES = ['exclude', 'include'] as const;
+/** Stored runs of the first connector version may still say 'compare'. */
+export type OutletMode = (typeof OUTLET_MODES)[number] | 'compare';
+
+// Settings contract of the WSCLIENTS connector (design 5.5). The API checks the
+// values again; these lists drive the form and the normalizers.
+export const SUPPLIER_ENVIRONMENTS = ['production', 'development'] as const;
+export type SupplierEnvironment = (typeof SUPPLIER_ENVIRONMENTS)[number];
+export const SUPPLIER_BRANDS = ['roly', 'stamina', 'roly_stamina'] as const;
+/** Supplier warehouses by code: 2010 Murcia, 2020 Madrid, 2030 Barcelona, 2040 Canarias. */
+export const SUPPLIER_WAREHOUSES = ['2010', '2020', '2030', '2040'] as const;
+export const PRICE_BASES = ['confidential', 'customer'] as const;
+export type PriceBase = (typeof PRICE_BASES)[number];
+export const PRICE_TIERS = ['box', 'pack', 'unit'] as const;
+export type PriceTier = (typeof PRICE_TIERS)[number];
+export const FETCH_MODES = ['batched', 'brand_stream'] as const;
+export type FetchMode = (typeof FETCH_MODES)[number];
+export const DEFAULT_ENVIRONMENT: SupplierEnvironment = 'development';
+export const DEFAULT_WAREHOUSES: readonly string[] = ['2010'];
+export const DEFAULT_LANGUAGE = 'en-GB';
+/** Language tag of the supplier API: two lower-case letters, a dash, two capitals. */
+export const LANGUAGE_TAG = /^[a-z]{2}-[A-Z]{2}$/;
 
 /** Upper bound of the "only the first models" option (API: MAX_MODEL_LIMIT). */
 export const MAX_MODEL_LIMIT = 5000;
@@ -72,6 +93,8 @@ export const SUPPLIER_ERROR_CODES = [
   'SUPPLIER_SHAPE_MISMATCH',
   'SUPPLIER_BUDGET_EXCEEDED',
   'SUPPLIER_CANCELLED',
+  // Shop-writing runs are refused against the supplier test environment.
+  'SUPPLIER_ENVIRONMENT_NOT_ALLOWED',
 ] as const;
 export type SupplierErrorCode = (typeof SUPPLIER_ERROR_CODES)[number];
 
@@ -95,6 +118,14 @@ export const SUPPLIER_ISSUE_CODES = [
   'CATEGORY_UNKNOWN',
   'LANG_FALLBACK',
   'STOCK_NOT_RETURNED',
+  'CURRENCY_UNEXPECTED',
+  'CATEGORY_ID_COLLISION',
+  'FLAG_UNPARSED',
+  'ITEMCODE_COMPOSITION',
+  'MODEL_FIELD_VARIES',
+  'PVP_MISMATCH',
+  // A whole read that did not mark the items it did not see as missing.
+  'MISSING_SWEEP_SKIPPED',
 ] as const;
 
 // ─── Views ───────────────────────────────────────────────────────────────────
@@ -105,18 +136,33 @@ export interface SupplierFieldSpec {
   maxLength: number;
 }
 
+export type ShapesSource = 'synthetic' | 'documented' | 'probe';
+
 export interface SupplierConnectorView {
   key: string;
   credential_fields: SupplierFieldSpec[];
-  catalogs: string[];
+  /** Brands the connector offers (the API may still call the list `catalogs`). */
+  brands: string[];
   languages: string[];
-  shapes_source: 'synthetic' | 'probe';
+  shapes_source: ShapesSource;
 }
 
 export interface SupplierConnectionConfig {
-  catalog: string;
+  environment: SupplierEnvironment;
+  /** The old key `catalog` is read as the brand. */
+  brand: string;
   include_outlet: boolean;
   source_langs: string[];
+  warehouses: string[];
+  price_base: PriceBase;
+  price_tier: PriceTier;
+  fetch_mode: FetchMode;
+}
+
+export interface SupplierVerifyInfo {
+  environment: SupplierEnvironment | null;
+  /** Lifetime of the supplier session token in seconds, when the API reports it. */
+  token_ttl_s: number | null;
 }
 
 export interface SupplierConnectionView {
@@ -130,6 +176,7 @@ export interface SupplierConnectionView {
   last_check_at: string | null;
   last_error_code: string | null;
   config: SupplierConnectionConfig;
+  verify_info: SupplierVerifyInfo | null;
 }
 
 export interface SupplierRunProgress {
@@ -222,11 +269,50 @@ export interface ReportVariantSample {
   ean: string | null;
 }
 
+/** Min / median / max of a price figure, as decimal text. */
+export interface ReportRange {
+  min: string | null;
+  median: string | null;
+  max: string | null;
+}
+
+export interface ReportStockWarehouse {
+  warehouse: string;
+  rows: number;
+  with_onhand: number;
+  matched: number;
+  unmatched: number;
+  with_incoming: number;
+}
+
+/** Extra measurements of a version 2 report (WSCLIENTS connector). */
+export interface ReportV2 {
+  models: { by_origin: Record<string, number>; by_gender: Record<string, number>; for_children: number; novelty: number; uncatalog: number };
+  price: {
+    currencies: string[];
+    base: ReportRange | null;
+    cost: ReportRange | null;
+    kinds: Record<string, number>;
+    without_price_row: number;
+    price_rows_without_variant: number;
+    pvp_mismatch: number;
+    customer_equals_conf: number | null;
+  };
+  stock: ReportStockWarehouse[];
+  /** Readable facts about the answer shapes: [label key, text]. */
+  shape_facts: [string, string][];
+}
+
 export interface SupplierReport {
   v: number;
-  shapes_source: 'synthetic' | 'probe';
+  shapes_source: ShapesSource;
   connector: string;
+  /** The brand (v2) or the catalog (v1). */
   catalog: string;
+  environment: SupplierEnvironment | null;
+  catalog_version: string | null;
+  fetch_mode: string | null;
+  v2: ReportV2 | null;
   langs: string[];
   outlet_mode: string;
   complete: boolean;
@@ -247,7 +333,7 @@ export interface SupplierReport {
   ledger_diff: { models: DiffCounts; variants: DiffCounts; categories: DiffCounts };
   shape: {
     fatal: ReportMismatch | null;
-    row_mismatches: { list: number; models: number; variants: number; categories: number; stock: number };
+    row_mismatches: { list: number; models: number; variants: number; categories: number; prices: number; stock: number };
     unknown_fields: { level: string; field: string; count: number; types: string[] }[];
     missing_expected_fields: { level: string; field: string }[];
     language_fallback_models: number;
@@ -300,10 +386,24 @@ export function normalizeConnector(raw: unknown): SupplierConnectorView | null {
         return { name: str(r.name, 32), secret: r.secret === true, maxLength: num(r.maxLength) || 256 };
       })
       .filter((f) => f.name === 'username' || f.name === 'password'),
-    catalogs: strings(o.catalogs, 20),
+    brands: strings(o.brands ?? o.catalogs, 20),
     languages: strings(o.languages, 100),
-    shapes_source: o.shapes_source === 'probe' ? 'probe' : 'synthetic',
+    shapes_source: oneOf(o.shapes_source, ['synthetic', 'documented', 'probe'] as const, 'documented'),
   };
+}
+
+function verifyInfo(v: unknown): SupplierVerifyInfo | null {
+  if (!isRecord(v)) return null;
+  return {
+    environment: SUPPLIER_ENVIRONMENTS.find((e) => e === v.environment) ?? null,
+    token_ttl_s: numOrNull(v.token_ttl_s),
+  };
+}
+
+/** Warehouse codes the connector knows, in canonical order, no repeats. */
+function knownWarehouses(v: unknown): string[] {
+  const given = new Set(strings(v, 8));
+  return SUPPLIER_WAREHOUSES.filter((w) => given.has(w));
 }
 
 export function normalizeConnection(raw: unknown): SupplierConnectionView | null {
@@ -321,10 +421,16 @@ export function normalizeConnection(raw: unknown): SupplierConnectionView | null
     last_check_at: strOrNull(o.last_check_at, 40),
     last_error_code: strOrNull(o.last_error_code, 64),
     config: {
-      catalog: str(config.catalog, 32),
+      environment: oneOf(config.environment, SUPPLIER_ENVIRONMENTS, DEFAULT_ENVIRONMENT),
+      brand: str(config.brand ?? config.catalog, 32),
       include_outlet: config.include_outlet === true,
       source_langs: strings(config.source_langs, 2),
+      warehouses: knownWarehouses(config.warehouses),
+      price_base: oneOf(config.price_base, PRICE_BASES, 'confidential'),
+      price_tier: oneOf(config.price_tier, PRICE_TIERS, 'box'),
+      fetch_mode: oneOf(config.fetch_mode, FETCH_MODES, 'batched'),
     },
+    verify_info: verifyInfo(o.verify_info),
   };
 }
 
@@ -347,7 +453,7 @@ export function normalizeRun(raw: unknown): SupplierRunView | null {
     id,
     status: oneOf(o.status, RUN_STATUSES, 'QUEUED'),
     options: {
-      outlet: oneOf(options.outlet, OUTLET_MODES, 'compare'),
+      outlet: oneOf(options.outlet, [...OUTLET_MODES, 'compare'] as const, 'exclude'),
       model_limit: numOrNull(options.model_limit),
     },
     progress: progress ? { stage: str(progress.stage, 32), done: num(progress.done), total: num(progress.total) } : null,
@@ -440,13 +546,121 @@ const variantSample = (v: unknown): ReportVariantSample => {
   };
 };
 
+const range = (v: unknown): ReportRange | null =>
+  isRecord(v) ? { min: price(v.min), median: price(v.median), max: price(v.max) } : null;
+
+const FACT_TEXT_MAX = 600;
+
+/** `text` cut to `max` with an ellipsis, so a cut list does not read as whole. */
+const cutFact = (text: string, max = FACT_TEXT_MAX): string => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+/** One `{key, values}` entry of a fact list: "key (a: 1, b: 2)". */
+function factEntry(v: Rec): string {
+  const key = str(v.key, 64);
+  const values = isRecord(v.values)
+    ? Object.entries(v.values)
+        .slice(0, 12)
+        .map(([k, x]) => `${k.slice(0, 40)}: ${factText(x)}`)
+        .join(', ')
+    : factText(v.values);
+  return values ? `${key} (${values})` : key;
+}
+
+/** Text of one fact value of the shape block: text, number, list or counter. */
+function factText(v: unknown): string {
+  if (typeof v === 'string') return v.slice(0, 200);
+  if (typeof v === 'number' && Number.isFinite(v)) return String(v);
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (Array.isArray(v)) {
+    // The API sends a fact topic as a list of {key, values} entries.
+    const entries = v.slice(0, 20);
+    const keyed = entries.length > 0 && entries.every((e) => isRecord(e) && typeof e.key === 'string');
+    return cutFact(keyed ? entries.map((e) => factEntry(e as Rec)).join('; ') : entries.map(factText).join(', '));
+  }
+  if (isRecord(v)) {
+    return Object.entries(v)
+      .slice(0, 20)
+      .map(([k, x]) => `${k.slice(0, 40)}: ${factText(x)}`)
+      .join('; ')
+      .slice(0, 300);
+  }
+  return '';
+}
+
+/** A warehouse code as the supplier writes it (2010, 2020, ...). */
+const WAREHOUSE_CODE = /^[0-9A-Za-z]{1,8}$/;
+
 /**
- * The dry-run report (version 1). Unknown keys are dropped and every number
- * defaults to 0, so a report trimmed to fit the size cap still renders.
- * Null when the answer is not a version 1 report.
+ * Warehouse rows. The API sends `counts.stock` as
+ * `{checked, variants, variants_matched, warehouses: {<code>: row}}`; an
+ * array of rows and a bare object keyed by warehouse code are read too.
+ * Only an entry whose value is a row counts: a summary number is never a
+ * warehouse.
+ */
+function stockRows(v: unknown): ReportStockWarehouse[] {
+  const source = isRecord(v) && isRecord(v.warehouses) ? v.warehouses : v;
+  const entries: [string, unknown][] = Array.isArray(source)
+    ? source.map((row) => [str(rec(row).warehouse, 8), row] as [string, unknown])
+    : Object.entries(rec(source));
+  return entries
+    .filter(([code, row]) => WAREHOUSE_CODE.test(code) && isRecord(row))
+    .slice(0, 8)
+    .map(([code, row]) => {
+      const o = rec(row);
+      return {
+        warehouse: code.slice(0, 8),
+        rows: num(o.rows),
+        with_onhand: num(o.with_onhand),
+        matched: num(o.matched),
+        unmatched: num(o.unmatched),
+        with_incoming: num(o.with_incoming),
+      };
+    });
+}
+
+const SHAPE_FACT_KEYS = ['field_varies', 'flag_vocab', 'list_separators', 'envelopes', 'field_case'] as const;
+
+function reportV2(raw: Rec): ReportV2 {
+  const counts = rec(raw.counts);
+  const models = rec(counts.models);
+  const p = rec(counts.price);
+  const shape = rec(raw.shape);
+  const shapeFacts: [string, string][] = [];
+  for (const key of SHAPE_FACT_KEYS) {
+    const text = factText(shape[key]);
+    if (text) shapeFacts.push([key, text]);
+  }
+  return {
+    models: {
+      by_origin: counter(models.by_origin),
+      by_gender: counter(models.by_gender),
+      for_children: num(models.for_children),
+      novelty: num(models.novelty),
+      uncatalog: num(models.uncatalog),
+    },
+    price: {
+      currencies: Array.isArray(p.currencies) ? strings(p.currencies, 8) : Object.keys(counter(p.currencies)).slice(0, 8),
+      base: range(p.base),
+      cost: range(p.cost),
+      kinds: counter(p.kinds),
+      without_price_row: num(p.without_price_row),
+      price_rows_without_variant: num(p.price_rows_without_variant),
+      pvp_mismatch: num(p.pvp_mismatch),
+      customer_equals_conf: numOrNull(p.customer_equals_conf),
+    },
+    stock: Array.isArray(counts.stock) || isRecord(counts.stock) ? stockRows(counts.stock) : [],
+    shape_facts: shapeFacts,
+  };
+}
+
+/**
+ * The dry-run report (version 1 or 2). Unknown keys are dropped and every
+ * number defaults to 0, so a report trimmed to fit the size cap still renders.
+ * Null when the answer is not a report of a known version.
  */
 export function normalizeReport(raw: unknown): SupplierReport | null {
-  if (!isRecord(raw) || raw.v !== 1) return null;
+  if (!isRecord(raw) || (raw.v !== 1 && raw.v !== 2)) return null;
+  const isV2 = raw.v === 2;
   const counts = rec(raw.counts);
   const models = rec(counts.models);
   const variants = rec(counts.variants);
@@ -457,6 +671,8 @@ export function normalizeReport(raw: unknown): SupplierReport | null {
   const zero = rec(counts.zero_price);
   const outlet = rec(counts.outlet);
   const stock = rec(counts.stock_sample);
+  // Version 2 reports the price currencies as a list; version 1 one assumed currency.
+  const v2 = isV2 ? reportV2(raw) : null;
   const calls = rec(raw.calls);
   const ledger = rec(raw.ledger_diff);
   const shape = rec(raw.shape);
@@ -464,10 +680,14 @@ export function normalizeReport(raw: unknown): SupplierReport | null {
   const samples = rec(raw.samples);
   const issues = rec(raw.issues);
   return {
-    v: 1,
-    shapes_source: raw.shapes_source === 'probe' ? 'probe' : 'synthetic',
+    v: raw.v,
+    shapes_source: oneOf(raw.shapes_source, ['synthetic', 'documented', 'probe'] as const, isV2 ? 'documented' : 'synthetic'),
     connector: str(raw.connector, 32),
-    catalog: str(raw.catalog, 32),
+    catalog: str(raw.brand ?? raw.catalog, 32),
+    environment: SUPPLIER_ENVIRONMENTS.find((e) => e === raw.environment) ?? null,
+    catalog_version: strOrNull(raw.catalog_version, 16),
+    fetch_mode: strOrNull(raw.fetch_mode, 24),
+    v2,
     langs: strings(raw.langs, 4),
     outlet_mode: str(raw.outlet_mode, 16),
     complete: raw.complete === true,
@@ -494,10 +714,12 @@ export function normalizeReport(raw: unknown): SupplierReport | null {
       categories: { tree: num(categories.tree), top_level: num(categories.top_level), linked_models: num(categories.linked_models), unknown_links: num(categories.unknown_links) },
       images: { distinct: num(images.distinct), models_without_image: num(images.models_without_image), dropped_foreign_host: num(images.dropped_foreign_host) },
       price: {
-        currency: str(priceCounts.currency_assumed, 8),
-        min: price(priceCounts.min),
-        median: price(priceCounts.median),
-        max: price(priceCounts.max),
+        // Version 1 named the one currency `currency_assumed`, version 2 `currency_expected`.
+        currency: str(priceCounts.currency_assumed ?? priceCounts.currency_expected, 8) || (v2 && v2.price.currencies.length === 1 ? v2.price.currencies[0] : ''),
+        // Version 2 keeps the sale base range under `base`.
+        min: price(priceCounts.min ?? rec(priceCounts.base).min),
+        median: price(priceCounts.median ?? rec(priceCounts.base).median),
+        max: price(priceCounts.max ?? rec(priceCounts.base).max),
         unparsed: num(priceCounts.unparsed),
         missing: num(priceCounts.missing),
       },
@@ -508,7 +730,7 @@ export function normalizeReport(raw: unknown): SupplierReport | null {
     ledger_diff: { models: diff(ledger.models), variants: diff(ledger.variants), categories: diff(ledger.categories) },
     shape: {
       fatal: mismatch(shape.fatal),
-      row_mismatches: { list: num(rows.list), models: num(rows.models), variants: num(rows.variants), categories: num(rows.categories), stock: num(rows.stock) },
+      row_mismatches: { list: num(rows.list), models: num(rows.models), variants: num(rows.variants), categories: num(rows.categories), prices: num(rows.prices), stock: num(rows.stock) },
       unknown_fields: list(shape.unknown_fields)
         .slice(0, 200)
         .map((f) => {
@@ -624,7 +846,7 @@ export function showRunnerMissing(overview: Pick<SupplierOverview, 'active_run' 
 
 /** Total of rows that did not fit the expected format, over every answer kind. */
 export function rowMismatchTotal(rows: SupplierReport['shape']['row_mismatches']): number {
-  return rows.list + rows.models + rows.variants + rows.categories + rows.stock;
+  return rows.list + rows.models + rows.variants + rows.categories + rows.prices + rows.stock;
 }
 
 /**
@@ -697,32 +919,91 @@ export function credentialsBody(connectorKey: string, values: { username: string
 }
 
 export interface SettingsForm {
-  catalog: string;
+  environment: SupplierEnvironment;
+  brand: string;
   include_outlet: boolean;
   language: string;
+  warehouses: string[];
+  price_base: PriceBase;
+  price_tier: PriceTier;
+  fetch_mode: FetchMode;
 }
+
+/** Brands to offer: the connector's list, or the known three when it sent none. */
+export const brandOptions = (connector: Pick<SupplierConnectorView, 'brands'>): string[] =>
+  connector.brands.length > 0 ? connector.brands : [...SUPPLIER_BRANDS];
 
 export function settingsFromConnection(
   connection: Pick<SupplierConnectionView, 'config'> | null,
-  connector: Pick<SupplierConnectorView, 'catalogs' | 'languages'>,
+  connector: Pick<SupplierConnectorView, 'brands' | 'languages'>,
 ): SettingsForm {
   const config = connection?.config;
-  const catalog = config && connector.catalogs.includes(config.catalog) ? config.catalog : (connector.catalogs[0] ?? '');
+  const brands = brandOptions(connector);
+  const brand = config && brands.includes(config.brand) ? config.brand : (brands.includes('roly_stamina') ? 'roly_stamina' : brands[0]);
   const wanted = config?.source_langs[0];
-  const language = wanted && connector.languages.includes(wanted) ? wanted : (connector.languages[0] ?? '');
-  return { catalog, include_outlet: config?.include_outlet === true, language };
+  // Without a language list from the API any well-formed tag is kept.
+  const known = connector.languages.length > 0 ? connector.languages.includes(wanted ?? '') : LANGUAGE_TAG.test(wanted ?? '');
+  const language = wanted && known ? wanted : (connector.languages[0] ?? DEFAULT_LANGUAGE);
+  return {
+    environment: config?.environment ?? DEFAULT_ENVIRONMENT,
+    brand,
+    include_outlet: config?.include_outlet === true,
+    language,
+    warehouses: config && config.warehouses.length > 0 ? [...config.warehouses] : [...DEFAULT_WAREHOUSES],
+    price_base: config?.price_base ?? 'confidential',
+    price_tier: config?.price_tier ?? 'box',
+    fetch_mode: config?.fetch_mode ?? 'batched',
+  };
+}
+
+export type SettingsIssue = 'warehousesRequired' | 'languageInvalid';
+
+/** Problems of the settings form that block the save. */
+export function settingsIssues(form: Pick<SettingsForm, 'warehouses' | 'language'>): SettingsIssue[] {
+  const issues: SettingsIssue[] = [];
+  if (form.warehouses.length < 1) issues.push('warehousesRequired');
+  if (!LANGUAGE_TAG.test(form.language)) issues.push('languageInvalid');
+  return issues;
+}
+
+/** Adds or removes one warehouse; the result keeps the canonical order. */
+export function toggleWarehouse(current: readonly string[], code: string, on: boolean): string[] {
+  const next = new Set(current);
+  if (on) next.add(code);
+  else next.delete(code);
+  return SUPPLIER_WAREHOUSES.filter((w) => next.has(w));
 }
 
 /** Body of the settings save: no login field, so no step-up is asked. */
 export function settingsBody(connectorKey: string, form: SettingsForm) {
   return {
     connector_key: connectorKey,
-    config: { catalog: form.catalog, include_outlet: form.include_outlet, source_langs: [form.language] },
+    config: {
+      environment: form.environment,
+      brand: form.brand,
+      include_outlet: form.include_outlet,
+      source_langs: [form.language],
+      warehouses: SUPPLIER_WAREHOUSES.filter((w) => form.warehouses.includes(w)),
+      price_base: form.price_base,
+      price_tier: form.price_tier,
+      fetch_mode: form.fetch_mode,
+    },
   };
 }
 
 export const settingsDirty = (a: SettingsForm, b: SettingsForm): boolean =>
-  a.catalog !== b.catalog || a.include_outlet !== b.include_outlet || a.language !== b.language;
+  a.environment !== b.environment ||
+  a.brand !== b.brand ||
+  a.include_outlet !== b.include_outlet ||
+  a.language !== b.language ||
+  a.price_base !== b.price_base ||
+  a.price_tier !== b.price_tier ||
+  a.fetch_mode !== b.fetch_mode ||
+  a.warehouses.join(',') !== b.warehouses.join(',');
+
+/** Changing the environment needs a new verify: the form asks first. */
+export const environmentChanged = (a: Pick<SettingsForm, 'environment'>, b: Pick<SettingsForm, 'environment'>): boolean =>
+  a.environment !== b.environment;
 
 /**
  * The "only the first models" field: empty means the whole catalog. Returns
@@ -737,15 +1018,20 @@ export function parseModelLimit(text: string): number | null | 'invalid' {
 }
 
 /**
- * Body of "Start dry run". Counting outlet items reads the catalog twice
- * (`compare`); without it the run follows the connection setting.
+ * Body of "Start dry run". The outlet choice is `include` or `exclude` (one
+ * pass; outlet rows are marked by the supplier). `stock_check` also reads the
+ * stock of the chosen warehouses.
  */
-export function dryRunBody(input: { countOutlet: boolean; includeOutlet: boolean; modelLimit: number | null }) {
-  const outlet: OutletMode = input.countOutlet ? 'compare' : input.includeOutlet ? 'include' : 'exclude';
+export function dryRunBody(input: { includeOutlet: boolean; stockCheck: boolean; modelLimit: number | null }) {
+  const outlet: OutletMode = input.includeOutlet ? 'include' : 'exclude';
   return {
     kind: 'IMPORT' as const,
     mode: 'DRY_RUN' as const,
-    options: { outlet, ...(input.modelLimit !== null ? { model_limit: input.modelLimit } : {}) },
+    options: {
+      outlet,
+      stock_check: input.stockCheck,
+      ...(input.modelLimit !== null ? { model_limit: input.modelLimit } : {}),
+    },
   };
 }
 

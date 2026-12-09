@@ -38,6 +38,10 @@ import {
   settingsBody,
   settingsDirty,
   settingsFromConnection,
+  settingsIssues,
+  toggleWarehouse,
+  environmentChanged,
+  brandOptions,
   showRunnerMissing,
   supplierCodeKey,
   supplierErrorKey,
@@ -61,6 +65,7 @@ const RAW_CONNECTION = {
   last_check_at: '2026-12-09T10:00:05.000Z',
   last_error_code: null,
   config: { catalog: 'roly_stamina', include_outlet: false, source_langs: ['en-GB'], pause_ms: 1000, detail_batch: 25 },
+  verify_info: { environment: 'production', token_ttl_s: 86400, jwt: 'secret.jwt.value' },
   credentials_enc: 'v1:AAAA',
   username: 'synthetic-user@example.test',
   password: 'synthetic-password',
@@ -72,7 +77,7 @@ const RAW_RUN = {
   kind: 'IMPORT',
   mode: 'DRY_RUN',
   status: 'RUNNING',
-  options: { outlet: 'compare', langs: ['en-GB'], model_limit: null, stock_sample: true },
+  options: { outlet: 'include', langs: ['en-GB'], model_limit: null, stock_check: true },
   progress: { stage: 'details', done: 50, total: 200 },
   stats: { detailed: 50, variants: 300, calls: { total: 9 } },
   issue_count: 4,
@@ -120,7 +125,18 @@ test('a normalized connection keeps the masked name and drops every secret-like 
   assert.equal(view.status, 'ACTIVE');
   assert.equal(view.credentials_saved, true);
   assert.equal(view.username_hint, 'sy***r@example.test');
-  assert.deepEqual(view.config, { catalog: 'roly_stamina', include_outlet: false, source_langs: ['en-GB'] });
+  // The old key `catalog` is read as the brand; missing new keys take their defaults.
+  assert.deepEqual(view.config, {
+    environment: 'development',
+    brand: 'roly_stamina',
+    include_outlet: false,
+    source_langs: ['en-GB'],
+    warehouses: [],
+    price_base: 'confidential',
+    price_tier: 'box',
+    fetch_mode: 'batched',
+  });
+  assert.deepEqual(view.verify_info, { environment: 'production', token_ttl_s: 86400 });
   assert.deepEqual(Object.keys(view).sort(), [
     'config',
     'connector_key',
@@ -131,8 +147,9 @@ test('a normalized connection keeps the masked name and drops every secret-like 
     'last_verified_at',
     'status',
     'username_hint',
+    'verify_info',
   ]);
-  hasNo(view, ['v1:AAAA', 'synthetic-user@example.test', 'synthetic-password', 'synthetic-token']);
+  hasNo(view, ['v1:AAAA', 'synthetic-user@example.test', 'synthetic-password', 'synthetic-token', 'secret.jwt.value']);
   hasNo(normalizeOverview(RAW_OVERVIEW), ['v1:AAAA', 'synthetic-user@example.test', 'synthetic-password', 'synthetic-token']);
 });
 
@@ -144,17 +161,59 @@ test('a connection of an unexpected form is rejected or made safe', () => {
   assert.equal(odd.status, 'UNVERIFIED');
   assert.equal(odd.credentials_saved, false);
   assert.equal(odd.username_hint, null);
-  assert.deepEqual(odd.config, { catalog: '', include_outlet: false, source_langs: [] });
+  assert.deepEqual(odd.config, {
+    environment: 'development',
+    brand: '',
+    include_outlet: false,
+    source_langs: [],
+    warehouses: [],
+    price_base: 'confidential',
+    price_tier: 'box',
+    fetch_mode: 'batched',
+  });
+  assert.equal(odd.verify_info, null);
+});
+
+test('the new connection settings are read, unknown values fall back to the safe default', () => {
+  const view = normalizeConnection({
+    connector_key: 'roly',
+    config: {
+      environment: 'production',
+      brand: 'stamina',
+      include_outlet: true,
+      source_langs: ['sv-SE'],
+      warehouses: ['2040', '2010', '9999', '2010'],
+      price_base: 'customer',
+      price_tier: 'pack',
+      fetch_mode: 'brand_stream',
+    },
+  });
+  assert.deepEqual(view.config, {
+    environment: 'production',
+    brand: 'stamina',
+    include_outlet: true,
+    source_langs: ['sv-SE'],
+    warehouses: ['2010', '2040'],
+    price_base: 'customer',
+    price_tier: 'pack',
+    fetch_mode: 'brand_stream',
+  });
+  const odd = normalizeConnection({ connector_key: 'roly', config: { environment: 'staging', price_base: 'x', price_tier: 'y', fetch_mode: 'z' } });
+  assert.equal(odd.config.environment, 'development');
+  assert.equal(odd.config.price_base, 'confidential');
+  assert.equal(odd.config.price_tier, 'box');
+  assert.equal(odd.config.fetch_mode, 'batched');
 });
 
 test('the connector keeps only the user name and password fields', () => {
   const connector = normalizeConnector(RAW_OVERVIEW.connectors[0]);
   assert.deepEqual(connector.credential_fields, FIELDS);
-  assert.deepEqual(connector.catalogs, ['roly_stamina', 'roly', 'stamina']);
+  assert.deepEqual(connector.brands, ['roly_stamina', 'roly', 'stamina']);
   assert.equal(connector.shapes_source, 'synthetic');
   assert.equal(normalizeConnector({ key: 'roly', shapes_source: 'probe' }).shapes_source, 'probe');
-  // Anything but "probe" is treated as not confirmed.
-  assert.equal(normalizeConnector({ key: 'roly', shapes_source: 'real' }).shapes_source, 'synthetic');
+  assert.equal(normalizeConnector({ key: 'roly', shapes_source: 'documented', brands: ['roly'] }).brands[0], 'roly');
+  // Anything but "probe" is treated as not confirmed (documented, never verified).
+  assert.equal(normalizeConnector({ key: 'roly', shapes_source: 'real' }).shapes_source, 'documented');
   assert.equal(normalizeConnector({}), null);
 });
 
@@ -181,7 +240,10 @@ test('a run: counters from the stats, the error as a code only', () => {
   assert.equal(run.variants, 300);
   assert.equal(run.issue_count, 4);
   assert.equal(run.error_code, null);
-  assert.deepEqual(run.options, { outlet: 'compare', model_limit: null });
+  assert.deepEqual(run.options, { outlet: 'include', model_limit: null });
+  // A stored run of the first connector version may still say 'compare'; an unknown value is 'exclude'.
+  assert.equal(normalizeRun({ ...RAW_RUN, options: { outlet: 'compare' } }).options.outlet, 'compare');
+  assert.equal(normalizeRun({ ...RAW_RUN, options: { outlet: 'weird' } }).options.outlet, 'exclude');
 
   const failed = normalizeRun({ ...RAW_RUN, status: 'FAILED', error: 'SUPPLIER_SHAPE_MISMATCH: POST model: products is not an array' });
   assert.equal(failed.error_code, 'SUPPLIER_SHAPE_MISMATCH');
@@ -297,8 +359,8 @@ test('the report: counts, diff, shape, samples and issues', () => {
   // Zero-price samples are VARIANT rows (sku, model, colour, size).
   assert.deepEqual(report.samples.zero_price, [{ sku: 'M2-01-S', model: 'M2', color: 'Black', size: 'S', price: '0', ean: null }]);
   // Every answer kind counts toward the total of rows that did not fit.
-  assert.deepEqual(report.shape.row_mismatches, { list: 0, models: 0, variants: 2, categories: 0, stock: 0 });
-  assert.equal(rowMismatchTotal({ list: 1, models: 2, variants: 3, categories: 4, stock: 5 }), 15);
+  assert.deepEqual(report.shape.row_mismatches, { list: 0, models: 0, variants: 2, categories: 0, prices: 0, stock: 0 });
+  assert.equal(rowMismatchTotal({ list: 1, models: 2, variants: 3, categories: 4, prices: 6, stock: 5 }), 21);
   assert.equal(report.samples.mismatches[0].path, 'products[3].PRICE');
   assert.deepEqual(report.issues.by_code, { ZERO_PRICE: 5, ROW_SHAPE: 2, ORPHAN_VARIANT: 1, MISSING_IMAGE: 1 });
   hasNo(report, ['synthetic-token']);
@@ -322,8 +384,71 @@ test('a failed or trimmed report still renders; another version does not', () =>
   // A price sent as a number is shown as text; "probe" lifts the banner.
   assert.equal(normalizeReport({ v: 1, shapes_source: 'probe' }).shapes_source, 'probe');
   assert.equal(normalizeReport({ v: 1, counts: { price: { min: 3.5 } } }).counts.price.min, '3.5');
-  assert.equal(normalizeReport({ v: 2 }), null);
+  assert.equal(normalizeReport({ v: 3 }), null);
   assert.equal(normalizeReport(null), null);
+});
+
+const RAW_REPORT_V2 = {
+  v: 2,
+  shapes_source: 'documented',
+  environment: 'development',
+  brand: 'roly',
+  catalog_version: 'v2.4',
+  fetch_mode: 'batched',
+  connector: 'roly',
+  langs: ['en-GB'],
+  outlet_mode: 'include',
+  complete: true,
+  counts: {
+    models: { listed: 10, detailed: 10, by_origin: { roly: 8, stamina: 2 }, by_gender: { M: 4, W: 6 }, for_children: 3, novelty: 2, uncatalog: 1 },
+    price: {
+      currencies: ['EUR'],
+      base: { min: '1.20', median: '4.50', max: '39.90' },
+      cost: { min: '0.60', median: '2.25', max: '19.95' },
+      kinds: { fixed: 90, range: 10 },
+      without_price_row: 2,
+      price_rows_without_variant: 1,
+      pvp_mismatch: 0,
+      customer_equals_conf: 0.25,
+    },
+    stock: { '2010': { rows: 100, with_onhand: 80, matched: 95, unmatched: 5, with_incoming: 10 }, '2020': { rows: 7 } },
+  },
+  shape: {
+    field_varies: ['gender', 'weight'],
+    flag_vocab: { isoutlet: ['0', '1'] },
+    list_separators: { categoriesids: ',' },
+    envelopes: { pricelist: 'array', stock: 'object.items' },
+    field_case: 'lower',
+  },
+};
+
+test('a version 2 report: scope, price, stock per warehouse and shape facts', () => {
+  const report = normalizeReport(RAW_REPORT_V2);
+  assert.equal(report.v, 2);
+  assert.equal(report.shapes_source, 'documented');
+  assert.equal(report.environment, 'development');
+  assert.equal(report.catalog, 'roly');
+  assert.equal(report.catalog_version, 'v2.4');
+  assert.equal(report.fetch_mode, 'batched');
+  // The sale base range feeds the flat price block; the currency comes from the list.
+  assert.deepEqual(report.counts.price, { currency: 'EUR', min: '1.20', median: '4.50', max: '39.90', unparsed: 0, missing: 0 });
+  assert.deepEqual(report.v2.models, { by_origin: { roly: 8, stamina: 2 }, by_gender: { M: 4, W: 6 }, for_children: 3, novelty: 2, uncatalog: 1 });
+  assert.deepEqual(report.v2.price.cost, { min: '0.60', median: '2.25', max: '19.95' });
+  assert.deepEqual(report.v2.price.kinds, { fixed: 90, range: 10 });
+  assert.equal(report.v2.price.customer_equals_conf, 0.25);
+  assert.deepEqual(report.v2.stock[0], { warehouse: '2010', rows: 100, with_onhand: 80, matched: 95, unmatched: 5, with_incoming: 10 });
+  assert.deepEqual(report.v2.stock[1], { warehouse: '2020', rows: 7, with_onhand: 0, matched: 0, unmatched: 0, with_incoming: 0 });
+  assert.deepEqual(report.v2.shape_facts.map(([key]) => key), ['field_varies', 'flag_vocab', 'list_separators', 'envelopes', 'field_case']);
+  assert.equal(report.v2.shape_facts[0][1], 'gender, weight');
+  assert.equal(report.v2.shape_facts[1][1], 'isoutlet: 0, 1');
+  // A version 1 report has none of this.
+  assert.equal(normalizeReport(RAW_REPORT).v2, null);
+  assert.equal(normalizeReport(RAW_REPORT).environment, null);
+  // The stock block may also arrive as a list of rows.
+  const listed = normalizeReport({ v: 2, counts: { stock: [{ warehouse: '2030', rows: 3 }, { rows: 9 }] } });
+  assert.deepEqual(listed.v2.stock.map((r) => r.warehouse), ['2030']);
+  // Nothing outside the contract survives.
+  hasNo(normalizeReport({ ...RAW_REPORT_V2, token: 'synthetic-token' }), ['synthetic-token']);
 });
 
 test('visibility: an independent store with the app available AND enabled, nothing else', () => {
@@ -445,22 +570,89 @@ test('the login body: user name trimmed, password exactly as typed, nothing else
 });
 
 test('settings: defaults from the connector, a body without any login field', () => {
-  const connector = { catalogs: ['roly_stamina', 'roly', 'stamina'], languages: ['en-GB', 'sv-SE'] };
-  assert.deepEqual(settingsFromConnection(null, connector), { catalog: 'roly_stamina', include_outlet: false, language: 'en-GB' });
-  const stored = settingsFromConnection({ config: { catalog: 'stamina', include_outlet: true, source_langs: ['sv-SE'] } }, connector);
-  assert.deepEqual(stored, { catalog: 'stamina', include_outlet: true, language: 'sv-SE' });
-  // A stored value the connector no longer offers falls back to the first one.
-  assert.deepEqual(settingsFromConnection({ config: { catalog: 'gone', include_outlet: false, source_langs: ['xx-XX'] } }, connector), {
-    catalog: 'roly_stamina',
+  const connector = { brands: ['roly_stamina', 'roly', 'stamina'], languages: ['en-GB', 'sv-SE'] };
+  const defaults = settingsFromConnection(null, connector);
+  assert.deepEqual(defaults, {
+    environment: 'development',
+    brand: 'roly_stamina',
     include_outlet: false,
     language: 'en-GB',
+    warehouses: ['2010'],
+    price_base: 'confidential',
+    price_tier: 'box',
+    fetch_mode: 'batched',
   });
+  const stored = settingsFromConnection(
+    {
+      config: {
+        environment: 'production',
+        brand: 'stamina',
+        include_outlet: true,
+        source_langs: ['sv-SE'],
+        warehouses: ['2010', '2030'],
+        price_base: 'customer',
+        price_tier: 'unit',
+        fetch_mode: 'brand_stream',
+      },
+    },
+    connector,
+  );
+  assert.equal(stored.brand, 'stamina');
+  assert.equal(stored.language, 'sv-SE');
+  assert.deepEqual(stored.warehouses, ['2010', '2030']);
+  // A stored value the connector no longer offers falls back to the default.
+  const gone = settingsFromConnection({ config: { ...defaults, brand: 'gone', source_langs: ['xx-XX'], warehouses: [] } }, connector);
+  assert.equal(gone.brand, 'roly_stamina');
+  assert.equal(gone.language, 'en-GB');
+  assert.deepEqual(gone.warehouses, ['2010']);
   const body = settingsBody('roly', stored);
-  assert.deepEqual(body, { connector_key: 'roly', config: { catalog: 'stamina', include_outlet: true, source_langs: ['sv-SE'] } });
+  assert.deepEqual(body, {
+    connector_key: 'roly',
+    config: {
+      environment: 'production',
+      brand: 'stamina',
+      include_outlet: true,
+      source_langs: ['sv-SE'],
+      warehouses: ['2010', '2030'],
+      price_base: 'customer',
+      price_tier: 'unit',
+      fetch_mode: 'brand_stream',
+    },
+  });
   assert.ok(!('username' in body) && !('password' in body));
+  // The pause and batch size are not part of this screen and are never sent.
+  assert.ok(!('pause_ms' in body.config) && !('detail_batch' in body.config) && !('catalog' in body.config));
   assert.equal(settingsDirty(stored, { ...stored }), false);
   assert.equal(settingsDirty(stored, { ...stored, include_outlet: false }), true);
   assert.equal(settingsDirty(stored, { ...stored, language: 'en-GB' }), true);
+  assert.equal(settingsDirty(stored, { ...stored, warehouses: ['2010'] }), true);
+  assert.equal(settingsDirty(stored, { ...stored, environment: 'development' }), true);
+  assert.equal(settingsDirty(stored, { ...stored, price_tier: 'box' }), true);
+});
+
+test('settings: without a language list from the API a well-formed tag is kept', () => {
+  const connector = { brands: [], languages: [] };
+  assert.deepEqual(brandOptions(connector), ['roly', 'stamina', 'roly_stamina']);
+  const kept = settingsFromConnection({ config: { ...settingsFromConnection(null, connector), source_langs: ['sv-SE'], brand: 'roly' } }, connector);
+  assert.equal(kept.language, 'sv-SE');
+  assert.equal(kept.brand, 'roly');
+  assert.equal(settingsFromConnection({ config: { source_langs: ['swedish'], warehouses: [] } }, connector).language, 'en-GB');
+});
+
+test('settings: warehouses and language are checked before the save', () => {
+  assert.deepEqual(settingsIssues({ warehouses: ['2010'], language: 'en-GB' }), []);
+  assert.deepEqual(settingsIssues({ warehouses: [], language: 'en-GB' }), ['warehousesRequired']);
+  assert.deepEqual(settingsIssues({ warehouses: ['2010'], language: 'sv' }), ['languageInvalid']);
+  assert.deepEqual(settingsIssues({ warehouses: [], language: 'EN-gb' }), ['warehousesRequired', 'languageInvalid']);
+  assert.deepEqual(toggleWarehouse(['2030'], '2010', true), ['2010', '2030']);
+  assert.deepEqual(toggleWarehouse(['2010', '2030'], '2010', false), ['2030']);
+  assert.deepEqual(toggleWarehouse(['2010'], '2010', true), ['2010']);
+  assert.deepEqual(toggleWarehouse([], '9999', true), []);
+});
+
+test('changing the environment is detected so the form can ask first', () => {
+  assert.equal(environmentChanged({ environment: 'development' }, { environment: 'development' }), false);
+  assert.equal(environmentChanged({ environment: 'production' }, { environment: 'development' }), true);
 });
 
 test('the model limit field', () => {
@@ -476,18 +668,19 @@ test('the model limit field', () => {
   assert.equal(parseModelLimit('abc'), 'invalid');
 });
 
-test('the dry-run body: always a dry run, outlet mode from the two switches', () => {
-  assert.deepEqual(dryRunBody({ countOutlet: true, includeOutlet: false, modelLimit: null }), {
+test('the dry-run body: always a dry run, one outlet pass, stock check as an option', () => {
+  assert.deepEqual(dryRunBody({ includeOutlet: false, stockCheck: true, modelLimit: null }), {
     kind: 'IMPORT',
     mode: 'DRY_RUN',
-    options: { outlet: 'compare' },
+    options: { outlet: 'exclude', stock_check: true },
   });
-  assert.deepEqual(dryRunBody({ countOutlet: false, includeOutlet: true, modelLimit: 25 }).options, { outlet: 'include', model_limit: 25 });
-  assert.deepEqual(dryRunBody({ countOutlet: false, includeOutlet: false, modelLimit: null }).options, { outlet: 'exclude' });
-  for (const countOutlet of [true, false]) {
-    const body = dryRunBody({ countOutlet, includeOutlet: true, modelLimit: 1 });
+  assert.deepEqual(dryRunBody({ includeOutlet: true, stockCheck: false, modelLimit: 25 }).options, { outlet: 'include', stock_check: false, model_limit: 25 });
+  // The two-pass 'compare' mode is never sent any more.
+  for (const includeOutlet of [true, false]) {
+    const body = dryRunBody({ includeOutlet, stockCheck: true, modelLimit: 1 });
     assert.equal(body.kind, 'IMPORT');
     assert.equal(body.mode, 'DRY_RUN');
+    assert.notEqual(body.options.outlet, 'compare');
   }
 });
 
@@ -511,4 +704,79 @@ test('formatting', () => {
   assert.match(formatDateTime('2026-12-09T10:00:00.000Z', 'en'), /2026/);
   assert.match(languageLabel('en-GB', 'en'), /English.*· en-GB$/);
   assert.equal(languageLabel('not a tag!', 'en'), 'not a tag!');
+});
+
+// The blocks below are copied from a report the API produced against the
+// local fake supplier (figures only, no names): the reader must follow the
+// keys the API really sends.
+const API_REPORT_V2 = {
+  v: 2,
+  environment: 'development',
+  brand: 'roly_stamina',
+  counts: {
+    price: {
+      currency_expected: 'EUR',
+      list_rows: 417,
+      currencies: { EUR: 416, USD: 1 },
+      cost: { min: '1.989', median: '11.106', max: '21.86' },
+      base: { min: '2.21', median: '12.28', max: '21.98' },
+      kinds: { fixed: 380, range: 36 },
+      without_price_row: 3,
+      price_rows_without_variant: 1,
+      pvp_mismatch: 1,
+      customer_equals_conf: 45,
+      unparsed: 1,
+      missing: 4,
+    },
+    stock: {
+      checked: true,
+      variants: 419,
+      variants_matched: 409,
+      warehouses: { 2010: { rows: 434, with_onhand: 385, with_incoming: 87, matched: 409, unmatched: 25 } },
+    },
+  },
+  shape: {
+    row_mismatches: { list: 0, models: 0, variants: 1, categories: 0, prices: 2, stock: 3 },
+    field_varies: [
+      { key: 'composition', values: { models: 1 } },
+      { key: 'gender', values: { models: 1 } },
+    ],
+    flag_vocab: [{ key: 'isoutlet', values: { 0: 419, 1: 25 } }],
+    list_separators: [{ key: 'detailsimages', values: { ',': 412, ';': 20 } }],
+    envelopes: [{ key: 'POST pricelist', values: { root_array: 1 } }],
+    field_case: [{ key: 'pricelist[].color', values: { Color: 1 } }],
+  },
+};
+
+test('the report as the API sends it: stock per warehouse, never the summary keys', () => {
+  const report = normalizeReport(API_REPORT_V2);
+  assert.deepEqual(report.v2.stock, [{ warehouse: '2010', rows: 434, with_onhand: 385, matched: 409, unmatched: 25, with_incoming: 87 }]);
+  // One row per warehouse: React keys stay unique.
+  assert.equal(new Set(report.v2.stock.map((r) => r.warehouse)).size, report.v2.stock.length);
+  // A stock block without warehouses (the run skipped the stock check) has no rows.
+  assert.deepEqual(normalizeReport({ v: 2, counts: { stock: { checked: false, variants: 0, variants_matched: 0, warehouses: {} } } }).v2.stock, []);
+  assert.deepEqual(normalizeReport({ v: 2, counts: { stock: { checked: true, variants: 5, variants_matched: 5 } } }).v2.stock, []);
+});
+
+test('the report as the API sends it: the expected currency and the price row mismatches', () => {
+  const report = normalizeReport(API_REPORT_V2);
+  // Two currencies in the list: the one the connector expects is shown.
+  assert.equal(report.counts.price.currency, 'EUR');
+  assert.deepEqual(report.v2.price.currencies, ['EUR', 'USD']);
+  assert.deepEqual(report.shape.row_mismatches, { list: 0, models: 0, variants: 1, categories: 0, prices: 2, stock: 3 });
+  assert.equal(rowMismatchTotal(report.shape.row_mismatches), 6);
+});
+
+test('the report as the API sends it: shape facts read as "key (value: count)"', () => {
+  const facts = Object.fromEntries(normalizeReport(API_REPORT_V2).v2.shape_facts);
+  assert.equal(facts.field_varies, 'composition (models: 1); gender (models: 1)');
+  assert.equal(facts.flag_vocab, 'isoutlet (0: 419, 1: 25)');
+  assert.equal(facts.list_separators, 'detailsimages (,: 412, ;: 20)');
+  assert.equal(facts.envelopes, 'POST pricelist (root_array: 1)');
+  assert.equal(facts.field_case, 'pricelist[].color (Color: 1)');
+  for (const text of Object.values(facts)) assert.ok(!/key:|values:/.test(text), text);
+  // A long list is cut with an ellipsis, never silently.
+  const many = Array.from({ length: 20 }, (_, i) => ({ key: `field_number_${i}_with_a_long_name_that_fills_the_line`, values: { models: i } }));
+  const long = Object.fromEntries(normalizeReport({ v: 2, shape: { field_varies: many } }).v2.shape_facts).field_varies;
+  assert.ok(long.length <= 600 && long.endsWith('…'), long);
 });

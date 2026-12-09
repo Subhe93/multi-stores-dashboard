@@ -62,7 +62,7 @@ export async function saveSupplierCredentials(
   return must(normalizeConnection(raw));
 }
 
-/** 2b. Saves the catalog settings (no login field, no step-up). */
+/** 2b. Saves the connection settings (no login field, no step-up). */
 export async function saveSupplierSettings(token: string, connectorKey: string, form: SettingsForm): Promise<SupplierConnectionView> {
   const raw = await api<unknown>(`${SUPPLIER_SYNC_BASE}/connection`, {
     method: 'PUT',
@@ -91,7 +91,7 @@ export async function removeSupplierCredentials(token: string, reauth: ReauthCre
 /** 5. Queues a dry run; the runner process executes it. */
 export async function startSupplierDryRun(
   token: string,
-  input: { countOutlet: boolean; includeOutlet: boolean; modelLimit: number | null },
+  input: { includeOutlet: boolean; stockCheck: boolean; modelLimit: number | null },
 ): Promise<SupplierRunView> {
   const raw = await api<unknown>(`${SUPPLIER_SYNC_BASE}/runs`, { method: 'POST', token, body: JSON.stringify(dryRunBody(input)) });
   return must(normalizeRun(raw));

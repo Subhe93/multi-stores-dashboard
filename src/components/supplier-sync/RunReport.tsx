@@ -26,6 +26,29 @@ import { useSupplierError } from './useSupplierError';
 
 const ALL = 'all';
 
+/** "a: 3, b: 5" for a counter of the report. */
+function countersText(counter: Record<string, number>, n: (value: number) => string): string {
+  const parts = Object.entries(counter).map(([key, value]) => `${key}: ${n(value)}`);
+  return parts.length > 0 ? parts.join(', ') : '–';
+}
+
+function rangeText(range: { min: string | null; median: string | null; max: string | null } | null): string {
+  if (!range || (range.min === null && range.max === null)) return '–';
+  return `${range.min ?? '–'} / ${range.median ?? '–'} / ${range.max ?? '–'}`;
+}
+
+/** A share between 0 and 1 as a percentage; any other number as is. */
+function shareText(value: number | null, locale: string): string {
+  if (value === null) return '–';
+  try {
+    return value >= 0 && value <= 1
+      ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(value)
+      : new Intl.NumberFormat(locale).format(value);
+  } catch {
+    return String(value);
+  }
+}
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card className="shadow-none">
@@ -69,6 +92,9 @@ function Facts({ items }: { items: [string, string][] }) {
 export function RunReport({ token, runId, report }: { token: string; runId: string; report: SupplierReport }) {
   const t = useTranslations('supplierSync.report');
   const tcat = useTranslations('supplierSync.catalogs');
+  const tset = useTranslations('supplierSync.settings');
+  const tenv = (value: string) => (tset.has(`environments.${value}`) ? tset(`environments.${value}`) : value);
+  const tfetch = (value: string) => (tset.has(`fetchModes.${value}`) ? tset(`fetchModes.${value}`) : value);
   const locale = useLocale();
   const { describeCode } = useSupplierError();
   const n = (value: number | null | undefined) => formatCount(value, locale);
@@ -155,7 +181,14 @@ export function RunReport({ token, runId, report }: { token: string; runId: stri
       {report.shapes_source !== 'probe' && (
         <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
           <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{t('synthetic')}</span>
+          <span>{report.shapes_source === 'documented' ? t('documented') : t('synthetic')}</span>
+        </div>
+      )}
+
+      {report.environment === 'development' && (
+        <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{t('developmentData')}</span>
         </div>
       )}
 
@@ -179,7 +212,10 @@ export function RunReport({ token, runId, report }: { token: string; runId: stri
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span>{t('scopeCatalog', { catalog: tcat.has(report.catalog) ? tcat(report.catalog) : report.catalog })}</span>
+        {report.environment && <span>{t('scopeEnvironment', { environment: tenv(report.environment) })}</span>}
         {report.langs.length > 0 && <span>{t('scopeLanguages', { languages: report.langs.join(', ') })}</span>}
+        {report.catalog_version && <span>{t('scopeVersion', { version: report.catalog_version })}</span>}
+        {report.fetch_mode && <span>{t('scopeFetchMode', { mode: tfetch(report.fetch_mode) })}</span>}
         {report.model_limit !== null && <span>{t('scopeLimit', { count: report.model_limit })}</span>}
       </div>
 
@@ -210,10 +246,78 @@ export function RunReport({ token, runId, report }: { token: string; runId: stri
             [t('fact.priceRange'), `${counts.price.min ?? '–'} – ${money(counts.price.max)}`],
             [t('fact.priceUnparsed'), n(counts.price.unparsed + counts.price.missing)],
             [t('fact.unknownCategoryLinks'), n(counts.categories.unknown_links)],
-            [t('fact.stockSample'), `${n(counts.stock_sample.returned)} / ${n(counts.stock_sample.asked)}`],
+            ...(report.v2 ? [] : ([[t('fact.stockSample'), `${n(counts.stock_sample.returned)} / ${n(counts.stock_sample.asked)}`]] as [string, string][])),
           ]}
         />
       </Section>
+
+      {report.v2 && (
+        <>
+          <Section title={t('modelFacts')}>
+            <Facts
+              items={[
+                [t('fact.forChildren'), n(report.v2.models.for_children)],
+                [t('fact.novelty'), n(report.v2.models.novelty)],
+                [t('fact.uncatalog'), n(report.v2.models.uncatalog)],
+                [t('fact.byOrigin'), countersText(report.v2.models.by_origin, n)],
+                [t('fact.byGender'), countersText(report.v2.models.by_gender, n)],
+              ]}
+            />
+          </Section>
+
+          <Section title={t('priceTitle')}>
+            <p className="text-xs text-muted-foreground">{t('priceNote')}</p>
+            <Facts
+              items={[
+                [t('fact.currencies'), report.v2.price.currencies.join(', ') || '–'],
+                [t('fact.priceBase'), rangeText(report.v2.price.base)],
+                [t('fact.priceCost'), rangeText(report.v2.price.cost)],
+                [t('fact.priceKinds'), countersText(report.v2.price.kinds, n)],
+                [t('fact.withoutPriceRow'), n(report.v2.price.without_price_row)],
+                [t('fact.priceRowsWithoutVariant'), n(report.v2.price.price_rows_without_variant)],
+                [t('fact.pvpMismatch'), n(report.v2.price.pvp_mismatch)],
+                [t('fact.customerEqualsConf'), shareText(report.v2.price.customer_equals_conf, locale)],
+              ]}
+            />
+          </Section>
+
+          <Section title={t('stockTitle')}>
+            {report.v2.stock.length === 0 ? (
+              <p className="text-xs text-muted-foreground">{t('none')}</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('stock.warehouse')}</TableHead>
+                      <TableHead className="text-end">{t('stock.rows')}</TableHead>
+                      <TableHead className="text-end">{t('stock.withOnhand')}</TableHead>
+                      <TableHead className="text-end">{t('stock.matched')}</TableHead>
+                      <TableHead className="text-end">{t('stock.unmatched')}</TableHead>
+                      <TableHead className="text-end">{t('stock.withIncoming')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {report.v2.stock.map((row) => (
+                      <TableRow key={row.warehouse}>
+                        <TableCell className="font-medium">
+                          {tset.has(`warehouse.${row.warehouse}`) ? tset(`warehouse.${row.warehouse}`) : row.warehouse}
+                          <bdi dir="ltr" className="ms-2 font-mono text-[11px] text-muted-foreground">{row.warehouse}</bdi>
+                        </TableCell>
+                        <TableCell className="text-end tabular-nums">{n(row.rows)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{n(row.with_onhand)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{n(row.matched)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{n(row.unmatched)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{n(row.with_incoming)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </Section>
+        </>
+      )}
 
       <Section title={t('ledger')}>
         <div className="overflow-x-auto">
@@ -263,6 +367,16 @@ export function RunReport({ token, runId, report }: { token: string; runId: stri
             [t('languageFallback'), n(shape.language_fallback_models)],
           ]}
         />
+        {report.v2 && report.v2.shape_facts.length > 0 && (
+          <dl className="space-y-1 text-xs">
+            {report.v2.shape_facts.map(([key, text]) => (
+              <div key={key} className="rounded border bg-zinc-50 px-2 py-1">
+                <dt className="text-muted-foreground">{t(`shapeFact.${key}`)}</dt>
+                <dd><bdi dir="ltr" className="break-words font-mono">{text}</bdi></dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-1.5">
             <p className="text-xs font-medium">{t('unknownFields')}</p>

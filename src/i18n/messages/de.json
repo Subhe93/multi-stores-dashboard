@@ -6887,7 +6887,8 @@
     "SUPPLIER_NOT_JSON": "Die Antwort des Lieferanten konnte nicht gelesen werden. Versuchen Sie es später erneut.",
     "SUPPLIER_SHAPE_MISMATCH": "Die Antwort des Lieferanten hatte nicht das erwartete Format. Der Bericht zeigt die Abweichungen.",
     "SUPPLIER_BUDGET_EXCEEDED": "Der Lauf wurde gestoppt, weil er sein Limit an Lieferantenaufrufen erreicht hat.",
-    "SUPPLIER_CANCELLED": "Der Lauf wurde abgebrochen."
+    "SUPPLIER_CANCELLED": "Der Lauf wurde abgebrochen.",
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Ein Import in den Shop ist aus der Testumgebung des Lieferanten nicht erlaubt. Wechseln Sie zuerst zur Produktion."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -9373,7 +9374,6 @@
       "stepUpNote": "Beim Speichern von neuem JavaScript und beim Starten eines Tests wird Ihr Passwort verlangt.",
       "reauthCode": "Sie speichern JavaScript, das auf Ihren Produktseiten ausgeführt wird. Geben Sie Ihr Passwort ein, um fortzufahren.",
       "reauthStart": "Mit dem Start sehen echte Besucher Ihres Shops Version B. Geben Sie Ihr Passwort ein, um fortzufahren.",
-
       "reauthStartAfterSave": "Ihre Änderungen sind gespeichert. Mit dem Start sehen echte Besucher Ihres Shops Version B. Geben Sie Ihr Passwort zum Starten erneut ein. Wenn Sie die Bestätigung in zwei Schritten nutzen, warten Sie auf einen neuen Code: Jeder Code gilt nur einmal."
     }
   },
@@ -9391,10 +9391,10 @@
     "connection": {
       "title": "Lieferantenkonto",
       "connector": "Lieferant",
-      "username": "API-Benutzername",
-      "password": "API-Passwort",
-      "hint": "Verwenden Sie das API-Konto, das der Lieferant für diesen Shop angelegt hat. Verwenden Sie nicht Ihren Extranet-Login.",
-      "writeOnly": "Der Login wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "username": "Extranet-Benutzername",
+      "password": "Extranet-Passwort",
+      "hint": "Verwenden Sie den Extranet-Benutzer des Lieferanten. Der Lieferant muss dafür den API-Zugang aktiviert haben.",
+      "writeOnly": "Die Zugangsdaten werden verschlüsselt gespeichert und nie wieder angezeigt. Sie dienen nur zum Lesen des Katalogs.",
       "saved": "Login gespeichert",
       "notConnected": "Kein Login gespeichert",
       "user": "Benutzer",
@@ -9416,7 +9416,14 @@
         "passwordRequired": "Geben Sie das API-Passwort ein.",
         "usernameTooLong": "Der Benutzername ist zu lang.",
         "passwordTooLong": "Das Passwort ist zu lang."
-      }
+      },
+      "environment": {
+        "production": "Produktion",
+        "development": "Testumgebung"
+      },
+      "developmentNotice": "Diese Verbindung nutzt die Testumgebung des Lieferanten. Ihre Daten können veraltet sein.",
+      "tokenLifetime": "Sitzung beim Lieferanten",
+      "tokenHours": "etwa {hours} Stunden"
     },
     "status": {
       "UNVERIFIED": "Noch nicht geprüft",
@@ -9426,13 +9433,58 @@
     },
     "settings": {
       "title": "Katalogeinstellungen",
-      "catalog": "Katalog",
       "outlet": "Outlet-Artikel einbeziehen",
       "outletHint": "Outlet-Artikel sind Auslaufprodukte, die der Lieferant abverkauft.",
       "language": "Quellsprache",
-      "languageHint": "Die Sprache, in der die Texte des Lieferanten gelesen werden.",
+      "languageHint": "Die Sprache, in der die Texte des Lieferanten gelesen werden (Format xx-XX, zum Beispiel en-GB).",
       "save": "Einstellungen speichern",
-      "saved": "Einstellungen gespeichert."
+      "saved": "Einstellungen gespeichert.",
+      "environment": "Umgebung des Lieferanten",
+      "environments": {
+        "production": "Produktion",
+        "development": "Testumgebung"
+      },
+      "environmentHint": "Die Produktion enthält die echten Daten des Lieferanten. Die Testumgebung kann veraltete Daten enthalten und verarbeitet keine Bestellungen.",
+      "developmentWarning": "Die Daten der Testumgebung können veraltet sein. Nur für Verbindungstests verwenden; ein Import von Produkten in den Shop wird von hier abgelehnt.",
+      "environmentConfirm": {
+        "title": "Umgebung wechseln?",
+        "production": "Sie wechseln zur Produktion. Die Verbindung muss vor dem nächsten Lauf erneut geprüft werden.",
+        "development": "Sie wechseln zur Testumgebung. Ihre Daten können veraltet sein, und Importe in den Shop werden dort abgelehnt. Die Verbindung muss erneut geprüft werden.",
+        "confirm": "Wechseln und speichern"
+      },
+      "brand": "Marke",
+      "issues": {
+        "languageInvalid": "Verwenden Sie das Format xx-XX, zum Beispiel en-GB.",
+        "warehousesRequired": "Wählen Sie mindestens ein Lager."
+      },
+      "warehouses": "Lager",
+      "warehousesHint": "Der angezeigte Bestand ist die Summe über die gewählten Lager.",
+      "warehouse": {
+        "2010": "Murcia",
+        "2020": "Madrid",
+        "2030": "Barcelona",
+        "2040": "Kanarische Inseln"
+      },
+      "priceBase": "Preisbasis",
+      "priceBases": {
+        "confidential": "Listenpreis des Lieferanten (vertraulich)",
+        "customer": "Ihr eigener Kundenpreis"
+      },
+      "priceBaseHint": "Der Verkaufspreis wird aus diesem Preis berechnet. Die Kosten sind immer Ihr eigener Kundenpreis.",
+      "priceTier": "Preisstufe",
+      "priceTiers": {
+        "box": "Karton",
+        "pack": "Packung",
+        "unit": "Einzelstück"
+      },
+      "priceTierHint": "Welcher Mengenpreis als Basis gilt. Der Kartonpreis ist der Basispreis des Lieferanten.",
+      "advanced": "Erweitert",
+      "fetchMode": "Lesemodus des Katalogs",
+      "fetchModes": {
+        "batched": "In Modellgruppen",
+        "brand_stream": "Ganze Marke in einem Stream"
+      },
+      "fetchModeHint": "Gruppen sind sicherer. Der einzelne Stream ist schneller, braucht aber eine sehr große Antwort."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9444,8 +9496,6 @@
       "intro": "Liest den gesamten Lieferantenkatalog und berichtet, was er enthält. Es wird kein Produkt angelegt oder geändert.",
       "start": "Probelauf starten",
       "cancel": "Abbrechen",
-      "countOutlet": "Outlet-Artikel zählen",
-      "countOutletHint": "Der Katalog wird zweimal gelesen, der Lauf dauert daher etwa doppelt so lange.",
       "modelLimit": "Nur die ersten Modelle (Schnelltest)",
       "modelLimitPlaceholder": "Alle Modelle",
       "modelLimitHint": "Leer lassen, um den gesamten Katalog zu lesen.",
@@ -9456,7 +9506,12 @@
       "running": "Katalog wird gelesen",
       "runnerMissing": "Der Sync-Runner läuft nicht. In dieser Version startet ihn das Plattform-Team von Hand.",
       "progressOf": "{done} von {total}",
-      "lastRun": "Letzter Lauf"
+      "lastRun": "Letzter Lauf",
+      "includeOutlet": "Outlet-Artikel einbeziehen",
+      "includeOutletHint": "Outlet-Artikel sind Auslaufprodukte, die der Lieferant abverkauft. Sie werden im selben einzelnen Durchgang gelesen.",
+      "stockCheck": "Bestand prüfen",
+      "stockCheckHint": "Liest auch den Bestand der gewählten Lager, ein Aufruf pro Lager.",
+      "developmentNotice": "Die Verbindung nutzt die Testumgebung des Lieferanten, daher kann der Bericht veraltete Daten zeigen."
     },
     "runStatus": {
       "QUEUED": "In der Warteschlange",
@@ -9470,8 +9525,9 @@
       "categories": "Kategorien",
       "list": "Modellliste",
       "details": "Modelldetails",
-      "stock": "Bestandsstichprobe",
-      "finalize": "Bericht"
+      "stock": "Bestand",
+      "finalize": "Bericht",
+      "prices": "Preise"
     },
     "history": {
       "title": "Frühere Läufe",
@@ -9548,7 +9604,20 @@
         "priceRange": "Preisspanne",
         "priceUnparsed": "Nicht lesbare Preise",
         "unknownCategoryLinks": "Verweise auf unbekannte Kategorien",
-        "stockSample": "Bestandsstichprobe (geliefert / angefragt)"
+        "stockSample": "Bestandsstichprobe (geliefert / angefragt)",
+        "forChildren": "Kindermodelle",
+        "novelty": "Neuheiten",
+        "uncatalog": "Modelle außerhalb des Katalogs",
+        "byOrigin": "Nach Ursprungsmarke",
+        "byGender": "Nach Geschlechtscode",
+        "currencies": "Währungen",
+        "priceBase": "Verkaufsbasis (Min / Median / Max)",
+        "priceCost": "Kosten (Min / Median / Max)",
+        "priceKinds": "Preisarten",
+        "withoutPriceRow": "Varianten ohne Preiszeile",
+        "priceRowsWithoutVariant": "Preiszeilen ohne Variante",
+        "pvpMismatch": "Empfohlener Preis weicht vom doppelten vertraulichen Preis ab",
+        "customerEqualsConf": "Varianten, bei denen Ihr Preis dem Listenpreis entspricht"
       },
       "sample": {
         "code": "Code",
@@ -9565,6 +9634,30 @@
         "code": "Art",
         "ref": "Lieferantenreferenz",
         "message": "Technisches Detail"
+      },
+      "documented": "Die Formate folgen der Dokumentation des Lieferanten und wurden noch nicht mit echten Daten geprüft.",
+      "developmentData": "Dieser Bericht wurde aus der Testumgebung des Lieferanten gelesen, seine Daten können daher veraltet sein.",
+      "scopeEnvironment": "Umgebung: {environment}",
+      "scopeVersion": "Katalogversion: {version}",
+      "scopeFetchMode": "Lesemodus: {mode}",
+      "modelFacts": "Modelldaten",
+      "priceTitle": "Preise",
+      "priceNote": "Bereiche sind Minimum / Median / Maximum. Sie werden nur Ihnen gezeigt und nie veröffentlicht.",
+      "stockTitle": "Bestand je Lager",
+      "stock": {
+        "warehouse": "Lager",
+        "rows": "Zeilen",
+        "withOnhand": "Mit Bestand",
+        "matched": "Zugeordnet",
+        "unmatched": "Nicht zugeordnet",
+        "withIncoming": "Mit Zulauf"
+      },
+      "shapeFact": {
+        "field_varies": "Modellfelder, die sich zwischen Zeilen unterscheiden",
+        "flag_vocab": "Werte der Kennzeichenfelder",
+        "list_separators": "Listentrennzeichen",
+        "envelopes": "Antwortstrukturen (Preise, Bestand)",
+        "field_case": "Schreibweise der Feldnamen"
       }
     },
     "issueLevel": {
@@ -9585,7 +9678,14 @@
       "EMPTY_TITLE": "Leerer Titel",
       "CATEGORY_UNKNOWN": "Unbekannte Kategorie",
       "LANG_FALLBACK": "Text in der Ersatzsprache",
-      "STOCK_NOT_RETURNED": "Bestand nicht geliefert"
+      "STOCK_NOT_RETURNED": "Bestand nicht geliefert",
+      "CURRENCY_UNEXPECTED": "Preis in unerwarteter Währung",
+      "CATEGORY_ID_COLLISION": "Kategorie-ID doppelt verwendet",
+      "FLAG_UNPARSED": "Ja/Nein-Feld mit unbekanntem Wert",
+      "ITEMCODE_COMPOSITION": "Artikelcode passt nicht zu seinen Teilen",
+      "MODEL_FIELD_VARIES": "Modellfeld unterscheidet sich zwischen Zeilen",
+      "PVP_MISMATCH": "Empfohlener Preis ist nicht das Doppelte des Basispreises",
+      "MISSING_SWEEP_SKIPPED": "Fehlende Artikel wurden in diesem Lauf nicht markiert"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Der Lauf wurde mehrmals unterbrochen und gestoppt. Starten Sie einen neuen Lauf.",

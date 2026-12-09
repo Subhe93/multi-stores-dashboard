@@ -6887,7 +6887,8 @@
     "SUPPLIER_NOT_JSON": "Tedarikçinin yanıtı okunamadı. Daha sonra tekrar deneyin.",
     "SUPPLIER_SHAPE_MISMATCH": "Tedarikçinin yanıtı beklenen biçimde değildi. Rapor, neyin farklı olduğunu gösterir.",
     "SUPPLIER_BUDGET_EXCEEDED": "Çalıştırma, tedarikçi çağrısı sınırına ulaştığı için durdu.",
-    "SUPPLIER_CANCELLED": "Çalıştırma iptal edildi."
+    "SUPPLIER_CANCELLED": "Çalıştırma iptal edildi.",
+    "SUPPLIER_ENVIRONMENT_NOT_ALLOWED": "Tedarikçinin test ortamından mağazaya aktarım yapılamaz. Önce canlı ortama geçin."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -9373,7 +9374,6 @@
       "stepUpNote": "Yeni JavaScript kaydederken ve bir deneyi başlatırken şifreniz istenir.",
       "reauthCode": "Ürün sayfalarınızda çalışacak JavaScript kaydediyorsunuz. Devam etmek için şifrenizi girin.",
       "reauthStart": "Başlatmak, B sürümünü mağazanızın gerçek ziyaretçilerine gösterir. Devam etmek için şifrenizi girin.",
-
       "reauthStartAfterSave": "Değişiklikleriniz kaydedildi. Başlatmak, B sürümünü mağazanızın gerçek ziyaretçilerine gösterir. Başlatmak için şifrenizi tekrar girin. İki adımlı doğrulama kullanıyorsanız yeni bir kod bekleyin: her kod yalnızca bir kez geçerlidir."
     }
   },
@@ -9391,10 +9391,10 @@
     "connection": {
       "title": "Tedarikçi hesabı",
       "connector": "Tedarikçi",
-      "username": "API kullanıcı adı",
-      "password": "API şifresi",
-      "hint": "Tedarikçinin bu mağaza için oluşturduğu API hesabını kullanın. Extranet girişinizi kullanmayın.",
-      "writeOnly": "Giriş bilgileri şifrelenmiş olarak saklanır ve bir daha gösterilmez.",
+      "username": "Extranet kullanıcı adı",
+      "password": "Extranet parolası",
+      "hint": "Tedarikçi Extranet kullanıcısını kullanın. Tedarikçinin bu kullanıcı için API erişimini açmış olması gerekir.",
+      "writeOnly": "Giriş bilgisi şifreli saklanır ve bir daha gösterilmez. Yalnızca kataloğu okumak için kullanılır.",
       "saved": "Giriş kaydedildi",
       "notConnected": "Kayıtlı giriş yok",
       "user": "Kullanıcı",
@@ -9416,7 +9416,14 @@
         "passwordRequired": "API şifresini girin.",
         "usernameTooLong": "Kullanıcı adı çok uzun.",
         "passwordTooLong": "Şifre çok uzun."
-      }
+      },
+      "environment": {
+        "production": "Canlı ortam",
+        "development": "Test ortamı"
+      },
+      "developmentNotice": "Bu bağlantı tedarikçinin test ortamını kullanıyor. Verileri güncel olmayabilir.",
+      "tokenLifetime": "Tedarikçi oturumu",
+      "tokenHours": "yaklaşık {hours} saat"
     },
     "status": {
       "UNVERIFIED": "Henüz doğrulanmadı",
@@ -9426,13 +9433,58 @@
     },
     "settings": {
       "title": "Katalog ayarları",
-      "catalog": "Katalog",
       "outlet": "Outlet ürünlerini dahil et",
       "outletHint": "Outlet ürünleri, tedarikçinin elden çıkardığı seri sonu ürünlerdir.",
       "language": "Kaynak dil",
-      "languageHint": "Tedarikçi metinlerinin okunduğu dil.",
+      "languageHint": "Tedarikçi metinlerinin okunduğu dil (xx-XX biçimi, örneğin en-GB).",
       "save": "Ayarları kaydet",
-      "saved": "Ayarlar kaydedildi."
+      "saved": "Ayarlar kaydedildi.",
+      "environment": "Tedarikçi ortamı",
+      "environments": {
+        "production": "Canlı ortam",
+        "development": "Test ortamı"
+      },
+      "environmentHint": "Canlı ortam tedarikçinin gerçek verilerini içerir. Test ortamı eski veriler içerebilir ve siparişleri işlemez.",
+      "developmentWarning": "Test ortamındaki veriler güncel olmayabilir. Yalnızca bağlantı testi için kullanın; buradan mağazaya ürün aktarımı reddedilir.",
+      "environmentConfirm": {
+        "title": "Ortam değiştirilsin mi?",
+        "production": "Canlı ortama geçiyorsunuz. Bir sonraki çalıştırmadan önce bağlantının yeniden doğrulanması gerekir.",
+        "development": "Test ortamına geçiyorsunuz. Verileri güncel olmayabilir ve orada mağazaya aktarım reddedilir. Bağlantının yeniden doğrulanması gerekir.",
+        "confirm": "Değiştir ve kaydet"
+      },
+      "brand": "Marka",
+      "issues": {
+        "languageInvalid": "xx-XX biçimini kullanın, örneğin en-GB.",
+        "warehousesRequired": "En az bir depo seçin."
+      },
+      "warehouses": "Depolar",
+      "warehousesHint": "Gösterilen stok, seçilen depoların toplamıdır.",
+      "warehouse": {
+        "2010": "Murcia",
+        "2020": "Madrid",
+        "2030": "Barselona",
+        "2040": "Kanarya Adaları"
+      },
+      "priceBase": "Fiyat tabanı",
+      "priceBases": {
+        "confidential": "Tedarikçi liste fiyatı (gizli)",
+        "customer": "Kendi müşteri fiyatınız"
+      },
+      "priceBaseHint": "Satış fiyatı bu fiyattan hesaplanır. Maliyet her zaman kendi müşteri fiyatınızdır.",
+      "priceTier": "Fiyat kademesi",
+      "priceTiers": {
+        "box": "Koli",
+        "pack": "Paket",
+        "unit": "Tek adet"
+      },
+      "priceTierHint": "Hangi miktar fiyatının taban sayılacağı. Koli fiyatı tedarikçinin taban fiyatıdır.",
+      "advanced": "Gelişmiş",
+      "fetchMode": "Katalog okuma biçimi",
+      "fetchModes": {
+        "batched": "Model gruplarıyla",
+        "brand_stream": "Tüm marka tek akışta"
+      },
+      "fetchModeHint": "Gruplar daha güvenlidir. Tek akış daha hızlıdır ama çok büyük tek bir yanıt gerektirir."
     },
     "catalogs": {
       "roly": "Roly",
@@ -9444,8 +9496,6 @@
       "intro": "Tedarikçi kataloğunun tamamını okur ve içeriğini raporlar. Hiçbir ürün oluşturulmaz veya değiştirilmez.",
       "start": "Deneme çalıştırmasını başlat",
       "cancel": "İptal",
-      "countOutlet": "Outlet ürünlerini say",
-      "countOutletHint": "Katalog iki kez okunur, bu yüzden çalıştırma yaklaşık iki kat uzun sürer.",
       "modelLimit": "Yalnızca ilk modeller (hızlı test)",
       "modelLimitPlaceholder": "Tüm modeller",
       "modelLimitHint": "Kataloğun tamamını okumak için boş bırakın.",
@@ -9456,7 +9506,12 @@
       "running": "Katalog okunuyor",
       "runnerMissing": "Eşitleme çalıştırıcısı çalışmıyor. Bu sürümde platform ekibi onu elle başlatır.",
       "progressOf": "{done} / {total}",
-      "lastRun": "Son çalıştırma"
+      "lastRun": "Son çalıştırma",
+      "includeOutlet": "Outlet ürünlerini dahil et",
+      "includeOutletHint": "Outlet ürünleri tedarikçinin elden çıkardığı seri sonu ürünlerdir. Aynı tek geçişte okunurlar.",
+      "stockCheck": "Stoğu kontrol et",
+      "stockCheckHint": "Seçilen depoların stoğunu da okur, depo başına bir çağrı.",
+      "developmentNotice": "Bağlantı tedarikçinin test ortamını kullanıyor, bu yüzden rapor güncel olmayan veriler gösterebilir."
     },
     "runStatus": {
       "QUEUED": "Sırada",
@@ -9470,8 +9525,9 @@
       "categories": "Kategoriler",
       "list": "Model listesi",
       "details": "Model ayrıntıları",
-      "stock": "Stok örneği",
-      "finalize": "Rapor"
+      "stock": "Stok",
+      "finalize": "Rapor",
+      "prices": "Fiyatlar"
     },
     "history": {
       "title": "Önceki çalıştırmalar",
@@ -9548,7 +9604,20 @@
         "priceRange": "Fiyat aralığı",
         "priceUnparsed": "Okunamayan fiyatlar",
         "unknownCategoryLinks": "Bilinmeyen kategorilere bağlantılar",
-        "stockSample": "Stok örneği (dönen / istenen)"
+        "stockSample": "Stok örneği (dönen / istenen)",
+        "forChildren": "Çocuk modelleri",
+        "novelty": "Yeni gelenler",
+        "uncatalog": "Katalog dışı modeller",
+        "byOrigin": "Kaynak markaya göre",
+        "byGender": "Cinsiyet koduna göre",
+        "currencies": "Para birimleri",
+        "priceBase": "Satış tabanı (en düşük / ortanca / en yüksek)",
+        "priceCost": "Maliyet (en düşük / ortanca / en yüksek)",
+        "priceKinds": "Fiyat türleri",
+        "withoutPriceRow": "Fiyat satırı olmayan varyantlar",
+        "priceRowsWithoutVariant": "Varyantı olmayan fiyat satırları",
+        "pvpMismatch": "Önerilen fiyat gizli fiyatın iki katından farklı",
+        "customerEqualsConf": "Fiyatınızın liste fiyatına eşit olduğu varyantlar"
       },
       "sample": {
         "code": "Kod",
@@ -9565,6 +9634,30 @@
         "code": "Tür",
         "ref": "Tedarikçi referansı",
         "message": "Teknik ayrıntı"
+      },
+      "documented": "Biçimler tedarikçi belgelerine dayanır ve henüz gerçek verilerle doğrulanmadı.",
+      "developmentData": "Bu rapor tedarikçinin test ortamından okundu, bu yüzden verileri güncel olmayabilir.",
+      "scopeEnvironment": "Ortam: {environment}",
+      "scopeVersion": "Katalog sürümü: {version}",
+      "scopeFetchMode": "Okuma biçimi: {mode}",
+      "modelFacts": "Model bilgileri",
+      "priceTitle": "Fiyatlar",
+      "priceNote": "Aralıklar en düşük / ortanca / en yüksek değerlerdir. Yalnızca size gösterilir ve asla yayımlanmaz.",
+      "stockTitle": "Depoya göre stok",
+      "stock": {
+        "warehouse": "Depo",
+        "rows": "Satırlar",
+        "withOnhand": "Stoklu",
+        "matched": "Eşleşen",
+        "unmatched": "Eşleşmeyen",
+        "withIncoming": "Gelenli"
+      },
+      "shapeFact": {
+        "field_varies": "Satırlar arasında farklılaşan model alanları",
+        "flag_vocab": "İşaret alanlarının değerleri",
+        "list_separators": "Liste ayırıcıları",
+        "envelopes": "Yanıt zarfları (fiyatlar, stok)",
+        "field_case": "Alan adı harf biçimi"
       }
     },
     "issueLevel": {
@@ -9585,7 +9678,14 @@
       "EMPTY_TITLE": "Boş başlık",
       "CATEGORY_UNKNOWN": "Bilinmeyen kategori",
       "LANG_FALLBACK": "Yedek dilde metin",
-      "STOCK_NOT_RETURNED": "Stok döndürülmedi"
+      "STOCK_NOT_RETURNED": "Stok döndürülmedi",
+      "CURRENCY_UNEXPECTED": "Beklenmeyen para biriminde fiyat",
+      "CATEGORY_ID_COLLISION": "İki kez kullanılan kategori kimliği",
+      "FLAG_UNPARSED": "Evet/hayır alanında bilinmeyen değer",
+      "ITEMCODE_COMPOSITION": "Ürün kodu parçalarıyla eşleşmiyor",
+      "MODEL_FIELD_VARIES": "Model alanı satırlar arasında farklı",
+      "PVP_MISMATCH": "Tavsiye edilen fiyat taban fiyatın iki katı değil",
+      "MISSING_SWEEP_SKIPPED": "Bu çalıştırmada eksik ürünler işaretlenmedi"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Çalıştırma birkaç kez kesintiye uğradı ve durduruldu. Yeni bir çalıştırma başlatın.",

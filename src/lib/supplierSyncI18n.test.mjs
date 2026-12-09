@@ -8,7 +8,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   CONNECTION_STATUSES,
+  FETCH_MODES,
   ISSUE_LEVELS,
+  PRICE_BASES,
+  PRICE_TIERS,
+  SUPPLIER_BRANDS,
+  SUPPLIER_ENVIRONMENTS,
+  SUPPLIER_WAREHOUSES,
   RUN_STAGES,
   RUN_STATUSES,
   SUPPLIER_ERROR_CODES,
@@ -63,6 +69,10 @@ const SAME_IN_EVERY_LOCALE = new Set([
   'supplierSync.report.sample.sku',
   'supplierSync.report.sample.ean',
   'supplierSync.report.outletTag',
+  // City names that are the same word in several languages.
+  'supplierSync.settings.warehouse.2010',
+  'supplierSync.settings.warehouse.2020',
+  'supplierSync.settings.warehouse.2030',
 ]);
 
 test('the namespace exists with the same keys in all six locales, no empty value', () => {
@@ -127,20 +137,30 @@ test('every status, stage, level, issue kind and error code has its label', () =
 
 test('the error lists match the API (route, connector and runner codes)', () => {
   // Codes of PHASE1-DESIGN 2.5 / 3.3 plus the ones the API report added.
-  assert.equal(SUPPLIER_ERROR_CODES.length, 31);
-  assert.equal(new Set(SUPPLIER_ERROR_CODES).size, 31);
+  assert.equal(SUPPLIER_ERROR_CODES.length, 32);
+  assert.equal(new Set(SUPPLIER_ERROR_CODES).size, 32);
+  assert.ok(SUPPLIER_ERROR_CODES.includes('SUPPLIER_ENVIRONMENT_NOT_ALLOWED'));
   for (const code of ['SUPPLIER_AUTH_REJECTED', 'SUPPLIER_BUSY', 'SUPPLIER_NEEDS_RECONNECT', 'SUPPLIER_VERIFY_COOLDOWN', 'SUPPLIER_NOT_VERIFIED', 'SUPPLIER_RUN_ACTIVE', 'SUPPLIER_RUN_LIMIT', 'SUPPLIER_NO_CREDENTIALS', 'SUPPLIER_SYNC_INDEPENDENT_ONLY', 'SUPPLIER_SHAPE_MISMATCH', 'SUPPLIER_TLS']) {
     assert.ok(SUPPLIER_ERROR_CODES.includes(code), code);
   }
   assert.deepEqual([...SUPPLIER_RUN_ERROR_CODES], ['RUN_ATTEMPTS_EXHAUSTED', 'RUN_ABANDONED', 'SUPPLIER_APP_OFF', 'RUN_KIND_UNSUPPORTED', 'INTERNAL_ERROR']);
-  assert.equal(SUPPLIER_ISSUE_CODES.length, 13);
+  assert.equal(SUPPLIER_ISSUE_CODES.length, 20);
+  assert.equal(new Set(SUPPLIER_ISSUE_CODES).size, 20);
+  // Every code the API can store on an issue row has a label.
+  for (const code of ['FLAG_UNPARSED', 'ITEMCODE_COMPOSITION', 'MODEL_FIELD_VARIES', 'PVP_MISMATCH', 'MISSING_SWEEP_SKIPPED']) {
+    assert.ok(SUPPLIER_ISSUE_CODES.includes(code), code);
+  }
+  assert.ok(SUPPLIER_ISSUE_CODES.includes('CURRENCY_UNEXPECTED') && SUPPLIER_ISSUE_CODES.includes('CATEGORY_ID_COLLISION'));
 });
 
 test('the texts say what the step does and does not do', () => {
   const en = messages('en').supplierSync;
   assert.match(en.subtitle, /Nothing is added to your store/);
   assert.match(en.dryRun.intro, /No product is created or changed/);
-  assert.match(en.connection.hint, /Do not use your Extranet login/);
+  assert.match(en.connection.hint, /Extranet user/);
+  assert.match(en.connection.hint, /API access/);
+  assert.match(en.report.documented, /not yet verified with real data/);
+  assert.match(en.settings.developmentWarning, /out of date/);
   assert.match(en.connection.writeOnly, /never shown again/);
   assert.match(en.report.synthetic, /not confirmed by the supplier yet/);
   assert.match(en.dryRun.runnerMissing, /starts it by hand/);
@@ -181,5 +201,27 @@ test('the screens use logical (RTL-safe) spacing and alignment classes only', ()
     const src = read(file);
     const physical = src.match(/(?<![\w-])(?:ml|mr|pl|pr|left|right)-(?:\d|\[|px|auto)[\w.[\]-]*|(?<![\w-])text-(?:left|right)\b/g);
     assert.equal(physical, null, `${file}: ${physical}`);
+  }
+});
+
+test('every value of the new settings has its label in all six locales', () => {
+  for (const locale of UI_LOCALES) {
+    const m = messages(locale);
+    for (const env of SUPPLIER_ENVIRONMENTS) {
+      assert.ok(filled(get(m, `supplierSync.settings.environments.${env}`)), `${locale}: env ${env}`);
+      assert.ok(filled(get(m, `supplierSync.connection.environment.${env}`)), `${locale}: badge ${env}`);
+      assert.ok(filled(get(m, `supplierSync.settings.environmentConfirm.${env}`)), `${locale}: confirm ${env}`);
+    }
+    for (const w of SUPPLIER_WAREHOUSES) assert.ok(filled(get(m, `supplierSync.settings.warehouse.${w}`)), `${locale}: warehouse ${w}`);
+    for (const v of PRICE_BASES) assert.ok(filled(get(m, `supplierSync.settings.priceBases.${v}`)), `${locale}: ${v}`);
+    for (const v of PRICE_TIERS) assert.ok(filled(get(m, `supplierSync.settings.priceTiers.${v}`)), `${locale}: ${v}`);
+    for (const v of FETCH_MODES) assert.ok(filled(get(m, `supplierSync.settings.fetchModes.${v}`)), `${locale}: ${v}`);
+    for (const v of SUPPLIER_BRANDS) assert.ok(filled(get(m, `supplierSync.catalogs.${v}`)), `${locale}: ${v}`);
+    for (const key of ['field_varies', 'flag_vocab', 'list_separators', 'envelopes', 'field_case']) {
+      assert.ok(filled(get(m, `supplierSync.report.shapeFact.${key}`)), `${locale}: ${key}`);
+    }
+    // The renamed and removed keys are gone, so no screen can read a stale one.
+    assert.equal(get(m, 'supplierSync.settings.catalog'), undefined, locale);
+    assert.equal(get(m, 'supplierSync.dryRun.countOutlet'), undefined, locale);
   }
 });
