@@ -366,7 +366,8 @@
     "securityLog": "Sicherheitsprotokoll",
     "redirects": "Weiterleitungen",
     "productReviews": "Bewertungen",
-    "abTesting": "A/B-Tests"
+    "abTesting": "A/B-Tests",
+    "supplierSync": "Lieferantenkatalog"
   },
   "table": {
     "searchPlaceholder": "Suchen...",
@@ -6843,7 +6844,38 @@
     "AB_NOTES_TOO_LONG": "Die Notizen sind zu lang. Verwenden Sie höchstens 1.000 Zeichen.",
     "AB_SPLIT_INVALID": "Der Anteil der Version B muss eine ganze Zahl von 1 bis 99 sein.",
     "AB_TOO_MANY_PRODUCTS": "Ein Test kann höchstens 50 Produkte umfassen.",
-    "STORE_APP_SETTINGS_ADMIN_ONLY": "Die Einstellungen dieser App kann nur das Plattform-Team ändern."
+    "STORE_APP_SETTINGS_ADMIN_ONLY": "Die Einstellungen dieser App kann nur das Plattform-Team ändern.",
+    "SUPPLIER_SYNC_INDEPENDENT_ONLY": "Der Lieferantenkatalog ist nur für unabhängige Shops verfügbar.",
+    "SUPPLIER_CONNECTOR_UNKNOWN": "Dieser Lieferant wird nicht unterstützt.",
+    "SUPPLIER_CREDENTIALS_INCOMPLETE": "Geben Sie den API-Benutzernamen und das API-Passwort zusammen ein.",
+    "SUPPLIER_CREDENTIALS_INVALID": "Benutzername oder Passwort haben ein ungültiges Format. Prüfen Sie auf überflüssige Leerzeichen oder fehlende Zeichen.",
+    "SUPPLIER_CONFIG_INVALID": "Diese Katalogeinstellungen sind ungültig. Wählen Sie einen Katalog und eine Sprache aus den Listen.",
+    "SUPPLIER_NO_CREDENTIALS": "Es ist noch kein Lieferanten-Login gespeichert. Speichern Sie zuerst den Login.",
+    "SUPPLIER_BUSY": "Die Lieferantenverbindung ist gerade beschäftigt. Warten Sie einen Moment und versuchen Sie es erneut.",
+    "SUPPLIER_NEEDS_RECONNECT": "Der Lieferant hat die gespeicherten Zugangsdaten abgelehnt. Geben Sie die Zugangsdaten erneut ein, bevor Sie sie prüfen.",
+    "SUPPLIER_VERIFY_COOLDOWN": "Die Zugangsdaten wurden gerade erst geprüft. Warten Sie eine halbe Minute und versuchen Sie es erneut.",
+    "SUPPLIER_NOT_VERIFIED": "Prüfen Sie die Verbindung, bevor Sie einen Probelauf starten.",
+    "SUPPLIER_RUN_ACTIVE": "Es ist bereits ein Lauf in der Warteschlange oder aktiv. Warten Sie, bis er endet, oder brechen Sie ihn ab.",
+    "SUPPLIER_RUN_LIMIT": "Das Tageslimit für Probeläufe ist erreicht. Versuchen Sie es morgen erneut.",
+    "SUPPLIER_RUN_OPTIONS_INVALID": "Diese Laufoptionen sind ungültig. Prüfen Sie das Modelllimit.",
+    "SUPPLIER_RUN_NOT_FOUND": "Dieser Lauf wurde nicht gefunden.",
+    "SUPPLIER_RUN_NOT_FINISHED": "Dieser Lauf ist noch nicht beendet. Der Bericht erscheint, sobald er fertig ist.",
+    "SUPPLIER_AUTH_REJECTED": "Der Lieferant hat diesen Login abgelehnt. Prüfen Sie Benutzername und Passwort.",
+    "SUPPLIER_AUTH_EXPIRED": "Der Lieferant hat die Sitzung während des Laufs beendet. Starten Sie den Lauf erneut.",
+    "SUPPLIER_FORBIDDEN": "Das Lieferantenkonto darf diese Daten nicht lesen. Bitten Sie den Lieferanten, die Berechtigungen des Kontos zu prüfen.",
+    "SUPPLIER_RATE_LIMITED": "Der Lieferant begrenzt gerade die Anfragen. Versuchen Sie es später erneut.",
+    "SUPPLIER_UNAVAILABLE": "Das System des Lieferanten ist gerade nicht erreichbar. Versuchen Sie es später erneut.",
+    "SUPPLIER_TIMEOUT": "Der Lieferant hat zu lange für die Antwort gebraucht. Versuchen Sie es später erneut.",
+    "SUPPLIER_TLS": "Die sichere Verbindung zum Lieferanten konnte nicht bestätigt werden, daher wurde nichts gesendet. Wenden Sie sich an den Support.",
+    "SUPPLIER_REDIRECT": "Das System des Lieferanten hat mit einer unerwarteten Weiterleitung geantwortet, daher wurde die Anfrage gestoppt. Wenden Sie sich an den Support.",
+    "SUPPLIER_HOST_NOT_ALLOWED": "Die Anfrage wurde gestoppt, weil sie auf eine Adresse zeigte, die nicht dem Lieferanten gehört. Wenden Sie sich an den Support.",
+    "SUPPLIER_CALL_NOT_ALLOWED": "Die Anfrage wurde gestoppt, weil sie nicht zu den erlaubten Lieferantenaufrufen gehört. Wenden Sie sich an den Support.",
+    "SUPPLIER_PRIVATE_ADDRESS": "Die Anfrage wurde gestoppt, weil die Adresse des Lieferanten in ein internes Netz führte. Wenden Sie sich an den Support.",
+    "SUPPLIER_TOO_LARGE": "Die Antwort des Lieferanten war größer als erlaubt. Wenden Sie sich an den Support.",
+    "SUPPLIER_NOT_JSON": "Die Antwort des Lieferanten konnte nicht gelesen werden. Versuchen Sie es später erneut.",
+    "SUPPLIER_SHAPE_MISMATCH": "Die Antwort des Lieferanten hatte nicht das erwartete Format. Der Bericht zeigt die Abweichungen.",
+    "SUPPLIER_BUDGET_EXCEEDED": "Der Lauf wurde gestoppt, weil er sein Limit an Lieferantenaufrufen erreicht hat.",
+    "SUPPLIER_CANCELLED": "Der Lauf wurde abgebrochen."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -8669,7 +8701,9 @@
         "ab_experiment_resumed": "A/B-Test fortgesetzt",
         "ab_experiment_ended": "A/B-Test beendet",
         "ab_experiment_deleted": "A/B-Test gelöscht",
-        "ab_testing_settings_updated": "Einstellungen der A/B-Tests geändert"
+        "ab_testing_settings_updated": "Einstellungen der A/B-Tests geändert",
+        "supplier_sync_credentials_updated": "Lieferanten-Login gespeichert",
+        "supplier_sync_credentials_removed": "Lieferanten-Login entfernt"
       },
       "roles": {
         "ADMIN": "Admin",
@@ -9329,6 +9363,224 @@
       "reauthStart": "Mit dem Start sehen echte Besucher Ihres Shops Version B. Geben Sie Ihr Passwort ein, um fortzufahren.",
 
       "reauthStartAfterSave": "Ihre Änderungen sind gespeichert. Mit dem Start sehen echte Besucher Ihres Shops Version B. Geben Sie Ihr Passwort zum Starten erneut ein. Wenn Sie die Bestätigung in zwei Schritten nutzen, warten Sie auf einen neuen Code: Jeder Code gilt nur einmal."
+    }
+  },
+  "supplierSync": {
+    "title": "Lieferantenkatalog",
+    "subtitle": "Verbinden Sie Ihr Lieferantenkonto und sehen Sie sich dessen Katalog an. In diesem Schritt wird Ihrem Shop nichts hinzugefügt.",
+    "noConnector": "Für diesen Shop ist noch kein Lieferant eingerichtet.",
+    "tabs": {
+      "connection": "Verbindung",
+      "runs": "Probeläufe"
+    },
+    "connectors": {
+      "roly": "Roly und Stamina (Gorfactory)"
+    },
+    "connection": {
+      "title": "Lieferantenkonto",
+      "connector": "Lieferant",
+      "username": "API-Benutzername",
+      "password": "API-Passwort",
+      "hint": "Verwenden Sie das API-Konto, das der Lieferant für diesen Shop angelegt hat. Verwenden Sie nicht Ihren Extranet-Login.",
+      "writeOnly": "Der Login wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "saved": "Login gespeichert",
+      "notConnected": "Kein Login gespeichert",
+      "user": "Benutzer",
+      "savedOn": "Gespeichert am",
+      "lastVerified": "Zuletzt geprüft",
+      "never": "Nie",
+      "save": "Login speichern",
+      "replace": "Login ersetzen",
+      "remove": "Login entfernen",
+      "verify": "Verbindung prüfen",
+      "verifying": "Der Login wird beim Lieferanten geprüft…",
+      "verified": "Der Lieferant hat den Login akzeptiert.",
+      "removed": "Der Lieferanten-Login wurde entfernt.",
+      "lastCheck": "Letzte Prüfung: {date}",
+      "reauthDescription": "Bestätigen Sie Ihr Passwort, um den Lieferanten-Login zu ändern.",
+      "removeConfirm": "Lieferanten-Login entfernen? Die Daten der Katalogvorschau bleiben erhalten.",
+      "issues": {
+        "usernameRequired": "Geben Sie den API-Benutzernamen ein.",
+        "passwordRequired": "Geben Sie das API-Passwort ein.",
+        "usernameTooLong": "Der Benutzername ist zu lang.",
+        "passwordTooLong": "Das Passwort ist zu lang."
+      }
+    },
+    "status": {
+      "UNVERIFIED": "Noch nicht geprüft",
+      "ACTIVE": "Verbunden",
+      "NEEDS_RECONNECT": "Login abgelehnt",
+      "DISABLED": "Nicht verbunden"
+    },
+    "settings": {
+      "title": "Katalogeinstellungen",
+      "catalog": "Katalog",
+      "outlet": "Outlet-Artikel einbeziehen",
+      "outletHint": "Outlet-Artikel sind Auslaufprodukte, die der Lieferant abverkauft.",
+      "language": "Quellsprache",
+      "languageHint": "Die Sprache, in der die Texte des Lieferanten gelesen werden.",
+      "save": "Einstellungen speichern",
+      "saved": "Einstellungen gespeichert."
+    },
+    "catalogs": {
+      "roly": "Roly",
+      "stamina": "Stamina",
+      "roly_stamina": "Roly und Stamina"
+    },
+    "dryRun": {
+      "title": "Probelauf",
+      "intro": "Liest den gesamten Lieferantenkatalog und berichtet, was er enthält. Es wird kein Produkt angelegt oder geändert.",
+      "start": "Probelauf starten",
+      "cancel": "Abbrechen",
+      "countOutlet": "Outlet-Artikel zählen",
+      "countOutletHint": "Der Katalog wird zweimal gelesen, der Lauf dauert daher etwa doppelt so lange.",
+      "modelLimit": "Nur die ersten Modelle (Schnelltest)",
+      "modelLimitPlaceholder": "Alle Modelle",
+      "modelLimitHint": "Leer lassen, um den gesamten Katalog zu lesen.",
+      "modelLimitInvalid": "Geben Sie eine ganze Zahl von 1 bis {max} ein oder lassen Sie das Feld leer.",
+      "needsVerified": "Prüfen Sie zuerst die Verbindung.",
+      "queued": "In der Warteschlange: wartet auf den Sync-Runner",
+      "cancelling": "Wird gestoppt: Der Lauf endet nach dem aktuellen Schritt",
+      "running": "Katalog wird gelesen",
+      "runnerMissing": "Der Sync-Runner läuft nicht. In dieser Version startet ihn das Plattform-Team von Hand.",
+      "progressOf": "{done} von {total}",
+      "lastRun": "Letzter Lauf"
+    },
+    "runStatus": {
+      "QUEUED": "In der Warteschlange",
+      "RUNNING": "Läuft",
+      "SUCCEEDED": "Abgeschlossen",
+      "FAILED": "Fehlgeschlagen",
+      "CANCELLED": "Abgebrochen"
+    },
+    "stage": {
+      "token": "Anmeldung",
+      "categories": "Kategorien",
+      "list": "Modellliste",
+      "details": "Modelldetails",
+      "stock": "Bestandsstichprobe",
+      "finalize": "Bericht"
+    },
+    "history": {
+      "title": "Frühere Läufe",
+      "empty": "Noch kein Lauf",
+      "open": "Bericht öffnen",
+      "details": "Öffnen",
+      "date": "Gestartet",
+      "status": "Status",
+      "models": "Modelle",
+      "variants": "Varianten",
+      "issues": "Hinweise",
+      "pageOf": "Seite {page} von {pages}"
+    },
+    "run": {
+      "created": "Gestartet: {date}",
+      "finished": "Beendet: {date}",
+      "issues": "Hinweise: {count}",
+      "noReport": "Zu diesem Lauf gibt es keinen Bericht."
+    },
+    "report": {
+      "title": "Probelauf-Bericht",
+      "synthetic": "Das erwartete Datenformat ist vom Lieferanten noch nicht bestätigt. Betrachten Sie die Zahlen als erste Prüfung.",
+      "models": "Modelle",
+      "variants": "Varianten",
+      "categories": "Kategorien",
+      "images": "Bilder",
+      "zeroPrice": "Varianten mit Nullpreis",
+      "outlet": "Outlet-Artikel",
+      "outletNotMeasured": "In diesem Lauf nicht gezählt",
+      "outletVariants": "{count} Varianten",
+      "outletTag": "Outlet",
+      "listed": "{count} in der Lieferantenliste",
+      "details": "Details",
+      "ledger": "Vergleich mit dem letzten Lauf",
+      "new": "Neu",
+      "changed": "Geändert",
+      "unchanged": "Unverändert",
+      "missing": "Nicht mehr beim Lieferanten",
+      "calls": "Lieferantenaufrufe",
+      "callsTotal": "Aufrufe",
+      "callsRetries": "Wiederholte Aufrufe",
+      "callsFailed": "Fehlgeschlagene Aufrufe",
+      "shape": "Datenformat",
+      "rowMismatches": "Abweichende Zeilen",
+      "languageFallback": "Modelle ohne Text in der gewählten Sprache",
+      "unknownFields": "Felder, die wir noch nicht lesen",
+      "missingFields": "Erwartete Felder, die fehlten",
+      "mismatchSamples": "Beispiele abweichender Zeilen",
+      "expectedActual": "erwartet {expected}, erhalten {actual}",
+      "samples": "Stichproben",
+      "trimmed": "Der Bericht wurde gekürzt, um die Größengrenze einzuhalten; einige Stichproben fehlen daher.",
+      "issues": "Hinweise",
+      "fatal": "Der Lauf wurde gestoppt: Die Antwort des Lieferanten hatte nicht das erwartete Format.",
+      "partial": "Dieser Lauf hat nur einen Teil des Katalogs gelesen, daher ist nichts als nicht mehr beim Lieferanten markiert.",
+      "none": "Keine",
+      "scopeCatalog": "Katalog: {catalog}",
+      "scopeLanguages": "Sprachen: {languages}",
+      "scopeLimit": "Auf die ersten {count} Modelle begrenzt",
+      "noIssues": "Dieser Lauf hat keine Hinweise ergeben.",
+      "noIssuesMatch": "Kein Hinweis entspricht diesen Filtern.",
+      "allLevels": "Alle Stufen",
+      "allCodes": "Alle Arten",
+      "issuesTruncated": "Angezeigt werden die ersten {stored} von {total} Hinweisen.",
+      "pageOf": "Seite {page} von {pages}",
+      "fact": {
+        "notReturned": "Gelistete, aber nicht gelieferte Modelle",
+        "duplicateModels": "Doppelte Modelle",
+        "duplicateVariants": "Doppelte Varianten",
+        "orphanVariants": "Varianten ohne Modell",
+        "variantsPerModel": "Varianten pro Modell (Min. / Median / Max.)",
+        "eanMissing": "Varianten ohne EAN",
+        "modelsWithoutImage": "Modelle ohne Bild",
+        "modelsAllZero": "Modelle nur mit Nullpreisen",
+        "priceRange": "Preisspanne",
+        "priceUnparsed": "Nicht lesbare Preise",
+        "unknownCategoryLinks": "Verweise auf unbekannte Kategorien",
+        "stockSample": "Bestandsstichprobe (geliefert / angefragt)"
+      },
+      "sample": {
+        "code": "Code",
+        "title": "Titel",
+        "price": "Preis",
+        "sku": "SKU",
+        "model": "Modell",
+        "color": "Farbe",
+        "size": "Größe",
+        "ean": "EAN"
+      },
+      "issue": {
+        "level": "Stufe",
+        "code": "Art",
+        "ref": "Lieferantenreferenz",
+        "message": "Technisches Detail"
+      }
+    },
+    "issueLevel": {
+      "INFO": "Hinweis",
+      "WARN": "Warnung",
+      "ERROR": "Fehler"
+    },
+    "issueCode": {
+      "ROW_SHAPE": "Zeile in unerwartetem Format",
+      "MODEL_NOT_RETURNED": "Modell nicht geliefert",
+      "DUPLICATE_MODEL": "Doppeltes Modell",
+      "DUPLICATE_SKU": "Doppelte SKU",
+      "ORPHAN_VARIANT": "Variante ohne Modell",
+      "ZERO_PRICE": "Nullpreis",
+      "PRICE_UNPARSED": "Nicht lesbarer Preis",
+      "IMAGE_HOST_UNKNOWN": "Bild auf unbekanntem Host",
+      "MISSING_IMAGE": "Kein Bild",
+      "EMPTY_TITLE": "Leerer Titel",
+      "CATEGORY_UNKNOWN": "Unbekannte Kategorie",
+      "LANG_FALLBACK": "Text in der Ersatzsprache",
+      "STOCK_NOT_RETURNED": "Bestand nicht geliefert"
+    },
+    "runErrors": {
+      "RUN_ATTEMPTS_EXHAUSTED": "Der Lauf wurde mehrmals unterbrochen und gestoppt. Starten Sie einen neuen Lauf.",
+      "RUN_ABANDONED": "Der Lauf wurde abgebrochen, während der Sync-Runner nicht lief.",
+      "SUPPLIER_APP_OFF": "Der Lauf wurde nicht gestartet, weil die Lieferanten-Synchronisierung für diesen Shop ausgeschaltet ist.",
+      "RUN_KIND_UNSUPPORTED": "Diese Art von Lauf wird in dieser Version nicht unterstützt.",
+      "INTERNAL_ERROR": "Der Lauf wurde wegen eines unerwarteten Fehlers gestoppt. Versuchen Sie es erneut und wenden Sie sich an den Support, falls es wieder passiert."
     }
   }
 }

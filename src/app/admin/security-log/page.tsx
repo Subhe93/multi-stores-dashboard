@@ -71,6 +71,9 @@ const ACTIONS = [
   'ab_experiment.ended',
   'ab_experiment.deleted',
   'ab_testing.settings_updated',
+  // Supplier catalog: the supplier login of a store was saved or removed.
+  'supplier_sync.credentials.updated',
+  'supplier_sync.credentials.removed',
 ] as const;
 
 const KNOWN_ACTIONS = new Set<string>(ACTIONS);

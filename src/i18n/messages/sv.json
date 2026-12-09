@@ -366,7 +366,8 @@
     "securityLog": "Säkerhetslogg",
     "redirects": "Omdirigeringar",
     "productReviews": "Recensioner",
-    "abTesting": "A/B-tester"
+    "abTesting": "A/B-tester",
+    "supplierSync": "Leverantörskatalog"
   },
   "table": {
     "searchPlaceholder": "Sök...",
@@ -6843,7 +6844,38 @@
     "AB_NOTES_TOO_LONG": "Anteckningarna är för långa. Använd högst 1 000 tecken.",
     "AB_SPLIT_INVALID": "Andelen för version B måste vara ett heltal från 1 till 99.",
     "AB_TOO_MANY_PRODUCTS": "Ett test kan omfatta högst 50 produkter.",
-    "STORE_APP_SETTINGS_ADMIN_ONLY": "Bara plattformsteamet kan ändra inställningarna för den här appen."
+    "STORE_APP_SETTINGS_ADMIN_ONLY": "Bara plattformsteamet kan ändra inställningarna för den här appen.",
+    "SUPPLIER_SYNC_INDEPENDENT_ONLY": "Leverantörskatalogen är bara tillgänglig för fristående butiker.",
+    "SUPPLIER_CONNECTOR_UNKNOWN": "Den här leverantören stöds inte.",
+    "SUPPLIER_CREDENTIALS_INCOMPLETE": "Ange både API-användarnamnet och API-lösenordet.",
+    "SUPPLIER_CREDENTIALS_INVALID": "Användarnamnet eller lösenordet har ett ogiltigt format. Kontrollera om det finns extra mellanslag eller saknade tecken.",
+    "SUPPLIER_CONFIG_INVALID": "De här kataloginställningarna är inte giltiga. Välj en katalog och ett språk i listorna.",
+    "SUPPLIER_NO_CREDENTIALS": "Ingen leverantörsinloggning är sparad ännu. Spara inloggningen först.",
+    "SUPPLIER_BUSY": "Leverantörsanslutningen är upptagen just nu. Vänta en stund och försök igen.",
+    "SUPPLIER_NEEDS_RECONNECT": "Leverantören avvisade den sparade inloggningen. Ange inloggningen igen innan du verifierar.",
+    "SUPPLIER_VERIFY_COOLDOWN": "Inloggningen kontrollerades nyss. Vänta en halv minut och försök igen.",
+    "SUPPLIER_NOT_VERIFIED": "Verifiera anslutningen innan du startar en testkörning.",
+    "SUPPLIER_RUN_ACTIVE": "En körning står redan i kö eller pågår. Vänta tills den är klar eller avbryt den.",
+    "SUPPLIER_RUN_LIMIT": "Dagsgränsen för testkörningar är nådd. Försök igen i morgon.",
+    "SUPPLIER_RUN_OPTIONS_INVALID": "De här körningsalternativen är inte giltiga. Kontrollera modellgränsen.",
+    "SUPPLIER_RUN_NOT_FOUND": "Den här körningen hittades inte.",
+    "SUPPLIER_RUN_NOT_FINISHED": "Den här körningen är inte klar ännu. Rapporten visas när den är färdig.",
+    "SUPPLIER_AUTH_REJECTED": "Leverantören avvisade den här inloggningen. Kontrollera användarnamn och lösenord.",
+    "SUPPLIER_AUTH_EXPIRED": "Leverantören avslutade sessionen under körningen. Starta körningen igen.",
+    "SUPPLIER_FORBIDDEN": "Leverantörskontot får inte läsa de här uppgifterna. Be leverantören kontrollera kontots behörigheter.",
+    "SUPPLIER_RATE_LIMITED": "Leverantören begränsar antalet förfrågningar just nu. Försök igen senare.",
+    "SUPPLIER_UNAVAILABLE": "Leverantörens system går inte att nå just nu. Försök igen senare.",
+    "SUPPLIER_TIMEOUT": "Leverantören tog för lång tid på sig att svara. Försök igen senare.",
+    "SUPPLIER_TLS": "Den säkra anslutningen till leverantören kunde inte bekräftas, så inget skickades. Kontakta supporten.",
+    "SUPPLIER_REDIRECT": "Leverantörens system svarade med en oväntad omdirigering, så förfrågan stoppades. Kontakta supporten.",
+    "SUPPLIER_HOST_NOT_ALLOWED": "Förfrågan stoppades eftersom den pekade på en adress som inte är leverantörens. Kontakta supporten.",
+    "SUPPLIER_CALL_NOT_ALLOWED": "Förfrågan stoppades eftersom den inte är ett av de tillåtna leverantörsanropen. Kontakta supporten.",
+    "SUPPLIER_PRIVATE_ADDRESS": "Förfrågan stoppades eftersom leverantörens adress ledde till ett internt nätverk. Kontakta supporten.",
+    "SUPPLIER_TOO_LARGE": "Leverantörens svar var större än tillåtet. Kontakta supporten.",
+    "SUPPLIER_NOT_JSON": "Leverantörens svar kunde inte läsas. Försök igen senare.",
+    "SUPPLIER_SHAPE_MISMATCH": "Leverantörens svar hade inte det förväntade formatet. Rapporten visar vad som skilde sig.",
+    "SUPPLIER_BUDGET_EXCEEDED": "Körningen stoppades eftersom den nådde sin gräns för leverantörsanrop.",
+    "SUPPLIER_CANCELLED": "Körningen avbröts."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -8669,7 +8701,9 @@
         "ab_experiment_resumed": "A/B-test återupptaget",
         "ab_experiment_ended": "A/B-test avslutat",
         "ab_experiment_deleted": "A/B-test raderat",
-        "ab_testing_settings_updated": "Inställningar för A/B-tester ändrade"
+        "ab_testing_settings_updated": "Inställningar för A/B-tester ändrade",
+        "supplier_sync_credentials_updated": "Leverantörsinloggning sparad",
+        "supplier_sync_credentials_removed": "Leverantörsinloggning borttagen"
       },
       "roles": {
         "ADMIN": "Administratör",
@@ -9329,6 +9363,224 @@
       "reauthStart": "När testet startar visas version B för riktiga besökare i din butik. Ange ditt lösenord för att fortsätta.",
 
       "reauthStartAfterSave": "Dina ändringar är sparade. När testet startar visas version B för riktiga besökare i din butik. Ange ditt lösenord igen för att starta. Om du använder tvåstegsverifiering, vänta på en ny kod: varje kod fungerar bara en gång."
+    }
+  },
+  "supplierSync": {
+    "title": "Leverantörskatalog",
+    "subtitle": "Anslut ditt leverantörskonto och förhandsgranska dess katalog. Inget läggs till i din butik i det här steget.",
+    "noConnector": "Ingen leverantör är ännu inställd för den här butiken.",
+    "tabs": {
+      "connection": "Anslutning",
+      "runs": "Testkörningar"
+    },
+    "connectors": {
+      "roly": "Roly och Stamina (Gorfactory)"
+    },
+    "connection": {
+      "title": "Leverantörskonto",
+      "connector": "Leverantör",
+      "username": "API-användarnamn",
+      "password": "API-lösenord",
+      "hint": "Använd API-kontot som leverantören har skapat för den här butiken. Använd inte din Extranet-inloggning.",
+      "writeOnly": "Inloggningen lagras krypterad och visas aldrig igen.",
+      "saved": "Inloggning sparad",
+      "notConnected": "Ingen inloggning sparad",
+      "user": "Användare",
+      "savedOn": "Sparad",
+      "lastVerified": "Senast verifierad",
+      "never": "Aldrig",
+      "save": "Spara inloggning",
+      "replace": "Byt inloggning",
+      "remove": "Ta bort inloggning",
+      "verify": "Verifiera anslutningen",
+      "verifying": "Inloggningen kontrolleras hos leverantören…",
+      "verified": "Leverantören godkände inloggningen.",
+      "removed": "Leverantörsinloggningen togs bort.",
+      "lastCheck": "Senaste kontroll: {date}",
+      "reauthDescription": "Bekräfta ditt lösenord för att ändra leverantörsinloggningen.",
+      "removeConfirm": "Ta bort leverantörsinloggningen? Katalogens förhandsdata behålls.",
+      "issues": {
+        "usernameRequired": "Ange API-användarnamnet.",
+        "passwordRequired": "Ange API-lösenordet.",
+        "usernameTooLong": "Användarnamnet är för långt.",
+        "passwordTooLong": "Lösenordet är för långt."
+      }
+    },
+    "status": {
+      "UNVERIFIED": "Inte verifierad ännu",
+      "ACTIVE": "Ansluten",
+      "NEEDS_RECONNECT": "Inloggningen avvisad",
+      "DISABLED": "Inte ansluten"
+    },
+    "settings": {
+      "title": "Kataloginställningar",
+      "catalog": "Katalog",
+      "outlet": "Ta med outletartiklar",
+      "outletHint": "Outletartiklar är utgående produkter som leverantören säljer ut.",
+      "language": "Källspråk",
+      "languageHint": "Språket som leverantörens texter läses på.",
+      "save": "Spara inställningar",
+      "saved": "Inställningarna har sparats."
+    },
+    "catalogs": {
+      "roly": "Roly",
+      "stamina": "Stamina",
+      "roly_stamina": "Roly och Stamina"
+    },
+    "dryRun": {
+      "title": "Testkörning",
+      "intro": "Läser hela leverantörskatalogen och rapporterar vad den innehåller. Ingen produkt skapas eller ändras.",
+      "start": "Starta testkörning",
+      "cancel": "Avbryt",
+      "countOutlet": "Räkna outletartiklar",
+      "countOutletHint": "Katalogen läses två gånger, så körningen tar ungefär dubbelt så lång tid.",
+      "modelLimit": "Endast de första modellerna (snabbtest)",
+      "modelLimitPlaceholder": "Alla modeller",
+      "modelLimitHint": "Lämna tomt för att läsa hela katalogen.",
+      "modelLimitInvalid": "Ange ett heltal från 1 till {max}, eller lämna fältet tomt.",
+      "needsVerified": "Verifiera anslutningen först.",
+      "queued": "I kö: väntar på synkkörningen",
+      "cancelling": "Stoppar: körningen avslutas efter det aktuella steget",
+      "running": "Läser katalogen",
+      "runnerMissing": "Synkkörningen är inte igång. I den här versionen startar plattformsteamet den för hand.",
+      "progressOf": "{done} av {total}",
+      "lastRun": "Senaste körning"
+    },
+    "runStatus": {
+      "QUEUED": "I kö",
+      "RUNNING": "Körs",
+      "SUCCEEDED": "Klar",
+      "FAILED": "Misslyckades",
+      "CANCELLED": "Avbruten"
+    },
+    "stage": {
+      "token": "Loggar in",
+      "categories": "Kategorier",
+      "list": "Modellista",
+      "details": "Modelldetaljer",
+      "stock": "Lagerstickprov",
+      "finalize": "Rapport"
+    },
+    "history": {
+      "title": "Tidigare körningar",
+      "empty": "Ingen körning ännu",
+      "open": "Öppna rapporten",
+      "details": "Öppna",
+      "date": "Startad",
+      "status": "Status",
+      "models": "Modeller",
+      "variants": "Varianter",
+      "issues": "Avvikelser",
+      "pageOf": "Sida {page} av {pages}"
+    },
+    "run": {
+      "created": "Startad: {date}",
+      "finished": "Avslutad: {date}",
+      "issues": "Avvikelser: {count}",
+      "noReport": "Den här körningen har ingen rapport."
+    },
+    "report": {
+      "title": "Rapport från testkörning",
+      "synthetic": "Det förväntade dataformatet är ännu inte bekräftat av leverantören. Se siffrorna som en första kontroll.",
+      "models": "Modeller",
+      "variants": "Varianter",
+      "categories": "Kategorier",
+      "images": "Bilder",
+      "zeroPrice": "Varianter med nollpris",
+      "outlet": "Outletartiklar",
+      "outletNotMeasured": "Räknades inte i den här körningen",
+      "outletVariants": "{count} varianter",
+      "outletTag": "Outlet",
+      "listed": "{count} i leverantörens lista",
+      "details": "Detaljer",
+      "ledger": "Jämfört med förra körningen",
+      "new": "Nya",
+      "changed": "Ändrade",
+      "unchanged": "Oförändrade",
+      "missing": "Finns inte längre hos leverantören",
+      "calls": "Anrop till leverantören",
+      "callsTotal": "Anrop",
+      "callsRetries": "Upprepade anrop",
+      "callsFailed": "Misslyckade anrop",
+      "shape": "Dataformat",
+      "rowMismatches": "Rader som inte stämde",
+      "languageFallback": "Modeller utan text på valt språk",
+      "unknownFields": "Fält som vi inte läser ännu",
+      "missingFields": "Förväntade fält som saknades",
+      "mismatchSamples": "Exempel på rader som inte stämde",
+      "expectedActual": "förväntat {expected}, fick {actual}",
+      "samples": "Stickprov",
+      "trimmed": "Rapporten har kortats för att hålla sig inom storleksgränsen, så vissa stickprov saknas.",
+      "issues": "Avvikelser",
+      "fatal": "Körningen stoppades: leverantörens svar hade inte det förväntade formatet.",
+      "partial": "Den här körningen läste bara en del av katalogen, så inget är markerat som att det inte längre finns hos leverantören.",
+      "none": "Inga",
+      "scopeCatalog": "Katalog: {catalog}",
+      "scopeLanguages": "Språk: {languages}",
+      "scopeLimit": "Begränsad till de första {count} modellerna",
+      "noIssues": "Den här körningen hittade inga avvikelser.",
+      "noIssuesMatch": "Ingen avvikelse matchar filtren.",
+      "allLevels": "Alla nivåer",
+      "allCodes": "Alla typer",
+      "issuesTruncated": "Visar de första {stored} av {total} avvikelser.",
+      "pageOf": "Sida {page} av {pages}",
+      "fact": {
+        "notReturned": "Modeller i listan som inte returnerades",
+        "duplicateModels": "Dubbla modeller",
+        "duplicateVariants": "Dubbla varianter",
+        "orphanVariants": "Varianter utan modell",
+        "variantsPerModel": "Varianter per modell (min / median / max)",
+        "eanMissing": "Varianter utan EAN",
+        "modelsWithoutImage": "Modeller utan bild",
+        "modelsAllZero": "Modeller med enbart nollpriser",
+        "priceRange": "Prisintervall",
+        "priceUnparsed": "Priser som inte kunde läsas",
+        "unknownCategoryLinks": "Länkar till okända kategorier",
+        "stockSample": "Lagerstickprov (returnerade / efterfrågade)"
+      },
+      "sample": {
+        "code": "Kod",
+        "title": "Titel",
+        "price": "Pris",
+        "sku": "SKU",
+        "model": "Modell",
+        "color": "Färg",
+        "size": "Storlek",
+        "ean": "EAN"
+      },
+      "issue": {
+        "level": "Nivå",
+        "code": "Typ",
+        "ref": "Leverantörens referens",
+        "message": "Teknisk detalj"
+      }
+    },
+    "issueLevel": {
+      "INFO": "Notering",
+      "WARN": "Varning",
+      "ERROR": "Fel"
+    },
+    "issueCode": {
+      "ROW_SHAPE": "Rad i oväntat format",
+      "MODEL_NOT_RETURNED": "Modellen returnerades inte",
+      "DUPLICATE_MODEL": "Dubbel modell",
+      "DUPLICATE_SKU": "Dubbelt SKU",
+      "ORPHAN_VARIANT": "Variant utan modell",
+      "ZERO_PRICE": "Nollpris",
+      "PRICE_UNPARSED": "Oläsbart pris",
+      "IMAGE_HOST_UNKNOWN": "Bild på okänd värd",
+      "MISSING_IMAGE": "Ingen bild",
+      "EMPTY_TITLE": "Tom titel",
+      "CATEGORY_UNKNOWN": "Okänd kategori",
+      "LANG_FALLBACK": "Text på reservspråket",
+      "STOCK_NOT_RETURNED": "Lagret returnerades inte"
+    },
+    "runErrors": {
+      "RUN_ATTEMPTS_EXHAUSTED": "Körningen avbröts flera gånger och stoppades. Starta en ny körning.",
+      "RUN_ABANDONED": "Körningen avbröts medan synkkörningen inte var igång.",
+      "SUPPLIER_APP_OFF": "Körningen startade inte eftersom appen för leverantörssynk är avstängd för den här butiken.",
+      "RUN_KIND_UNSUPPORTED": "Den här typen av körning stöds inte i den här versionen.",
+      "INTERNAL_ERROR": "Körningen stoppades på grund av ett oväntat fel. Försök igen, och kontakta supporten om det händer igen."
     }
   }
 }

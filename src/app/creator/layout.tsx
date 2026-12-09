@@ -17,6 +17,7 @@ import { isAppEnabled, useStoreApps } from '@/lib/useStoreApps';
 import { useImporterHistory } from '@/lib/useImporterHistory';
 import { useReviewsPendingCount } from '@/lib/useReviewsPendingCount';
 import { pendingBadge } from '@/lib/reviews';
+import { supplierSyncVisible } from '@/lib/supplierSync';
 import { useTranslations } from 'next-intl';
 import {
   Home,
@@ -41,6 +42,7 @@ import {
   Users,
   Star,
   FlaskConical,
+  RefreshCw,
 } from 'lucide-react';
 
 export default function CreatorLayout({ children }: { children: React.ReactNode }) {
@@ -92,6 +94,10 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
   // enabled, so past results stay readable after the app is switched off.
   const abTestingVisible =
     isAppEnabled(apps, 'ab_testing') || !!apps?.some((a) => a.key === 'ab_testing' && a.available);
+  // Supplier catalog (Namez Business): only for an independent store whose
+  // app is available AND switched on. False for every other store, so their
+  // menu is unchanged.
+  const supplierSyncShown = supplierSyncVisible(apps, storeType);
 
   // Products section: the parent links to the store's own product list.
   // Marketplace-only entries are hidden for independent stores, which get
@@ -168,6 +174,10 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
     // A/B experiments app: the owner's experiments list.
     ...(abTestingVisible
       ? [{ label: t('abTesting'), href: '/creator/ab-testing', icon: <FlaskConical className="w-4 h-4" /> }]
+      : []),
+    // Supplier catalog app: supplier login, dry runs and their reports.
+    ...(supplierSyncShown
+      ? [{ label: t('supplierSync'), href: '/creator/supplier-sync', icon: <RefreshCw className="w-4 h-4" /> }]
       : []),
     // Zoho Mail app: send the store's emails from its own Zoho mailbox.
     ...(zohoMailEnabled

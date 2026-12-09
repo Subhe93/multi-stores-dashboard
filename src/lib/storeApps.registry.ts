@@ -126,7 +126,8 @@ export const STORE_APPS: Record<StoreAppKey, StoreAppDefinition> = {
   },
   // Namez Business: supplier catalog sync (listing index of a synced
   // catalog in this version). Independent-only. Unavailable and off by
-  // default: the admin makes it available per store. No screen yet.
+  // default: the admin makes it available per store. Phase 1 screen:
+  // /creator/supplier-sync (supplier login, dry run, dry-run report).
   supplier_sync: {
     key: 'supplier_sync',
     nameKey: 'creator.apps.items.supplier_sync.name',
@@ -167,8 +168,8 @@ export const STORE_APP_HREFS: Record<StoreAppKey, string | null> = {
   product_content: null,
   // Read-only list and results of the store's experiments.
   ab_testing: '/creator/ab-testing',
-  // No settings page: the catalog is managed by the sync itself.
-  supplier_sync: null,
+  // Supplier login, catalog settings and dry runs.
+  supplier_sync: '/creator/supplier-sync',
 };
 
 export function isStoreAppKey(value: unknown): value is StoreAppKey {

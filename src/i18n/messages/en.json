@@ -366,7 +366,8 @@
     "securityLog": "Security log",
     "redirects": "Redirects",
     "productReviews": "Reviews",
-    "abTesting": "A/B experiments"
+    "abTesting": "A/B experiments",
+    "supplierSync": "Supplier catalog"
   },
   "table": {
     "searchPlaceholder": "Search...",
@@ -6843,7 +6844,38 @@
     "AB_NOTES_TOO_LONG": "The notes are too long. Use up to 1,000 characters.",
     "AB_SPLIT_INVALID": "The share of version B must be a whole number from 1 to 99.",
     "AB_TOO_MANY_PRODUCTS": "An experiment can target up to 50 products.",
-    "STORE_APP_SETTINGS_ADMIN_ONLY": "Only the platform team can change the settings of this app."
+    "STORE_APP_SETTINGS_ADMIN_ONLY": "Only the platform team can change the settings of this app.",
+    "SUPPLIER_SYNC_INDEPENDENT_ONLY": "The supplier catalog is only available for independent stores.",
+    "SUPPLIER_CONNECTOR_UNKNOWN": "This supplier is not supported.",
+    "SUPPLIER_CREDENTIALS_INCOMPLETE": "Enter both the API user name and the API password.",
+    "SUPPLIER_CREDENTIALS_INVALID": "The user name or password has an invalid format. Check for extra spaces or missing characters.",
+    "SUPPLIER_CONFIG_INVALID": "These catalog settings are not valid. Choose a catalog and a language from the lists.",
+    "SUPPLIER_NO_CREDENTIALS": "No supplier login is saved yet. Save the login first.",
+    "SUPPLIER_BUSY": "The supplier connection is busy right now. Wait a moment and try again.",
+    "SUPPLIER_NEEDS_RECONNECT": "The supplier rejected the saved login. Enter the login again before verifying.",
+    "SUPPLIER_VERIFY_COOLDOWN": "The login was checked a moment ago. Wait half a minute and try again.",
+    "SUPPLIER_NOT_VERIFIED": "Verify the connection before starting a dry run.",
+    "SUPPLIER_RUN_ACTIVE": "A run is already queued or running. Wait until it finishes or cancel it.",
+    "SUPPLIER_RUN_LIMIT": "The daily limit of dry runs is reached. Try again tomorrow.",
+    "SUPPLIER_RUN_OPTIONS_INVALID": "These run options are not valid. Check the model limit.",
+    "SUPPLIER_RUN_NOT_FOUND": "This run was not found.",
+    "SUPPLIER_RUN_NOT_FINISHED": "This run has not finished yet. The report appears when it is done.",
+    "SUPPLIER_AUTH_REJECTED": "The supplier rejected this login. Check the user name and password.",
+    "SUPPLIER_AUTH_EXPIRED": "The supplier ended the session during the run. Start the run again.",
+    "SUPPLIER_FORBIDDEN": "The supplier account is not allowed to read this data. Ask the supplier to check the permissions of the account.",
+    "SUPPLIER_RATE_LIMITED": "The supplier is limiting requests right now. Try again later.",
+    "SUPPLIER_UNAVAILABLE": "The supplier’s system is not reachable right now. Try again later.",
+    "SUPPLIER_TIMEOUT": "The supplier took too long to answer. Try again later.",
+    "SUPPLIER_TLS": "The secure connection to the supplier could not be confirmed, so nothing was sent. Contact support.",
+    "SUPPLIER_REDIRECT": "The supplier’s system answered with an unexpected redirect, so the request was stopped. Contact support.",
+    "SUPPLIER_HOST_NOT_ALLOWED": "The request was stopped because it pointed to an address that is not the supplier’s. Contact support.",
+    "SUPPLIER_CALL_NOT_ALLOWED": "The request was stopped because it is not one of the allowed supplier calls. Contact support.",
+    "SUPPLIER_PRIVATE_ADDRESS": "The request was stopped because the supplier’s address led to an internal network. Contact support.",
+    "SUPPLIER_TOO_LARGE": "The supplier’s answer was larger than allowed. Contact support.",
+    "SUPPLIER_NOT_JSON": "The supplier’s answer could not be read. Try again later.",
+    "SUPPLIER_SHAPE_MISMATCH": "The supplier’s answer did not have the expected format. The report shows what differed.",
+    "SUPPLIER_BUDGET_EXCEEDED": "The run stopped because it reached its limit of supplier calls.",
+    "SUPPLIER_CANCELLED": "The run was cancelled."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -8669,7 +8701,9 @@
         "ab_experiment_resumed": "A/B experiment resumed",
         "ab_experiment_ended": "A/B experiment ended",
         "ab_experiment_deleted": "A/B experiment deleted",
-        "ab_testing_settings_updated": "A/B experiment settings changed"
+        "ab_testing_settings_updated": "A/B experiment settings changed",
+        "supplier_sync_credentials_updated": "Supplier login saved",
+        "supplier_sync_credentials_removed": "Supplier login removed"
       },
       "roles": {
         "ADMIN": "Admin",
@@ -9329,6 +9363,224 @@
       "reauthStart": "Starting shows version B to real visitors of your store. Enter your password to continue.",
 
       "reauthStartAfterSave": "Your changes are saved. Starting shows version B to real visitors of your store. Enter your password again to start. If you use two-step verification, wait for a new code: each code works only once."
+    }
+  },
+  "supplierSync": {
+    "title": "Supplier catalog",
+    "subtitle": "Connect your supplier account and preview its catalog. Nothing is added to your store in this step.",
+    "noConnector": "No supplier is set up for this store yet.",
+    "tabs": {
+      "connection": "Connection",
+      "runs": "Dry runs"
+    },
+    "connectors": {
+      "roly": "Roly and Stamina (Gorfactory)"
+    },
+    "connection": {
+      "title": "Supplier account",
+      "connector": "Supplier",
+      "username": "API user name",
+      "password": "API password",
+      "hint": "Use the API account the supplier created for this store. Do not use your Extranet login.",
+      "writeOnly": "The login is stored encrypted and is never shown again.",
+      "saved": "Login saved",
+      "notConnected": "No login saved",
+      "user": "User",
+      "savedOn": "Saved on",
+      "lastVerified": "Last verified",
+      "never": "Never",
+      "save": "Save login",
+      "replace": "Replace login",
+      "remove": "Remove login",
+      "verify": "Verify connection",
+      "verifying": "Checking the login with the supplier…",
+      "verified": "The supplier accepted the login.",
+      "removed": "The supplier login was removed.",
+      "lastCheck": "Last check: {date}",
+      "reauthDescription": "Confirm your password to change the supplier login.",
+      "removeConfirm": "Remove the supplier login? The catalog preview data is kept.",
+      "issues": {
+        "usernameRequired": "Enter the API user name.",
+        "passwordRequired": "Enter the API password.",
+        "usernameTooLong": "The user name is too long.",
+        "passwordTooLong": "The password is too long."
+      }
+    },
+    "status": {
+      "UNVERIFIED": "Not verified yet",
+      "ACTIVE": "Connected",
+      "NEEDS_RECONNECT": "Login rejected",
+      "DISABLED": "Not connected"
+    },
+    "settings": {
+      "title": "Catalog settings",
+      "catalog": "Catalog",
+      "outlet": "Include outlet items",
+      "outletHint": "Outlet items are end-of-line products the supplier sells off.",
+      "language": "Source language",
+      "languageHint": "The language the supplier texts are read in.",
+      "save": "Save settings",
+      "saved": "Settings saved."
+    },
+    "catalogs": {
+      "roly": "Roly",
+      "stamina": "Stamina",
+      "roly_stamina": "Roly and Stamina"
+    },
+    "dryRun": {
+      "title": "Dry run",
+      "intro": "Reads the whole supplier catalog and reports what it contains. No product is created or changed.",
+      "start": "Start dry run",
+      "cancel": "Cancel",
+      "countOutlet": "Count outlet items",
+      "countOutletHint": "Reads the catalog twice, so the run takes about twice as long.",
+      "modelLimit": "Only the first models (quick test)",
+      "modelLimitPlaceholder": "All models",
+      "modelLimitHint": "Leave empty to read the whole catalog.",
+      "modelLimitInvalid": "Enter a whole number from 1 to {max}, or leave it empty.",
+      "needsVerified": "Verify the connection first.",
+      "queued": "Queued: waiting for the sync runner",
+      "cancelling": "Stopping: the run ends after the current step",
+      "running": "Reading the catalog",
+      "runnerMissing": "The sync runner is not running. In this version the platform team starts it by hand.",
+      "progressOf": "{done} of {total}",
+      "lastRun": "Last run"
+    },
+    "runStatus": {
+      "QUEUED": "Queued",
+      "RUNNING": "Running",
+      "SUCCEEDED": "Finished",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled"
+    },
+    "stage": {
+      "token": "Signing in",
+      "categories": "Categories",
+      "list": "Model list",
+      "details": "Model details",
+      "stock": "Stock sample",
+      "finalize": "Report"
+    },
+    "history": {
+      "title": "Earlier runs",
+      "empty": "No run yet",
+      "open": "Open report",
+      "details": "Open",
+      "date": "Started",
+      "status": "Status",
+      "models": "Models",
+      "variants": "Variants",
+      "issues": "Issues",
+      "pageOf": "Page {page} of {pages}"
+    },
+    "run": {
+      "created": "Started: {date}",
+      "finished": "Finished: {date}",
+      "issues": "Issues: {count}",
+      "noReport": "This run has no report."
+    },
+    "report": {
+      "title": "Dry-run report",
+      "synthetic": "The expected data format is not confirmed by the supplier yet. Treat the numbers as a first check.",
+      "models": "Models",
+      "variants": "Variants",
+      "categories": "Categories",
+      "images": "Images",
+      "zeroPrice": "Zero-price variants",
+      "outlet": "Outlet items",
+      "outletNotMeasured": "Not counted in this run",
+      "outletVariants": "{count} variants",
+      "outletTag": "Outlet",
+      "listed": "{count} in the supplier list",
+      "details": "Details",
+      "ledger": "Compared with the last run",
+      "new": "New",
+      "changed": "Changed",
+      "unchanged": "Unchanged",
+      "missing": "No longer at the supplier",
+      "calls": "Supplier calls",
+      "callsTotal": "Calls",
+      "callsRetries": "Repeated calls",
+      "callsFailed": "Failed calls",
+      "shape": "Data format",
+      "rowMismatches": "Rows that did not match",
+      "languageFallback": "Models without text in the chosen language",
+      "unknownFields": "Fields we do not read yet",
+      "missingFields": "Expected fields that were absent",
+      "mismatchSamples": "Examples of rows that did not match",
+      "expectedActual": "expected {expected}, got {actual}",
+      "samples": "Samples",
+      "trimmed": "The report was shortened to stay within its size limit, so some samples are left out.",
+      "issues": "Issues",
+      "fatal": "The run stopped: the supplier’s answer did not have the expected format.",
+      "partial": "This run read only a part of the catalog, so nothing is marked as no longer at the supplier.",
+      "none": "None",
+      "scopeCatalog": "Catalog: {catalog}",
+      "scopeLanguages": "Languages: {languages}",
+      "scopeLimit": "Limited to the first {count} models",
+      "noIssues": "This run found no issues.",
+      "noIssuesMatch": "No issue matches these filters.",
+      "allLevels": "All levels",
+      "allCodes": "All kinds",
+      "issuesTruncated": "Showing the first {stored} of {total} issues.",
+      "pageOf": "Page {page} of {pages}",
+      "fact": {
+        "notReturned": "Models listed but not returned",
+        "duplicateModels": "Duplicate models",
+        "duplicateVariants": "Duplicate variants",
+        "orphanVariants": "Variants without a model",
+        "variantsPerModel": "Variants per model (min / median / max)",
+        "eanMissing": "Variants without EAN",
+        "modelsWithoutImage": "Models without an image",
+        "modelsAllZero": "Models with only zero prices",
+        "priceRange": "Price range",
+        "priceUnparsed": "Prices that could not be read",
+        "unknownCategoryLinks": "Links to unknown categories",
+        "stockSample": "Stock sample (returned / asked)"
+      },
+      "sample": {
+        "code": "Code",
+        "title": "Title",
+        "price": "Price",
+        "sku": "SKU",
+        "model": "Model",
+        "color": "Colour",
+        "size": "Size",
+        "ean": "EAN"
+      },
+      "issue": {
+        "level": "Level",
+        "code": "Kind",
+        "ref": "Supplier reference",
+        "message": "Technical detail"
+      }
+    },
+    "issueLevel": {
+      "INFO": "Note",
+      "WARN": "Warning",
+      "ERROR": "Error"
+    },
+    "issueCode": {
+      "ROW_SHAPE": "Row in an unexpected format",
+      "MODEL_NOT_RETURNED": "Model not returned",
+      "DUPLICATE_MODEL": "Duplicate model",
+      "DUPLICATE_SKU": "Duplicate SKU",
+      "ORPHAN_VARIANT": "Variant without a model",
+      "ZERO_PRICE": "Zero price",
+      "PRICE_UNPARSED": "Unreadable price",
+      "IMAGE_HOST_UNKNOWN": "Image on an unknown host",
+      "MISSING_IMAGE": "No image",
+      "EMPTY_TITLE": "Empty title",
+      "CATEGORY_UNKNOWN": "Unknown category",
+      "LANG_FALLBACK": "Text in the fallback language",
+      "STOCK_NOT_RETURNED": "Stock not returned"
+    },
+    "runErrors": {
+      "RUN_ATTEMPTS_EXHAUSTED": "The run was interrupted several times and was stopped. Start a new run.",
+      "RUN_ABANDONED": "The run was cancelled while the sync runner was not running.",
+      "SUPPLIER_APP_OFF": "The run did not start because the supplier sync app is switched off for this store.",
+      "RUN_KIND_UNSUPPORTED": "This kind of run is not supported in this version.",
+      "INTERNAL_ERROR": "The run stopped because of an unexpected error. Try again, and contact support if it happens again."
     }
   }
 }

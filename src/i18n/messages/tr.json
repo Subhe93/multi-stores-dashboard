@@ -366,7 +366,8 @@
     "securityLog": "Güvenlik günlüğü",
     "redirects": "Yönlendirmeler",
     "productReviews": "Yorumlar",
-    "abTesting": "A/B deneyleri"
+    "abTesting": "A/B deneyleri",
+    "supplierSync": "Tedarikçi kataloğu"
   },
   "table": {
     "searchPlaceholder": "Ara...",
@@ -6843,7 +6844,38 @@
     "AB_NOTES_TOO_LONG": "Notlar çok uzun. En fazla 1.000 karakter kullanın.",
     "AB_SPLIT_INVALID": "B sürümünün payı 1 ile 99 arasında bir tam sayı olmalıdır.",
     "AB_TOO_MANY_PRODUCTS": "Bir deney en fazla 50 ürünü hedefleyebilir.",
-    "STORE_APP_SETTINGS_ADMIN_ONLY": "Bu uygulamanın ayarlarını yalnızca platform ekibi değiştirebilir."
+    "STORE_APP_SETTINGS_ADMIN_ONLY": "Bu uygulamanın ayarlarını yalnızca platform ekibi değiştirebilir.",
+    "SUPPLIER_SYNC_INDEPENDENT_ONLY": "Tedarikçi kataloğu yalnızca bağımsız mağazalarda kullanılabilir.",
+    "SUPPLIER_CONNECTOR_UNKNOWN": "Bu tedarikçi desteklenmiyor.",
+    "SUPPLIER_CREDENTIALS_INCOMPLETE": "API kullanıcı adını ve API şifresini birlikte girin.",
+    "SUPPLIER_CREDENTIALS_INVALID": "Kullanıcı adı veya şifrenin biçimi geçersiz. Fazladan boşluk veya eksik karakter olup olmadığını kontrol edin.",
+    "SUPPLIER_CONFIG_INVALID": "Bu katalog ayarları geçerli değil. Listelerden bir katalog ve bir dil seçin.",
+    "SUPPLIER_NO_CREDENTIALS": "Henüz kayıtlı bir tedarikçi girişi yok. Önce girişi kaydedin.",
+    "SUPPLIER_BUSY": "Tedarikçi bağlantısı şu anda meşgul. Biraz bekleyip tekrar deneyin.",
+    "SUPPLIER_NEEDS_RECONNECT": "Tedarikçi kayıtlı giriş bilgilerini reddetti. Doğrulamadan önce giriş bilgilerini yeniden girin.",
+    "SUPPLIER_VERIFY_COOLDOWN": "Giriş bilgileri az önce kontrol edildi. Yarım dakika bekleyip tekrar deneyin.",
+    "SUPPLIER_NOT_VERIFIED": "Deneme çalıştırmasını başlatmadan önce bağlantıyı doğrulayın.",
+    "SUPPLIER_RUN_ACTIVE": "Zaten sırada veya çalışan bir çalıştırma var. Bitmesini bekleyin veya iptal edin.",
+    "SUPPLIER_RUN_LIMIT": "Günlük deneme çalıştırması sınırına ulaşıldı. Yarın tekrar deneyin.",
+    "SUPPLIER_RUN_OPTIONS_INVALID": "Bu çalıştırma seçenekleri geçerli değil. Model sınırını kontrol edin.",
+    "SUPPLIER_RUN_NOT_FOUND": "Bu çalıştırma bulunamadı.",
+    "SUPPLIER_RUN_NOT_FINISHED": "Bu çalıştırma henüz bitmedi. Rapor, tamamlandığında görünür.",
+    "SUPPLIER_AUTH_REJECTED": "Tedarikçi bu girişi reddetti. Kullanıcı adını ve şifreyi kontrol edin.",
+    "SUPPLIER_AUTH_EXPIRED": "Tedarikçi, çalıştırma sırasında oturumu sonlandırdı. Çalıştırmayı yeniden başlatın.",
+    "SUPPLIER_FORBIDDEN": "Tedarikçi hesabının bu verileri okuma izni yok. Tedarikçiden hesabın izinlerini kontrol etmesini isteyin.",
+    "SUPPLIER_RATE_LIMITED": "Tedarikçi şu anda istekleri sınırlıyor. Daha sonra tekrar deneyin.",
+    "SUPPLIER_UNAVAILABLE": "Tedarikçinin sistemine şu anda ulaşılamıyor. Daha sonra tekrar deneyin.",
+    "SUPPLIER_TIMEOUT": "Tedarikçinin yanıt vermesi çok uzun sürdü. Daha sonra tekrar deneyin.",
+    "SUPPLIER_TLS": "Tedarikçiyle güvenli bağlantı doğrulanamadı, bu yüzden hiçbir şey gönderilmedi. Destek ekibiyle iletişime geçin.",
+    "SUPPLIER_REDIRECT": "Tedarikçinin sistemi beklenmeyen bir yönlendirmeyle yanıt verdi, bu yüzden istek durduruldu. Destek ekibiyle iletişime geçin.",
+    "SUPPLIER_HOST_NOT_ALLOWED": "İstek, tedarikçiye ait olmayan bir adrese yöneldiği için durduruldu. Destek ekibiyle iletişime geçin.",
+    "SUPPLIER_CALL_NOT_ALLOWED": "İstek, izin verilen tedarikçi çağrılarından biri olmadığı için durduruldu. Destek ekibiyle iletişime geçin.",
+    "SUPPLIER_PRIVATE_ADDRESS": "İstek, tedarikçinin adresi dahili bir ağa çıktığı için durduruldu. Destek ekibiyle iletişime geçin.",
+    "SUPPLIER_TOO_LARGE": "Tedarikçinin yanıtı izin verilenden büyüktü. Destek ekibiyle iletişime geçin.",
+    "SUPPLIER_NOT_JSON": "Tedarikçinin yanıtı okunamadı. Daha sonra tekrar deneyin.",
+    "SUPPLIER_SHAPE_MISMATCH": "Tedarikçinin yanıtı beklenen biçimde değildi. Rapor, neyin farklı olduğunu gösterir.",
+    "SUPPLIER_BUDGET_EXCEEDED": "Çalıştırma, tedarikçi çağrısı sınırına ulaştığı için durdu.",
+    "SUPPLIER_CANCELLED": "Çalıştırma iptal edildi."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -8669,7 +8701,9 @@
         "ab_experiment_resumed": "A/B deneyi sürdürüldü",
         "ab_experiment_ended": "A/B deneyi sonlandırıldı",
         "ab_experiment_deleted": "A/B deneyi silindi",
-        "ab_testing_settings_updated": "A/B deneyi ayarları değiştirildi"
+        "ab_testing_settings_updated": "A/B deneyi ayarları değiştirildi",
+        "supplier_sync_credentials_updated": "Tedarikçi girişi kaydedildi",
+        "supplier_sync_credentials_removed": "Tedarikçi girişi kaldırıldı"
       },
       "roles": {
         "ADMIN": "Yönetici",
@@ -9329,6 +9363,224 @@
       "reauthStart": "Başlatmak, B sürümünü mağazanızın gerçek ziyaretçilerine gösterir. Devam etmek için şifrenizi girin.",
 
       "reauthStartAfterSave": "Değişiklikleriniz kaydedildi. Başlatmak, B sürümünü mağazanızın gerçek ziyaretçilerine gösterir. Başlatmak için şifrenizi tekrar girin. İki adımlı doğrulama kullanıyorsanız yeni bir kod bekleyin: her kod yalnızca bir kez geçerlidir."
+    }
+  },
+  "supplierSync": {
+    "title": "Tedarikçi kataloğu",
+    "subtitle": "Tedarikçi hesabınızı bağlayın ve kataloğunu önizleyin. Bu adımda mağazanıza hiçbir şey eklenmez.",
+    "noConnector": "Bu mağaza için henüz bir tedarikçi ayarlanmadı.",
+    "tabs": {
+      "connection": "Bağlantı",
+      "runs": "Deneme çalıştırmaları"
+    },
+    "connectors": {
+      "roly": "Roly ve Stamina (Gorfactory)"
+    },
+    "connection": {
+      "title": "Tedarikçi hesabı",
+      "connector": "Tedarikçi",
+      "username": "API kullanıcı adı",
+      "password": "API şifresi",
+      "hint": "Tedarikçinin bu mağaza için oluşturduğu API hesabını kullanın. Extranet girişinizi kullanmayın.",
+      "writeOnly": "Giriş bilgileri şifrelenmiş olarak saklanır ve bir daha gösterilmez.",
+      "saved": "Giriş kaydedildi",
+      "notConnected": "Kayıtlı giriş yok",
+      "user": "Kullanıcı",
+      "savedOn": "Kaydedilme tarihi",
+      "lastVerified": "Son doğrulama",
+      "never": "Hiç",
+      "save": "Girişi kaydet",
+      "replace": "Girişi değiştir",
+      "remove": "Girişi kaldır",
+      "verify": "Bağlantıyı doğrula",
+      "verifying": "Giriş tedarikçide kontrol ediliyor…",
+      "verified": "Tedarikçi girişi kabul etti.",
+      "removed": "Tedarikçi girişi kaldırıldı.",
+      "lastCheck": "Son kontrol: {date}",
+      "reauthDescription": "Tedarikçi girişini değiştirmek için şifrenizi onaylayın.",
+      "removeConfirm": "Tedarikçi girişi kaldırılsın mı? Katalog önizleme verileri saklanır.",
+      "issues": {
+        "usernameRequired": "API kullanıcı adını girin.",
+        "passwordRequired": "API şifresini girin.",
+        "usernameTooLong": "Kullanıcı adı çok uzun.",
+        "passwordTooLong": "Şifre çok uzun."
+      }
+    },
+    "status": {
+      "UNVERIFIED": "Henüz doğrulanmadı",
+      "ACTIVE": "Bağlı",
+      "NEEDS_RECONNECT": "Giriş reddedildi",
+      "DISABLED": "Bağlı değil"
+    },
+    "settings": {
+      "title": "Katalog ayarları",
+      "catalog": "Katalog",
+      "outlet": "Outlet ürünlerini dahil et",
+      "outletHint": "Outlet ürünleri, tedarikçinin elden çıkardığı seri sonu ürünlerdir.",
+      "language": "Kaynak dil",
+      "languageHint": "Tedarikçi metinlerinin okunduğu dil.",
+      "save": "Ayarları kaydet",
+      "saved": "Ayarlar kaydedildi."
+    },
+    "catalogs": {
+      "roly": "Roly",
+      "stamina": "Stamina",
+      "roly_stamina": "Roly ve Stamina"
+    },
+    "dryRun": {
+      "title": "Deneme çalıştırması",
+      "intro": "Tedarikçi kataloğunun tamamını okur ve içeriğini raporlar. Hiçbir ürün oluşturulmaz veya değiştirilmez.",
+      "start": "Deneme çalıştırmasını başlat",
+      "cancel": "İptal",
+      "countOutlet": "Outlet ürünlerini say",
+      "countOutletHint": "Katalog iki kez okunur, bu yüzden çalıştırma yaklaşık iki kat uzun sürer.",
+      "modelLimit": "Yalnızca ilk modeller (hızlı test)",
+      "modelLimitPlaceholder": "Tüm modeller",
+      "modelLimitHint": "Kataloğun tamamını okumak için boş bırakın.",
+      "modelLimitInvalid": "1 ile {max} arasında bir tam sayı girin veya boş bırakın.",
+      "needsVerified": "Önce bağlantıyı doğrulayın.",
+      "queued": "Sırada: eşitleme çalıştırıcısı bekleniyor",
+      "cancelling": "Durduruluyor: çalıştırma geçerli adımdan sonra sona erer",
+      "running": "Katalog okunuyor",
+      "runnerMissing": "Eşitleme çalıştırıcısı çalışmıyor. Bu sürümde platform ekibi onu elle başlatır.",
+      "progressOf": "{done} / {total}",
+      "lastRun": "Son çalıştırma"
+    },
+    "runStatus": {
+      "QUEUED": "Sırada",
+      "RUNNING": "Çalışıyor",
+      "SUCCEEDED": "Tamamlandı",
+      "FAILED": "Başarısız",
+      "CANCELLED": "İptal edildi"
+    },
+    "stage": {
+      "token": "Oturum açılıyor",
+      "categories": "Kategoriler",
+      "list": "Model listesi",
+      "details": "Model ayrıntıları",
+      "stock": "Stok örneği",
+      "finalize": "Rapor"
+    },
+    "history": {
+      "title": "Önceki çalıştırmalar",
+      "empty": "Henüz çalıştırma yok",
+      "open": "Raporu aç",
+      "details": "Aç",
+      "date": "Başlangıç",
+      "status": "Durum",
+      "models": "Modeller",
+      "variants": "Varyantlar",
+      "issues": "Sorunlar",
+      "pageOf": "Sayfa {page} / {pages}"
+    },
+    "run": {
+      "created": "Başlangıç: {date}",
+      "finished": "Bitiş: {date}",
+      "issues": "Sorunlar: {count}",
+      "noReport": "Bu çalıştırmanın raporu yok."
+    },
+    "report": {
+      "title": "Deneme çalıştırması raporu",
+      "synthetic": "Beklenen veri biçimi tedarikçi tarafından henüz doğrulanmadı. Sayıları bir ilk kontrol olarak değerlendirin.",
+      "models": "Modeller",
+      "variants": "Varyantlar",
+      "categories": "Kategoriler",
+      "images": "Görseller",
+      "zeroPrice": "Sıfır fiyatlı varyantlar",
+      "outlet": "Outlet ürünleri",
+      "outletNotMeasured": "Bu çalıştırmada sayılmadı",
+      "outletVariants": "{count} varyant",
+      "outletTag": "Outlet",
+      "listed": "Tedarikçi listesinde {count}",
+      "details": "Ayrıntılar",
+      "ledger": "Son çalıştırmayla karşılaştırma",
+      "new": "Yeni",
+      "changed": "Değişti",
+      "unchanged": "Değişmedi",
+      "missing": "Artık tedarikçide yok",
+      "calls": "Tedarikçi çağrıları",
+      "callsTotal": "Çağrılar",
+      "callsRetries": "Tekrarlanan çağrılar",
+      "callsFailed": "Başarısız çağrılar",
+      "shape": "Veri biçimi",
+      "rowMismatches": "Eşleşmeyen satırlar",
+      "languageFallback": "Seçilen dilde metni olmayan modeller",
+      "unknownFields": "Henüz okumadığımız alanlar",
+      "missingFields": "Beklenen ancak gelmeyen alanlar",
+      "mismatchSamples": "Eşleşmeyen satır örnekleri",
+      "expectedActual": "beklenen {expected}, gelen {actual}",
+      "samples": "Örnekler",
+      "trimmed": "Rapor boyut sınırında kalması için kısaltıldı, bu yüzden bazı örnekler çıkarıldı.",
+      "issues": "Sorunlar",
+      "fatal": "Çalıştırma durdu: tedarikçinin yanıtı beklenen biçimde değildi.",
+      "partial": "Bu çalıştırma kataloğun yalnızca bir kısmını okudu, bu yüzden hiçbir şey artık tedarikçide yok olarak işaretlenmedi.",
+      "none": "Yok",
+      "scopeCatalog": "Katalog: {catalog}",
+      "scopeLanguages": "Diller: {languages}",
+      "scopeLimit": "İlk {count} modelle sınırlı",
+      "noIssues": "Bu çalıştırmada sorun bulunmadı.",
+      "noIssuesMatch": "Bu filtrelere uyan sorun yok.",
+      "allLevels": "Tüm düzeyler",
+      "allCodes": "Tüm türler",
+      "issuesTruncated": "{total} sorunun ilk {stored} tanesi gösteriliyor.",
+      "pageOf": "Sayfa {page} / {pages}",
+      "fact": {
+        "notReturned": "Listede olup döndürülmeyen modeller",
+        "duplicateModels": "Yinelenen modeller",
+        "duplicateVariants": "Yinelenen varyantlar",
+        "orphanVariants": "Modeli olmayan varyantlar",
+        "variantsPerModel": "Model başına varyant (en az / ortanca / en çok)",
+        "eanMissing": "EAN içermeyen varyantlar",
+        "modelsWithoutImage": "Görseli olmayan modeller",
+        "modelsAllZero": "Tüm fiyatları sıfır olan modeller",
+        "priceRange": "Fiyat aralığı",
+        "priceUnparsed": "Okunamayan fiyatlar",
+        "unknownCategoryLinks": "Bilinmeyen kategorilere bağlantılar",
+        "stockSample": "Stok örneği (dönen / istenen)"
+      },
+      "sample": {
+        "code": "Kod",
+        "title": "Başlık",
+        "price": "Fiyat",
+        "sku": "SKU",
+        "model": "Model",
+        "color": "Renk",
+        "size": "Beden",
+        "ean": "EAN"
+      },
+      "issue": {
+        "level": "Düzey",
+        "code": "Tür",
+        "ref": "Tedarikçi referansı",
+        "message": "Teknik ayrıntı"
+      }
+    },
+    "issueLevel": {
+      "INFO": "Not",
+      "WARN": "Uyarı",
+      "ERROR": "Hata"
+    },
+    "issueCode": {
+      "ROW_SHAPE": "Beklenmeyen biçimde satır",
+      "MODEL_NOT_RETURNED": "Model döndürülmedi",
+      "DUPLICATE_MODEL": "Yinelenen model",
+      "DUPLICATE_SKU": "Yinelenen SKU",
+      "ORPHAN_VARIANT": "Modeli olmayan varyant",
+      "ZERO_PRICE": "Sıfır fiyat",
+      "PRICE_UNPARSED": "Okunamayan fiyat",
+      "IMAGE_HOST_UNKNOWN": "Bilinmeyen sunucuda görsel",
+      "MISSING_IMAGE": "Görsel yok",
+      "EMPTY_TITLE": "Boş başlık",
+      "CATEGORY_UNKNOWN": "Bilinmeyen kategori",
+      "LANG_FALLBACK": "Yedek dilde metin",
+      "STOCK_NOT_RETURNED": "Stok döndürülmedi"
+    },
+    "runErrors": {
+      "RUN_ATTEMPTS_EXHAUSTED": "Çalıştırma birkaç kez kesintiye uğradı ve durduruldu. Yeni bir çalıştırma başlatın.",
+      "RUN_ABANDONED": "Eşitleme çalıştırıcısı çalışmıyorken çalıştırma iptal edildi.",
+      "SUPPLIER_APP_OFF": "Tedarikçi eşitleme uygulaması bu mağaza için kapalı olduğundan çalıştırma başlamadı.",
+      "RUN_KIND_UNSUPPORTED": "Bu çalıştırma türü bu sürümde desteklenmiyor.",
+      "INTERNAL_ERROR": "Çalıştırma beklenmeyen bir hata nedeniyle durdu. Tekrar deneyin; yinelenirse destek ekibiyle iletişime geçin."
     }
   }
 }
