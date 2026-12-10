@@ -10,9 +10,12 @@ import { CategoryMapTable } from '@/components/supplier-sync/CategoryMapTable';
 import { ConnectionCard } from '@/components/supplier-sync/ConnectionCard';
 import { ConnectionSettingsCard } from '@/components/supplier-sync/ConnectionSettingsCard';
 import { DryRunCard } from '@/components/supplier-sync/DryRunCard';
+import { MediaTab } from '@/components/supplier-sync/MediaTab';
 import { ModelsTable } from '@/components/supplier-sync/ModelsTable';
 import { PricesTab } from '@/components/supplier-sync/PricesTab';
 import { RunHistoryTable } from '@/components/supplier-sync/RunHistoryTable';
+import { ScheduleTab } from '@/components/supplier-sync/ScheduleTab';
+import { TextSettingsCard } from '@/components/supplier-sync/TextSettingsCard';
 import { useSupplierError } from '@/components/supplier-sync/useSupplierError';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -33,7 +36,8 @@ import { useUrlTab } from '@/lib/useUrlTab';
 /**
  * Store owner page of the "supplier_sync" app: the supplier login and the
  * catalog settings, the import (plan with a dry run, then apply), the sale
- * prices (rules, preview, apply, pending changes), the models the import
+ * prices (rules, preview, apply, pending changes), the schedules with stock
+ * freshness, the picture settings, the models the import
  * knows, the category mapping and the run history. A dry run reads
  * the supplier catalog and reports on it; nothing is added to the store until
  * the owner applies a plan.
@@ -191,6 +195,12 @@ function SupplierSyncScreen() {
               <TabsTrigger value="prices" className="flex-none px-3">
                 {t('tabs.prices')}
               </TabsTrigger>
+              <TabsTrigger value="schedule" className="flex-none px-3">
+                {t('tabs.schedule')}
+              </TabsTrigger>
+              <TabsTrigger value="media" className="flex-none px-3">
+                {t('tabs.media')}
+              </TabsTrigger>
               <TabsTrigger value="models" className="flex-none px-3">
                 {t('tabs.models')}
               </TabsTrigger>
@@ -206,6 +216,7 @@ function SupplierSyncScreen() {
             <TabsContent value="connection" className="space-y-5 pt-4">
               <ConnectionCard token={token} connector={connector} connection={overview.connection} onChange={applyConnection} />
               <ConnectionSettingsCard token={token} connector={connector} connection={overview.connection} onChange={applyConnection} />
+              {overview.connection && <TextSettingsCard token={token} overview={overview} />}
             </TabsContent>
 
             <TabsContent value="import" className="space-y-5 pt-4">
@@ -214,6 +225,14 @@ function SupplierSyncScreen() {
 
             <TabsContent value="prices" className="space-y-5 pt-4">
               <PricesTab token={token} overview={overview} runVersion={runVersion} onRefresh={reload} />
+            </TabsContent>
+
+            <TabsContent value="schedule" className="space-y-5 pt-4">
+              <ScheduleTab token={token} overview={overview} connector={connector} runVersion={runVersion} onRefresh={reload} onConnectionChange={applyConnection} />
+            </TabsContent>
+
+            <TabsContent value="media" className="space-y-5 pt-4">
+              <MediaTab token={token} overview={overview} runVersion={runVersion} onRefresh={reload} />
             </TabsContent>
 
             <TabsContent value="models" className="space-y-5 pt-4">

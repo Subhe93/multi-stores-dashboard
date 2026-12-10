@@ -6911,7 +6911,25 @@
     "PRICE_DRAFT_MISSING": "Det finns inget utkast att slänga.",
     "PRICE_PENDING_NOT_FOUND": "De här ändringarna väntar inte längre. Ladda om listan.",
     "PRICE_PENDING_INVALID": "Det valet är inte giltigt. Ladda om sidan och försök igen.",
-    "PRICE_MODEL_NOT_MANUAL": "Den här modellen har inget handskrivet pris att ge tillbaka."
+    "PRICE_MODEL_NOT_MANUAL": "Den här modellen har inget handskrivet pris att ge tillbaka.",
+    "SUPPLIER_DAILY_BUDGET": "Den dagliga gränsen för anrop till leverantören är nästan förbrukad. Försök igen senare eller höj gränsen under Schema och lager.",
+    "SUPPLIER_ON_HOLD": "Plattformsteamet har pausat den här kopplingen. Inget körs förrän den släpps. Kontakta supporten om du behöver den tidigare.",
+    "SUPPLIER_STOCK_DRY_RUN_REQUIRED": "Kör en lagerkontroll först. För att skriva lagersaldo krävs en lyckad kontroll från de senaste 24 timmarna.",
+    "SUPPLIER_SCHEDULE_NOT_READY": "Det här schemat kan inte slås på ännu. Slutför först en manuell körning av samma slag.",
+    "SUPPLIER_SCHEDULE_KIND_INVALID": "Det här schemat finns inte.",
+    "SUPPLIER_SCHEDULE_SETTINGS_INVALID": "En av schemainställningarna är inte godtagbar. Kontrollera tid, dagar och siffror.",
+    "SUPPLIER_MEDIA_MODE_OFF": "Bilder är avstängda. Välj först ”Länka” eller ”Kopiera”.",
+    "SUPPLIER_MEDIA_PERMISSION_REQUIRED": "Bekräfta först leverantörens skriftliga tillstånd. Bilder används inte utan det.",
+    "SUPPLIER_MEDIA_HOSTS_UNVERIFIED": "Leverantörens bildadress är inte bekräftad ännu, så bilder kan inte hämtas.",
+    "SUPPLIER_MEDIA_STORAGE_LOCAL": "Butikens bildlagring är inte förberedd för kopior ännu. Fråga plattformsteamet.",
+    "SUPPLIER_MEDIA_DRY_RUN_REQUIRED": "Kör en bildkontroll först. Nedladdningen kräver en lyckad kontroll från de senaste 24 timmarna.",
+    "SUPPLIER_MEDIA_NOTHING_IMPORTED": "Inga leverantörsprodukter har importerats ännu, så det finns inga bilder att hämta.",
+    "SUPPLIER_MEDIA_SETTINGS_INVALID": "En av bildinställningarna är inte godtagbar. Kontrollera siffrorna och deras gränser.",
+    "SUPPLIER_MEDIA_CONFIRMATION_REQUIRED": "Kryssa i rutan för att bekräfta att du har leverantörens skriftliga tillstånd.",
+    "SUPPLIER_TRANSLATION_LANG_INVALID": "Språken passar inte ihop. Det skrivna språket måste vara butikens huvudspråk, båda måste vara språk i kopplingen och de måste vara olika.",
+    "SUPPLIER_LIST_SHORT": "Leverantörens modellista är mindre än hälften av den senaste fullständiga läsningen, så ingenting skrevs. Kontrollera med leverantören; om katalogen verkligen har krympt, kontakta supporten för att bekräfta den kortare listan.",
+    "SUPPLIER_LIST_EMPTY": "Leverantören skickade en tom modellista, så ingenting skrevs. Försök igen senare.",
+    "SUPPLIER_CATALOG_HOLLOW": "Leverantören skickade ingen katalogdata för de flesta modeller, så körningen stoppades. Försök igen senare."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -9410,7 +9428,9 @@
       "import": "Import",
       "prices": "Priser",
       "models": "Modeller",
-      "categories": "Kategorier"
+      "categories": "Kategorier",
+      "schedule": "Schema och lager",
+      "media": "Bilder"
     },
     "connectors": {
       "roly": "Roly och Stamina (Gorfactory)"
@@ -9563,7 +9583,13 @@
       "plan": "Planerar",
       "collections": "Kollektioner",
       "products": "Produkter",
-      "report": "Rapport"
+      "report": "Rapport",
+      "warehouses": "Lager",
+      "diff": "Jämför",
+      "guards": "Säkerhetskontroller",
+      "ledger": "Sparar lagersaldo",
+      "shop": "Uppdaterar butiken",
+      "models": "Produkter"
     },
     "history": {
       "title": "Tidigare körningar",
@@ -9575,7 +9601,8 @@
       "models": "Modeller",
       "variants": "Varianter",
       "issues": "Avvikelser",
-      "pageOf": "Sida {page} av {pages}"
+      "pageOf": "Sida {page} av {pages}",
+      "kind": "Typ"
     },
     "run": {
       "created": "Startad: {date}",
@@ -9766,7 +9793,48 @@
       "GUARD_MEDIAN_JUMP": "Det typiska priset skulle ändras med mer än 25 %.",
       "GUARD_EXTREME": "Vissa priser skulle ändras med mer än en faktor 3.",
       "GUARD_BELOW_COST": "Vissa priser skulle ligga under inköpspriset.",
-      "GUARD_RULE_NOT_EXPLAINING": "Prisändringen förklaras inte av din regeländring ensam: leverantörspriserna har också rört sig."
+      "GUARD_RULE_NOT_EXPLAINING": "Prisändringen förklaras inte av din regeländring ensam: leverantörspriserna har också rört sig.",
+      "CURRENCY_ASSUMED": "Valuta saknades, butikens valuta antogs",
+      "STOCK_NEGATIVE": "Negativt lagersaldo räknades som noll",
+      "STOCK_UNPARSED": "Lagersaldot gick inte att läsa, lämnas okänt",
+      "STOCK_DUPLICATE_ROW": "Samma artikel två gånger i ett lagersvar",
+      "STOCK_CAPPED": "Mycket stort lagersaldo begränsades",
+      "STOCK_INCOMING_FAR": "Leveransdatum för långt fram, ignorerades",
+      "STOCK_TRACKING_OFF": "Lagerstyrning är avstängd för produkten",
+      "STOCK_ANSWER_EMPTY": "Stoppad: leverantören skickade inget lagersaldo alls",
+      "STOCK_ANSWER_SHORT": "Stoppad: ett lager skickade betydligt färre artiklar än förra gången",
+      "STOCK_MATCH_LOW": "Stoppad: för få leverantörsartiklar matchar dina produkter",
+      "STOCK_ZERO_SHARE": "Stoppad: alldeles för många artiklar skulle få noll i lager",
+      "MEDIA_URL_REFUSED": "Bildadressen nekades",
+      "MEDIA_REDIRECT": "Bildadressen leder någon annanstans",
+      "MEDIA_PRIVATE_ADDRESS": "Bildadressen pekar på ett privat nätverk",
+      "MEDIA_TOO_LARGE": "Bildfilen är för stor",
+      "MEDIA_TOO_SMALL": "Bildfilen är för liten, hoppades över",
+      "MEDIA_TYPE": "Inte en bildfil",
+      "MEDIA_DECODE_FAILED": "Bilden gick inte att läsa",
+      "MEDIA_POISON": "Bilden lades åt sidan efter upprepade fel",
+      "MEDIA_SOURCE_GONE": "Bilden finns inte längre hos leverantören",
+      "MEDIA_FETCH_FAILED": "Bilden kunde inte hämtas",
+      "MEDIA_FAILURE_STREAK": "Stoppad: för många bilder misslyckades i rad",
+      "MEDIA_RATE_LIMITED": "Stoppad: leverantören bad oss sakta ner",
+      "MEDIA_QUOTA": "Kvoten för bildlagring är nådd",
+      "MEDIA_BUDGET_REACHED": "Dagens bildbudget är nådd, nästa körning fortsätter",
+      "MEDIA_LOST": "En lagrad bild saknas",
+      "MEDIA_MODEL_CAPPED": "Bara de första bilderna för produkten används",
+      "COLOR_IMAGE_VARIES": "Färgbilderna skiljer sig mellan varianter",
+      "COLOR_VALUE_UNMAPPED": "Färgnamnet har ingen bildkoppling",
+      "MEDIA_LOCKED": "Bilderna för produkten är låsta",
+      "MEDIA_OWNER_REMOVED": "Du tog bort bilden, den förblir borttagen",
+      "GUARD_MEDIA_REMOVAL": "Stoppad: för många bilder skulle tas bort",
+      "MEDIA_DELETE_DENIED": "En bildfil kunde inte raderas",
+      "TEXT_NOT_TARGET": "Leverantörens text är inte på det valda språket",
+      "TERM_NAME_VARIES": "Färg- eller storleksnamn skiljer sig mellan produkter, det vanligaste används",
+      "TERM_MISSING": "Färg- eller storleksnamn saknas på det valda språket",
+      "TRANSLATION_PENDING": "Text på det valda språket saknas just nu",
+      "TEXT_UNTRANSLATED": "Texten behölls på reservspråket",
+      "SUPPLIER_LIST_SHORT": "Modellistan är mycket kortare än vid senaste fullständiga läsning",
+      "SUPPLIER_LIST_EMPTY": "Leverantören skickade en tom modellista",
+      "SUPPLIER_CATALOG_HOLLOW": "De flesta modeller kom tillbaka utan katalogdata"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Körningen avbröts flera gånger och stoppades. Starta en ny körning.",
@@ -10392,6 +10460,377 @@
         "by": "av användare {user}",
         "useAgain": "Använd igen",
         "invalid": "Den här uppsättningen klarar inte längre kontrollerna och kan inte användas igen."
+      }
+    },
+    "kind": {
+      "IMPORT": "Import",
+      "REPRICE": "Priser",
+      "CATALOG": "Nattlig import",
+      "STOCK": "Lager",
+      "MEDIA": "Bilder",
+      "APPLY": "skrivning",
+      "DRY_RUN": "kontroll"
+    },
+    "schedule": {
+      "notSaved": "Inte inställt ännu. Standardinställningarna används.",
+      "never": "aldrig",
+      "nextRun": "Nästa körning",
+      "lastGood": "Senaste lyckade körning",
+      "off": "avstängd",
+      "failing": "De senaste {count} körningarna misslyckades.",
+      "throttled": "Leverantören bad om färre anrop, så körningarna ligger glesare tills vidare.",
+      "save": "Spara schema",
+      "saved": "Sparat",
+      "time": "Tid",
+      "timezone": "Tidszon",
+      "jitter": "Slumpmässig fördröjning (minuter)",
+      "jitterHint": "Körningar startar ett slumpmässigt antal minuter försent, från {min} till {max}.",
+      "hold": "Plattformsteamet pausade den här kopplingen {date}. Inget schema körs förrän den släpps.",
+      "processMissing": "Synkprocessen har inte setts på sistone, så schemalagda körningar väntar. Kontakta supporten om det varar.",
+      "issues": {
+        "timeInvalid": "Ange en tid i timmar och minuter.",
+        "timeWindow": "Den nattliga importen måste starta mellan de två tiderna som visas.",
+        "daysRequired": "Välj minst en dag.",
+        "jitterInvalid": "Ange ett helt antal minuter inom gränserna.",
+        "intervalInvalid": "Ange ett helt antal timmar inom gränserna.",
+        "staleInvalid": "Ange ett helt antal timmar inom gränserna."
+      },
+      "catalog": {
+        "title": "Nattlig import",
+        "intro": "Läser leverantörens katalog varje natt och håller dina produkter uppdaterade.",
+        "enabled": "Kör varje natt",
+        "enabledHint": "Kräver först en fullständig manuell import. Nya produkter sparas som utkast.",
+        "timeHint": "Mellan {from} och {to}.",
+        "days": "Dagar",
+        "publishLabel": "Nya produkter",
+        "publishHint": "Den nattliga importen publicerar ingenting förrän du bestämmer det.",
+        "publish": {
+          "never": "Behåll som utkast",
+          "when_ready": "Publicera när de är klara"
+        }
+      },
+      "stock": {
+        "title": "Lagerkontroll",
+        "intro": "Läser leverantörens lagersaldo och uppdaterar lagret för dina synkade produkter.",
+        "enabled": "Kontrollera lager automatiskt",
+        "overwriteNote": "Lagret för synkade produkter tillhör leverantören. Ett tal du skriver själv skrivs över av nästa lagerskrivning.",
+        "interval": "Var (timmar)",
+        "intervalHint": "Från {min} till {max} timmar.",
+        "publish": "Visa lager för kunder",
+        "publishHint": "Kunder ser om en artikel finns i lager. Ett gammalt eller okänt tal visas aldrig som exakt.",
+        "incoming": "Visa kommande leveranser",
+        "incomingHint": "Visar datum för nästa leverans när leverantören anger ett.",
+        "staleAfter": "Räkna lagret som gammalt efter (timmar)",
+        "staleHint": "Från {min} till {max} timmar utan en lyckad läsning."
+      }
+    },
+    "stock": {
+      "title": "Lagrets aktualitet",
+      "intro": "Hur många varianter som har ett känt lagersaldo och när det senast lästes från leverantören.",
+      "freshness": {
+        "never": "Aldrig läst",
+        "fresh": "Aktuellt",
+        "stale": "Föråldrat"
+      },
+      "lastRead": "Senaste lyckade läsning {date}, för cirka {hours} h sedan.",
+      "neverRead": "Lagret har inte lästs ännu.",
+      "staleNotice": "Den senaste lyckade läsningen är äldre än {hours} timmar. Kunder får inga exakta tal förrän en ny läsning lyckas.",
+      "tiles": {
+        "variants": "Varianter",
+        "known": "Känt lager",
+        "unknown": "Okänt",
+        "zero": "Slut i lager",
+        "incoming": "Med leverans"
+      },
+      "unknownHint": "Okänt betyder att leverantören inte angav något tal. De varianterna visas inte som slut i lager.",
+      "runApply": "Lagerskrivning",
+      "runDry": "Lagerkontroll",
+      "runnerMissing": "Synkprocessen körs inte, så körningen väntar. Kontakta supporten om den inte startar.",
+      "check": "Kontrollera lager nu",
+      "apply": "Skriv lager nu",
+      "blocker": {
+        "runActive": "En annan körning pågår. Vänta tills den är klar.",
+        "needsVerified": "Spara och verifiera först leverantörens inloggning."
+      },
+      "applyNeedsCheck": "En kontroll läser och rapporterar bara. För att skriva lager krävs en lyckad kontroll från de senaste 24 timmarna.",
+      "openReport": "Öppna rapport",
+      "openRun": "Öppna",
+      "confirm": {
+        "title": "Skriva lagret till butiken?",
+        "description": "Lagret för dina synkade produkter ändras till leverantörens tal. Tal du skrivit själv skrivs över.",
+        "confirm": "Skriv lager",
+        "acceptGuard": "Godta ovanliga ändringar",
+        "acceptGuardHint": "Kryssa bara i om en säkerhetskontroll stoppade förra körningen och du vet att ändringen är riktig."
+      }
+    },
+    "limits": {
+      "title": "Aviseringar och gränser",
+      "failureMail": "Mejla mig när en körning misslyckas",
+      "failureMailHint": "Skickas till butikens aviseringsadress när en schemalagd körning misslyckas eller är igång igen. Plattformsteamet får alltid en egen kopia.",
+      "callsPerDay": "Anrop till leverantören per dygn",
+      "callsHint": "Från {min} till {max} per 24 timmar. Schemalagda körningar håller sig inom gränsen.",
+      "callsInvalid": "Ange ett helt tal från {min} till {max}.",
+      "callsUsed": "{used} av {cap} anrop använda de senaste 24 timmarna.",
+      "save": "Spara",
+      "saved": "Sparat"
+    },
+    "media": {
+      "mode": {
+        "title": "Produktbilder",
+        "intro": "Välj hur leverantörens bilder når din butik. De används bara med leverantörens skriftliga tillstånd.",
+        "off": {
+          "label": "Av",
+          "text": "Leverantörens bilder används inte."
+        },
+        "link": {
+          "label": "Länka",
+          "text": "Bilderna visas från leverantörens egen adress. Inget lagras hos dig."
+        },
+        "copy": {
+          "label": "Kopiera",
+          "text": "Bilderna laddas ner och sparas i butikens egen lagring."
+        },
+        "runActive": "En körning pågår. Bildinställningarna kan ändras när den är klar."
+      },
+      "hostsUnverified": "Leverantörens bildadress är inte bekräftad ännu. Nedladdningar förblir blockerade tills den är det.",
+      "permission": {
+        "title": "Leverantörens skriftliga tillstånd",
+        "allows": {
+          "link": "Tillstånd att visa bilderna från leverantörens adress",
+          "copy": "Tillstånd att kopiera och lagra bilderna"
+        },
+        "reference": "Referens: {text}",
+        "confirmedAt": "Bekräftat {date}",
+        "none": "Inget tillstånd registrerat. Länka och Kopiera är otillgängliga.",
+        "replace": "Ersätt registrering",
+        "confirmButton": "Bekräfta tillstånd",
+        "remove": "Ta bort registrering",
+        "removeNeedsOff": "Stäng av bilder innan du tar bort registreringen.",
+        "removeConfirm": {
+          "title": "Ta bort tillståndsregistreringen?",
+          "description": "Bilder förblir avstängda tills du bekräftar tillståndet igen. Bilder som redan finns i butiken raderas inte.",
+          "confirm": "Ta bort"
+        },
+        "dialog": {
+          "title": "Bekräfta leverantörens tillstånd",
+          "description": "Det här är ditt eget intygande. Det sparas med ditt konto och tidpunkten och kan granskas.",
+          "allowsLabel": "Vad leverantören tillåter",
+          "link": {
+            "label": "Visa från deras adress",
+            "text": "Bilderna laddas från leverantörens server."
+          },
+          "copy": {
+            "label": "Kopiera och lagra",
+            "text": "Bilderna laddas ner och sparas i din lagring."
+          },
+          "reference": "Var finns tillståndet skrivet?",
+          "referenceHint": "Till exempel: mejl från leverantören, med datum.",
+          "statement": "Jag har leverantörens skriftliga tillstånd för den här användningen av deras bilder.",
+          "cancel": "Avbryt",
+          "save": "Spara bekräftelse"
+        }
+      },
+      "limits": {
+        "title": "Gränser och takt",
+        "galleryCap": "Bilder per produkt",
+        "galleryCapHint": "Från {min} till {max}.",
+        "pause": "Paus mellan nedladdningar (ms)",
+        "pauseHint": "Från {min} till {max}. Längre är snällare mot leverantören.",
+        "daily": "Daglig nedladdningsgräns (MB)",
+        "dailyHint": "Från {min} till {max}.",
+        "quota": "Lagringsgräns (MB)",
+        "quotaHint": "Från {min} till {max}. En högre gräns kräver plattformsteamet.",
+        "recheck": "Kontrollera lagrade bilder igen efter (dagar)",
+        "recheckHint": "Från 0 till {max}. 0 betyder aldrig.",
+        "save": "Spara gränser",
+        "saved": "Sparat"
+      },
+      "storage": {
+        "stored": "Lagrade bilder",
+        "storedOf": "{used} av {quota} · {files} filer",
+        "today": "Nedladdat de senaste 24 timmarna",
+        "todayOf": "{used} av {limit}",
+        "reclaimable": "{size} kan frigöras genom att ta bort bilder som ingen produkt använder."
+      },
+      "counters": {
+        "toDownload": "Att ladda ner",
+        "stored": "Redan lagrade",
+        "toWrite": "Produkter att uppdatera",
+        "locked": "Låsta produkter",
+        "refused": "Nekade",
+        "downloaded": "Nedladdade",
+        "reused": "Återanvända",
+        "failed": "Misslyckade",
+        "written": "Uppdaterade produkter",
+        "remaining": "Kvar till nästa körning",
+        "bytes": "Nedladdad storlek"
+      },
+      "run": {
+        "title": "Bildkörning",
+        "intro": "En kontroll räknar vad som skulle laddas ner och ändrar ingenting. Nedladdningen hämtar sedan bilderna och uppdaterar produkterna.",
+        "applyKind": "Nedladdning",
+        "dryKind": "Kontroll",
+        "eta": "Cirka {minutes} min kvar i nuvarande takt.",
+        "runnerMissing": "Synkprocessen körs inte, så körningen väntar. Kontakta supporten om den inte startar.",
+        "modeOff": "Bilder är avstängda. Välj Länka eller Kopiera ovan för att köra.",
+        "maxFiles": "Flest filer i den här körningen",
+        "maxFilesHint": "En budget som avslutar körningen är inget fel. Nästa körning fortsätter.",
+        "maxFilesInvalid": "Ange ett helt tal från 1 till {max}.",
+        "purge": {
+          "label": "Städning",
+          "hint": "Gäller bara nedladdningen.",
+          "none": "Behåll allt",
+          "unreferenced": "Ta bort bilder som ingen produkt använder"
+        },
+        "options": {
+          "retryFailed": "Försök igen med misslyckade bilder",
+          "retryFailedHint": "Bilder som misslyckades eller är borta går tillbaka till väntan.",
+          "recheck": "Kontrollera lagrade bilder efter ändringar",
+          "recheckHint": "Kontrollerar lagrade bilder som är på tur.",
+          "sampleCheck": "Provta adresserna",
+          "sampleCheckHint": "Kontrollen begär också första delen av 20 bilder för att testa adresserna."
+        },
+        "dryRun": "Kontrollera bilder",
+        "apply": "Ladda ner bilder",
+        "blocker": {
+          "runActive": "En annan körning pågår. Vänta tills den är klar.",
+          "needsVerified": "Spara och verifiera först leverantörens inloggning."
+        },
+        "pilotNote": "Så länge butiken inte är live hämtas bara pilotprodukterna.",
+        "openReport": "Öppna rapport",
+        "openRun": "Öppna",
+        "continues": "{count} bilder återstår. Nästa körning fortsätter med dem.",
+        "confirm": {
+          "title": "Ladda ner bilderna?",
+          "description": "Bilderna hämtas från leverantören och dina produkter uppdateras att använda dem.",
+          "confirm": "Ladda ner",
+          "counts": "Den senaste kontrollen hittade {download} bilder att ladda ner och {write} produkter att uppdatera.",
+          "noPlan": "Det finns ingen färsk kontroll att visa antal från. Servern nekar nedladdningen om en kontroll krävs.",
+          "purge": "Bilder som ingen produkt använder tas bort från lagringen."
+        },
+        "codes": {
+          "label": "Modeller (valfritt)",
+          "placeholder": "CA6424, CA1032",
+          "hint": "Tomt = alla importerade modeller. En lista med högst {max} modeller är piloten: den kan köras innan leverantörens tillstånd är registrerat, så länge butiken inte är live.",
+          "count": "{count} modeller. Upp till {max} modeller räknas som pilot.",
+          "tooMany": "Högst {max} modellkoder.",
+          "tooLong": "En modellkod är för lång."
+        }
+      },
+      "problems": {
+        "title": "Bilder med problem",
+        "intro": "Bilder som misslyckades, är borta hos leverantören eller lades åt sidan. Bara filnamnet visas.",
+        "allStatuses": "Alla problem",
+        "status": {
+          "PENDING": "Väntar",
+          "FETCHING": "Laddas ner",
+          "STORED": "Lagrad",
+          "SOURCE_GONE": "Borta",
+          "FAILED": "Misslyckad",
+          "SKIPPED": "Överhoppad",
+          "QUARANTINED": "Åt sidan"
+        },
+        "search": "Produktkod eller filnamn",
+        "searchButton": "Sök",
+        "retry": "Försök igen",
+        "empty": "Inga problem hittades.",
+        "col": {
+          "file": "Fil",
+          "models": "Produkter",
+          "status": "Status",
+          "reason": "Orsak",
+          "attempts": "Försök"
+        },
+        "pageOf": "Sida {page} av {pages}"
+      }
+    },
+    "text": {
+      "title": "Språk för leverantörens text",
+      "intro": "Leverantören skickar sin text på svenska och engelska. Den svenska texten används som den är. Engelska fyller bara i det som saknas på svenska. Inget översätts maskinellt.",
+      "enabled": "Använd leverantörens svenska text",
+      "enabledHint": "Gäller nästa import. Text du ändrat själv förblir som du skrev den.",
+      "target": "Skrivet språk",
+      "targetHint": "Språket som skrivs in i din butik.",
+      "source": "Reservspråk",
+      "sourceHint": "Används bara där det skrivna språket saknar riktig text.",
+      "issues": {
+        "languageInvalid": "Välj två språk.",
+        "sameLanguage": "De två språken måste vara olika."
+      },
+      "policyLabel": "När text saknas",
+      "policyHint": "Vad som händer med en produkt vars text bara finns på reservspråket.",
+      "policy": {
+        "source_draft": "Spara som utkast med reservtexten",
+        "skip": "Hoppa över produkten"
+      },
+      "runActive": "En körning pågår. Inställningen kan ändras när den är klar.",
+      "last": "Senaste importen: {complete} produkter med full text, {held} återhållna, {untranslated} på reservspråket.",
+      "save": "Spara",
+      "saved": "Sparat"
+    },
+    "opsReport": {
+      "kind": {
+        "CATALOG": "Nattlig import",
+        "STOCK": "Lagerkörning",
+        "MEDIA": "Bildkörning"
+      },
+      "applied": "Ändringar skrivna",
+      "planned": "Endast kontroll, inget ändrades",
+      "noNumbers": "Den här körningen har inga tal att visa.",
+      "issues": "Problem",
+      "noIssues": "Inga problem.",
+      "col": {
+        "level": "Nivå",
+        "issue": "Problem",
+        "ref": "Referens"
+      },
+      "pageOf": "Sida {page} av {pages}",
+      "stat": {
+        "files_downloaded": "Nedladdade filer",
+        "reused_by_address": "Återanvända via adress",
+        "reused_by_content": "Återanvända via innehåll",
+        "bytes_downloaded": "Nedladdad storlek",
+        "bytes_stored": "Lagrad storlek",
+        "refused": "Nekade",
+        "swatch_images": "Färgbilder",
+        "rechecked": "Kontrollerade igen",
+        "remaining": "Kvar till nästa körning",
+        "index_products": "Produkter som uppdaterats i butiken",
+        "unmatched": "Leverantörsartiklar utan produkt",
+        "ledger_variants": "Kända varianter",
+        "matched_variants": "Matchade varianter",
+        "models": {
+          "WRITE": "Uppdaterade produkter",
+          "UNCHANGED": "Oförändrade",
+          "LOCKED": "Låsta",
+          "WAITING": "Väntar",
+          "ERROR": "Fel"
+        },
+        "sources": {
+          "PENDING": "Väntar",
+          "FETCHING": "Laddas ner",
+          "STORED": "Lagrade",
+          "SOURCE_GONE": "Borta",
+          "FAILED": "Misslyckade",
+          "SKIPPED": "Överhoppade",
+          "QUARANTINED": "Åt sidan"
+        },
+        "changes": {
+          "ledger_rows": "Ändrade rader",
+          "to_known": "Blev kända",
+          "to_unknown": "Blev okända",
+          "to_zero": "Blev noll",
+          "absent_marked": "Markerade som saknade",
+          "absent_cleared": "Saknad-markering borttagen"
+        },
+        "shop": {
+          "models_read": "Lästa produkter",
+          "models_written": "Uppdaterade produkter",
+          "variants_written": "Uppdaterade varianter",
+          "skipped_tracking_off": "Överhoppade, lagerstyrning av",
+          "skipped_gone": "Överhoppade, produkten borta",
+          "lock_timeouts": "Väntade för länge på en produkt"
+        }
       }
     }
   },

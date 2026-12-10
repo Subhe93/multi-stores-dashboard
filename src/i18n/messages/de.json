@@ -6911,7 +6911,25 @@
     "PRICE_DRAFT_MISSING": "Es gibt keinen Entwurf zum Verwerfen.",
     "PRICE_PENDING_NOT_FOUND": "Diese Änderungen warten nicht mehr. Laden Sie die Liste neu.",
     "PRICE_PENDING_INVALID": "Diese Auswahl ist ungültig. Laden Sie die Seite neu und versuchen Sie es erneut.",
-    "PRICE_MODEL_NOT_MANUAL": "Dieses Modell hat keinen von Hand eingegebenen Preis, der zurückgegeben werden könnte."
+    "PRICE_MODEL_NOT_MANUAL": "Dieses Modell hat keinen von Hand eingegebenen Preis, der zurückgegeben werden könnte.",
+    "SUPPLIER_DAILY_BUDGET": "Das Tageslimit für Anfragen an den Lieferanten ist fast aufgebraucht. Versuchen Sie es später erneut oder erhöhen Sie das Limit unter Zeitplan und Bestand.",
+    "SUPPLIER_ON_HOLD": "Das Plattform-Team hat diese Verbindung angehalten. Bis zur Freigabe läuft nichts. Wenden Sie sich an den Support, wenn Sie es früher brauchen.",
+    "SUPPLIER_STOCK_DRY_RUN_REQUIRED": "Führen Sie zuerst eine Bestandsprüfung durch. Zum Schreiben des Bestands ist eine erfolgreiche Prüfung der letzten 24 Stunden nötig.",
+    "SUPPLIER_SCHEDULE_NOT_READY": "Dieser Zeitplan kann noch nicht eingeschaltet werden. Schließen Sie zuerst einen manuellen Lauf der gleichen Art ab.",
+    "SUPPLIER_SCHEDULE_KIND_INVALID": "Diesen Zeitplan gibt es nicht.",
+    "SUPPLIER_SCHEDULE_SETTINGS_INVALID": "Eine Einstellung des Zeitplans ist nicht zulässig. Prüfen Sie Uhrzeit, Tage und Zahlen.",
+    "SUPPLIER_MEDIA_MODE_OFF": "Bilder sind ausgeschaltet. Wählen Sie zuerst „Verlinken“ oder „Kopieren“.",
+    "SUPPLIER_MEDIA_PERMISSION_REQUIRED": "Bestätigen Sie zuerst die schriftliche Erlaubnis des Lieferanten. Ohne sie werden keine Bilder verwendet.",
+    "SUPPLIER_MEDIA_HOSTS_UNVERIFIED": "Die Bilderadresse des Lieferanten ist noch nicht bestätigt, daher können keine Bilder abgerufen werden.",
+    "SUPPLIER_MEDIA_STORAGE_LOCAL": "Der Bildspeicher des Shops ist noch nicht für Kopien eingerichtet. Fragen Sie das Plattform-Team.",
+    "SUPPLIER_MEDIA_DRY_RUN_REQUIRED": "Führen Sie zuerst eine Bildprüfung durch. Der Download braucht eine erfolgreiche Prüfung der letzten 24 Stunden.",
+    "SUPPLIER_MEDIA_NOTHING_IMPORTED": "Es wurden noch keine Lieferantenprodukte importiert, daher gibt es keine Bilder zum Abrufen.",
+    "SUPPLIER_MEDIA_SETTINGS_INVALID": "Eine Bildeinstellung ist nicht zulässig. Prüfen Sie die Zahlen und ihre Grenzen.",
+    "SUPPLIER_MEDIA_CONFIRMATION_REQUIRED": "Setzen Sie den Haken, um zu bestätigen, dass Ihnen die schriftliche Erlaubnis des Lieferanten vorliegt.",
+    "SUPPLIER_TRANSLATION_LANG_INVALID": "Die Sprachen passen nicht zusammen. Die geschriebene Sprache muss die Hauptsprache des Shops sein, beide müssen Sprachen der Verbindung sein und sie müssen sich unterscheiden.",
+    "SUPPLIER_LIST_SHORT": "Die Modellliste des Lieferanten ist kleiner als die Hälfte des letzten vollständigen Abrufs, daher wurde nichts geschrieben. Prüfen Sie es mit dem Lieferanten; ist der Katalog wirklich kleiner geworden, bestätigen Sie die kürzere Liste über den Support.",
+    "SUPPLIER_LIST_EMPTY": "Der Lieferant hat eine leere Modellliste gesendet, daher wurde nichts geschrieben. Versuchen Sie es später erneut.",
+    "SUPPLIER_CATALOG_HOLLOW": "Der Lieferant hat für die meisten Modelle keine Katalogdaten gesendet, daher wurde der Lauf gestoppt. Versuchen Sie es später erneut."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -9410,7 +9428,9 @@
       "import": "Import",
       "prices": "Preise",
       "models": "Modelle",
-      "categories": "Kategorien"
+      "categories": "Kategorien",
+      "schedule": "Zeitplan und Bestand",
+      "media": "Bilder"
     },
     "connectors": {
       "roly": "Roly und Stamina (Gorfactory)"
@@ -9563,7 +9583,13 @@
       "plan": "Planung",
       "collections": "Kollektionen",
       "products": "Produkte",
-      "report": "Bericht"
+      "report": "Bericht",
+      "warehouses": "Lager",
+      "diff": "Vergleich",
+      "guards": "Sicherheitsprüfungen",
+      "ledger": "Bestand wird gespeichert",
+      "shop": "Shop wird aktualisiert",
+      "models": "Produkte"
     },
     "history": {
       "title": "Frühere Läufe",
@@ -9575,7 +9601,8 @@
       "models": "Modelle",
       "variants": "Varianten",
       "issues": "Hinweise",
-      "pageOf": "Seite {page} von {pages}"
+      "pageOf": "Seite {page} von {pages}",
+      "kind": "Art"
     },
     "run": {
       "created": "Gestartet: {date}",
@@ -9766,7 +9793,48 @@
       "GUARD_MEDIAN_JUMP": "Der typische Preis würde sich um mehr als 25 % ändern.",
       "GUARD_EXTREME": "Manche Preise würden sich um mehr als das Dreifache ändern.",
       "GUARD_BELOW_COST": "Manche Preise lägen unter dem Einkaufspreis.",
-      "GUARD_RULE_NOT_EXPLAINING": "Die Preisänderung wird nicht allein durch Ihre Regeländerung erklärt: Auch die Lieferantenpreise haben sich bewegt."
+      "GUARD_RULE_NOT_EXPLAINING": "Die Preisänderung wird nicht allein durch Ihre Regeländerung erklärt: Auch die Lieferantenpreise haben sich bewegt.",
+      "CURRENCY_ASSUMED": "Währung fehlte, die Währung des Shops wurde angenommen",
+      "STOCK_NEGATIVE": "Negativer Bestand wurde als null gezählt",
+      "STOCK_UNPARSED": "Bestandszahl nicht lesbar, bleibt unbekannt",
+      "STOCK_DUPLICATE_ROW": "Derselbe Artikel zweimal in einer Lagerantwort",
+      "STOCK_CAPPED": "Sehr große Bestandszahl begrenzt",
+      "STOCK_INCOMING_FAR": "Liefertermin zu weit in der Zukunft, ignoriert",
+      "STOCK_TRACKING_OFF": "Bestandsführung ist für dieses Produkt ausgeschaltet",
+      "STOCK_ANSWER_EMPTY": "Gestoppt: Der Lieferant hat gar keinen Bestand gesendet",
+      "STOCK_ANSWER_SHORT": "Gestoppt: Ein Lager hat deutlich weniger Artikel gesendet als beim letzten Mal",
+      "STOCK_MATCH_LOW": "Gestoppt: Zu wenige Lieferantenartikel passen zu Ihren Produkten",
+      "STOCK_ZERO_SHARE": "Gestoppt: Viel zu viele Artikel würden Bestand null zeigen",
+      "MEDIA_URL_REFUSED": "Bildadresse abgelehnt",
+      "MEDIA_REDIRECT": "Bildadresse leitet woanders hin",
+      "MEDIA_PRIVATE_ADDRESS": "Bildadresse zeigt auf ein privates Netzwerk",
+      "MEDIA_TOO_LARGE": "Bilddatei zu groß",
+      "MEDIA_TOO_SMALL": "Bilddatei zu klein, übersprungen",
+      "MEDIA_TYPE": "Keine Bilddatei",
+      "MEDIA_DECODE_FAILED": "Bild konnte nicht gelesen werden",
+      "MEDIA_POISON": "Bild nach wiederholten Fehlern beiseitegelegt",
+      "MEDIA_SOURCE_GONE": "Bild existiert beim Lieferanten nicht mehr",
+      "MEDIA_FETCH_FAILED": "Bild konnte nicht abgerufen werden",
+      "MEDIA_FAILURE_STREAK": "Gestoppt: Zu viele Bilder hintereinander sind fehlgeschlagen",
+      "MEDIA_RATE_LIMITED": "Gestoppt: Der Lieferant hat uns gebeten, langsamer zu machen",
+      "MEDIA_QUOTA": "Speicherkontingent für Bilder erreicht",
+      "MEDIA_BUDGET_REACHED": "Tagesbudget für Bilder erreicht, der nächste Lauf macht weiter",
+      "MEDIA_LOST": "Ein gespeichertes Bild fehlt",
+      "MEDIA_MODEL_CAPPED": "Nur die ersten Bilder dieses Produkts werden verwendet",
+      "COLOR_IMAGE_VARIES": "Farbbilder unterscheiden sich zwischen Varianten",
+      "COLOR_VALUE_UNMAPPED": "Farbname ohne Bildzuordnung",
+      "MEDIA_LOCKED": "Bilder dieses Produkts sind gesperrt",
+      "MEDIA_OWNER_REMOVED": "Sie haben dieses Bild entfernt, es bleibt entfernt",
+      "GUARD_MEDIA_REMOVAL": "Gestoppt: Es würden zu viele Bilder entfernt",
+      "MEDIA_DELETE_DENIED": "Eine Bilddatei konnte nicht gelöscht werden",
+      "TEXT_NOT_TARGET": "Lieferantentext ist nicht in der gewählten Sprache",
+      "TERM_NAME_VARIES": "Farb- oder Größenname unterscheidet sich zwischen Produkten, der häufigste wird verwendet",
+      "TERM_MISSING": "Farb- oder Größenname fehlt in der gewählten Sprache",
+      "TRANSLATION_PENDING": "Text in der gewählten Sprache fehlt vorerst",
+      "TEXT_UNTRANSLATED": "Text in der Ersatzsprache belassen",
+      "SUPPLIER_LIST_SHORT": "Modellliste viel kürzer als beim letzten vollständigen Abruf",
+      "SUPPLIER_LIST_EMPTY": "Der Lieferant hat eine leere Modellliste gesendet",
+      "SUPPLIER_CATALOG_HOLLOW": "Die meisten Modelle kamen ohne Katalogdaten zurück"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Der Lauf wurde mehrmals unterbrochen und gestoppt. Starten Sie einen neuen Lauf.",
@@ -10392,6 +10460,377 @@
         "by": "von Benutzer {user}",
         "useAgain": "Erneut verwenden",
         "invalid": "Dieser Satz besteht die Prüfungen nicht mehr und kann nicht erneut verwendet werden."
+      }
+    },
+    "kind": {
+      "IMPORT": "Produktimport",
+      "REPRICE": "Preise",
+      "CATALOG": "Nächtlicher Import",
+      "STOCK": "Bestand",
+      "MEDIA": "Bilder",
+      "APPLY": "Schreiben",
+      "DRY_RUN": "Prüfung"
+    },
+    "schedule": {
+      "notSaved": "Noch nicht eingerichtet. Es gelten die Standardeinstellungen.",
+      "never": "nie",
+      "nextRun": "Nächster Lauf",
+      "lastGood": "Letzter erfolgreicher Lauf",
+      "off": "ausgeschaltet",
+      "failing": "Die letzten {count} Läufe sind fehlgeschlagen.",
+      "throttled": "Der Lieferant hat um weniger Anfragen gebeten, daher liegen die Läufe vorerst weiter auseinander.",
+      "save": "Zeitplan speichern",
+      "saved": "Gespeichert",
+      "time": "Uhrzeit",
+      "timezone": "Zeitzone",
+      "jitter": "Zufällige Verzögerung (Minuten)",
+      "jitterHint": "Läufe starten eine zufällige Anzahl Minuten später, von {min} bis {max}.",
+      "hold": "Das Plattform-Team hat diese Verbindung am {date} angehalten. Bis zur Freigabe läuft kein Zeitplan.",
+      "processMissing": "Der Sync-Prozess wurde zuletzt nicht gesehen, daher warten geplante Läufe. Wenden Sie sich an den Support, wenn das anhält.",
+      "issues": {
+        "timeInvalid": "Geben Sie eine Uhrzeit mit Stunden und Minuten ein.",
+        "timeWindow": "Der nächtliche Import muss zwischen den beiden angezeigten Uhrzeiten starten.",
+        "daysRequired": "Wählen Sie mindestens einen Tag.",
+        "jitterInvalid": "Geben Sie eine ganze Zahl Minuten innerhalb der Grenzen ein.",
+        "intervalInvalid": "Geben Sie eine ganze Zahl Stunden innerhalb der Grenzen ein.",
+        "staleInvalid": "Geben Sie eine ganze Zahl Stunden innerhalb der Grenzen ein."
+      },
+      "catalog": {
+        "title": "Nächtlicher Import",
+        "intro": "Liest jede Nacht den Katalog des Lieferanten und hält Ihre Produkte aktuell.",
+        "enabled": "Jede Nacht ausführen",
+        "enabledHint": "Braucht zuerst einen vollständigen manuellen Import. Neue Produkte werden als Entwurf gespeichert.",
+        "timeHint": "Zwischen {from} und {to}.",
+        "days": "Tage",
+        "publishLabel": "Neue Produkte",
+        "publishHint": "Der nächtliche Import veröffentlicht nichts, bis Sie es festlegen.",
+        "publish": {
+          "never": "Als Entwurf behalten",
+          "when_ready": "Veröffentlichen, wenn bereit"
+        }
+      },
+      "stock": {
+        "title": "Bestandsprüfung",
+        "intro": "Liest den Bestand des Lieferanten und aktualisiert den Bestand Ihrer synchronisierten Produkte.",
+        "enabled": "Bestand automatisch prüfen",
+        "overwriteNote": "Der Bestand synchronisierter Produkte gehört dem Lieferanten. Eine selbst eingegebene Zahl wird beim nächsten Schreiben überschrieben.",
+        "interval": "Alle (Stunden)",
+        "intervalHint": "Von {min} bis {max} Stunden.",
+        "publish": "Bestand für Kunden anzeigen",
+        "publishHint": "Kunden sehen, ob ein Artikel verfügbar ist. Eine veraltete oder unbekannte Zahl wird nie als exakt gezeigt.",
+        "incoming": "Eingehende Lieferungen anzeigen",
+        "incomingHint": "Zeigt das Datum der nächsten Lieferung, wenn der Lieferant eines nennt.",
+        "staleAfter": "Bestand als veraltet werten nach (Stunden)",
+        "staleHint": "Von {min} bis {max} Stunden ohne erfolgreiches Lesen."
+      }
+    },
+    "stock": {
+      "title": "Aktualität des Bestands",
+      "intro": "Wie viele Varianten einen bekannten Bestand haben und wann er zuletzt beim Lieferanten gelesen wurde.",
+      "freshness": {
+        "never": "Nie gelesen",
+        "fresh": "Aktuell",
+        "stale": "Veraltet"
+      },
+      "lastRead": "Letztes erfolgreiches Lesen {date}, vor etwa {hours} h.",
+      "neverRead": "Der Bestand wurde noch nicht gelesen.",
+      "staleNotice": "Das letzte erfolgreiche Lesen ist älter als {hours} Stunden. Kunden sehen keine exakten Zahlen, bis ein neues Lesen gelingt.",
+      "tiles": {
+        "variants": "Varianten",
+        "known": "Bekannter Bestand",
+        "unknown": "Unbekannt",
+        "zero": "Nicht auf Lager",
+        "incoming": "Mit Lieferung"
+      },
+      "unknownHint": "Unbekannt heißt, der Lieferant hat keine Zahl genannt. Diese Varianten werden nicht als nicht auf Lager gezeigt.",
+      "runApply": "Bestand schreiben",
+      "runDry": "Bestandsprüfung",
+      "runnerMissing": "Der Sync-Prozess läuft nicht, daher wartet dieser Lauf. Wenden Sie sich an den Support, wenn er nicht startet.",
+      "check": "Bestand jetzt prüfen",
+      "apply": "Bestand jetzt schreiben",
+      "blocker": {
+        "runActive": "Ein anderer Lauf ist aktiv. Warten Sie, bis er endet.",
+        "needsVerified": "Speichern und prüfen Sie zuerst die Anmeldung beim Lieferanten."
+      },
+      "applyNeedsCheck": "Eine Prüfung liest und berichtet nur. Zum Schreiben des Bestands ist eine erfolgreiche Prüfung der letzten 24 Stunden nötig.",
+      "openReport": "Bericht öffnen",
+      "openRun": "Öffnen",
+      "confirm": {
+        "title": "Bestand in den Shop schreiben?",
+        "description": "Der Bestand Ihrer synchronisierten Produkte wird auf die Zahlen des Lieferanten gesetzt. Selbst eingegebene Zahlen werden überschrieben.",
+        "confirm": "Bestand schreiben",
+        "acceptGuard": "Ungewöhnliche Änderungen akzeptieren",
+        "acceptGuardHint": "Nur ankreuzen, wenn eine Sicherheitsprüfung den letzten Lauf gestoppt hat und Sie wissen, dass die Änderung echt ist."
+      }
+    },
+    "limits": {
+      "title": "Benachrichtigungen und Limits",
+      "failureMail": "E-Mail senden, wenn ein Lauf fehlschlägt",
+      "failureMailHint": "Wird an die Benachrichtigungsadresse des Shops gesendet, wenn ein geplanter Lauf fehlschlägt oder wieder funktioniert. Das Plattform-Team erhält immer eine eigene Kopie.",
+      "callsPerDay": "Anfragen an den Lieferanten pro Tag",
+      "callsHint": "Von {min} bis {max} pro 24 Stunden. Geplante Läufe bleiben innerhalb dieses Limits.",
+      "callsInvalid": "Geben Sie eine ganze Zahl von {min} bis {max} ein.",
+      "callsUsed": "{used} von {cap} Anfragen in den letzten 24 Stunden genutzt.",
+      "save": "Speichern",
+      "saved": "Gespeichert"
+    },
+    "media": {
+      "mode": {
+        "title": "Produktbilder",
+        "intro": "Wählen Sie, wie Lieferantenbilder in Ihren Shop gelangen. Sie werden nur mit schriftlicher Erlaubnis des Lieferanten verwendet.",
+        "off": {
+          "label": "Aus",
+          "text": "Bilder des Lieferanten werden nicht verwendet."
+        },
+        "link": {
+          "label": "Verlinken",
+          "text": "Bilder werden von der Adresse des Lieferanten angezeigt. Hier wird nichts gespeichert."
+        },
+        "copy": {
+          "label": "Kopieren",
+          "text": "Bilder werden heruntergeladen und im eigenen Speicher Ihres Shops abgelegt."
+        },
+        "runActive": "Ein Lauf ist aktiv. Die Bildeinstellungen können nach seinem Ende geändert werden."
+      },
+      "hostsUnverified": "Die Bilderadresse des Lieferanten ist noch nicht bestätigt. Downloads bleiben gesperrt, bis sie es ist.",
+      "permission": {
+        "title": "Schriftliche Erlaubnis des Lieferanten",
+        "allows": {
+          "link": "Erlaubnis, die Bilder von der Adresse des Lieferanten anzuzeigen",
+          "copy": "Erlaubnis, die Bilder zu kopieren und zu speichern"
+        },
+        "reference": "Beleg: {text}",
+        "confirmedAt": "Bestätigt am {date}",
+        "none": "Keine Erlaubnis erfasst. Verlinken und Kopieren bleiben nicht verfügbar.",
+        "replace": "Eintrag ersetzen",
+        "confirmButton": "Erlaubnis bestätigen",
+        "remove": "Eintrag entfernen",
+        "removeNeedsOff": "Schalten Sie die Bilder aus, bevor Sie den Eintrag entfernen.",
+        "removeConfirm": {
+          "title": "Erlaubnis-Eintrag entfernen?",
+          "description": "Bilder bleiben ausgeschaltet, bis Sie die Erlaubnis erneut bestätigen. Bereits im Shop vorhandene Bilder werden nicht gelöscht.",
+          "confirm": "Entfernen"
+        },
+        "dialog": {
+          "title": "Erlaubnis des Lieferanten bestätigen",
+          "description": "Dies ist Ihre eigene Erklärung. Sie wird mit Ihrem Konto und der Uhrzeit gespeichert und ist prüfbar.",
+          "allowsLabel": "Was der Lieferant erlaubt",
+          "link": {
+            "label": "Von dessen Adresse anzeigen",
+            "text": "Bilder werden vom Server des Lieferanten geladen."
+          },
+          "copy": {
+            "label": "Kopieren und speichern",
+            "text": "Bilder werden heruntergeladen und in Ihrem Speicher abgelegt."
+          },
+          "reference": "Wo ist die Erlaubnis schriftlich festgehalten?",
+          "referenceHint": "Zum Beispiel: E-Mail des Lieferanten mit Datum.",
+          "statement": "Mir liegt die schriftliche Erlaubnis des Lieferanten für diese Nutzung seiner Bilder vor.",
+          "cancel": "Abbrechen",
+          "save": "Bestätigung speichern"
+        }
+      },
+      "limits": {
+        "title": "Limits und Tempo",
+        "galleryCap": "Bilder pro Produkt",
+        "galleryCapHint": "Von {min} bis {max}.",
+        "pause": "Pause zwischen Downloads (ms)",
+        "pauseHint": "Von {min} bis {max}. Länger schont den Lieferanten.",
+        "daily": "Tageslimit für Downloads (MB)",
+        "dailyHint": "Von {min} bis {max}.",
+        "quota": "Speicherlimit (MB)",
+        "quotaHint": "Von {min} bis {max}. Ein höheres Limit braucht das Plattform-Team.",
+        "recheck": "Gespeicherte Bilder erneut prüfen nach (Tage)",
+        "recheckHint": "Von 0 bis {max}. 0 heißt nie.",
+        "save": "Limits speichern",
+        "saved": "Gespeichert"
+      },
+      "storage": {
+        "stored": "Gespeicherte Bilder",
+        "storedOf": "{used} von {quota} · {files} Dateien",
+        "today": "In den letzten 24 Stunden heruntergeladen",
+        "todayOf": "{used} von {limit}",
+        "reclaimable": "{size} lassen sich freigeben, indem Bilder entfernt werden, die kein Produkt nutzt."
+      },
+      "counters": {
+        "toDownload": "Herunterzuladen",
+        "stored": "Schon gespeichert",
+        "toWrite": "Zu aktualisierende Produkte",
+        "locked": "Gesperrte Produkte",
+        "refused": "Abgelehnt",
+        "downloaded": "Heruntergeladen",
+        "reused": "Wiederverwendet",
+        "failed": "Fehlgeschlagen",
+        "written": "Aktualisierte Produkte",
+        "remaining": "Für den nächsten Lauf übrig",
+        "bytes": "Heruntergeladene Größe"
+      },
+      "run": {
+        "title": "Bilderlauf",
+        "intro": "Eine Prüfung zählt, was heruntergeladen würde, und ändert nichts. Der Download holt danach die Bilder und aktualisiert die Produkte.",
+        "applyKind": "Herunterladen",
+        "dryKind": "Prüfung",
+        "eta": "Noch etwa {minutes} Min. im aktuellen Tempo.",
+        "runnerMissing": "Der Sync-Prozess läuft nicht, daher wartet dieser Lauf. Wenden Sie sich an den Support, wenn er nicht startet.",
+        "modeOff": "Bilder sind ausgeschaltet. Wählen Sie oben Verlinken oder Kopieren, um zu starten.",
+        "maxFiles": "Höchstzahl Dateien in diesem Lauf",
+        "maxFilesHint": "Ein Budget, das den Lauf beendet, ist kein Fehler. Der nächste Lauf macht weiter.",
+        "maxFilesInvalid": "Geben Sie eine ganze Zahl von 1 bis {max} ein.",
+        "purge": {
+          "label": "Aufräumen",
+          "hint": "Gilt nur für den Download.",
+          "none": "Alles behalten",
+          "unreferenced": "Bilder entfernen, die kein Produkt nutzt"
+        },
+        "options": {
+          "retryFailed": "Fehlgeschlagene Bilder erneut versuchen",
+          "retryFailedHint": "Bilder, die fehlgeschlagen oder verschwunden sind, kommen zurück in die Warteschlange.",
+          "recheck": "Gespeicherte Bilder auf Änderungen prüfen",
+          "recheckHint": "Prüft gespeicherte Bilder, die an der Reihe sind, erneut.",
+          "sampleCheck": "Adressen stichprobenartig testen",
+          "sampleCheckHint": "Die Prüfung fordert zusätzlich den Anfang von 20 Bildern an, um die Adressen zu testen."
+        },
+        "dryRun": "Bilder prüfen",
+        "apply": "Bilder herunterladen",
+        "blocker": {
+          "runActive": "Ein anderer Lauf ist aktiv. Warten Sie, bis er endet.",
+          "needsVerified": "Speichern und prüfen Sie zuerst die Anmeldung beim Lieferanten."
+        },
+        "pilotNote": "Solange der Shop nicht live ist, werden nur die Pilotprodukte abgerufen.",
+        "openReport": "Bericht öffnen",
+        "openRun": "Öffnen",
+        "continues": "{count} Bilder sind noch offen. Der nächste Lauf macht damit weiter.",
+        "confirm": {
+          "title": "Bilder herunterladen?",
+          "description": "Die Bilder werden beim Lieferanten abgerufen und Ihre Produkte werden so aktualisiert, dass sie sie verwenden.",
+          "confirm": "Herunterladen",
+          "counts": "Die letzte Prüfung fand {download} Bilder zum Herunterladen und {write} Produkte zum Aktualisieren.",
+          "noPlan": "Es gibt keine aktuelle Prüfung mit Zahlen. Der Server lehnt den Download ab, wenn eine Prüfung nötig ist.",
+          "purge": "Bilder, die kein Produkt nutzt, werden aus dem Speicher entfernt."
+        },
+        "codes": {
+          "label": "Modelle (optional)",
+          "placeholder": "CA6424, CA1032",
+          "hint": "Leer = alle importierten Modelle. Eine Liste mit höchstens {max} Modellen ist der Pilot: Er kann laufen, bevor die Erlaubnis des Lieferanten erfasst ist, solange der Shop nicht live ist.",
+          "count": "{count} Modelle. Bis zu {max} Modelle gelten als Pilot.",
+          "tooMany": "Höchstens {max} Modellcodes.",
+          "tooLong": "Ein Modellcode ist zu lang."
+        }
+      },
+      "problems": {
+        "title": "Bilder mit Problemen",
+        "intro": "Bilder, die fehlgeschlagen sind, beim Lieferanten fehlen oder beiseitegelegt wurden. Es wird nur der Dateiname gezeigt.",
+        "allStatuses": "Alle Probleme",
+        "status": {
+          "PENDING": "Wartet",
+          "FETCHING": "Wird geladen",
+          "STORED": "Gespeichert",
+          "SOURCE_GONE": "Verschwunden",
+          "FAILED": "Fehlgeschlagen",
+          "SKIPPED": "Übersprungen",
+          "QUARANTINED": "Beiseitegelegt"
+        },
+        "search": "Produktcode oder Dateiname",
+        "searchButton": "Suchen",
+        "retry": "Erneut versuchen",
+        "empty": "Keine Probleme gefunden.",
+        "col": {
+          "file": "Datei",
+          "models": "Produkte",
+          "status": "Zustand",
+          "reason": "Grund",
+          "attempts": "Versuche"
+        },
+        "pageOf": "Seite {page} von {pages}"
+      }
+    },
+    "text": {
+      "title": "Sprache des Lieferantentexts",
+      "intro": "Der Lieferant sendet seinen Text auf Schwedisch und Englisch. Der schwedische Text wird unverändert verwendet. Englisch füllt nur auf, was auf Schwedisch fehlt. Nichts wird maschinell übersetzt.",
+      "enabled": "Schwedischen Lieferantentext verwenden",
+      "enabledHint": "Gilt für den nächsten Import. Texte, die Sie selbst geändert haben, bleiben, wie Sie sie geschrieben haben.",
+      "target": "Geschriebene Sprache",
+      "targetHint": "Die Sprache, die in Ihren Shop geschrieben wird.",
+      "source": "Ersatzsprache",
+      "sourceHint": "Wird nur verwendet, wo die geschriebene Sprache keinen echten Text hat.",
+      "issues": {
+        "languageInvalid": "Wählen Sie zwei Sprachen.",
+        "sameLanguage": "Die beiden Sprachen müssen sich unterscheiden."
+      },
+      "policyLabel": "Wenn Text fehlt",
+      "policyHint": "Was mit einem Produkt geschieht, dessen Text nur in der Ersatzsprache vorliegt.",
+      "policy": {
+        "source_draft": "Als Entwurf mit dem Ersatztext speichern",
+        "skip": "Produkt überspringen"
+      },
+      "runActive": "Ein Lauf ist aktiv. Die Einstellung kann nach seinem Ende geändert werden.",
+      "last": "Letzter Import: {complete} Produkte mit vollem Text, {held} zurückgehalten, {untranslated} in der Ersatzsprache.",
+      "save": "Speichern",
+      "saved": "Gespeichert"
+    },
+    "opsReport": {
+      "kind": {
+        "CATALOG": "Nächtlicher Import",
+        "STOCK": "Bestandslauf",
+        "MEDIA": "Bilderlauf"
+      },
+      "applied": "Änderungen geschrieben",
+      "planned": "Nur Prüfung, nichts geändert",
+      "noNumbers": "Dieser Lauf hat keine Zahlen zum Anzeigen.",
+      "issues": "Probleme",
+      "noIssues": "Keine Probleme.",
+      "col": {
+        "level": "Stufe",
+        "issue": "Problem",
+        "ref": "Referenz"
+      },
+      "pageOf": "Seite {page} von {pages}",
+      "stat": {
+        "files_downloaded": "Heruntergeladene Dateien",
+        "reused_by_address": "Wiederverwendet per Adresse",
+        "reused_by_content": "Wiederverwendet per Inhalt",
+        "bytes_downloaded": "Heruntergeladene Größe",
+        "bytes_stored": "Gespeicherte Größe",
+        "refused": "Abgelehnt",
+        "swatch_images": "Farbbilder",
+        "rechecked": "Erneut geprüft",
+        "remaining": "Für den nächsten Lauf übrig",
+        "index_products": "Im Shop aktualisierte Produkte",
+        "unmatched": "Lieferantenartikel ohne Produkt",
+        "ledger_variants": "Bekannte Varianten",
+        "matched_variants": "Zugeordnete Varianten",
+        "models": {
+          "WRITE": "Aktualisierte Produkte",
+          "UNCHANGED": "Unverändert",
+          "LOCKED": "Gesperrt",
+          "WAITING": "Wartend",
+          "ERROR": "Fehler"
+        },
+        "sources": {
+          "PENDING": "Wartet",
+          "FETCHING": "Wird geladen",
+          "STORED": "Gespeichert",
+          "SOURCE_GONE": "Verschwunden",
+          "FAILED": "Fehlgeschlagen",
+          "SKIPPED": "Übersprungen",
+          "QUARANTINED": "Beiseitegelegt"
+        },
+        "changes": {
+          "ledger_rows": "Geänderte Zeilen",
+          "to_known": "Wurden bekannt",
+          "to_unknown": "Wurden unbekannt",
+          "to_zero": "Wurden null",
+          "absent_marked": "Als fehlend markiert",
+          "absent_cleared": "Fehlend-Markierung entfernt"
+        },
+        "shop": {
+          "models_read": "Gelesene Produkte",
+          "models_written": "Aktualisierte Produkte",
+          "variants_written": "Aktualisierte Varianten",
+          "skipped_tracking_off": "Übersprungen, Bestandsführung aus",
+          "skipped_gone": "Übersprungen, Produkt weg",
+          "lock_timeouts": "Zu lange auf ein Produkt gewartet"
+        }
       }
     }
   },

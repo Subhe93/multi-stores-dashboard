@@ -6911,7 +6911,25 @@
     "PRICE_DRAFT_MISSING": "Silinecek taslak yok.",
     "PRICE_PENDING_NOT_FOUND": "Bu değişiklikler artık beklemiyor. Listeyi yenileyin.",
     "PRICE_PENDING_INVALID": "Bu seçim geçerli değil. Sayfayı yenileyip tekrar deneyin.",
-    "PRICE_MODEL_NOT_MANUAL": "Bu modelin geri verilecek elle yazılmış fiyatı yok."
+    "PRICE_MODEL_NOT_MANUAL": "Bu modelin geri verilecek elle yazılmış fiyatı yok.",
+    "SUPPLIER_DAILY_BUDGET": "Tedarikçiye yapılan günlük çağrı sınırı neredeyse doldu. Daha sonra tekrar deneyin veya Takvim ve stok bölümünden sınırı artırın.",
+    "SUPPLIER_ON_HOLD": "Platform ekibi bu bağlantıyı beklemeye aldı. Serbest bırakılana kadar hiçbir şey çalışmaz. Daha erken ihtiyacınız varsa destekle iletişime geçin.",
+    "SUPPLIER_STOCK_DRY_RUN_REQUIRED": "Önce bir stok kontrolü çalıştırın. Stoku yazmak için son 24 saatte başarılı bir kontrol gerekir.",
+    "SUPPLIER_SCHEDULE_NOT_READY": "Bu takvim henüz açılamaz. Önce aynı türde bir elle çalıştırmayı tamamlayın.",
+    "SUPPLIER_SCHEDULE_KIND_INVALID": "Böyle bir takvim yok.",
+    "SUPPLIER_SCHEDULE_SETTINGS_INVALID": "Takvim ayarlarından biri kabul edilemez. Saati, günleri ve sayıları kontrol edin.",
+    "SUPPLIER_MEDIA_MODE_OFF": "Görseller kapalı. Önce “Bağlantı” veya “Kopya” seçin.",
+    "SUPPLIER_MEDIA_PERMISSION_REQUIRED": "Önce tedarikçinin yazılı iznini onaylayın. İzin olmadan görsel kullanılmaz.",
+    "SUPPLIER_MEDIA_HOSTS_UNVERIFIED": "Tedarikçinin görsel adresi henüz doğrulanmadı, bu yüzden görseller alınamaz.",
+    "SUPPLIER_MEDIA_STORAGE_LOCAL": "Mağazanın görsel depolaması henüz kopyalar için hazır değil. Platform ekibine sorun.",
+    "SUPPLIER_MEDIA_DRY_RUN_REQUIRED": "Önce bir görsel kontrolü çalıştırın. İndirme için son 24 saatte başarılı bir kontrol gerekir.",
+    "SUPPLIER_MEDIA_NOTHING_IMPORTED": "Henüz hiç tedarikçi ürünü içe aktarılmadı, bu yüzden alınacak görsel yok.",
+    "SUPPLIER_MEDIA_SETTINGS_INVALID": "Görsel ayarlarından biri kabul edilemez. Sayıları ve sınırlarını kontrol edin.",
+    "SUPPLIER_MEDIA_CONFIRMATION_REQUIRED": "Tedarikçinin yazılı iznine sahip olduğunuzu onaylamak için kutuyu işaretleyin.",
+    "SUPPLIER_TRANSLATION_LANG_INVALID": "Bu diller uyumlu değil. Yazılan dil mağazanın ana dili olmalı, ikisi de bağlantının dilleri olmalı ve birbirinden farklı olmalı.",
+    "SUPPLIER_LIST_SHORT": "Tedarikçinin model listesi son tam okumanın yarısından az, bu yüzden hiçbir şey yazılmadı. Tedarikçiyle kontrol edin; katalog gerçekten küçüldüyse daha kısa listeyi onaylamak için destekle iletişime geçin.",
+    "SUPPLIER_LIST_EMPTY": "Tedarikçi boş bir model listesi gönderdi, bu yüzden hiçbir şey yazılmadı. Daha sonra tekrar deneyin.",
+    "SUPPLIER_CATALOG_HOLLOW": "Tedarikçi çoğu model için katalog verisi göndermedi, bu yüzden çalıştırma durduruldu. Daha sonra tekrar deneyin."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -9410,7 +9428,9 @@
       "import": "İçe aktarma",
       "prices": "Fiyatlar",
       "models": "Modeller",
-      "categories": "Kategoriler"
+      "categories": "Kategoriler",
+      "schedule": "Takvim ve stok",
+      "media": "Görseller"
     },
     "connectors": {
       "roly": "Roly ve Stamina (Gorfactory)"
@@ -9563,7 +9583,13 @@
       "plan": "Planlanıyor",
       "collections": "Koleksiyonlar",
       "products": "Ürünler",
-      "report": "Rapor"
+      "report": "Rapor",
+      "warehouses": "Depolar",
+      "diff": "Karşılaştırma",
+      "guards": "Güvenlik kontrolleri",
+      "ledger": "Stok kaydediliyor",
+      "shop": "Mağaza güncelleniyor",
+      "models": "Ürünler"
     },
     "history": {
       "title": "Önceki çalıştırmalar",
@@ -9575,7 +9601,8 @@
       "models": "Modeller",
       "variants": "Varyantlar",
       "issues": "Sorunlar",
-      "pageOf": "Sayfa {page} / {pages}"
+      "pageOf": "Sayfa {page} / {pages}",
+      "kind": "Tür"
     },
     "run": {
       "created": "Başlangıç: {date}",
@@ -9766,7 +9793,48 @@
       "GUARD_MEDIAN_JUMP": "Tipik fiyat %25’ten fazla değişecekti.",
       "GUARD_EXTREME": "Bazı fiyatlar 3 katından fazla değişecekti.",
       "GUARD_BELOW_COST": "Bazı fiyatlar maliyetin altında olacaktı.",
-      "GUARD_RULE_NOT_EXPLAINING": "Fiyat değişimi yalnızca kural değişikliğinizle açıklanamıyor: tedarikçi fiyatları da değişti."
+      "GUARD_RULE_NOT_EXPLAINING": "Fiyat değişimi yalnızca kural değişikliğinizle açıklanamıyor: tedarikçi fiyatları da değişti.",
+      "CURRENCY_ASSUMED": "Para birimi belirtilmedi, mağazanın para birimi varsayıldı",
+      "STOCK_NEGATIVE": "Negatif stok sıfır sayıldı",
+      "STOCK_UNPARSED": "Stok sayısı okunamadı, bilinmiyor olarak bırakıldı",
+      "STOCK_DUPLICATE_ROW": "Bir depo yanıtında aynı ürün iki kez geçiyor",
+      "STOCK_CAPPED": "Çok büyük stok sayısı sınırlandı",
+      "STOCK_INCOMING_FAR": "Teslimat tarihi çok ileride, yok sayıldı",
+      "STOCK_TRACKING_OFF": "Bu ürün için stok takibi kapalı",
+      "STOCK_ANSWER_EMPTY": "Durduruldu: tedarikçi hiç stok göndermedi",
+      "STOCK_ANSWER_SHORT": "Durduruldu: bir depo geçen seferden çok daha az ürün gönderdi",
+      "STOCK_MATCH_LOW": "Durduruldu: tedarikçi ürünlerinden çok azı ürünlerinizle eşleşiyor",
+      "STOCK_ZERO_SHARE": "Durduruldu: çok fazla ürün sıfır stok gösterecekti",
+      "MEDIA_URL_REFUSED": "Görsel adresi reddedildi",
+      "MEDIA_REDIRECT": "Görsel adresi başka bir yere yönlendiriyor",
+      "MEDIA_PRIVATE_ADDRESS": "Görsel adresi özel bir ağı gösteriyor",
+      "MEDIA_TOO_LARGE": "Görsel dosyası çok büyük",
+      "MEDIA_TOO_SMALL": "Görsel dosyası çok küçük, atlandı",
+      "MEDIA_TYPE": "Görsel dosyası değil",
+      "MEDIA_DECODE_FAILED": "Görsel okunamadı",
+      "MEDIA_POISON": "Görsel tekrar tekrar başarısız olduğu için ayrıldı",
+      "MEDIA_SOURCE_GONE": "Görsel tedarikçide artık yok",
+      "MEDIA_FETCH_FAILED": "Görsel alınamadı",
+      "MEDIA_FAILURE_STREAK": "Durduruldu: art arda çok fazla görsel başarısız oldu",
+      "MEDIA_RATE_LIMITED": "Durduruldu: tedarikçi yavaşlamamızı istedi",
+      "MEDIA_QUOTA": "Görsel depolama kotasına ulaşıldı",
+      "MEDIA_BUDGET_REACHED": "Günlük görsel bütçesine ulaşıldı, sonraki çalıştırma devam eder",
+      "MEDIA_LOST": "Depolanan bir görsel eksik",
+      "MEDIA_MODEL_CAPPED": "Bu ürünün yalnızca ilk görselleri kullanılıyor",
+      "COLOR_IMAGE_VARIES": "Renk görselleri varyantlar arasında farklı",
+      "COLOR_VALUE_UNMAPPED": "Renk adının görsel eşleşmesi yok",
+      "MEDIA_LOCKED": "Bu ürünün görselleri kilitli",
+      "MEDIA_OWNER_REMOVED": "Bu görseli siz kaldırdınız, kaldırılmış kalır",
+      "GUARD_MEDIA_REMOVAL": "Durduruldu: çok fazla görsel kaldırılacaktı",
+      "MEDIA_DELETE_DENIED": "Bir görsel dosyası silinemedi",
+      "TEXT_NOT_TARGET": "Tedarikçi metni seçilen dilde değil",
+      "TERM_NAME_VARIES": "Renk veya beden adı ürünler arasında farklı, en yaygın olan kullanılıyor",
+      "TERM_MISSING": "Renk veya beden adı seçilen dilde eksik",
+      "TRANSLATION_PENDING": "Seçilen dildeki metin şimdilik eksik",
+      "TEXT_UNTRANSLATED": "Metin yedek dilde bırakıldı",
+      "SUPPLIER_LIST_SHORT": "Model listesi son tam okumadan çok daha kısa",
+      "SUPPLIER_LIST_EMPTY": "Tedarikçi boş bir model listesi gönderdi",
+      "SUPPLIER_CATALOG_HOLLOW": "Çoğu model katalog verisi olmadan döndü"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "Çalıştırma birkaç kez kesintiye uğradı ve durduruldu. Yeni bir çalıştırma başlatın.",
@@ -10392,6 +10460,377 @@
         "by": "kullanıcı {user}",
         "useAgain": "Yeniden kullan",
         "invalid": "Bu set artık kontrollerden geçmiyor ve yeniden kullanılamaz."
+      }
+    },
+    "kind": {
+      "IMPORT": "İçe aktarma",
+      "REPRICE": "Fiyatlar",
+      "CATALOG": "Gece içe aktarması",
+      "STOCK": "Stok",
+      "MEDIA": "Görseller",
+      "APPLY": "yazma",
+      "DRY_RUN": "kontrol"
+    },
+    "schedule": {
+      "notSaved": "Henüz ayarlanmadı. Varsayılan ayarlar kullanılıyor.",
+      "never": "hiç",
+      "nextRun": "Sonraki çalıştırma",
+      "lastGood": "Son başarılı çalıştırma",
+      "off": "kapalı",
+      "failing": "Son {count} çalıştırma başarısız oldu.",
+      "throttled": "Tedarikçi daha az çağrı istedi, bu yüzden çalıştırmalar şimdilik daha seyrek.",
+      "save": "Takvimi kaydet",
+      "saved": "Kaydedildi",
+      "time": "Saat",
+      "timezone": "Saat dilimi",
+      "jitter": "Rastgele gecikme (dakika)",
+      "jitterHint": "Çalıştırmalar {min} ile {max} arasında rastgele dakika kadar geç başlar.",
+      "hold": "Platform ekibi bu bağlantıyı {date} tarihinde beklemeye aldı. Serbest bırakılana kadar hiçbir takvim çalışmaz.",
+      "processMissing": "Eşitleme işlemi son zamanlarda görülmedi, bu yüzden zamanlanmış çalıştırmalar bekliyor. Sürerse destekle iletişime geçin.",
+      "issues": {
+        "timeInvalid": "Saati saat ve dakika olarak girin.",
+        "timeWindow": "Gece içe aktarması gösterilen iki saat arasında başlamalı.",
+        "daysRequired": "En az bir gün seçin.",
+        "jitterInvalid": "Sınırlar içinde tam sayı dakika girin.",
+        "intervalInvalid": "Sınırlar içinde tam sayı saat girin.",
+        "staleInvalid": "Sınırlar içinde tam sayı saat girin."
+      },
+      "catalog": {
+        "title": "Gece içe aktarması",
+        "intro": "Her gece tedarikçi kataloğunu okur ve ürünlerinizi güncel tutar.",
+        "enabled": "Her gece çalıştır",
+        "enabledHint": "Önce tam bir elle içe aktarma gerekir. Yeni ürünler taslak olarak kaydedilir.",
+        "timeHint": "{from} ile {to} arasında.",
+        "days": "Günler",
+        "publishLabel": "Yeni ürünler",
+        "publishHint": "Siz karar vermeden gece içe aktarması hiçbir şey yayımlamaz.",
+        "publish": {
+          "never": "Taslak olarak tut",
+          "when_ready": "Hazır olunca yayımla"
+        }
+      },
+      "stock": {
+        "title": "Stok kontrolü",
+        "intro": "Tedarikçinin stokunu okur ve eşitlenen ürünlerinizin stokunu günceller.",
+        "enabled": "Stoku otomatik kontrol et",
+        "overwriteNote": "Eşitlenen ürünlerin stoku tedarikçiye aittir. Kendi yazdığınız sayı sonraki stok yazımında ezilir.",
+        "interval": "Her (saat)",
+        "intervalHint": "{min} ile {max} saat arası.",
+        "publish": "Stoku müşterilere göster",
+        "publishHint": "Müşteriler ürünün stokta olup olmadığını görür. Eski veya bilinmeyen sayı asla kesin gibi gösterilmez.",
+        "incoming": "Gelen teslimatları göster",
+        "incomingHint": "Tedarikçi bir tarih verirse sonraki teslimatın tarihini gösterir.",
+        "staleAfter": "Stoku şundan sonra eski say (saat)",
+        "staleHint": "Başarılı okuma olmadan {min} ile {max} saat arası."
+      }
+    },
+    "stock": {
+      "title": "Stok güncelliği",
+      "intro": "Kaç varyantın bilinen bir stoku olduğu ve tedarikçiden en son ne zaman okunduğu.",
+      "freshness": {
+        "never": "Hiç okunmadı",
+        "fresh": "Güncel",
+        "stale": "Eski"
+      },
+      "lastRead": "Son başarılı okuma {date}, yaklaşık {hours} saat önce.",
+      "neverRead": "Stok henüz okunmadı.",
+      "staleNotice": "Son başarılı okuma {hours} saatten eski. Yeni bir okuma başarılı olana kadar müşterilere kesin sayılar gösterilmez.",
+      "tiles": {
+        "variants": "Varyantlar",
+        "known": "Bilinen stok",
+        "unknown": "Bilinmiyor",
+        "zero": "Tükendi",
+        "incoming": "Teslimatlı"
+      },
+      "unknownHint": "Bilinmiyor, tedarikçinin sayı vermediği anlamına gelir. Bu varyantlar tükendi olarak gösterilmez.",
+      "runApply": "Stok yazımı",
+      "runDry": "Stok kontrolü",
+      "runnerMissing": "Eşitleme işlemi çalışmıyor, bu yüzden bu çalıştırma bekliyor. Başlamazsa destekle iletişime geçin.",
+      "check": "Stoku şimdi kontrol et",
+      "apply": "Stoku şimdi yaz",
+      "blocker": {
+        "runActive": "Başka bir çalıştırma etkin. Bitmesini bekleyin.",
+        "needsVerified": "Önce tedarikçi girişini kaydedip doğrulayın."
+      },
+      "applyNeedsCheck": "Kontrol yalnızca okur ve raporlar. Stoku yazmak için son 24 saatte başarılı bir kontrol gerekir.",
+      "openReport": "Raporu aç",
+      "openRun": "Aç",
+      "confirm": {
+        "title": "Stok mağazaya yazılsın mı?",
+        "description": "Eşitlenen ürünlerinizin stoku tedarikçinin sayılarına çevrilir. Kendi yazdığınız sayılar ezilir.",
+        "confirm": "Stoku yaz",
+        "acceptGuard": "Olağandışı değişiklikleri kabul et",
+        "acceptGuardHint": "Yalnızca bir güvenlik kontrolü son çalıştırmayı durdurduysa ve değişikliğin gerçek olduğunu biliyorsanız işaretleyin."
+      }
+    },
+    "limits": {
+      "title": "Uyarılar ve sınırlar",
+      "failureMail": "Bir çalıştırma başarısız olunca bana e-posta gönder",
+      "failureMailHint": "Zamanlanmış bir çalıştırma başarısız olduğunda veya düzeldiğinde mağazanın bildirim adresine gönderilir. Platform ekibi her zaman kendi kopyasını alır.",
+      "callsPerDay": "Günlük tedarikçi çağrısı",
+      "callsHint": "24 saatte {min} ile {max} arası. Zamanlanmış çalıştırmalar bu sınırın içinde kalır.",
+      "callsInvalid": "{min} ile {max} arasında tam sayı girin.",
+      "callsUsed": "Son 24 saatte {cap} çağrının {used} tanesi kullanıldı.",
+      "save": "Kaydet",
+      "saved": "Kaydedildi"
+    },
+    "media": {
+      "mode": {
+        "title": "Ürün görselleri",
+        "intro": "Tedarikçi görsellerinin mağazanıza nasıl ulaşacağını seçin. Yalnızca tedarikçinin yazılı iziyle kullanılırlar.",
+        "off": {
+          "label": "Kapalı",
+          "text": "Tedarikçi görselleri kullanılmaz."
+        },
+        "link": {
+          "label": "Bağlantı",
+          "text": "Görseller tedarikçinin kendi adresinden gösterilir. Sizde hiçbir şey saklanmaz."
+        },
+        "copy": {
+          "label": "Kopya",
+          "text": "Görseller indirilir ve mağazanızın kendi depolamasında saklanır."
+        },
+        "runActive": "Bir çalıştırma etkin. Görsel ayarları o bitince değiştirilebilir."
+      },
+      "hostsUnverified": "Tedarikçinin görsel adresi henüz doğrulanmadı. Doğrulanana kadar indirmeler engelli kalır.",
+      "permission": {
+        "title": "Tedarikçinin yazılı izni",
+        "allows": {
+          "link": "Görselleri tedarikçinin adresinden gösterme izni",
+          "copy": "Görselleri kopyalama ve saklama izni"
+        },
+        "reference": "Dayanak: {text}",
+        "confirmedAt": "{date} tarihinde onaylandı",
+        "none": "Kayıtlı izin yok. Bağlantı ve Kopya kullanılamaz.",
+        "replace": "Kaydı değiştir",
+        "confirmButton": "İzni onayla",
+        "remove": "Kaydı kaldır",
+        "removeNeedsOff": "Kaydı kaldırmadan önce görselleri kapatın.",
+        "removeConfirm": {
+          "title": "İzin kaydı kaldırılsın mı?",
+          "description": "İzni yeniden onaylayana kadar görseller kapalı kalır. Mağazada zaten bulunan görseller silinmez.",
+          "confirm": "Kaldır"
+        },
+        "dialog": {
+          "title": "Tedarikçinin iznini onayla",
+          "description": "Bu sizin kendi beyanınızdır. Hesabınız ve saatle birlikte kaydedilir ve denetlenebilir.",
+          "allowsLabel": "Tedarikçinin izin verdiği",
+          "link": {
+            "label": "Onların adresinden göster",
+            "text": "Görseller tedarikçinin sunucusundan yüklenir."
+          },
+          "copy": {
+            "label": "Kopyala ve sakla",
+            "text": "Görseller indirilir ve depolamanızda tutulur."
+          },
+          "reference": "İzin nerede yazılı?",
+          "referenceHint": "Örneğin: tedarikçiden gelen e-posta, tarihiyle.",
+          "statement": "Tedarikçinin görsellerinin bu şekilde kullanımı için yazılı iznine sahibim.",
+          "cancel": "İptal",
+          "save": "Onayı kaydet"
+        }
+      },
+      "limits": {
+        "title": "Sınırlar ve hız",
+        "galleryCap": "Ürün başına görsel",
+        "galleryCapHint": "{min} ile {max} arası.",
+        "pause": "İndirmeler arası bekleme (ms)",
+        "pauseHint": "{min} ile {max} arası. Daha uzun olması tedarikçiye daha nazik.",
+        "daily": "Günlük indirme sınırı (MB)",
+        "dailyHint": "{min} ile {max} arası.",
+        "quota": "Depolama sınırı (MB)",
+        "quotaHint": "{min} ile {max} arası. Daha yüksek sınır için platform ekibi gerekir.",
+        "recheck": "Depolanan görselleri şu süre sonra yeniden kontrol et (gün)",
+        "recheckHint": "0 ile {max} arası. 0 hiç demektir.",
+        "save": "Sınırları kaydet",
+        "saved": "Kaydedildi"
+      },
+      "storage": {
+        "stored": "Depolanan görseller",
+        "storedOf": "{quota} içinde {used} · {files} dosya",
+        "today": "Son 24 saatte indirilen",
+        "todayOf": "{limit} içinde {used}",
+        "reclaimable": "Hiçbir ürünün kullanmadığı görseller kaldırılarak {size} boşaltılabilir."
+      },
+      "counters": {
+        "toDownload": "İndirilecek",
+        "stored": "Zaten depolanmış",
+        "toWrite": "Güncellenecek ürünler",
+        "locked": "Kilitli ürünler",
+        "refused": "Reddedilen",
+        "downloaded": "İndirilen",
+        "reused": "Yeniden kullanılan",
+        "failed": "Başarısız",
+        "written": "Güncellenen ürünler",
+        "remaining": "Sonraki çalıştırmaya kalan",
+        "bytes": "İndirilen boyut"
+      },
+      "run": {
+        "title": "Görsel çalıştırması",
+        "intro": "Kontrol, nelerin indirileceğini sayar ve hiçbir şeyi değiştirmez. İndirme ise görselleri alır ve ürünleri günceller.",
+        "applyKind": "İndirme",
+        "dryKind": "Kontrol",
+        "eta": "Mevcut hızda yaklaşık {minutes} dk kaldı.",
+        "runnerMissing": "Eşitleme işlemi çalışmıyor, bu yüzden bu çalıştırma bekliyor. Başlamazsa destekle iletişime geçin.",
+        "modeOff": "Görseller kapalı. Çalıştırmak için yukarıdan Bağlantı veya Kopya seçin.",
+        "maxFiles": "Bu çalıştırmadaki en fazla dosya",
+        "maxFilesHint": "Çalıştırmayı bitiren bir bütçe hata değildir. Sonraki çalıştırma devam eder.",
+        "maxFilesInvalid": "1 ile {max} arasında tam sayı girin.",
+        "purge": {
+          "label": "Temizlik",
+          "hint": "Yalnızca indirme için geçerlidir.",
+          "none": "Her şeyi tut",
+          "unreferenced": "Hiçbir ürünün kullanmadığı görselleri kaldır"
+        },
+        "options": {
+          "retryFailed": "Başarısız görselleri yeniden dene",
+          "retryFailedHint": "Başarısız olan veya kaybolan görseller yeniden beklemeye alınır.",
+          "recheck": "Depolanan görselleri değişiklik için kontrol et",
+          "recheckHint": "Sırası gelen depolanmış görselleri yeniden kontrol eder.",
+          "sampleCheck": "Adreslerden örnek al",
+          "sampleCheckHint": "Kontrol, adresleri denemek için 20 görselin ilk bölümünü de ister."
+        },
+        "dryRun": "Görselleri kontrol et",
+        "apply": "Görselleri indir",
+        "blocker": {
+          "runActive": "Başka bir çalıştırma etkin. Bitmesini bekleyin.",
+          "needsVerified": "Önce tedarikçi girişini kaydedip doğrulayın."
+        },
+        "pilotNote": "Mağaza canlıya geçene kadar yalnızca pilot ürünler alınır.",
+        "openReport": "Raporu aç",
+        "openRun": "Aç",
+        "continues": "{count} görsel kaldı. Sonraki çalıştırma onlarla devam eder.",
+        "confirm": {
+          "title": "Görseller indirilsin mi?",
+          "description": "Görseller tedarikçiden alınır ve ürünleriniz onları kullanacak şekilde güncellenir.",
+          "confirm": "İndir",
+          "counts": "Son kontrol {download} indirilecek görsel ve {write} güncellenecek ürün buldu.",
+          "noPlan": "Sayı gösterecek yakın tarihli bir kontrol yok. Kontrol gerekiyorsa sunucu indirmeyi reddeder.",
+          "purge": "Hiçbir ürünün kullanmadığı görseller depolamadan kaldırılacak."
+        },
+        "codes": {
+          "label": "Modeller (isteğe bağlı)",
+          "placeholder": "CA6424, CA1032",
+          "hint": "Boş = içe aktarılan tüm modeller. En fazla {max} modellik bir liste pilottur: mağaza yayında değilken, tedarikçinin izni kaydedilmeden çalışabilir.",
+          "count": "{count} model. En fazla {max} model pilot sayılır.",
+          "tooMany": "En fazla {max} model kodu.",
+          "tooLong": "Bir model kodu çok uzun."
+        }
+      },
+      "problems": {
+        "title": "Sorunlu görseller",
+        "intro": "Başarısız olan, tedarikçide kaybolan veya ayrılan görseller. Yalnızca dosya adı gösterilir.",
+        "allStatuses": "Tüm sorunlar",
+        "status": {
+          "PENDING": "Bekliyor",
+          "FETCHING": "İndiriliyor",
+          "STORED": "Depolandı",
+          "SOURCE_GONE": "Kayıp",
+          "FAILED": "Başarısız",
+          "SKIPPED": "Atlandı",
+          "QUARANTINED": "Ayrıldı"
+        },
+        "search": "Ürün kodu veya dosya adı",
+        "searchButton": "Ara",
+        "retry": "Yeniden dene",
+        "empty": "Sorun bulunamadı.",
+        "col": {
+          "file": "Dosya",
+          "models": "Ürünler",
+          "status": "Durum",
+          "reason": "Neden",
+          "attempts": "Deneme"
+        },
+        "pageOf": "Sayfa {page} / {pages}"
+      }
+    },
+    "text": {
+      "title": "Tedarikçi metni dili",
+      "intro": "Tedarikçi metnini İsveççe ve İngilizce gönderir. İsveççe metin olduğu gibi kullanılır. İngilizce yalnızca İsveççede eksik olanı tamamlar. Hiçbir şey makineyle çevrilmez.",
+      "enabled": "Tedarikçinin İsveççe metnini kullan",
+      "enabledHint": "Sonraki içe aktarmada geçerli olur. Kendi değiştirdiğiniz metin yazdığınız gibi kalır.",
+      "target": "Yazılan dil",
+      "targetHint": "Mağazanıza yazılan dil.",
+      "source": "Yedek dil",
+      "sourceHint": "Yalnızca yazılan dilde gerçek metin olmayan yerlerde kullanılır.",
+      "issues": {
+        "languageInvalid": "İki dil seçin.",
+        "sameLanguage": "İki dil birbirinden farklı olmalı."
+      },
+      "policyLabel": "Metin eksik olduğunda",
+      "policyHint": "Metni yalnızca yedek dilde bulunan ürüne ne olacağı.",
+      "policy": {
+        "source_draft": "Yedek metinle taslak olarak kaydet",
+        "skip": "Ürünü atla"
+      },
+      "runActive": "Bir çalıştırma etkin. Ayar o bitince değiştirilebilir.",
+      "last": "Son içe aktarma: tam metinli {complete} ürün, {held} bekletilen, yedek dilde {untranslated}.",
+      "save": "Kaydet",
+      "saved": "Kaydedildi"
+    },
+    "opsReport": {
+      "kind": {
+        "CATALOG": "Gece içe aktarması",
+        "STOCK": "Stok çalıştırması",
+        "MEDIA": "Görsel çalıştırması"
+      },
+      "applied": "Değişiklikler yazıldı",
+      "planned": "Yalnızca kontrol, hiçbir şey değişmedi",
+      "noNumbers": "Bu çalıştırmada gösterilecek sayı yok.",
+      "issues": "Sorunlar",
+      "noIssues": "Sorun yok.",
+      "col": {
+        "level": "Düzey",
+        "issue": "Sorun",
+        "ref": "Başvuru"
+      },
+      "pageOf": "Sayfa {page} / {pages}",
+      "stat": {
+        "files_downloaded": "İndirilen dosyalar",
+        "reused_by_address": "Adresle yeniden kullanılan",
+        "reused_by_content": "İçerikle yeniden kullanılan",
+        "bytes_downloaded": "İndirilen boyut",
+        "bytes_stored": "Depolanan boyut",
+        "refused": "Reddedilen",
+        "swatch_images": "Renk görselleri",
+        "rechecked": "Yeniden kontrol edilen",
+        "remaining": "Sonraki çalıştırmaya kalan",
+        "index_products": "Mağazada tazelenen ürünler",
+        "unmatched": "Ürünü olmayan tedarikçi kalemleri",
+        "ledger_variants": "Bilinen varyantlar",
+        "matched_variants": "Eşleşen varyantlar",
+        "models": {
+          "WRITE": "Güncellenen ürünler",
+          "UNCHANGED": "Değişmeyen",
+          "LOCKED": "Kilitli",
+          "WAITING": "Bekleyen",
+          "ERROR": "Hatalar"
+        },
+        "sources": {
+          "PENDING": "Bekliyor",
+          "FETCHING": "İndiriliyor",
+          "STORED": "Depolandı",
+          "SOURCE_GONE": "Kayıp",
+          "FAILED": "Başarısız",
+          "SKIPPED": "Atlandı",
+          "QUARANTINED": "Ayrıldı"
+        },
+        "changes": {
+          "ledger_rows": "Değişen satırlar",
+          "to_known": "Bilinir oldu",
+          "to_unknown": "Bilinmez oldu",
+          "to_zero": "Sıfır oldu",
+          "absent_marked": "Yok olarak işaretlendi",
+          "absent_cleared": "Yok işareti kaldırıldı"
+        },
+        "shop": {
+          "models_read": "Okunan ürünler",
+          "models_written": "Güncellenen ürünler",
+          "variants_written": "Güncellenen varyantlar",
+          "skipped_tracking_off": "Atlandı, takip kapalı",
+          "skipped_gone": "Atlandı, ürün yok",
+          "lock_timeouts": "Bir ürün için çok bekledi"
+        }
       }
     }
   },

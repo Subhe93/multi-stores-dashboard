@@ -22,6 +22,7 @@ interface RunHistoryTableProps {
 export function RunHistoryTable({ token, version }: RunHistoryTableProps) {
   const t = useTranslations('supplierSync.history');
   const tc = useTranslations('common');
+  const tk = useTranslations('supplierSync.kind');
   const locale = useLocale();
   const { describe } = useSupplierError();
   const [page, setPage] = useState(1);
@@ -78,6 +79,7 @@ export function RunHistoryTable({ token, version }: RunHistoryTableProps) {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('date')}</TableHead>
+                  <TableHead>{t('kind')}</TableHead>
                   <TableHead>{t('status')}</TableHead>
                   <TableHead className="text-end">{t('models')}</TableHead>
                   <TableHead className="text-end">{t('variants')}</TableHead>
@@ -89,6 +91,9 @@ export function RunHistoryTable({ token, version }: RunHistoryTableProps) {
                 {data.items.map((run) => (
                   <TableRow key={run.id}>
                     <TableCell className="whitespace-nowrap">{formatDateTime(run.created_at, locale) ?? '–'}</TableCell>
+                    <TableCell className="whitespace-nowrap text-xs">
+                      {tk(run.kind)} · {run.mode === 'APPLY' ? tk('APPLY') : tk('DRY_RUN')}
+                    </TableCell>
                     <TableCell>
                       <RunStatusBadge status={run.status} />
                     </TableCell>

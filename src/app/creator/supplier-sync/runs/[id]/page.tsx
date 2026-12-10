@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { AlertCircle, ArrowLeft, ClipboardList, Loader2, RefreshCw, Square } from 'lucide-react';
 import { AppPageHeader } from '@/components/apps/AppPageHeader';
 import { AppTurnedOff } from '@/components/apps/AppTurnedOff';
+import { OpsRunReport } from '@/components/supplier-sync/OpsRunReport';
 import { RunReport } from '@/components/supplier-sync/RunReport';
 import { RunProgress, RunStatusBadge } from '@/components/supplier-sync/RunStatus';
 import { useSupplierError } from '@/components/supplier-sync/useSupplierError';
@@ -24,6 +25,7 @@ import {
   type SupplierRunView,
 } from '@/lib/supplierSync';
 import { cancelSupplierRun, getSupplierRun, getSupplierRunReport } from '@/lib/supplierSync.api';
+import { isOpsRunKind } from '@/lib/supplierSyncOps';
 import { useStoreApps } from '@/lib/useStoreApps';
 import { useStoreType } from '@/lib/useStoreType';
 
@@ -95,7 +97,9 @@ export default function CreatorSupplierRunPage() {
   }, [active, reload]);
 
   // The report is read once, when the finished run has one.
-  const hasReport = !!run?.has_report && !active;
+  // Stock, media and scheduled runs have their own report shape (OpsRunReport).
+  const opsRun = !!run && isOpsRunKind(run.kind);
+  const hasReport = !!run?.has_report && !active && !opsRun;
   useEffect(() => {
     if (!token || !visible || !id || !hasReport) return;
     let cancelled = false;
@@ -213,6 +217,7 @@ export default function CreatorSupplierRunPage() {
             </CardContent>
           </Card>
 
+          {opsRun && !active && <OpsRunReport token={token} run={run} />}
           {hasReport && (report ? <RunReport token={token} runId={run.id} report={report} /> : !reportError && spinner)}
         </>
       )}

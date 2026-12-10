@@ -6911,7 +6911,25 @@
     "PRICE_DRAFT_MISSING": "There is no draft to discard.",
     "PRICE_PENDING_NOT_FOUND": "These changes are no longer waiting. Reload the list.",
     "PRICE_PENDING_INVALID": "That choice is not valid. Reload the page and try again.",
-    "PRICE_MODEL_NOT_MANUAL": "This model has no hand-typed price to give back."
+    "PRICE_MODEL_NOT_MANUAL": "This model has no hand-typed price to give back.",
+    "SUPPLIER_DAILY_BUDGET": "The daily limit of supplier calls is nearly used up. Try again later, or raise the limit under Schedule and stock.",
+    "SUPPLIER_ON_HOLD": "The platform team has put this connection on hold. Nothing runs until it is released. Contact support if you need it sooner.",
+    "SUPPLIER_STOCK_DRY_RUN_REQUIRED": "Run a stock check first. Writing stock needs a successful check from the last 24 hours.",
+    "SUPPLIER_SCHEDULE_NOT_READY": "This schedule cannot be switched on yet. Finish a manual run of the same kind first.",
+    "SUPPLIER_SCHEDULE_KIND_INVALID": "This schedule does not exist.",
+    "SUPPLIER_SCHEDULE_SETTINGS_INVALID": "One of the schedule settings is not acceptable. Check the time, the days and the numbers.",
+    "SUPPLIER_MEDIA_MODE_OFF": "Pictures are switched off. Choose \"Link\" or \"Copy\" first.",
+    "SUPPLIER_MEDIA_PERMISSION_REQUIRED": "Confirm the supplier’s written permission first. Pictures are not used without it.",
+    "SUPPLIER_MEDIA_HOSTS_UNVERIFIED": "The supplier’s picture address is not confirmed yet, so pictures cannot be fetched.",
+    "SUPPLIER_MEDIA_STORAGE_LOCAL": "The store’s picture storage is not set up for copies yet. Ask the platform team.",
+    "SUPPLIER_MEDIA_DRY_RUN_REQUIRED": "Run a picture check first. The download needs a successful check from the last 24 hours.",
+    "SUPPLIER_MEDIA_NOTHING_IMPORTED": "No supplier products have been imported yet, so there are no pictures to fetch.",
+    "SUPPLIER_MEDIA_SETTINGS_INVALID": "One of the picture settings is not acceptable. Check the numbers and their limits.",
+    "SUPPLIER_MEDIA_CONFIRMATION_REQUIRED": "Tick the box to confirm that you hold the supplier’s written permission.",
+    "SUPPLIER_TRANSLATION_LANG_INVALID": "These languages do not fit. The written language must be the store’s main language, both must be languages of the connection, and they must differ.",
+    "SUPPLIER_LIST_SHORT": "The supplier's model list is under half of the last full read, so nothing was written. Check with the supplier; if the catalogue really became smaller, contact support to confirm the shorter list.",
+    "SUPPLIER_LIST_EMPTY": "The supplier sent an empty model list, so nothing was written. Try again later.",
+    "SUPPLIER_CATALOG_HOLLOW": "The supplier sent no catalogue data for most models, so the run stopped. Try again later."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -9410,7 +9428,9 @@
       "import": "Import",
       "prices": "Prices",
       "models": "Models",
-      "categories": "Categories"
+      "categories": "Categories",
+      "schedule": "Schedule and stock",
+      "media": "Pictures"
     },
     "connectors": {
       "roly": "Roly and Stamina (Gorfactory)"
@@ -9563,7 +9583,13 @@
       "plan": "Planning",
       "collections": "Collections",
       "products": "Products",
-      "report": "Report"
+      "report": "Report",
+      "warehouses": "Warehouses",
+      "diff": "Comparing",
+      "guards": "Safety checks",
+      "ledger": "Saving stock",
+      "shop": "Updating the store",
+      "models": "Products"
     },
     "history": {
       "title": "Earlier runs",
@@ -9575,7 +9601,8 @@
       "models": "Models",
       "variants": "Variants",
       "issues": "Issues",
-      "pageOf": "Page {page} of {pages}"
+      "pageOf": "Page {page} of {pages}",
+      "kind": "Kind"
     },
     "run": {
       "created": "Started: {date}",
@@ -9766,7 +9793,48 @@
       "GUARD_MEDIAN_JUMP": "The typical price would change by more than 25 %.",
       "GUARD_EXTREME": "Some prices would change by more than a factor of 3.",
       "GUARD_BELOW_COST": "Some prices would be below cost.",
-      "GUARD_RULE_NOT_EXPLAINING": "The price change is not explained by your rule change alone: supplier prices moved too."
+      "GUARD_RULE_NOT_EXPLAINING": "The price change is not explained by your rule change alone: supplier prices moved too.",
+      "CURRENCY_ASSUMED": "Currency not stated, the store’s currency was assumed",
+      "STOCK_NEGATIVE": "Negative stock counted as zero",
+      "STOCK_UNPARSED": "Stock number not readable, left unknown",
+      "STOCK_DUPLICATE_ROW": "Same item twice in a warehouse answer",
+      "STOCK_CAPPED": "Very large stock number capped",
+      "STOCK_INCOMING_FAR": "Delivery date too far ahead, ignored",
+      "STOCK_TRACKING_OFF": "Stock tracking is off for this product",
+      "STOCK_ANSWER_EMPTY": "Stopped: the supplier sent no stock at all",
+      "STOCK_ANSWER_SHORT": "Stopped: a warehouse sent far fewer items than last time",
+      "STOCK_MATCH_LOW": "Stopped: too few supplier items match your products",
+      "STOCK_ZERO_SHARE": "Stopped: far too many items would show zero stock",
+      "MEDIA_URL_REFUSED": "Picture address refused",
+      "MEDIA_REDIRECT": "Picture address redirects elsewhere",
+      "MEDIA_PRIVATE_ADDRESS": "Picture address points to a private network",
+      "MEDIA_TOO_LARGE": "Picture file too large",
+      "MEDIA_TOO_SMALL": "Picture file too small, skipped",
+      "MEDIA_TYPE": "Not a picture file",
+      "MEDIA_DECODE_FAILED": "Picture could not be read",
+      "MEDIA_POISON": "Picture set aside after it kept failing",
+      "MEDIA_SOURCE_GONE": "Picture no longer exists at the supplier",
+      "MEDIA_FETCH_FAILED": "Picture could not be fetched",
+      "MEDIA_FAILURE_STREAK": "Stopped: too many pictures failed in a row",
+      "MEDIA_RATE_LIMITED": "Stopped: the supplier asked us to slow down",
+      "MEDIA_QUOTA": "Picture storage quota reached",
+      "MEDIA_BUDGET_REACHED": "Daily picture budget reached, the next run continues",
+      "MEDIA_LOST": "A stored picture is missing",
+      "MEDIA_MODEL_CAPPED": "Only the first pictures of this product are used",
+      "COLOR_IMAGE_VARIES": "Colour pictures differ between variants",
+      "COLOR_VALUE_UNMAPPED": "Colour name has no picture mapping",
+      "MEDIA_LOCKED": "Pictures of this product are locked",
+      "MEDIA_OWNER_REMOVED": "You removed this picture, it stays removed",
+      "GUARD_MEDIA_REMOVAL": "Stopped: too many pictures would be removed",
+      "MEDIA_DELETE_DENIED": "A picture file could not be deleted",
+      "TEXT_NOT_TARGET": "Supplier text is not in the chosen language",
+      "TERM_NAME_VARIES": "Colour or size name differs between products, the most common one is used",
+      "TERM_MISSING": "Colour or size name missing in the chosen language",
+      "TRANSLATION_PENDING": "Text in the chosen language is missing for now",
+      "TEXT_UNTRANSLATED": "Text kept in the fallback language",
+      "SUPPLIER_LIST_SHORT": "Model list much shorter than the last full read",
+      "SUPPLIER_LIST_EMPTY": "The supplier sent an empty model list",
+      "SUPPLIER_CATALOG_HOLLOW": "Most models came back without catalogue data"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "The run was interrupted several times and was stopped. Start a new run.",
@@ -10392,6 +10460,377 @@
         "by": "by user {user}",
         "useAgain": "Use again",
         "invalid": "This set no longer passes the checks and cannot be used again."
+      }
+    },
+    "kind": {
+      "IMPORT": "Import",
+      "REPRICE": "Prices",
+      "CATALOG": "Nightly import",
+      "STOCK": "Stock",
+      "MEDIA": "Pictures",
+      "APPLY": "write",
+      "DRY_RUN": "check"
+    },
+    "schedule": {
+      "notSaved": "Not set up yet. Using the default settings.",
+      "never": "never",
+      "nextRun": "Next run",
+      "lastGood": "Last good run",
+      "off": "switched off",
+      "failing": "The last {count} runs failed.",
+      "throttled": "The supplier asked for fewer calls, so runs are spaced further apart for now.",
+      "save": "Save schedule",
+      "saved": "Saved",
+      "time": "Time",
+      "timezone": "Time zone",
+      "jitter": "Random delay (minutes)",
+      "jitterHint": "Runs start a random number of minutes late, from {min} to {max}.",
+      "hold": "The platform team put this connection on hold on {date}. No schedule runs until it is released.",
+      "processMissing": "The sync process has not been seen lately, so scheduled runs are waiting. Contact support if this lasts.",
+      "issues": {
+        "timeInvalid": "Enter a time as hours and minutes.",
+        "timeWindow": "The nightly import must start between the two times shown.",
+        "daysRequired": "Choose at least one day.",
+        "jitterInvalid": "Enter a whole number of minutes within the limits.",
+        "intervalInvalid": "Enter a whole number of hours within the limits.",
+        "staleInvalid": "Enter a whole number of hours within the limits."
+      },
+      "catalog": {
+        "title": "Nightly import",
+        "intro": "Reads the supplier catalog every night and keeps your products up to date.",
+        "enabled": "Run every night",
+        "enabledHint": "Needs one complete manual import first. New products are saved as drafts.",
+        "timeHint": "Between {from} and {to}.",
+        "days": "Days",
+        "publishLabel": "New products",
+        "publishHint": "Nothing is published by the nightly import until you choose so.",
+        "publish": {
+          "never": "Keep as drafts",
+          "when_ready": "Publish when ready"
+        }
+      },
+      "stock": {
+        "title": "Stock check",
+        "intro": "Reads the supplier’s stock and updates the stock of your synced products.",
+        "enabled": "Check stock automatically",
+        "overwriteNote": "Stock of synced products belongs to the supplier. A number you type yourself is overwritten by the next stock write.",
+        "interval": "Every (hours)",
+        "intervalHint": "From {min} to {max} hours.",
+        "publish": "Show stock to customers",
+        "publishHint": "Customers see whether an item is in stock. A stale or unknown number is never shown as exact.",
+        "incoming": "Show incoming deliveries",
+        "incomingHint": "Shows the date of the next delivery when the supplier gives one.",
+        "staleAfter": "Treat stock as stale after (hours)",
+        "staleHint": "From {min} to {max} hours without a good read."
+      }
+    },
+    "stock": {
+      "title": "Stock freshness",
+      "intro": "How many variants have a known stock number, and when it was last read from the supplier.",
+      "freshness": {
+        "never": "Never read",
+        "fresh": "Up to date",
+        "stale": "Stale"
+      },
+      "lastRead": "Last good read {date}, about {hours} h ago.",
+      "neverRead": "Stock has not been read yet.",
+      "staleNotice": "The last good read is older than {hours} hours. Customers are not shown exact numbers until a new read succeeds.",
+      "tiles": {
+        "variants": "Variants",
+        "known": "Known stock",
+        "unknown": "Unknown",
+        "zero": "Out of stock",
+        "incoming": "With a delivery"
+      },
+      "unknownHint": "Unknown means the supplier gave no number. Those variants are not shown as out of stock.",
+      "runApply": "Stock write",
+      "runDry": "Stock check",
+      "runnerMissing": "The sync process is not running, so this run waits. Contact support if it does not start.",
+      "check": "Check stock now",
+      "apply": "Write stock now",
+      "blocker": {
+        "runActive": "Another run is active. Wait until it ends.",
+        "needsVerified": "Save and verify the supplier login first."
+      },
+      "applyNeedsCheck": "A check reads and reports only. Writing stock needs a successful check from the last 24 hours.",
+      "openReport": "Open report",
+      "openRun": "Open",
+      "confirm": {
+        "title": "Write stock to the store?",
+        "description": "The stock of your synced products is changed to the supplier’s numbers. Numbers you typed yourself are overwritten.",
+        "confirm": "Write stock",
+        "acceptGuard": "Accept unusual changes",
+        "acceptGuardHint": "Only tick this if a safety check stopped the last run and you know the change is real."
+      }
+    },
+    "limits": {
+      "title": "Alerts and limits",
+      "failureMail": "Email me when a run fails",
+      "failureMailHint": "Sent to the store’s notification address when a scheduled run fails or recovers. The platform team always gets its own copy.",
+      "callsPerDay": "Supplier calls per day",
+      "callsHint": "From {min} to {max} per 24 hours. Scheduled runs stay inside this limit.",
+      "callsInvalid": "Enter a whole number from {min} to {max}.",
+      "callsUsed": "{used} of {cap} calls used in the last 24 hours.",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "media": {
+      "mode": {
+        "title": "Product pictures",
+        "intro": "Choose how supplier pictures reach your store. They are only used with the supplier’s written permission.",
+        "off": {
+          "label": "Off",
+          "text": "Supplier pictures are not used."
+        },
+        "link": {
+          "label": "Link",
+          "text": "Pictures are shown from the supplier’s own address. Nothing is stored here."
+        },
+        "copy": {
+          "label": "Copy",
+          "text": "Pictures are downloaded and stored in your store’s own storage."
+        },
+        "runActive": "A run is active. The picture settings can be changed when it ends."
+      },
+      "hostsUnverified": "The supplier’s picture address is not confirmed yet. Downloads stay blocked until it is.",
+      "permission": {
+        "title": "Supplier’s written permission",
+        "allows": {
+          "link": "Permission to show the pictures from the supplier’s address",
+          "copy": "Permission to copy and store the pictures"
+        },
+        "reference": "Reference: {text}",
+        "confirmedAt": "Confirmed on {date}",
+        "none": "No permission recorded. Link and Copy stay unavailable.",
+        "replace": "Replace record",
+        "confirmButton": "Confirm permission",
+        "remove": "Remove record",
+        "removeNeedsOff": "Switch pictures off before removing the record.",
+        "removeConfirm": {
+          "title": "Remove the permission record?",
+          "description": "Pictures stay switched off until you confirm the permission again. Pictures already in the store are not deleted.",
+          "confirm": "Remove"
+        },
+        "dialog": {
+          "title": "Confirm the supplier’s permission",
+          "description": "This is your own statement. It is saved with your account and the time, and it can be audited.",
+          "allowsLabel": "What the supplier allows",
+          "link": {
+            "label": "Show from their address",
+            "text": "Pictures are loaded from the supplier’s server."
+          },
+          "copy": {
+            "label": "Copy and store",
+            "text": "Pictures are downloaded and kept in your storage."
+          },
+          "reference": "Where is the permission written?",
+          "referenceHint": "For example: email from the supplier, with the date.",
+          "statement": "I hold the supplier’s written permission for this use of their pictures.",
+          "cancel": "Cancel",
+          "save": "Save confirmation"
+        }
+      },
+      "limits": {
+        "title": "Limits and pace",
+        "galleryCap": "Pictures per product",
+        "galleryCapHint": "From {min} to {max}.",
+        "pause": "Pause between downloads (ms)",
+        "pauseHint": "From {min} to {max}. Longer is gentler on the supplier.",
+        "daily": "Daily download limit (MB)",
+        "dailyHint": "From {min} to {max}.",
+        "quota": "Storage limit (MB)",
+        "quotaHint": "From {min} to {max}. A higher limit needs the platform team.",
+        "recheck": "Check stored pictures again after (days)",
+        "recheckHint": "From 0 to {max}. 0 means never.",
+        "save": "Save limits",
+        "saved": "Saved"
+      },
+      "storage": {
+        "stored": "Stored pictures",
+        "storedOf": "{used} of {quota} · {files} files",
+        "today": "Downloaded in the last 24 hours",
+        "todayOf": "{used} of {limit}",
+        "reclaimable": "{size} can be freed by removing pictures no product uses."
+      },
+      "counters": {
+        "toDownload": "To download",
+        "stored": "Already stored",
+        "toWrite": "Products to update",
+        "locked": "Locked products",
+        "refused": "Refused",
+        "downloaded": "Downloaded",
+        "reused": "Reused",
+        "failed": "Failed",
+        "written": "Products updated",
+        "remaining": "Left for the next run",
+        "bytes": "Downloaded size"
+      },
+      "run": {
+        "title": "Picture run",
+        "intro": "A check counts what would be downloaded and changes nothing. The download then fetches the pictures and updates the products.",
+        "applyKind": "Download",
+        "dryKind": "Check",
+        "eta": "About {minutes} min left at the current pace.",
+        "runnerMissing": "The sync process is not running, so this run waits. Contact support if it does not start.",
+        "modeOff": "Pictures are switched off. Choose Link or Copy above to run.",
+        "maxFiles": "Most files in this run",
+        "maxFilesHint": "A budget that ends the run is not an error. The next run continues.",
+        "maxFilesInvalid": "Enter a whole number from 1 to {max}.",
+        "purge": {
+          "label": "Clean-up",
+          "hint": "Only applies to the download.",
+          "none": "Keep everything",
+          "unreferenced": "Remove pictures no product uses"
+        },
+        "options": {
+          "retryFailed": "Try failed pictures again",
+          "retryFailedHint": "Pictures that failed or are gone go back to waiting.",
+          "recheck": "Check stored pictures for changes",
+          "recheckHint": "Re-checks stored pictures that are due.",
+          "sampleCheck": "Sample the addresses",
+          "sampleCheckHint": "The check also requests the first part of 20 pictures to test the addresses."
+        },
+        "dryRun": "Check pictures",
+        "apply": "Download pictures",
+        "blocker": {
+          "runActive": "Another run is active. Wait until it ends.",
+          "needsVerified": "Save and verify the supplier login first."
+        },
+        "pilotNote": "While the store is not live, only the pilot products are fetched.",
+        "openReport": "Open report",
+        "openRun": "Open",
+        "continues": "{count} pictures are left. The next run continues with them.",
+        "confirm": {
+          "title": "Download the pictures?",
+          "description": "Pictures are fetched from the supplier and your products are updated to use them.",
+          "confirm": "Download",
+          "counts": "The last check found {download} pictures to download and {write} products to update.",
+          "noPlan": "There is no recent check to show counts. The server will refuse the download if a check is required.",
+          "purge": "Pictures that no product uses will be removed from storage."
+        },
+        "codes": {
+          "label": "Models (optional)",
+          "placeholder": "CA6424, CA1032",
+          "hint": "Empty = every imported model. A list of at most {max} models is the pilot: it may run before the supplier’s permission is recorded, while the store is not live.",
+          "count": "{count} models. Up to {max} models count as the pilot.",
+          "tooMany": "At most {max} model codes.",
+          "tooLong": "A model code is too long."
+        }
+      },
+      "problems": {
+        "title": "Pictures with problems",
+        "intro": "Pictures that failed, are gone at the supplier or were set aside. Only the file name is shown.",
+        "allStatuses": "All problems",
+        "status": {
+          "PENDING": "Waiting",
+          "FETCHING": "Downloading",
+          "STORED": "Stored",
+          "SOURCE_GONE": "Gone",
+          "FAILED": "Failed",
+          "SKIPPED": "Skipped",
+          "QUARANTINED": "Set aside"
+        },
+        "search": "Product code or file name",
+        "searchButton": "Search",
+        "retry": "Try again",
+        "empty": "No problems found.",
+        "col": {
+          "file": "File",
+          "models": "Products",
+          "status": "Status",
+          "reason": "Reason",
+          "attempts": "Attempts"
+        },
+        "pageOf": "Page {page} of {pages}"
+      }
+    },
+    "text": {
+      "title": "Supplier text language",
+      "intro": "The supplier sends its text in Swedish and in English. The Swedish text is used as it is. English only fills in what Swedish lacks. Nothing is translated by a machine.",
+      "enabled": "Use the supplier’s Swedish text",
+      "enabledHint": "Applies to the next import. Text you changed yourself stays as you wrote it.",
+      "target": "Written language",
+      "targetHint": "The language written into your store.",
+      "source": "Fallback language",
+      "sourceHint": "Used only where the written language has no real text.",
+      "issues": {
+        "languageInvalid": "Choose two languages.",
+        "sameLanguage": "The two languages must differ."
+      },
+      "policyLabel": "When text is missing",
+      "policyHint": "What happens to a product whose text exists only in the fallback language.",
+      "policy": {
+        "source_draft": "Save as a draft with the fallback text",
+        "skip": "Skip the product"
+      },
+      "runActive": "A run is active. The setting can be changed when it ends.",
+      "last": "Last import: {complete} products with full text, {held} held back, {untranslated} in the fallback language.",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "opsReport": {
+      "kind": {
+        "CATALOG": "Nightly import",
+        "STOCK": "Stock run",
+        "MEDIA": "Picture run"
+      },
+      "applied": "Changes written",
+      "planned": "Check only, nothing changed",
+      "noNumbers": "This run has no numbers to show.",
+      "issues": "Issues",
+      "noIssues": "No issues.",
+      "col": {
+        "level": "Level",
+        "issue": "Issue",
+        "ref": "Reference"
+      },
+      "pageOf": "Page {page} of {pages}",
+      "stat": {
+        "files_downloaded": "Files downloaded",
+        "reused_by_address": "Reused by address",
+        "reused_by_content": "Reused by content",
+        "bytes_downloaded": "Downloaded size",
+        "bytes_stored": "Stored size",
+        "refused": "Refused",
+        "swatch_images": "Colour pictures",
+        "rechecked": "Re-checked",
+        "remaining": "Left for the next run",
+        "index_products": "Products refreshed in the shop",
+        "unmatched": "Supplier items without a product",
+        "ledger_variants": "Variants known",
+        "matched_variants": "Variants matched",
+        "models": {
+          "WRITE": "Products updated",
+          "UNCHANGED": "Unchanged",
+          "LOCKED": "Locked",
+          "WAITING": "Waiting",
+          "ERROR": "Errors"
+        },
+        "sources": {
+          "PENDING": "Waiting",
+          "FETCHING": "Downloading",
+          "STORED": "Stored",
+          "SOURCE_GONE": "Gone",
+          "FAILED": "Failed",
+          "SKIPPED": "Skipped",
+          "QUARANTINED": "Set aside"
+        },
+        "changes": {
+          "ledger_rows": "Rows changed",
+          "to_known": "Became known",
+          "to_unknown": "Became unknown",
+          "to_zero": "Became zero",
+          "absent_marked": "Marked absent",
+          "absent_cleared": "Absent cleared"
+        },
+        "shop": {
+          "models_read": "Products read",
+          "models_written": "Products updated",
+          "variants_written": "Variants updated",
+          "skipped_tracking_off": "Skipped, tracking off",
+          "skipped_gone": "Skipped, product gone",
+          "lock_timeouts": "Waited too long for a product"
+        }
       }
     }
   },

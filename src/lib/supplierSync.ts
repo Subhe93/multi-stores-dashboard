@@ -10,7 +10,7 @@ export const SUPPLIER_SYNC_APP_KEY = 'supplier_sync';
 export const SUPPLIER_SYNC_BASE = '/stores/my/supplier-sync';
 export const SUPPLIER_SYNC_HREF = '/creator/supplier-sync';
 
-export const SUPPLIER_TABS = ['connection', 'import', 'prices', 'models', 'categories', 'runs'] as const;
+export const SUPPLIER_TABS = ['connection', 'import', 'prices', 'schedule', 'media', 'models', 'categories', 'runs'] as const;
 export type SupplierTab = (typeof SUPPLIER_TABS)[number];
 
 export const CONNECTION_STATUSES = ['UNVERIFIED', 'ACTIVE', 'NEEDS_RECONNECT', 'DISABLED'] as const;
@@ -23,6 +23,9 @@ export const RUN_STAGES = ['token', 'categories', 'list', 'prices', 'details', '
 export type RunStage = (typeof RUN_STAGES)[number];
 
 // Stages of an import run (dry run or apply); labels under `supplierSync.stage`.
+/** Stages of a stock and a media run that the stages above do not name. */
+export const OPS_RUN_STAGES = ['warehouses', 'diff', 'guards', 'ledger', 'shop', 'models'] as const;
+export type OpsRunStage = (typeof OPS_RUN_STAGES)[number];
 export const APPLY_RUN_STAGES = ['fetch', 'plan', 'collections', 'products', 'finalize', 'report'] as const;
 export type ApplyRunStage = (typeof APPLY_RUN_STAGES)[number];
 
@@ -130,6 +133,13 @@ export const SUPPLIER_ISSUE_CODES = [
   'PVP_MISMATCH',
   // A whole read that did not mark the items it did not see as missing.
   'MISSING_SWEEP_SKIPPED',
+  // The connector read no currency and assumed the store's.
+  'CURRENCY_ASSUMED',
+  // Fetch-side stops of a catalogue read: an empty or much shorter model
+  // list, or a catalogue call that answers no row for most models.
+  'SUPPLIER_LIST_SHORT',
+  'SUPPLIER_LIST_EMPTY',
+  'SUPPLIER_CATALOG_HOLLOW',
 ] as const;
 
 import type { ApplyPreviewBlock, ApplyReportBlock } from './supplierSyncApply.ts';
@@ -166,6 +176,10 @@ export interface SupplierConnectionConfig {
   fetch_mode: FetchMode;
   /** Platform category new imported products are filed under; null until the owner chose one. */
   platform_category_id: string | null;
+  /** Daily supplier call cap (phase 4); present only when the API sends it. */
+  calls_per_day?: number;
+  /** Failure mail to the owner (phase 4); present only when the API sends it. */
+  failure_mail?: boolean;
 }
 
 export interface SupplierVerifyInfo {
@@ -188,6 +202,9 @@ export interface SupplierConnectionView {
   verify_info: SupplierVerifyInfo | null;
 }
 
+export const RUN_KINDS = ['IMPORT', 'REPRICE', 'CATALOG', 'STOCK', 'MEDIA'] as const;
+export type RunKind = (typeof RUN_KINDS)[number];
+
 export interface SupplierRunProgress {
   stage: string;
   done: number;
@@ -196,8 +213,8 @@ export interface SupplierRunProgress {
 
 export interface SupplierRunView {
   id: string;
-  /** What the run does: an import (catalog, plan, apply) or a sale price run. */
-  kind: 'IMPORT' | 'REPRICE';
+  /** What the run does: an import (catalog, plan, apply), a sale price run, a stock check or a media run. */
+  kind: RunKind;
   /** A dry run plans, an apply writes to the shop. */
   mode: 'DRY_RUN' | 'APPLY';
   status: RunStatus;
@@ -215,6 +232,8 @@ export interface SupplierRunView {
   /** The owner asked to stop a run that has not ended yet. */
   cancel_requested: boolean;
   has_report: boolean;
+  /** Flat counters of a stock or media run (bytes, files, models); absent for the other kinds. */
+  ops_stats?: Record<string, number>;
 }
 
 export interface SupplierOverview {
@@ -451,9 +470,31 @@ export function normalizeConnection(raw: unknown): SupplierConnectionView | null
       price_tier: oneOf(config.price_tier, PRICE_TIERS, 'box'),
       fetch_mode: oneOf(config.fetch_mode, FETCH_MODES, 'batched'),
       platform_category_id: strOrNull(config.platform_category_id, 64),
+      ...(typeof config.calls_per_day === 'number' && Number.isFinite(config.calls_per_day) ? { calls_per_day: config.calls_per_day } : {}),
+      ...(typeof config.failure_mail === 'boolean' ? { failure_mail: config.failure_mail } : {}),
     },
     verify_info: verifyInfo(o.verify_info),
   };
+}
+
+/**
+ * Flat numbers of the `media` or `stock_run` block of a run's stats (nested
+ * counters become `outer.inner`); null when the run has neither.
+ */
+export function opsStatsOf(stats: unknown): Record<string, number> | null {
+  if (!isRecord(stats)) return null;
+  const block = isRecord(stats.media) ? stats.media : isRecord(stats.stock_run) ? stats.stock_run : null;
+  if (!block) return null;
+  const out: Record<string, number> = {};
+  for (const [key, value] of Object.entries(block)) {
+    if (typeof value === 'number' && Number.isFinite(value)) out[key.slice(0, 48)] = value;
+    else if (isRecord(value)) {
+      for (const [inner, n] of Object.entries(value)) {
+        if (typeof n === 'number' && Number.isFinite(n)) out[`${key}.${inner}`.slice(0, 64)] = n;
+      }
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 /** Code prefix of a stored run error ("CODE: text"); null when there is none. */
@@ -471,10 +512,11 @@ export function normalizeRun(raw: unknown): SupplierRunView | null {
   const progress = isRecord(o.progress) ? o.progress : null;
   const stats = isRecord(o.stats) ? o.stats : null;
   const error = typeof o.error === 'string' && o.error ? o.error : null;
+  const opsStats = opsStatsOf(stats);
   return {
     id,
     // An older API answer has no kind: the run is an import.
-    kind: o.kind === 'REPRICE' ? 'REPRICE' : 'IMPORT',
+    kind: oneOf(o.kind, RUN_KINDS, 'IMPORT'),
     mode: o.mode === 'APPLY' ? 'APPLY' : 'DRY_RUN',
     status: oneOf(o.status, RUN_STATUSES, 'QUEUED'),
     options: {
@@ -492,6 +534,7 @@ export function normalizeRun(raw: unknown): SupplierRunView | null {
     finished_at: strOrNull(o.finished_at, 40),
     cancel_requested: o.cancel_requested === true,
     has_report: o.has_report === true,
+    ...(opsStats ? { ops_stats: opsStats } : {}),
   };
 }
 
@@ -848,11 +891,12 @@ export function isRunActive(run: Pick<SupplierRunView, 'status'> | null | undefi
 }
 
 /** A known stage, else null (the bar then shows the status text only). */
-export function runStage(run: Pick<SupplierRunView, 'progress'> | null | undefined): RunStage | ApplyRunStage | null {
+export function runStage(run: Pick<SupplierRunView, 'progress'> | null | undefined): RunStage | ApplyRunStage | OpsRunStage | null {
   const stage = run?.progress?.stage;
   if (typeof stage !== 'string') return null;
   if ((RUN_STAGES as readonly string[]).includes(stage)) return stage as RunStage;
-  return (APPLY_RUN_STAGES as readonly string[]).includes(stage) ? (stage as ApplyRunStage) : null;
+  if ((APPLY_RUN_STAGES as readonly string[]).includes(stage)) return stage as ApplyRunStage;
+  return (OPS_RUN_STAGES as readonly string[]).includes(stage) ? (stage as OpsRunStage) : null;
 }
 
 /**

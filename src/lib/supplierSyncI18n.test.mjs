@@ -86,6 +86,8 @@ const SAME_IN_EVERY_LOCALE = new Set([
   'supplierSync.report.sample.sku',
   'supplierSync.report.sample.ean',
   'supplierSync.report.outletTag',
+  // Example model codes.
+  'supplierSync.media.run.codes.placeholder',
   // City names that are the same word in several languages.
   'supplierSync.settings.warehouse.2010',
   'supplierSync.settings.warehouse.2020',
@@ -170,10 +172,10 @@ test('the error lists match the API (route, connector and runner codes)', () => 
     assert.ok(SUPPLIER_ERROR_CODES.includes(code), code);
   }
   assert.deepEqual([...SUPPLIER_RUN_ERROR_CODES], ['RUN_ATTEMPTS_EXHAUSTED', 'RUN_ABANDONED', 'SUPPLIER_APP_OFF', 'RUN_KIND_UNSUPPORTED', 'INTERNAL_ERROR']);
-  assert.equal(SUPPLIER_ISSUE_CODES.length, 20);
-  assert.equal(new Set(SUPPLIER_ISSUE_CODES).size, 20);
+  assert.equal(SUPPLIER_ISSUE_CODES.length, 24);
+  assert.equal(new Set(SUPPLIER_ISSUE_CODES).size, 24);
   // Every code the API can store on an issue row has a label.
-  for (const code of ['FLAG_UNPARSED', 'ITEMCODE_COMPOSITION', 'MODEL_FIELD_VARIES', 'PVP_MISMATCH', 'MISSING_SWEEP_SKIPPED']) {
+  for (const code of ['FLAG_UNPARSED', 'ITEMCODE_COMPOSITION', 'MODEL_FIELD_VARIES', 'PVP_MISMATCH', 'MISSING_SWEEP_SKIPPED', 'CURRENCY_ASSUMED']) {
     assert.ok(SUPPLIER_ISSUE_CODES.includes(code), code);
   }
   assert.ok(SUPPLIER_ISSUE_CODES.includes('CURRENCY_UNEXPECTED') && SUPPLIER_ISSUE_CODES.includes('CATEGORY_ID_COLLISION'));

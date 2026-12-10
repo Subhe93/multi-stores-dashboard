@@ -6911,7 +6911,25 @@
     "PRICE_DRAFT_MISSING": "Il n’y a pas de brouillon à supprimer.",
     "PRICE_PENDING_NOT_FOUND": "Ces changements ne sont plus en attente. Rechargez la liste.",
     "PRICE_PENDING_INVALID": "Ce choix n’est pas valide. Rechargez la page et réessayez.",
-    "PRICE_MODEL_NOT_MANUAL": "Ce modèle n’a pas de prix saisi à la main à rendre."
+    "PRICE_MODEL_NOT_MANUAL": "Ce modèle n’a pas de prix saisi à la main à rendre.",
+    "SUPPLIER_DAILY_BUDGET": "La limite quotidienne d’appels au fournisseur est presque atteinte. Réessayez plus tard ou augmentez la limite dans Planning et stock.",
+    "SUPPLIER_ON_HOLD": "L’équipe de la plateforme a mis cette connexion en pause. Rien ne s’exécute avant sa levée. Contactez le support si vous en avez besoin plus tôt.",
+    "SUPPLIER_STOCK_DRY_RUN_REQUIRED": "Lancez d’abord une vérification du stock. L’écriture du stock exige une vérification réussie dans les dernières 24 heures.",
+    "SUPPLIER_SCHEDULE_NOT_READY": "Ce planning ne peut pas encore être activé. Terminez d’abord une exécution manuelle du même type.",
+    "SUPPLIER_SCHEDULE_KIND_INVALID": "Ce planning n’existe pas.",
+    "SUPPLIER_SCHEDULE_SETTINGS_INVALID": "Un réglage du planning n’est pas acceptable. Vérifiez l’heure, les jours et les nombres.",
+    "SUPPLIER_MEDIA_MODE_OFF": "Les images sont désactivées. Choisissez d’abord « Lien » ou « Copie ».",
+    "SUPPLIER_MEDIA_PERMISSION_REQUIRED": "Confirmez d’abord l’autorisation écrite du fournisseur. Sans elle, aucune image n’est utilisée.",
+    "SUPPLIER_MEDIA_HOSTS_UNVERIFIED": "L’adresse des images du fournisseur n’est pas encore confirmée, les images ne peuvent donc pas être récupérées.",
+    "SUPPLIER_MEDIA_STORAGE_LOCAL": "Le stockage d’images de la boutique n’est pas encore prêt pour les copies. Demandez à l’équipe de la plateforme.",
+    "SUPPLIER_MEDIA_DRY_RUN_REQUIRED": "Lancez d’abord une vérification des images. Le téléchargement exige une vérification réussie dans les dernières 24 heures.",
+    "SUPPLIER_MEDIA_NOTHING_IMPORTED": "Aucun produit fournisseur n’a encore été importé, il n’y a donc aucune image à récupérer.",
+    "SUPPLIER_MEDIA_SETTINGS_INVALID": "Un réglage des images n’est pas acceptable. Vérifiez les nombres et leurs limites.",
+    "SUPPLIER_MEDIA_CONFIRMATION_REQUIRED": "Cochez la case pour confirmer que vous détenez l’autorisation écrite du fournisseur.",
+    "SUPPLIER_TRANSLATION_LANG_INVALID": "Ces langues ne vont pas ensemble. La langue écrite doit être la langue principale de la boutique, les deux doivent être des langues de la connexion et elles doivent différer.",
+    "SUPPLIER_LIST_SHORT": "La liste de modèles du fournisseur fait moins de la moitié de la dernière lecture complète : rien n'a été écrit. Vérifiez avec le fournisseur ; si le catalogue a vraiment diminué, contactez le support pour confirmer la liste plus courte.",
+    "SUPPLIER_LIST_EMPTY": "Le fournisseur a envoyé une liste de modèles vide : rien n'a été écrit. Réessayez plus tard.",
+    "SUPPLIER_CATALOG_HOLLOW": "Le fournisseur n'a envoyé aucune donnée de catalogue pour la plupart des modèles : l'exécution s'est arrêtée. Réessayez plus tard."
   },
   "builder": {
     "failedToLoadPage": "Échec du chargement de la page",
@@ -9410,7 +9428,9 @@
       "import": "Import",
       "prices": "Prix",
       "models": "Modèles",
-      "categories": "Catégories"
+      "categories": "Catégories",
+      "schedule": "Planning et stock",
+      "media": "Images"
     },
     "connectors": {
       "roly": "Roly et Stamina (Gorfactory)"
@@ -9563,7 +9583,13 @@
       "plan": "Planification",
       "collections": "Collections",
       "products": "Produits",
-      "report": "Rapport"
+      "report": "Rapport",
+      "warehouses": "Entrepôts",
+      "diff": "Comparaison",
+      "guards": "Contrôles de sécurité",
+      "ledger": "Enregistrement du stock",
+      "shop": "Mise à jour de la boutique",
+      "models": "Produits"
     },
     "history": {
       "title": "Essais précédents",
@@ -9575,7 +9601,8 @@
       "models": "Modèles",
       "variants": "Variantes",
       "issues": "Anomalies",
-      "pageOf": "Page {page} sur {pages}"
+      "pageOf": "Page {page} sur {pages}",
+      "kind": "Type"
     },
     "run": {
       "created": "Début : {date}",
@@ -9766,7 +9793,48 @@
       "GUARD_MEDIAN_JUMP": "Le prix typique changerait de plus de 25 %.",
       "GUARD_EXTREME": "Certains prix changeraient de plus d’un facteur 3.",
       "GUARD_BELOW_COST": "Certains prix seraient inférieurs au coût.",
-      "GUARD_RULE_NOT_EXPLAINING": "La variation des prix ne s’explique pas par votre seul changement de règle : les prix fournisseur ont aussi bougé."
+      "GUARD_RULE_NOT_EXPLAINING": "La variation des prix ne s’explique pas par votre seul changement de règle : les prix fournisseur ont aussi bougé.",
+      "CURRENCY_ASSUMED": "Devise absente, celle de la boutique a été supposée",
+      "STOCK_NEGATIVE": "Stock négatif compté comme zéro",
+      "STOCK_UNPARSED": "Nombre de stock illisible, laissé inconnu",
+      "STOCK_DUPLICATE_ROW": "Même article deux fois dans une réponse d’entrepôt",
+      "STOCK_CAPPED": "Très grand stock plafonné",
+      "STOCK_INCOMING_FAR": "Date de livraison trop lointaine, ignorée",
+      "STOCK_TRACKING_OFF": "Le suivi du stock est désactivé pour ce produit",
+      "STOCK_ANSWER_EMPTY": "Arrêté : le fournisseur n’a envoyé aucun stock",
+      "STOCK_ANSWER_SHORT": "Arrêté : un entrepôt a envoyé bien moins d’articles que la dernière fois",
+      "STOCK_MATCH_LOW": "Arrêté : trop peu d’articles du fournisseur correspondent à vos produits",
+      "STOCK_ZERO_SHARE": "Arrêté : beaucoup trop d’articles passeraient à un stock nul",
+      "MEDIA_URL_REFUSED": "Adresse d’image refusée",
+      "MEDIA_REDIRECT": "L’adresse d’image redirige ailleurs",
+      "MEDIA_PRIVATE_ADDRESS": "L’adresse d’image pointe vers un réseau privé",
+      "MEDIA_TOO_LARGE": "Fichier image trop volumineux",
+      "MEDIA_TOO_SMALL": "Fichier image trop petit, ignoré",
+      "MEDIA_TYPE": "Ce n’est pas un fichier image",
+      "MEDIA_DECODE_FAILED": "L’image n’a pas pu être lue",
+      "MEDIA_POISON": "Image mise de côté après des échecs répétés",
+      "MEDIA_SOURCE_GONE": "L’image n’existe plus chez le fournisseur",
+      "MEDIA_FETCH_FAILED": "L’image n’a pas pu être récupérée",
+      "MEDIA_FAILURE_STREAK": "Arrêté : trop d’images ont échoué d’affilée",
+      "MEDIA_RATE_LIMITED": "Arrêté : le fournisseur nous a demandé de ralentir",
+      "MEDIA_QUOTA": "Quota de stockage d’images atteint",
+      "MEDIA_BUDGET_REACHED": "Budget d’images du jour atteint, la prochaine exécution continue",
+      "MEDIA_LOST": "Une image stockée est manquante",
+      "MEDIA_MODEL_CAPPED": "Seules les premières images de ce produit sont utilisées",
+      "COLOR_IMAGE_VARIES": "Les images de couleur diffèrent selon les variantes",
+      "COLOR_VALUE_UNMAPPED": "Nom de couleur sans image associée",
+      "MEDIA_LOCKED": "Les images de ce produit sont verrouillées",
+      "MEDIA_OWNER_REMOVED": "Vous avez retiré cette image, elle reste retirée",
+      "GUARD_MEDIA_REMOVAL": "Arrêté : trop d’images seraient supprimées",
+      "MEDIA_DELETE_DENIED": "Un fichier image n’a pas pu être supprimé",
+      "TEXT_NOT_TARGET": "Le texte du fournisseur n’est pas dans la langue choisie",
+      "TERM_NAME_VARIES": "Le nom de couleur ou de taille diffère selon les produits, le plus fréquent est utilisé",
+      "TERM_MISSING": "Nom de couleur ou de taille absent dans la langue choisie",
+      "TRANSLATION_PENDING": "Le texte dans la langue choisie manque pour le moment",
+      "TEXT_UNTRANSLATED": "Texte conservé dans la langue de repli",
+      "SUPPLIER_LIST_SHORT": "Liste de modèles bien plus courte que lors de la dernière lecture complète",
+      "SUPPLIER_LIST_EMPTY": "Le fournisseur a envoyé une liste de modèles vide",
+      "SUPPLIER_CATALOG_HOLLOW": "La plupart des modèles sont revenus sans données de catalogue"
     },
     "runErrors": {
       "RUN_ATTEMPTS_EXHAUSTED": "L’essai a été interrompu plusieurs fois et a été arrêté. Lancez un nouvel essai.",
@@ -10392,6 +10460,377 @@
         "by": "par l’utilisateur {user}",
         "useAgain": "Réutiliser",
         "invalid": "Ce jeu ne passe plus les contrôles et ne peut pas être réutilisé."
+      }
+    },
+    "kind": {
+      "IMPORT": "Importation",
+      "REPRICE": "Prix",
+      "CATALOG": "Import nocturne",
+      "STOCK": "Stocks",
+      "MEDIA": "Images",
+      "APPLY": "écriture",
+      "DRY_RUN": "vérification"
+    },
+    "schedule": {
+      "notSaved": "Pas encore configuré. Les réglages par défaut s’appliquent.",
+      "never": "jamais",
+      "nextRun": "Prochaine exécution",
+      "lastGood": "Dernière exécution réussie",
+      "off": "désactivé",
+      "failing": "Les {count} dernières exécutions ont échoué.",
+      "throttled": "Le fournisseur a demandé moins d’appels, les exécutions sont donc plus espacées pour le moment.",
+      "save": "Enregistrer le planning",
+      "saved": "Enregistré",
+      "time": "Heure",
+      "timezone": "Fuseau horaire",
+      "jitter": "Délai aléatoire (minutes)",
+      "jitterHint": "Les exécutions démarrent avec un retard aléatoire en minutes, de {min} à {max}.",
+      "hold": "L’équipe de la plateforme a mis cette connexion en pause le {date}. Aucun planning ne s’exécute avant sa levée.",
+      "processMissing": "Le processus de synchronisation n’a pas été vu récemment, les exécutions planifiées attendent donc. Contactez le support si cela dure.",
+      "issues": {
+        "timeInvalid": "Saisissez une heure en heures et minutes.",
+        "timeWindow": "L’import nocturne doit démarrer entre les deux heures indiquées.",
+        "daysRequired": "Choisissez au moins un jour.",
+        "jitterInvalid": "Saisissez un nombre entier de minutes dans les limites.",
+        "intervalInvalid": "Saisissez un nombre entier d’heures dans les limites.",
+        "staleInvalid": "Saisissez un nombre entier d’heures dans les limites."
+      },
+      "catalog": {
+        "title": "Import nocturne",
+        "intro": "Lit le catalogue du fournisseur chaque nuit et maintient vos produits à jour.",
+        "enabled": "Exécuter chaque nuit",
+        "enabledHint": "Nécessite d’abord un import manuel complet. Les nouveaux produits sont enregistrés en brouillon.",
+        "timeHint": "Entre {from} et {to}.",
+        "days": "Jours",
+        "publishLabel": "Nouveaux produits",
+        "publishHint": "L’import nocturne ne publie rien tant que vous ne le décidez pas.",
+        "publish": {
+          "never": "Garder en brouillon",
+          "when_ready": "Publier quand prêt"
+        }
+      },
+      "stock": {
+        "title": "Vérification du stock",
+        "intro": "Lit le stock du fournisseur et met à jour le stock de vos produits synchronisés.",
+        "enabled": "Vérifier le stock automatiquement",
+        "overwriteNote": "Le stock des produits synchronisés appartient au fournisseur. Un nombre saisi à la main est écrasé par la prochaine écriture du stock.",
+        "interval": "Toutes les (heures)",
+        "intervalHint": "De {min} à {max} heures.",
+        "publish": "Afficher le stock aux clients",
+        "publishHint": "Les clients voient si un article est en stock. Un nombre ancien ou inconnu n’est jamais affiché comme exact.",
+        "incoming": "Afficher les livraisons à venir",
+        "incomingHint": "Affiche la date de la prochaine livraison quand le fournisseur en indique une.",
+        "staleAfter": "Considérer le stock comme périmé après (heures)",
+        "staleHint": "De {min} à {max} heures sans lecture réussie."
+      }
+    },
+    "stock": {
+      "title": "Fraîcheur du stock",
+      "intro": "Combien de variantes ont un stock connu et quand il a été lu pour la dernière fois chez le fournisseur.",
+      "freshness": {
+        "never": "Jamais lu",
+        "fresh": "À jour",
+        "stale": "Périmé"
+      },
+      "lastRead": "Dernière lecture réussie {date}, il y a environ {hours} h.",
+      "neverRead": "Le stock n’a pas encore été lu.",
+      "staleNotice": "La dernière lecture réussie date de plus de {hours} heures. Les clients ne voient pas de nombres exacts tant qu’une nouvelle lecture n’a pas réussi.",
+      "tiles": {
+        "variants": "Variantes",
+        "known": "Stock connu",
+        "unknown": "Inconnu",
+        "zero": "En rupture",
+        "incoming": "Avec livraison"
+      },
+      "unknownHint": "Inconnu signifie que le fournisseur n’a donné aucun nombre. Ces variantes ne sont pas affichées en rupture.",
+      "runApply": "Écriture du stock",
+      "runDry": "Vérification du stock",
+      "runnerMissing": "Le processus de synchronisation ne tourne pas, cette exécution attend donc. Contactez le support si elle ne démarre pas.",
+      "check": "Vérifier le stock maintenant",
+      "apply": "Écrire le stock maintenant",
+      "blocker": {
+        "runActive": "Une autre exécution est active. Attendez qu’elle se termine.",
+        "needsVerified": "Enregistrez et vérifiez d’abord l’identifiant du fournisseur."
+      },
+      "applyNeedsCheck": "Une vérification lit et rapporte seulement. L’écriture du stock exige une vérification réussie dans les dernières 24 heures.",
+      "openReport": "Ouvrir le rapport",
+      "openRun": "Ouvrir",
+      "confirm": {
+        "title": "Écrire le stock dans la boutique ?",
+        "description": "Le stock de vos produits synchronisés prend les nombres du fournisseur. Les nombres saisis à la main sont écrasés.",
+        "confirm": "Écrire le stock",
+        "acceptGuard": "Accepter les changements inhabituels",
+        "acceptGuardHint": "À cocher seulement si un contrôle de sécurité a arrêté la dernière exécution et que vous savez que le changement est réel."
+      }
+    },
+    "limits": {
+      "title": "Alertes et limites",
+      "failureMail": "M’envoyer un e-mail quand une exécution échoue",
+      "failureMailHint": "Envoyé à l’adresse de notification de la boutique quand une exécution planifiée échoue ou refonctionne. L’équipe de la plateforme reçoit toujours sa propre copie.",
+      "callsPerDay": "Appels au fournisseur par jour",
+      "callsHint": "De {min} à {max} par 24 heures. Les exécutions planifiées restent dans cette limite.",
+      "callsInvalid": "Saisissez un nombre entier de {min} à {max}.",
+      "callsUsed": "{used} appels sur {cap} utilisés dans les dernières 24 heures.",
+      "save": "Enregistrer",
+      "saved": "Enregistré"
+    },
+    "media": {
+      "mode": {
+        "title": "Images des produits",
+        "intro": "Choisissez comment les images du fournisseur arrivent dans votre boutique. Elles ne sont utilisées qu’avec l’autorisation écrite du fournisseur.",
+        "off": {
+          "label": "Désactivé",
+          "text": "Les images du fournisseur ne sont pas utilisées."
+        },
+        "link": {
+          "label": "Lien",
+          "text": "Les images s’affichent depuis l’adresse du fournisseur. Rien n’est stocké chez vous."
+        },
+        "copy": {
+          "label": "Copie",
+          "text": "Les images sont téléchargées et stockées dans l’espace de votre boutique."
+        },
+        "runActive": "Une exécution est active. Les réglages des images pourront être modifiés quand elle sera terminée."
+      },
+      "hostsUnverified": "L’adresse des images du fournisseur n’est pas encore confirmée. Les téléchargements restent bloqués jusqu’à sa confirmation.",
+      "permission": {
+        "title": "Autorisation écrite du fournisseur",
+        "allows": {
+          "link": "Autorisation d’afficher les images depuis l’adresse du fournisseur",
+          "copy": "Autorisation de copier et de stocker les images"
+        },
+        "reference": "Référence : {text}",
+        "confirmedAt": "Confirmée le {date}",
+        "none": "Aucune autorisation enregistrée. Lien et Copie restent indisponibles.",
+        "replace": "Remplacer l’enregistrement",
+        "confirmButton": "Confirmer l’autorisation",
+        "remove": "Supprimer l’enregistrement",
+        "removeNeedsOff": "Désactivez les images avant de supprimer l’enregistrement.",
+        "removeConfirm": {
+          "title": "Supprimer l’enregistrement de l’autorisation ?",
+          "description": "Les images restent désactivées tant que vous ne confirmez pas à nouveau l’autorisation. Les images déjà présentes dans la boutique ne sont pas supprimées.",
+          "confirm": "Supprimer"
+        },
+        "dialog": {
+          "title": "Confirmer l’autorisation du fournisseur",
+          "description": "Il s’agit de votre propre déclaration. Elle est enregistrée avec votre compte et l’heure, et peut être auditée.",
+          "allowsLabel": "Ce que le fournisseur autorise",
+          "link": {
+            "label": "Afficher depuis son adresse",
+            "text": "Les images sont chargées depuis le serveur du fournisseur."
+          },
+          "copy": {
+            "label": "Copier et stocker",
+            "text": "Les images sont téléchargées et conservées dans votre stockage."
+          },
+          "reference": "Où l’autorisation est-elle écrite ?",
+          "referenceHint": "Par exemple : e-mail du fournisseur, avec la date.",
+          "statement": "Je détiens l’autorisation écrite du fournisseur pour cet usage de ses images.",
+          "cancel": "Annuler",
+          "save": "Enregistrer la confirmation"
+        }
+      },
+      "limits": {
+        "title": "Limites et rythme",
+        "galleryCap": "Images par produit",
+        "galleryCapHint": "De {min} à {max}.",
+        "pause": "Pause entre les téléchargements (ms)",
+        "pauseHint": "De {min} à {max}. Plus long ménage le fournisseur.",
+        "daily": "Limite de téléchargement quotidienne (Mo)",
+        "dailyHint": "De {min} à {max}.",
+        "quota": "Limite de stockage (Mo)",
+        "quotaHint": "De {min} à {max}. Une limite plus haute nécessite l’équipe de la plateforme.",
+        "recheck": "Revérifier les images stockées après (jours)",
+        "recheckHint": "De 0 à {max}. 0 signifie jamais.",
+        "save": "Enregistrer les limites",
+        "saved": "Enregistré"
+      },
+      "storage": {
+        "stored": "Images stockées",
+        "storedOf": "{used} sur {quota} · {files} fichiers",
+        "today": "Téléchargé dans les dernières 24 heures",
+        "todayOf": "{used} sur {limit}",
+        "reclaimable": "{size} peuvent être libérés en supprimant les images qu’aucun produit n’utilise."
+      },
+      "counters": {
+        "toDownload": "À télécharger",
+        "stored": "Déjà stockées",
+        "toWrite": "Produits à mettre à jour",
+        "locked": "Produits verrouillés",
+        "refused": "Refusées",
+        "downloaded": "Téléchargées",
+        "reused": "Réutilisées",
+        "failed": "Échouées",
+        "written": "Produits mis à jour",
+        "remaining": "Restantes pour la prochaine exécution",
+        "bytes": "Taille téléchargée"
+      },
+      "run": {
+        "title": "Exécution des images",
+        "intro": "Une vérification compte ce qui serait téléchargé et ne change rien. Le téléchargement récupère ensuite les images et met à jour les produits.",
+        "applyKind": "Téléchargement",
+        "dryKind": "Vérification",
+        "eta": "Environ {minutes} min restantes au rythme actuel.",
+        "runnerMissing": "Le processus de synchronisation ne tourne pas, cette exécution attend donc. Contactez le support si elle ne démarre pas.",
+        "modeOff": "Les images sont désactivées. Choisissez Lien ou Copie ci-dessus pour lancer.",
+        "maxFiles": "Nombre maximal de fichiers dans cette exécution",
+        "maxFilesHint": "Un budget qui termine l’exécution n’est pas une erreur. La prochaine exécution continue.",
+        "maxFilesInvalid": "Saisissez un nombre entier de 1 à {max}.",
+        "purge": {
+          "label": "Nettoyage",
+          "hint": "S’applique uniquement au téléchargement.",
+          "none": "Tout garder",
+          "unreferenced": "Supprimer les images qu’aucun produit n’utilise"
+        },
+        "options": {
+          "retryFailed": "Réessayer les images échouées",
+          "retryFailedHint": "Les images échouées ou disparues retournent en attente.",
+          "recheck": "Vérifier les changements des images stockées",
+          "recheckHint": "Revérifie les images stockées dont c’est le tour.",
+          "sampleCheck": "Échantillonner les adresses",
+          "sampleCheckHint": "La vérification demande aussi le début de 20 images pour tester les adresses."
+        },
+        "dryRun": "Vérifier les images",
+        "apply": "Télécharger les images",
+        "blocker": {
+          "runActive": "Une autre exécution est active. Attendez qu’elle se termine.",
+          "needsVerified": "Enregistrez et vérifiez d’abord l’identifiant du fournisseur."
+        },
+        "pilotNote": "Tant que la boutique n’est pas en ligne, seuls les produits pilotes sont récupérés.",
+        "openReport": "Ouvrir le rapport",
+        "openRun": "Ouvrir",
+        "continues": "Il reste {count} images. La prochaine exécution continue avec elles.",
+        "confirm": {
+          "title": "Télécharger les images ?",
+          "description": "Les images sont récupérées chez le fournisseur et vos produits sont mis à jour pour les utiliser.",
+          "confirm": "Télécharger",
+          "counts": "La dernière vérification a trouvé {download} images à télécharger et {write} produits à mettre à jour.",
+          "noPlan": "Il n’y a pas de vérification récente pour afficher des nombres. Le serveur refusera le téléchargement si une vérification est exigée.",
+          "purge": "Les images qu’aucun produit n’utilise seront supprimées du stockage."
+        },
+        "codes": {
+          "label": "Modèles (facultatif)",
+          "placeholder": "CA6424, CA1032",
+          "hint": "Vide = tous les modèles importés. Une liste d’au plus {max} modèles est le pilote : il peut s’exécuter avant que l’autorisation du fournisseur soit enregistrée, tant que la boutique n’est pas en ligne.",
+          "count": "{count} modèles. Jusqu’à {max} modèles comptent comme pilote.",
+          "tooMany": "Au plus {max} codes modèle.",
+          "tooLong": "Un code modèle est trop long."
+        }
+      },
+      "problems": {
+        "title": "Images avec problèmes",
+        "intro": "Images échouées, disparues chez le fournisseur ou mises de côté. Seul le nom du fichier est affiché.",
+        "allStatuses": "Tous les problèmes",
+        "status": {
+          "PENDING": "En attente",
+          "FETCHING": "Téléchargement",
+          "STORED": "Stockée",
+          "SOURCE_GONE": "Disparue",
+          "FAILED": "Échouée",
+          "SKIPPED": "Ignorée",
+          "QUARANTINED": "Mise de côté"
+        },
+        "search": "Code produit ou nom de fichier",
+        "searchButton": "Rechercher",
+        "retry": "Réessayer",
+        "empty": "Aucun problème trouvé.",
+        "col": {
+          "file": "Fichier",
+          "models": "Produits",
+          "status": "Statut",
+          "reason": "Raison",
+          "attempts": "Essais"
+        },
+        "pageOf": "Page {page} sur {pages}"
+      }
+    },
+    "text": {
+      "title": "Langue du texte du fournisseur",
+      "intro": "Le fournisseur envoie son texte en suédois et en anglais. Le texte suédois est utilisé tel quel. L’anglais ne comble que ce qui manque en suédois. Rien n’est traduit automatiquement.",
+      "enabled": "Utiliser le texte suédois du fournisseur",
+      "enabledHint": "S’applique au prochain import. Le texte que vous avez modifié reste tel que vous l’avez écrit.",
+      "target": "Langue écrite",
+      "targetHint": "La langue écrite dans votre boutique.",
+      "source": "Langue de repli",
+      "sourceHint": "Utilisée seulement là où la langue écrite n’a pas de vrai texte.",
+      "issues": {
+        "languageInvalid": "Choisissez deux langues.",
+        "sameLanguage": "Les deux langues doivent différer."
+      },
+      "policyLabel": "Quand le texte manque",
+      "policyHint": "Ce qui arrive à un produit dont le texte n’existe que dans la langue de repli.",
+      "policy": {
+        "source_draft": "Enregistrer en brouillon avec le texte de repli",
+        "skip": "Ignorer le produit"
+      },
+      "runActive": "Une exécution est active. Le réglage pourra être modifié quand elle sera terminée.",
+      "last": "Dernier import : {complete} produits avec texte complet, {held} retenus, {untranslated} dans la langue de repli.",
+      "save": "Enregistrer",
+      "saved": "Enregistré"
+    },
+    "opsReport": {
+      "kind": {
+        "CATALOG": "Import nocturne",
+        "STOCK": "Exécution du stock",
+        "MEDIA": "Exécution des images"
+      },
+      "applied": "Changements écrits",
+      "planned": "Vérification seulement, rien n’a changé",
+      "noNumbers": "Cette exécution n’a aucun nombre à afficher.",
+      "issues": "Problèmes",
+      "noIssues": "Aucun problème.",
+      "col": {
+        "level": "Niveau",
+        "issue": "Problème",
+        "ref": "Référence"
+      },
+      "pageOf": "Page {page} sur {pages}",
+      "stat": {
+        "files_downloaded": "Fichiers téléchargés",
+        "reused_by_address": "Réutilisés par adresse",
+        "reused_by_content": "Réutilisés par contenu",
+        "bytes_downloaded": "Taille téléchargée",
+        "bytes_stored": "Taille stockée",
+        "refused": "Refusés",
+        "swatch_images": "Images de couleur",
+        "rechecked": "Revérifiés",
+        "remaining": "Restants pour la prochaine exécution",
+        "index_products": "Produits actualisés dans la boutique",
+        "unmatched": "Articles fournisseur sans produit",
+        "ledger_variants": "Variantes connues",
+        "matched_variants": "Variantes associées",
+        "models": {
+          "WRITE": "Produits mis à jour",
+          "UNCHANGED": "Inchangés",
+          "LOCKED": "Verrouillés",
+          "WAITING": "En attente",
+          "ERROR": "Erreurs"
+        },
+        "sources": {
+          "PENDING": "En attente",
+          "FETCHING": "Téléchargement",
+          "STORED": "Stockées",
+          "SOURCE_GONE": "Disparues",
+          "FAILED": "Échouées",
+          "SKIPPED": "Ignorées",
+          "QUARANTINED": "Mises de côté"
+        },
+        "changes": {
+          "ledger_rows": "Lignes modifiées",
+          "to_known": "Devenues connues",
+          "to_unknown": "Devenues inconnues",
+          "to_zero": "Passées à zéro",
+          "absent_marked": "Marquées absentes",
+          "absent_cleared": "Marque d’absence retirée"
+        },
+        "shop": {
+          "models_read": "Produits lus",
+          "models_written": "Produits mis à jour",
+          "variants_written": "Variantes mises à jour",
+          "skipped_tracking_off": "Ignorés, suivi désactivé",
+          "skipped_gone": "Ignorés, produit disparu",
+          "lock_timeouts": "Attente trop longue sur un produit"
+        }
       }
     }
   },

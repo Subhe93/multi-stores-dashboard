@@ -531,7 +531,7 @@ test('the versions to choose from, the draft first, no invalid or repeated one',
 // ─── The run view, the tabs and the plan of an import ───────────────────────
 
 test('the tab list has the prices tab between import and models', () => {
-  assert.deepEqual([...SUPPLIER_TABS], ['connection', 'import', 'prices', 'models', 'categories', 'runs']);
+  assert.deepEqual([...SUPPLIER_TABS], ['connection', 'import', 'prices', 'schedule', 'media', 'models', 'categories', 'runs']);
 });
 
 test('a run view knows its kind and an import plan is never a price plan', () => {
