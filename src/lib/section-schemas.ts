@@ -7,6 +7,7 @@ import { schema as patternBandSchema } from './creative-sections/pattern-band.ts
 import { schema as promiseBandSchema } from './creative-sections/promise-band.ts';
 import { schema as scriptManifestoSchema } from './creative-sections/script-manifesto.ts';
 import { HERO_SECTION_SCHEMAS, SCROLL_SECTION_SCHEMAS } from './creative-sections/scroll-sections.ts';
+import { CATALOG_SECTION_SCHEMAS } from './catalog-sections/index.ts';
 // Section schemas mirror the storefront's theme registry. Kept in sync
 // manually — these are content contracts (field keys + types + labels) that
 // drive the Inspector forms. The runtime React components stay in
@@ -99,6 +100,9 @@ export interface SectionSchema {
   // Feature gate: the palette hides the section unless the builder enables
   // it (lib/sectionAvailability.ts AvailabilityOptions).
   gate?: 'layout-containers';
+  // Store app the section belongs to: the palette offers it only while that
+  // app is on (lib/sectionRequiresApp.ts). Mirrors the web SectionSchema.
+  requiresApp?: string;
 }
 
 // Shared select options
@@ -5592,7 +5596,7 @@ const CREATIVE_SECTION_SCHEMAS: SectionSchema[] = [
   },
 ];
 
-export const SECTION_SCHEMAS: SectionSchema[] = [...BASE_SECTION_SCHEMAS, ...HERO_SECTION_SCHEMAS, ...SCROLL_SECTION_SCHEMAS, ...CREATIVE_SECTION_SCHEMAS, ...BRAND_SECTION_SCHEMAS]
+export const SECTION_SCHEMAS: SectionSchema[] = [...BASE_SECTION_SCHEMAS, ...HERO_SECTION_SCHEMAS, ...SCROLL_SECTION_SCHEMAS, ...CREATIVE_SECTION_SCHEMAS, ...BRAND_SECTION_SCHEMAS, ...CATALOG_SECTION_SCHEMAS]
   .map(withHeadingLevel)
   .map(withHeadingAccent)
   .map(withHeroEmblem);

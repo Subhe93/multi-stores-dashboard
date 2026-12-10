@@ -122,8 +122,14 @@ test('the product content slot is offered on the product template only', () => {
 test('every dashboard section is classified for product content', () => {
   const allowed = new Set(PRODUCT_CONTENT_ALLOWED_KEYS);
   const excluded = new Set(PRODUCT_CONTENT_EXCLUDED_KEYS);
+  // Sections owned by a store app are not product content (same rule as the
+  // web's productContentAllowList test); today only the catalog sections.
+  const appOwned = SECTION_SCHEMAS.filter((s) => s.requiresApp).map((s) => s.id);
+  assert.deepEqual(appOwned, ['catalog-header', 'catalog-grid', 'catalog-tiers', 'catalog-facts', 'catalog-versions']);
+  for (const id of appOwned) assert.ok(!allowed.has(id), `${id} must not be allowed product content`);
+  const appOwnedSet = new Set(appOwned);
   const unclassified = SECTION_SCHEMAS.map((s) => s.id).filter(
-    (id) => id !== PRODUCT_CONTENT_SLOT_KEY && !allowed.has(id) && !excluded.has(id),
+    (id) => id !== PRODUCT_CONTENT_SLOT_KEY && !allowed.has(id) && !excluded.has(id) && !appOwnedSet.has(id),
   );
   // A new section must be put on one of the two lists in
   // @multi-stores/core/product-content before it ships.
