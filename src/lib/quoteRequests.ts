@@ -810,6 +810,24 @@ export function quoteSettingsIssues(form: QuoteSettingsForm): QuoteSettingsIssue
   return issues;
 }
 
+/** Tabs of the settings panel, in screen order. */
+export const QUOTE_SETTINGS_TABS = ['general', 'form', 'prices', 'stock', 'mails'] as const;
+export type QuoteSettingsTab = (typeof QUOTE_SETTINGS_TABS)[number];
+
+/** The settings tab that shows a form field, by the field id (as in `QuoteSettingsIssue.field`). */
+export function quoteSettingsTabOf(field: string): QuoteSettingsTab {
+  if (field.startsWith('quote-tier-') || field === 'quote-from-basis') return 'prices';
+  if (field.startsWith('quote-stock-')) return 'stock';
+  if (field.startsWith('quote-mail-')) return 'mails';
+  if (field.startsWith('quote-form-')) return 'form';
+  return 'general';
+}
+
+/** Mail locale of a mail text field id, or null for any other field. */
+export function quoteMailLocaleOf(field: string): QuoteMailLocale | null {
+  return QUOTE_MAIL_LOCALES.find((locale) => field.startsWith(`quote-mail-${locale}-`)) ?? null;
+}
+
 // ─── Payment-method warning (plan 3.7, layer 2) ──────────────────────────────
 
 export const QUOTE_PAYMENT_METHODS = ['card', 'cod', 'kustom'] as const;

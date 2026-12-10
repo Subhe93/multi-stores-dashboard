@@ -11003,6 +11003,18 @@
       "title": "Request form",
       "saved": "Settings saved",
       "saveFailed": "The settings could not be saved. Please try again.",
+      "tabs": {
+        "general": "General",
+        "form": "Form",
+        "prices": "Prices & quantity discounts",
+        "stock": "Stock",
+        "mails": "Emails",
+        "hasIssues": "has a field to fix"
+      },
+      "saveBar": {
+        "unsaved": "You have unsaved changes",
+        "issues": "Some fields need fixing before you can save. Show the first one"
+      },
       "mode": {
         "label": "Store mode",
         "value": "Catalog",

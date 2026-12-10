@@ -34,6 +34,9 @@ import {
   quoteReplyHref,
   quoteRequestsVisible,
   quoteSettingsIssues,
+  quoteSettingsTabOf,
+  quoteMailLocaleOf,
+  QUOTE_SETTINGS_TABS,
   resendBlocker,
   sameQuoteSettings,
 } from './quoteRequests.ts';
@@ -391,6 +394,36 @@ test('settings: a problem is named per field, in field order', () => {
     f.privacy_path = bad;
     assert.deepEqual(quoteSettingsIssues(f), [{ field: 'quote-privacy-path', kind: 'privacyPath' }], JSON.stringify(bad));
   }
+});
+
+test('settings tabs: every field id of an issue maps to the tab that shows it', () => {
+  assert.deepEqual([...QUOTE_SETTINGS_TABS], ['general', 'form', 'prices', 'stock', 'mails']);
+  const cases = {
+    'quote-privacy-path': 'general',
+    'quote-number-prefix': 'general',
+    'quote-org-number-required': 'general',
+    'quote-form-phone': 'form',
+    'quote-form-needed-by': 'form',
+    'quote-tier-1-upto': 'prices',
+    'quote-tier-2-pct': 'prices',
+    'quote-tier-add': 'prices',
+    'quote-tier-scope': 'prices',
+    'quote-from-basis': 'prices',
+    'quote-stock-display': 'stock',
+    'quote-stock-note-mode': 'stock',
+    'quote-stock-note-ar': 'stock',
+    'quote-mail-sv-owner_subject': 'mails',
+    'quote-mail-en-customer_intro': 'mails',
+  };
+  for (const [field, tab] of Object.entries(cases)) assert.equal(quoteSettingsTabOf(field), tab, field);
+  assert.equal(quoteMailLocaleOf('quote-mail-sv-owner_subject'), 'sv');
+  assert.equal(quoteMailLocaleOf('quote-mail-en-customer_intro'), 'en');
+  assert.equal(quoteMailLocaleOf('quote-number-prefix'), null);
+  // Every issue the check can raise lands on a tab with its field.
+  const f = structuredClone(QUOTE_SETTINGS_DEFAULTS);
+  f.privacy_path = 'x';
+  f.mail.en.owner_subject = 'a<b';
+  assert.deepEqual(quoteSettingsIssues(f).map((i) => quoteSettingsTabOf(i.field)), ['general', 'mails']);
 });
 
 // ─── Payment-method warning ──────────────────────────────────────────────────

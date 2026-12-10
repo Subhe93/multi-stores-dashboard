@@ -11003,6 +11003,18 @@
       "title": "Formulaire de demande",
       "saved": "Réglages enregistrés",
       "saveFailed": "Les réglages n’ont pas pu être enregistrés. Veuillez réessayer.",
+      "tabs": {
+        "general": "Général",
+        "form": "Formulaire",
+        "prices": "Prix et remises sur quantité",
+        "stock": "Stock",
+        "mails": "E-mails",
+        "hasIssues": "contient un champ à corriger"
+      },
+      "saveBar": {
+        "unsaved": "Vous avez des modifications non enregistrées",
+        "issues": "Certains champs doivent être corrigés avant l’enregistrement. Afficher le premier"
+      },
       "mode": {
         "label": "Mode de la boutique",
         "value": "Catalogue",

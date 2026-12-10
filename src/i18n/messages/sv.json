@@ -11003,6 +11003,18 @@
       "title": "Förfrågningsformulär",
       "saved": "Inställningarna sparade",
       "saveFailed": "Inställningarna kunde inte sparas. Försök igen.",
+      "tabs": {
+        "general": "Allmänt",
+        "form": "Formulär",
+        "prices": "Priser & mängdrabatt",
+        "stock": "Lager",
+        "mails": "E-post",
+        "hasIssues": "har ett fält att rätta"
+      },
+      "saveBar": {
+        "unsaved": "Du har osparade ändringar",
+        "issues": "Några fält behöver rättas innan du kan spara. Visa det första"
+      },
       "mode": {
         "label": "Butiksläge",
         "value": "Katalog",

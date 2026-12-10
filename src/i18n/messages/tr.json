@@ -11003,6 +11003,18 @@
       "title": "Talep formu",
       "saved": "Ayarlar kaydedildi",
       "saveFailed": "Ayarlar kaydedilemedi. Lütfen yeniden deneyin.",
+      "tabs": {
+        "general": "Genel",
+        "form": "Form",
+        "prices": "Fiyatlar ve miktar indirimi",
+        "stock": "Stok",
+        "mails": "E-postalar",
+        "hasIssues": "düzeltilmesi gereken bir alan var"
+      },
+      "saveBar": {
+        "unsaved": "Kaydedilmemiş değişiklikleriniz var",
+        "issues": "Kaydetmeden önce bazı alanların düzeltilmesi gerekiyor. İlkini göster"
+      },
       "mode": {
         "label": "Mağaza modu",
         "value": "Katalog modu",

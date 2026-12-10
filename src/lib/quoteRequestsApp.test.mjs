@@ -188,8 +188,11 @@ test('the settings are saved through the generic app route, with every field che
   const panel = read('../components/quote-requests/QuoteSettingsPanel.tsx');
   assert.match(panel, /useStoreAppSettingsForm<QuoteSettingsForm>\(\{/);
   assert.match(panel, /normalize: normalizeQuoteSettings,\n\s+same: sameQuoteSettings,\n\s+prepare: prepareQuoteSettings,/);
-  // A problem stops the save and moves the focus to its field.
-  assert.match(panel, /const found = quoteSettingsIssues\(form\);\n\s+setIssues\(found\);\n\s+if \(found\.length > 0\) \{\n[^\n]*\n\s+document\.getElementById\(found\[0\]\.field\)\?\.focus\(\);\n\s+return;/);
+  // A problem stops the save, opens the tab of its field and moves the focus there.
+  assert.match(panel, /const found = quoteSettingsIssues\(form\);\n\s+setIssues\(found\);\n\s+if \(found\.length > 0\) \{\n[^\n]*\n\s+focusField\(found\[0\]\.field\);\n\s+return;/);
+  assert.match(panel, /const focusField = \(field: string\) => showAndFocus\(quoteSettingsTabOf\(field\), quoteMailLocaleOf\(field\),/);
+  // Every tab panel stays mounted, so switching tabs never drops an edit.
+  assert.equal(panel.split('<TabsContent ').length - 1, panel.split(' keepMounted>').length - 1);
   // The payment warning sits on the settings tab.
   assert.equal(panel.split('<PaymentMethodWarning token={token} />').length, 2);
 });

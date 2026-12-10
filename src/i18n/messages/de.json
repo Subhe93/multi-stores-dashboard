@@ -11003,6 +11003,18 @@
       "title": "Anfrageformular",
       "saved": "Einstellungen gespeichert",
       "saveFailed": "Die Einstellungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
+      "tabs": {
+        "general": "Allgemein",
+        "form": "Formular",
+        "prices": "Preise & Mengenrabatt",
+        "stock": "Lager",
+        "mails": "E-Mails",
+        "hasIssues": "enthält ein Feld zum Korrigieren"
+      },
+      "saveBar": {
+        "unsaved": "Sie haben ungespeicherte Änderungen",
+        "issues": "Einige Felder müssen vor dem Speichern korrigiert werden. Erstes anzeigen"
+      },
       "mode": {
         "label": "Shopmodus",
         "value": "Katalog",
