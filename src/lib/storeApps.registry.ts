@@ -5,7 +5,7 @@
 // describes each app so the dashboard can render names, badges and
 // dependency hints without an extra request.
 
-export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync', 'catalog_quote'] as const;
+export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync', 'catalog_quote', 'blog'] as const;
 
 export type StoreAppKey = (typeof STORE_APP_KEYS)[number];
 
@@ -146,6 +146,17 @@ export const STORE_APPS: Record<StoreAppKey, StoreAppDefinition> = {
     requiresIndependent: true,
     dependsOn: [],
   },
+  // M184: store blog with posts per locale, categories, tags, related
+  // products and the latest-posts section. Any store type. Unavailable and
+  // off by default. Screens: /creator/blog (posts and settings),
+  // /creator/blog/categories, /creator/blog/tags.
+  blog: {
+    key: 'blog',
+    nameKey: 'creator.apps.items.blog.name',
+    descriptionKey: 'creator.apps.items.blog.description',
+    requiresIndependent: false,
+    dependsOn: [],
+  },
 };
 
 // Apps not built yet: kept in the registry (the API still returns them) but
@@ -183,6 +194,8 @@ export const STORE_APP_HREFS: Record<StoreAppKey, string | null> = {
   supplier_sync: '/creator/supplier-sync',
   // Request form options, number prefix, mail texts and the payment warning.
   catalog_quote: '/creator/quote-requests?tab=settings',
+  // Post list with the blog settings card under it.
+  blog: '/creator/blog',
 };
 
 export function isStoreAppKey(value: unknown): value is StoreAppKey {

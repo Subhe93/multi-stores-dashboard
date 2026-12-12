@@ -8,6 +8,7 @@ import { schema as promiseBandSchema } from './creative-sections/promise-band.ts
 import { schema as scriptManifestoSchema } from './creative-sections/script-manifesto.ts';
 import { HERO_SECTION_SCHEMAS, SCROLL_SECTION_SCHEMAS } from './creative-sections/scroll-sections.ts';
 import { CATALOG_SECTION_SCHEMAS } from './catalog-sections/index.ts';
+import { BLOG_SECTION_SCHEMAS } from './blog-sections/index.ts';
 // Section schemas mirror the storefront's theme registry. Kept in sync
 // manually — these are content contracts (field keys + types + labels) that
 // drive the Inspector forms. The runtime React components stay in
@@ -5231,6 +5232,8 @@ const HEADING_LEVEL_DEFAULTS: Record<string, 'h1' | 'h2'> = {
   'sticky-steps': 'h2',
   'motion-path': 'h2',
   'promise-band': 'h2',
+  // Blog app (M184): the section heading of the latest-posts cards.
+  'blog-latest-posts': 'h2',
 };
 
 // Sections whose eyebrow (small label above the heading) honours eyebrow_tag.
@@ -5266,6 +5269,9 @@ const NO_SUBHEADING_SECTIONS = new Set([
   'sticky-steps',
   'motion-path',
   'promise-band',
+  // Blog latest posts (M184): the storefront reads only the heading tag
+  // (contract 9.4); its subheading keeps the paragraph tag.
+  'blog-latest-posts',
 ]);
 
 const TEXT_TAG_OPTIONS: { value: TextTagValue; label: LocalizedString }[] = [
@@ -5596,7 +5602,7 @@ const CREATIVE_SECTION_SCHEMAS: SectionSchema[] = [
   },
 ];
 
-export const SECTION_SCHEMAS: SectionSchema[] = [...BASE_SECTION_SCHEMAS, ...HERO_SECTION_SCHEMAS, ...SCROLL_SECTION_SCHEMAS, ...CREATIVE_SECTION_SCHEMAS, ...BRAND_SECTION_SCHEMAS, ...CATALOG_SECTION_SCHEMAS]
+export const SECTION_SCHEMAS: SectionSchema[] = [...BASE_SECTION_SCHEMAS, ...HERO_SECTION_SCHEMAS, ...SCROLL_SECTION_SCHEMAS, ...CREATIVE_SECTION_SCHEMAS, ...BRAND_SECTION_SCHEMAS, ...CATALOG_SECTION_SCHEMAS, ...BLOG_SECTION_SCHEMAS]
   .map(withHeadingLevel)
   .map(withHeadingAccent)
   .map(withHeroEmblem);

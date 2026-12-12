@@ -20,6 +20,7 @@ import { pendingBadge } from '@/lib/reviews';
 import { supplierSyncVisible } from '@/lib/supplierSync';
 import { quoteNewBadge, quoteRequestsVisible } from '@/lib/quoteRequests';
 import { useQuoteRequestsNewCount } from '@/lib/useQuoteRequestsNewCount';
+import { blogNavVisible } from '@/lib/blog';
 import { useTranslations } from 'next-intl';
 import {
   Home,
@@ -46,6 +47,7 @@ import {
   FlaskConical,
   RefreshCw,
   MessageSquareQuote,
+  Newspaper,
 } from 'lucide-react';
 
 export default function CreatorLayout({ children }: { children: React.ReactNode }) {
@@ -106,6 +108,9 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
   // no request for the badge count.
   const quoteRequestsShown = quoteRequestsVisible(apps);
   const quoteRequestsNew = useQuoteRequestsNewCount(token, quoteRequestsShown);
+  // Blog (M184): shown while available or enabled, so existing posts stay
+  // listable and deletable after the app is switched off (reviews rule).
+  const blogVisible = blogNavVisible(apps);
 
   // Products section: the parent links to the store's own product list.
   // Marketplace-only entries are hidden for independent stores, which get
@@ -194,6 +199,18 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
           href: '/creator/quote-requests',
           icon: <MessageSquareQuote className="w-4 h-4" />,
           badge: quoteNewBadge(quoteRequestsNew),
+        }]
+      : []),
+    // Blog app: posts, categories, tags and the blog settings.
+    ...(blogVisible
+      ? [{
+          label: t('blog'),
+          href: '/creator/blog',
+          icon: <Newspaper className="w-4 h-4" />,
+          children: [
+            { label: t('blogCategories'), href: '/creator/blog/categories' },
+            { label: t('blogTags'), href: '/creator/blog/tags' },
+          ],
         }]
       : []),
     // Zoho Mail app: send the store's emails from its own Zoho mailbox.

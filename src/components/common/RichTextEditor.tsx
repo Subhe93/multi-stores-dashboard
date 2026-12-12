@@ -31,6 +31,7 @@ import {
   MonitorPlay,
   Video,
   Loader2,
+  ShoppingBag,
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -62,6 +63,12 @@ import {
   updateRteEmbed,
 } from './rte/mediaNodes';
 import { useRteVideo } from './rte/useRteVideo';
+import { ProductEmbedDialog } from './rte/ProductEmbedDialog';
+import { createProductEmbedNode, insertProductEmbed } from './rte/productEmbedNode';
+import type { ProductEmbedInfo } from './rte/productEmbedNode';
+import { productRefsBatcher } from '@/lib/productRefs';
+import { productRefTitle } from '@/lib/productRefsBatch';
+import { useCurrency } from '@/lib/useCurrency';
 import { failureOf } from '@/lib/useVideoUpload';
 import type { VideoFailure } from '@/lib/uploadError';
 import type { RteNotice } from './rte/uploadPlaceholder';
@@ -103,6 +110,17 @@ interface RichTextEditorProps {
    * stores it as an H2 for that content.
    */
   hideH1?: boolean;
+  /**
+   * M184, blog editor only: a toolbar button inserts a product embed
+   * (`<figure class="ms-product-embed">`, D8). Needs `productLinks` (token and
+   * content locale) and the preservation schema.
+   */
+  productEmbeds?: boolean;
+  /**
+   * M184, blog editor only: the link dialog gets a "Blog post" tab that
+   * inserts `/blog/<slug>` of the edited locale. Needs `productLinks`.
+   */
+  blogLinks?: boolean;
 }
 
 const NOTICE_LIMIT = 4;
@@ -125,7 +143,8 @@ const Sep = () => <Separator orientation="vertical" className="h-5 mx-0.5" />;
  * `preserve` (e.g. once the signed-in role is known) remounts it.
  */
 export function RichTextEditor(props: RichTextEditorProps) {
-  return <RichTextEditorInner key={`${props.media ?? 'none'}:${props.preserve ? 1 : 0}`} {...props} />;
+  const embeds = props.productEmbeds && props.productLinks ? 1 : 0;
+  return <RichTextEditorInner key={`${props.media ?? 'none'}:${props.preserve ? 1 : 0}:${embeds}`} {...props} />;
 }
 
 function RichTextEditorInner({
@@ -137,6 +156,8 @@ function RichTextEditorInner({
   media = 'none',
   preserve: preserveProp = false,
   hideH1 = false,
+  productEmbeds = false,
+  blogLinks = false,
 }: RichTextEditorProps) {
   const t = useTranslations('components');
   const tErr = useTranslations('errors');
@@ -157,6 +178,9 @@ function RichTextEditorInner({
   const [notices, setNotices] = useState<{ id: number; text: string }[]>([]);
   const [imageEdit, setImageEdit] = useState<RteImageInfo | null>(null);
   const [picking, setPicking] = useState(false);
+  const [embedPicker, setEmbedPicker] = useState(false);
+  const { fmt: formatPrice } = useCurrency();
+  const canEmbedProducts = productEmbeds && !!productLinks && preserve;
   const noticeId = useRef(0);
   const editorRef = useRef<Editor | null>(null);
   // HTML last handed to onChange: when it comes back as `content`, nothing needs syncing.
@@ -211,9 +235,24 @@ function RichTextEditorInner({
   }, []);
 
   // The extensions are built once; they reach the current callbacks through this ref.
-  const live = useRef({ notify, describeMediaError, openImageDialog, openEmbedDialog });
+  // Product data of an embed's node view (title in the content locale, first image, base price).
+  const describeProduct = useCallback(async (id: string): Promise<ProductEmbedInfo | null> => {
+    if (!productLinks) return null;
+    const result = await productRefsBatcher(productLinks.token).get(id);
+    if (result.state === 'error') throw new Error('lookup failed');
+    if (result.state === 'missing') return null;
+    const row = result.product as typeof result.product & { base_price?: unknown };
+    const price = row.base_price != null && row.base_price !== '' && Number.isFinite(Number(row.base_price)) ? formatPrice(Number(row.base_price)) : null;
+    return {
+      title: productRefTitle(row, productLinks.contentLocale),
+      imageUrl: resolveMediaUrl(row.images?.[0]?.url) ?? null,
+      price,
+    };
+  }, [productLinks, formatPrice]);
+
+  const live = useRef({ notify, describeMediaError, openImageDialog, openEmbedDialog, describeProduct });
   useEffect(() => {
-    live.current = { notify, describeMediaError, openImageDialog, openEmbedDialog };
+    live.current = { notify, describeMediaError, openImageDialog, openEmbedDialog, describeProduct };
   });
 
   const [extensions] = useState(() =>
@@ -229,6 +268,12 @@ function RichTextEditorInner({
       onEditImage: media !== 'none' ? (pos) => live.current.openImageDialog(pos) : undefined,
       onEditEmbed: (pos) => live.current.openEmbedDialog(pos),
       notify: (notice) => live.current.notify(notice),
+      productEmbeds: canEmbedProducts
+        ? {
+          describe: (id) => live.current.describeProduct(id),
+          labels: { remove: t('productEmbed.remove'), missing: t('productEmbed.missing'), badge: t('productEmbed.badge') },
+        }
+        : null,
       uploadImage: async (file) => {
         let failure: MediaUploadError | null = null;
         const [stored] = await uploadMedia([file], RTE_CONTENT_UPLOAD_FOLDER, {
@@ -397,6 +442,15 @@ function RichTextEditorInner({
     setImageEdit(null);
   }, [editor, imageEdit]);
 
+  // Product embed: always a top-level block after the cursor's block (9.4).
+  const insertEmbed = useCallback((product: { id: string; label: string }) => {
+    if (!editor) return;
+    const { state } = editor;
+    const node = createProductEmbedNode(state.schema, product);
+    const tr = state.tr;
+    if (node && insertProductEmbed(tr, state.selection.to, node)) editor.view.dispatch(tr.scrollIntoView());
+  }, [editor]);
+
   useEffect(() => {
     if (!editor) return;
     syncRteContent(editor, content, preserve, lastEmitted);
@@ -427,6 +481,16 @@ function RichTextEditorInner({
           onApply={applyHref}
           token={productLinks.token}
           contentLocale={productLinks.contentLocale}
+          blogLinks={blogLinks}
+        />
+      )}
+      {canEmbedProducts && productLinks && (
+        <ProductEmbedDialog
+          open={embedPicker}
+          onClose={() => setEmbedPicker(false)}
+          token={productLinks.token}
+          contentLocale={productLinks.contentLocale}
+          onInsert={insertEmbed}
         />
       )}
       {canAddImages && (
@@ -535,6 +599,11 @@ function RichTextEditorInner({
                 title={embedSelected ? t('rteEmbedSettings') : tAll('image.addVideoLink')}
               >
                 <MonitorPlay className="w-3.5 h-3.5" />
+              </Btn>
+            )}
+            {canEmbedProducts && (
+              <Btn onClick={() => setEmbedPicker(true)} disabled={showSource} title={t('productEmbed.button')}>
+                <ShoppingBag className="w-3.5 h-3.5" />
               </Btn>
             )}
             {canAddVideo && video.canUpload && (

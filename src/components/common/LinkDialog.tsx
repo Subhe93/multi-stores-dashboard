@@ -10,11 +10,14 @@ import { ProductLinkPicker } from '@/components/builder/fields/ProductLinkPicker
 import { ProductRefChip } from '@/components/builder/fields/ProductRefChip';
 import { pickedProductValue, productRefId } from '@/lib/linkFieldMode';
 import { cn } from '@/lib/utils';
+import { BlogPostLinkPicker } from '@/components/blog/BlogPostLinkPicker';
 
 /**
  * Link dialog of the rich-text editor when product links are enabled (M165):
  * a URL tab (the old prompt) and a Product tab that stores `product:<id>`,
  * resolved by the storefront for every language. `onApply('')` removes the link.
+ * With `blogLinks` (M184, blog editor only) a "Blog post" tab inserts the
+ * store-relative `/blog/<slug>` of the edited locale (D13).
  */
 export function LinkDialog({
   open,
@@ -23,6 +26,7 @@ export function LinkDialog({
   onApply,
   token,
   contentLocale,
+  blogLinks = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -30,6 +34,7 @@ export function LinkDialog({
   onApply: (href: string) => void;
   token: string;
   contentLocale: string;
+  blogLinks?: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -43,6 +48,7 @@ export function LinkDialog({
             onClose={() => onOpenChange(false)}
             token={token}
             contentLocale={contentLocale}
+            blogLinks={blogLinks}
           />
         )}
       </DialogContent>
@@ -56,21 +62,25 @@ function LinkDialogBody({
   onClose,
   token,
   contentLocale,
+  blogLinks,
 }: {
   initialHref: string;
   onApply: (href: string) => void;
   onClose: () => void;
   token: string;
   contentLocale: string;
+  blogLinks: boolean;
 }) {
   const t = useTranslations('components.linkDialog');
   const tl = useTranslations('builder.linkField');
   const initialId = productRefId(initialHref);
-  const [tab, setTab] = useState<'url' | 'product'>(initialId ? 'product' : 'url');
+  const [tab, setTab] = useState<'url' | 'product' | 'blog'>(initialId ? 'product' : 'url');
   const [url, setUrl] = useState(initialId ? '' : initialHref);
   const [productId, setProductId] = useState<string | null>(initialId);
+  const [blogPath, setBlogPath] = useState('');
+  const tabs = blogLinks ? (['url', 'product', 'blog'] as const) : (['url', 'product'] as const);
 
-  const href = tab === 'product' ? (productId ? pickedProductValue(productId) : '') : url.trim();
+  const href = tab === 'product' ? (productId ? pickedProductValue(productId) : '') : tab === 'blog' ? blogPath : url.trim();
 
   return (
     <>
@@ -79,7 +89,7 @@ function LinkDialogBody({
       </DialogHeader>
       <div className="space-y-4 py-1">
         <div role="tablist" className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs font-medium">
-          {(['url', 'product'] as const).map((k) => (
+          {tabs.map((k) => (
             <button
               key={k}
               type="button"
@@ -88,7 +98,7 @@ function LinkDialogBody({
               onClick={() => setTab(k)}
               className={cn('rounded-md ps-3 pe-3 py-1 transition', tab === k ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-800')}
             >
-              {k === 'url' ? t('tabUrl') : t('tabProduct')}
+              {k === 'url' ? t('tabUrl') : k === 'product' ? t('tabProduct') : t('tabBlog')}
             </button>
           ))}
         </div>
@@ -104,6 +114,8 @@ function LinkDialogBody({
               autoFocus
             />
           </div>
+        ) : tab === 'blog' ? (
+          <BlogPostLinkPicker token={token} contentLocale={contentLocale} value={blogPath} onChange={setBlogPath} />
         ) : productId ? (
           <ProductRefChip
             id={productId}

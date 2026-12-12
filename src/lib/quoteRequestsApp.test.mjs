@@ -22,7 +22,8 @@ test('catalog_quote is a registered store app for independent stores, with its o
   assert.ok(VISIBLE_STORE_APP_KEYS.includes('catalog_quote'));
   // Appended after supplier_sync: the mirrors keep one order.
   assert.equal(STORE_APP_KEYS.indexOf('catalog_quote'), STORE_APP_KEYS.indexOf('supplier_sync') + 1);
-  assert.equal(STORE_APP_KEYS.at(-1), 'catalog_quote');
+  // M184 appended `blog` after it.
+  assert.equal(STORE_APP_KEYS.indexOf('blog'), STORE_APP_KEYS.indexOf('catalog_quote') + 1);
   const app = STORE_APPS.catalog_quote;
   assert.equal(app.key, 'catalog_quote');
   assert.equal(app.requiresIndependent, true);

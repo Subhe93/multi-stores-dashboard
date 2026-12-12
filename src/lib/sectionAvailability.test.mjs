@@ -125,7 +125,8 @@ test('every dashboard section is classified for product content', () => {
   // Sections owned by a store app are not product content (same rule as the
   // web's productContentAllowList test); today only the catalog sections.
   const appOwned = SECTION_SCHEMAS.filter((s) => s.requiresApp).map((s) => s.id);
-  assert.deepEqual(appOwned, ['catalog-header', 'catalog-grid', 'catalog-tiers', 'catalog-facts', 'catalog-versions']);
+  // M184 added the blog's latest posts section.
+  assert.deepEqual(appOwned, ['catalog-header', 'catalog-grid', 'catalog-tiers', 'catalog-facts', 'catalog-versions', 'blog-latest-posts']);
   for (const id of appOwned) assert.ok(!allowed.has(id), `${id} must not be allowed product content`);
   const appOwnedSet = new Set(appOwned);
   const unclassified = SECTION_SCHEMAS.map((s) => s.id).filter(

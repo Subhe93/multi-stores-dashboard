@@ -29,6 +29,8 @@ import { RteFigure, RteImage } from './imageNode.ts';
 import { RteHighlight, RteSubscript, RteSuperscript, RteTextStyle } from './marks.ts';
 import { RteEmbed, RteVideo } from './mediaNodes.ts';
 import { cleanPastedSlice } from './paste.ts';
+import { ProductEmbed } from './productEmbedNode.ts';
+import type { ProductEmbedOptions } from './productEmbedNode.ts';
 import { serializeRteDoc } from './serialize.ts';
 import { bumpRteContentGeneration, createRteUploadPlugin, uploadFilesIntoView } from './uploadPlaceholder.ts';
 import type { RteNotice, RteUploadedImage } from './uploadPlaceholder.ts';
@@ -82,6 +84,11 @@ export interface RteExtensionOptions {
   /** Uploads one image file; without it no image can be added. */
   uploadImage?: (file: File) => Promise<RteUploadedImage | null>;
   notify?: (notice: RteNotice) => void;
+  /**
+   * M184 blog editor only: registers the product embed node (D8). Requires
+   * the preservation schema. Omitted = the schema is unchanged.
+   */
+  productEmbeds?: Partial<ProductEmbedOptions> | null;
 }
 
 /** True when the editor uses the preservation schema. */
@@ -196,6 +203,7 @@ export function buildRteExtensions(options: RteExtensionOptions): Extensions {
     RteFigure.configure(imageOptions),
     // Embed and video: 'full' only. Elsewhere the tags are dropped as before.
     ...(media === 'full' ? [RteEmbed.configure({ resolveSrc, onEdit: options.onEditEmbed ?? null }), RteVideo.configure({ resolveSrc })] : []),
+    ...(options.productEmbeds ? [ProductEmbed.configure(options.productEmbeds)] : []),
     rtePasteExtension(options),
   ];
 }

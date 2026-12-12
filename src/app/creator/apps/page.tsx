@@ -17,6 +17,7 @@ import {
   LayoutTemplate,
   ListChecks,
   MessageSquareQuote,
+  Newspaper,
   PenLine,
   PenTool,
   RefreshCw,
@@ -51,6 +52,7 @@ const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   ab_testing: FlaskConical,
   supplier_sync: RefreshCw,
   catalog_quote: MessageSquareQuote,
+  blog: Newspaper,
 };
 
 // Apps that stop the store from taking orders: switching one on asks first

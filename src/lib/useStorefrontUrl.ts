@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { api, ApiError } from '@/lib/api';
 import type { GoLiveChecklist, StoreStatus, TraderDetails } from '@/lib/storeStatus';
+import { blogCategoryPath, blogIndexPath, blogPostPath, blogTagPath, localizedStorePath } from '@/lib/blog';
 
 const WEB_ORIGIN = process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3003';
 
@@ -142,6 +143,11 @@ export function useStorefrontUrl(): {
   baseUrl: string | null;
   primaryLocale: string;
   productUrl: (slug: string | null | undefined) => string | null;
+  /** Blog URLs (M184): the primary locale unprefixed, any other `/<locale>`. */
+  blogUrl: (locale?: string | null) => string | null;
+  blogPostUrl: (slug: string | null | undefined, locale?: string | null) => string | null;
+  blogCategoryUrl: (slug: string | null | undefined, locale?: string | null) => string | null;
+  blogTagUrl: (slug: string | null | undefined, locale?: string | null) => string | null;
 } {
   const { token, user } = useAuth();
   // Only creators own a store; other roles would just get an error response.
@@ -158,10 +164,17 @@ export function useStorefrontUrl(): {
   }, [token, hasStore]);
 
   const baseUrl = hasStore && store?.slug ? storefrontBaseUrl(store) : null;
+  const primaryLocale = store?.language_config?.primary_locale || 'en';
+  const blogLink = (path: string, locale?: string | null) =>
+    baseUrl ? `${baseUrl}${localizedStorePath(path, locale || primaryLocale, primaryLocale)}` : null;
   return {
     store,
     baseUrl,
-    primaryLocale: store?.language_config?.primary_locale || 'en',
+    primaryLocale,
     productUrl: (slug) => (baseUrl && slug ? storefrontProductUrl(baseUrl, slug) : null),
+    blogUrl: (locale) => blogLink(blogIndexPath(), locale),
+    blogPostUrl: (slug, locale) => (slug ? blogLink(blogPostPath(slug), locale) : null),
+    blogCategoryUrl: (slug, locale) => (slug ? blogLink(blogCategoryPath(slug), locale) : null),
+    blogTagUrl: (slug, locale) => (slug ? blogLink(blogTagPath(slug), locale) : null),
   };
 }
