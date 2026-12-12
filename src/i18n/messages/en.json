@@ -1561,7 +1561,8 @@
       "linesLoadError": "Could not load the order lines. Please try again.",
       "payoutsLoadError": "Could not load the payouts. Please try again.",
       "csvTruncated": "The export was cut off at {count} rows. Narrow the date range to export everything."
-    }
+    },
+    "reviewsLoadError": "Could not load the products waiting for review."
   },
   "creator": {
     "overview": {
@@ -6095,7 +6096,8 @@
         "reply": "Reply",
         "saveReply": "Save reply",
         "removeReply": "Remove reply",
-        "view": "View"
+        "view": "View",
+        "clearHold": "Lift the hold"
       },
       "confirmDelete": {
         "title": "Delete this review?",
@@ -6108,7 +6110,9 @@
         "customer": "Customer",
         "written": "Written",
         "published": "Published",
-        "readOnlyHint": "Rating and text come from the buyer and cannot be edited."
+        "readOnlyHint": "Rating and text come from the buyer and cannot be edited.",
+        "heldHint": "You deleted an earlier review of this buyer for this product, so their reviews of it always wait for your approval, even with automatic publishing.",
+        "changedNotice": "The buyer changed this review while you were replying. Your draft is kept: read the new text before you save."
       },
       "reply": {
         "label": "Your reply",
@@ -6119,7 +6123,14 @@
         "title": "Settings",
         "autoPublish": "Publish reviews automatically",
         "autoPublishHint": "New reviews appear in your store at once, without waiting for your approval. You can still reject or delete them afterwards.",
-        "policyNote": "Only verified buyers can write a review, and you cannot write or edit reviews yourself. Google requires reviews to be genuine: do not hide reviews only because they are negative."
+        "policyNote": "Only verified buyers can write a review, and you cannot write or edit reviews yourself. Google requires reviews to be genuine: do not hide reviews only because they are negative.",
+        "requestEmail": "Ask buyers for a review by email",
+        "requestEmailHint": "One email per order, sent after the order is marked delivered, with a personal review link for each product the buyer has not reviewed yet.",
+        "requestDelay": "Send after",
+        "requestDelayOption": "{days, plural, one {# day} other {# days}}",
+        "requestEmailNote": "Test orders, deleted orders and orders that are cancelled, refunded or returned never get this email. When you switch it on, orders delivered in the last few days can still receive it.",
+        "notifyOwner": "Email me about new reviews",
+        "notifyOwnerHint": "At most one email per hour to your store's notification address while new reviews wait for approval."
       },
       "empty": {
         "pending": "No reviews waiting for approval",
@@ -6135,7 +6146,12 @@
         "deleted": "Review deleted.",
         "replySaved": "Reply saved.",
         "replyRemoved": "Reply removed.",
-        "settingsSaved": "Settings saved."
+        "settingsSaved": "Settings saved.",
+        "holdCleared": "Hold lifted."
+      },
+      "held": "On hold",
+      "notices": {
+        "gone": "This review no longer exists and was removed from the list."
       }
     },
     "abTesting": {
@@ -6929,7 +6945,8 @@
     "SUPPLIER_TRANSLATION_LANG_INVALID": "These languages do not fit. The written language must be the store’s main language, both must be languages of the connection, and they must differ.",
     "SUPPLIER_LIST_SHORT": "The supplier's model list is under half of the last full read, so nothing was written. Check with the supplier; if the catalogue really became smaller, contact support to confirm the shorter list.",
     "SUPPLIER_LIST_EMPTY": "The supplier sent an empty model list, so nothing was written. Try again later.",
-    "SUPPLIER_CATALOG_HOLLOW": "The supplier sent no catalogue data for most models, so the run stopped. Try again later."
+    "SUPPLIER_CATALOG_HOLLOW": "The supplier sent no catalogue data for most models, so the run stopped. Try again later.",
+    "CUSTOM_PRODUCT_NOT_PENDING_REVIEW": "This product is no longer waiting for review. Reload the page."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -8443,7 +8460,9 @@
       "welcome": "Welcome",
       "account_created": "Account created (password + login link)",
       "production_new_order": "New order to produce (production team)",
-      "test": "Test email"
+      "test": "Test email",
+      "review_request": "Review request (buyer)",
+      "review_pending_owner": "New reviews waiting (store owner)"
     },
     "notificationTitle": "Order notifications",
     "notificationHint": "New-order emails are sent to this address. Leave it empty to use your login email.",

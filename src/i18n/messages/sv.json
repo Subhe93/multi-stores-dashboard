@@ -1561,7 +1561,8 @@
       "linesLoadError": "Det gick inte att läsa in orderraderna. Försök igen.",
       "payoutsLoadError": "Det gick inte att läsa in utbetalningarna. Försök igen.",
       "csvTruncated": "Exporten avbröts vid {count} rader. Begränsa datumintervallet för att exportera allt."
-    }
+    },
+    "reviewsLoadError": "Det gick inte att läsa in produkterna som väntar på granskning."
   },
   "creator": {
     "overview": {
@@ -6095,7 +6096,8 @@
         "reply": "Svara",
         "saveReply": "Spara svar",
         "removeReply": "Ta bort svar",
-        "view": "Visa"
+        "view": "Visa",
+        "clearHold": "Häv spärren"
       },
       "confirmDelete": {
         "title": "Radera den här recensionen?",
@@ -6108,7 +6110,9 @@
         "customer": "Kund",
         "written": "Skriven",
         "published": "Publicerad",
-        "readOnlyHint": "Betyg och text kommer från köparen och kan inte redigeras."
+        "readOnlyHint": "Betyg och text kommer från köparen och kan inte redigeras.",
+        "heldHint": "Du har raderat ett tidigare omdöme från den här köparen om produkten, så köparens omdömen om den väntar alltid på ditt godkännande, även med automatisk publicering.",
+        "changedNotice": "Köparen ändrade omdömet medan du svarade. Ditt utkast finns kvar: läs den nya texten innan du sparar."
       },
       "reply": {
         "label": "Ditt svar",
@@ -6119,7 +6123,14 @@
         "title": "Inställningar",
         "autoPublish": "Publicera recensioner automatiskt",
         "autoPublishHint": "Nya recensioner visas direkt i butiken utan att vänta på ditt godkännande. Du kan fortfarande avvisa eller radera dem efteråt.",
-        "policyNote": "Bara verifierade köpare kan skriva en recension, och du kan inte själv skriva eller redigera recensioner. Google kräver att recensioner är äkta: dölj inte recensioner bara för att de är negativa."
+        "policyNote": "Bara verifierade köpare kan skriva en recension, och du kan inte själv skriva eller redigera recensioner. Google kräver att recensioner är äkta: dölj inte recensioner bara för att de är negativa.",
+        "requestEmail": "Be köpare om ett omdöme via e-post",
+        "requestEmailHint": "Ett mejl per beställning, som skickas när beställningen har markerats som levererad, med en personlig omdömeslänk för varje produkt som köparen inte har recenserat än.",
+        "requestDelay": "Skicka efter",
+        "requestDelayOption": "{days, plural, one {# dag} other {# dagar}}",
+        "requestEmailNote": "Testbeställningar, raderade beställningar och beställningar som har avbrutits, återbetalats eller returnerats får aldrig detta mejl. När du slår på funktionen kan beställningar som levererats de senaste dagarna fortfarande få det.",
+        "notifyOwner": "Mejla mig om nya omdömen",
+        "notifyOwnerHint": "Högst ett mejl i timmen till butikens aviseringsadress medan nya omdömen väntar på godkännande."
       },
       "empty": {
         "pending": "Inga recensioner väntar på godkännande",
@@ -6135,7 +6146,12 @@
         "deleted": "Recensionen raderades.",
         "replySaved": "Svaret sparades.",
         "replyRemoved": "Svaret togs bort.",
-        "settingsSaved": "Inställningarna sparades."
+        "settingsSaved": "Inställningarna sparades.",
+        "holdCleared": "Spärren har hävts."
+      },
+      "held": "Spärrad",
+      "notices": {
+        "gone": "Omdömet finns inte längre och har tagits bort från listan."
       }
     },
     "abTesting": {
@@ -6929,7 +6945,8 @@
     "SUPPLIER_TRANSLATION_LANG_INVALID": "Språken passar inte ihop. Det skrivna språket måste vara butikens huvudspråk, båda måste vara språk i kopplingen och de måste vara olika.",
     "SUPPLIER_LIST_SHORT": "Leverantörens modellista är mindre än hälften av den senaste fullständiga läsningen, så ingenting skrevs. Kontrollera med leverantören; om katalogen verkligen har krympt, kontakta supporten för att bekräfta den kortare listan.",
     "SUPPLIER_LIST_EMPTY": "Leverantören skickade en tom modellista, så ingenting skrevs. Försök igen senare.",
-    "SUPPLIER_CATALOG_HOLLOW": "Leverantören skickade ingen katalogdata för de flesta modeller, så körningen stoppades. Försök igen senare."
+    "SUPPLIER_CATALOG_HOLLOW": "Leverantören skickade ingen katalogdata för de flesta modeller, så körningen stoppades. Försök igen senare.",
+    "CUSTOM_PRODUCT_NOT_PENDING_REVIEW": "Produkten väntar inte längre på granskning. Ladda om sidan."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -8443,7 +8460,9 @@
       "welcome": "Välkommen",
       "account_created": "Konto skapat (lösenord + inloggningslänk)",
       "production_new_order": "Ny order att producera (produktionsteamet)",
-      "test": "Testmejl"
+      "test": "Testmejl",
+      "review_request": "Begäran om omdöme (köpare)",
+      "review_pending_owner": "Nya omdömen väntar (butiksägare)"
     },
     "notificationTitle": "Orderaviseringar",
     "notificationHint": "Mejl om nya ordrar skickas till den här adressen. Lämna tomt för att använda din inloggningsadress.",

@@ -8,7 +8,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   REVIEW_REPLY_MAX,
+  REVIEW_REQUEST_DELAY_OPTIONS,
   REVIEW_TABS,
+  acceptsAnswer,
+  isReviewNotFound,
+  normalizeReplyText,
+  reseedReplyDraft,
+  reviewContentChanged,
+  reviewRequestDelayOptions,
+  reviewsSettingsBody,
   isOrderNotEligible,
   isReviewChanged,
   refreshedReview,
@@ -130,6 +138,7 @@ const apiRow = {
   product: { id: 'p1', kind: 'custom_product', title: 'Shirt', slug: 'shirt', image_url: '/uploads/a.jpg' },
   order: { id: 'o1', order_number: 'ORD-1' },
   customer: { id: 'c1', name: 'Sara Andersson' },
+  held: false,
 };
 
 test('normalizeOwnerReview: keeps the API row as is (text untouched, still plain text)', () => {
@@ -210,7 +219,7 @@ test('normalizeReviewLinks: keeps http(s) links only and unknown statuses become
 
 // ─── Display helpers ────────────────────────────────────────────────────────
 
-test('reply validation: 1..1000 characters after trimming', () => {
+test('reply validation: 1..1000 characters after normalisation', () => {
   assert.equal(replyLength('  hi  '), 2);
   assert.equal(isReplyValid(''), false);
   assert.equal(isReplyValid('   \n '), false);
@@ -218,6 +227,39 @@ test('reply validation: 1..1000 characters after trimming', () => {
   assert.equal(isReplyValid('a'.repeat(REVIEW_REPLY_MAX)), true);
   assert.equal(isReplyValid('a'.repeat(REVIEW_REPLY_MAX + 1)), false);
   assert.equal(isReplyValid(` ${'a'.repeat(REVIEW_REPLY_MAX)} `), true);
+});
+
+test('replyLength (M183 C3): counted like the API (normalised, code points)', () => {
+  assert.equal(replyLength('a\r\nb'), 3);
+  assert.equal(replyLength('a\rb'), 3);
+  assert.equal(replyLength('😀'), 1);
+  assert.equal(replyLength('👍🏽'), 2);
+  // Zero-width, joiners, bidi overrides and BOM are removed.
+  assert.equal(replyLength('a\u200Bb\u200Dc\u202Ed\u2066e\uFEFF'), 5);
+  // Control characters go; a tab becomes a space.
+  assert.equal(normalizeReplyText('a\u0007b\u0085c'), 'abc');
+  assert.equal(normalizeReplyText('a\tb'), 'a b');
+  // Trailing spaces of a line never count; four newlines count as two.
+  assert.equal(normalizeReplyText('x  \ny'), 'x\ny');
+  assert.equal(normalizeReplyText('x\u00A0\ny'), 'x\ny');
+  assert.equal(replyLength('x  \n'), 1);
+  assert.equal(replyLength('a\n\n\n\nb'), 4);
+  // NFC: a decomposed é is one character.
+  assert.equal(replyLength('e\u0301'), 1);
+  // Boundary after normalisation.
+  assert.equal(isReplyValid('a'.repeat(1000)), true);
+  assert.equal(isReplyValid('a'.repeat(1001)), false);
+  assert.equal(isReplyValid('a'.repeat(1000) + '\u200B'.repeat(5)), true);
+  assert.equal(isReplyValid('😀'.repeat(1000)), true);
+  assert.equal(isReplyValid('😀'.repeat(1001)), false);
+  assert.equal(isReplyValid('\u200B\u200B'), false);
+  assert.equal(normalizeReplyText(undefined), '');
+});
+
+test('the dialog counts and compares the reply with the normalised text', () => {
+  const dialog = source('../components/reviews/ReviewDialog.tsx');
+  assert.match(dialog, /const length = replyLength\(reply\)/);
+  assert.match(dialog, /normalizeReplyText\(reply\) !== normalizeReplyText\(review\.reply\?\.body \?\? ''\)/);
 });
 
 test('reviewSourceKey: known sources only', () => {
@@ -232,11 +274,66 @@ test('reviewProductHref: own product vs custom product page', () => {
   assert.equal(reviewProductHref({ id: 'c1', kind: 'custom_product' }), '/creator/custom-products/c1');
 });
 
+const DEFAULT_SETTINGS = { auto_publish: false, request_email: false, request_delay_days: 7, notify_owner: true };
+
 test('normalizeReviewsSettings: only a real `true` switches auto publish on', () => {
-  assert.deepEqual(normalizeReviewsSettings({ auto_publish: true }), { auto_publish: true });
+  assert.equal(normalizeReviewsSettings({ auto_publish: true }).auto_publish, true);
   for (const raw of [null, {}, [], { auto_publish: 'true' }, { auto_publish: 1 }]) {
-    assert.deepEqual(normalizeReviewsSettings(raw), { auto_publish: false });
+    assert.deepEqual(normalizeReviewsSettings(raw), DEFAULT_SETTINGS);
   }
+});
+
+test('normalizeReviewsSettings (M183): lenient defaults of the four keys', () => {
+  assert.deepEqual(
+    normalizeReviewsSettings({ auto_publish: true, request_email: true, request_delay_days: 14, notify_owner: false }),
+    { auto_publish: true, request_email: true, request_delay_days: 14, notify_owner: false },
+  );
+  // Only a real `true` switches the request email on; only a real `false` turns notifications off.
+  for (const v of ['true', 1, null, undefined, {}]) {
+    assert.equal(normalizeReviewsSettings({ request_email: v }).request_email, false, String(v));
+    assert.equal(normalizeReviewsSettings({ notify_owner: v }).notify_owner, true, String(v));
+  }
+  // The delay must be an integer 1..60, else 7.
+  for (const v of [0, 61, -3, 2.5, '7', null, Number.NaN, Infinity]) {
+    assert.equal(normalizeReviewsSettings({ request_delay_days: v }).request_delay_days, 7, String(v));
+  }
+  assert.equal(normalizeReviewsSettings({ request_delay_days: 1 }).request_delay_days, 1);
+  assert.equal(normalizeReviewsSettings({ request_delay_days: 60 }).request_delay_days, 60);
+});
+
+test('reviewsSettingsBody: always the full four-key object, never a partial body', () => {
+  const keys = ['auto_publish', 'notify_owner', 'request_delay_days', 'request_email'];
+  assert.deepEqual(Object.keys(reviewsSettingsBody(null, { auto_publish: true })).sort(), keys);
+  assert.deepEqual(reviewsSettingsBody({ auto_publish: true }, { request_email: true }), {
+    auto_publish: true, request_email: true, request_delay_days: 7, notify_owner: true,
+  });
+  assert.deepEqual(
+    reviewsSettingsBody({ auto_publish: true, request_email: true, request_delay_days: 21, notify_owner: false }, { request_delay_days: 3 }),
+    { auto_publish: true, request_email: true, request_delay_days: 3, notify_owner: false },
+  );
+  // Unknown stored keys never travel back; an invalid patch value is normalised.
+  const body = reviewsSettingsBody({ legacy: 1, auto_publish: true }, { request_delay_days: 99 });
+  assert.deepEqual(body, { auto_publish: true, request_email: false, request_delay_days: 7, notify_owner: true });
+});
+
+test('reviewRequestDelayOptions: the fixed list, plus a stored value outside it', () => {
+  assert.deepEqual([...REVIEW_REQUEST_DELAY_OPTIONS], [1, 3, 5, 7, 10, 14, 21, 30]);
+  assert.deepEqual(reviewRequestDelayOptions(7), [1, 3, 5, 7, 10, 14, 21, 30]);
+  assert.deepEqual(reviewRequestDelayOptions(45), [1, 3, 5, 7, 10, 14, 21, 30, 45]);
+  assert.deepEqual(reviewRequestDelayOptions(2), [1, 2, 3, 5, 7, 10, 14, 21, 30]);
+  assert.deepEqual(reviewRequestDelayOptions(0), [1, 3, 5, 7, 10, 14, 21, 30]);
+});
+
+test('the settings card always saves the full object through the four-key helper', () => {
+  const card = source('../components/reviews/ReviewSettingsCard.tsx');
+  assert.match(card, /reviewsSettingsBody\(persisted, patch\)/);
+  assert.match(card, /JSON\.stringify\(\{ settings: next \}\)/);
+  assert.doesNotMatch(card, /settings: \{ auto_publish/);
+  for (const id of ['reviews-auto-publish', 'reviews-request-email', 'reviews-request-delay', 'reviews-notify-owner']) {
+    assert.ok(card.includes(`id="${id}"`), id);
+  }
+  // The delay is disabled while the request email is off.
+  assert.match(card, /disabled=\{busy \|\| !current\.request_email\}/);
 });
 
 test('reviewProductOptions: products and custom products, locale title, no duplicates', () => {
@@ -300,6 +397,83 @@ test('REVIEW_CHANGED reloads the list and refreshes the open dialog', () => {
   assert.match(manager, /refreshedReview\(page\.items, changedId\)/);
 });
 
+test('isReviewNotFound: only that code', () => {
+  assert.equal(isReviewNotFound({ code: 'REVIEW_NOT_FOUND' }), true);
+  assert.equal(isReviewNotFound(Object.assign(new Error('x'), { code: 'REVIEW_NOT_FOUND' })), true);
+  assert.equal(isReviewNotFound({ code: 'REVIEW_CHANGED' }), false);
+  assert.equal(isReviewNotFound(new Error('REVIEW_NOT_FOUND')), false);
+  assert.equal(isReviewNotFound(null), false);
+});
+
+test('REVIEW_NOT_FOUND drops the ghost row, closes its dialog and refreshes counts + badge (C2)', () => {
+  const manager = source('../components/reviews/ReviewsManager.tsx');
+  const branch = manager.slice(manager.indexOf('if (isReviewNotFound(err))'), manager.indexOf('if (isReviewChanged(err))'));
+  assert.ok(branch.length > 0);
+  assert.match(branch, /setRows\(\(prev\) => prev\.filter\(\(r\) => r\.id !== review\.id\)\)/);
+  assert.match(branch, /setSelected\(\(prev\) => \(prev && prev\.id === review\.id \? null : prev\)\)/);
+  assert.match(branch, /t\('notices\.gone'\)/);
+  assert.match(branch, /reload\(\);/);
+  assert.match(branch, /notifyReviewsChanged\(\);/);
+  // A delete of a review that is already gone counts as done.
+  assert.match(manager, /\{ goneIsSuccess: true \}/);
+});
+
+test('acceptsAnswer (C4): only the latest request of a mounted hook is applied', () => {
+  assert.equal(acceptsAnswer(3, 3), true);
+  assert.equal(acceptsAnswer(2, 3), false);
+  assert.equal(acceptsAnswer(3, 3, true), false);
+  const hook = source('./useReviewsPendingCount.ts');
+  assert.match(hook, /const requestId = \+\+seq\.current;/);
+  assert.match(hook, /acceptsAnswer\(requestId, seq\.current, cancelled\)/);
+});
+
+test('reseedReplyDraft (C1): an untouched draft follows the new reply, an edited one is kept', () => {
+  // Untouched draft: follows the stored reply, no notice.
+  assert.deepEqual(reseedReplyDraft('old', 'old', 'new', true), { draft: 'new', base: 'new', notice: false });
+  assert.deepEqual(reseedReplyDraft('', '', '', true), { draft: '', base: '', notice: false });
+  // Own successful save: the draft already says what is stored now.
+  assert.deepEqual(reseedReplyDraft('thanks  ', '', 'thanks', false), { draft: 'thanks', base: 'thanks', notice: false });
+  // The buyer changed the review while the owner typed: keep the draft and warn.
+  assert.deepEqual(reseedReplyDraft('my draft', '', '', true), { draft: 'my draft', base: '', notice: true });
+  // Same review row refreshed for another reason (status change): keep the draft quietly.
+  assert.deepEqual(reseedReplyDraft('my draft', '', '', false), { draft: 'my draft', base: '', notice: false });
+});
+
+test('reviewContentChanged: rating, title or text', () => {
+  const base = { rating: 4, title: 'T', body: 'B' };
+  assert.equal(reviewContentChanged(base, { ...base }), false);
+  assert.equal(reviewContentChanged(base, { ...base, rating: 3 }), true);
+  assert.equal(reviewContentChanged(base, { ...base, title: null }), true);
+  assert.equal(reviewContentChanged({ ...base, title: null }, { ...base, title: '' }), false);
+  assert.equal(reviewContentChanged(base, { ...base, body: 'B2' }), true);
+});
+
+test('the dialog is keyed on the review id only and shows the changed notice (C1)', () => {
+  const dialog = source('../components/reviews/ReviewDialog.tsx');
+  assert.match(dialog, /<ReviewDialogBody key=\{review\.id\}/);
+  assert.match(dialog, /reseedReplyDraft\(reply, draftBase,/);
+  assert.match(dialog, /role="status"[^>]*>\s*\{t\('dialog\.changedNotice'\)\}/);
+});
+
+test('held (D1): only a real `true`, and the hold can be lifted from the dialog', () => {
+  const row = { id: 'r1', status: 'PENDING', rating: 3, body: 'x' };
+  assert.equal(normalizeOwnerReview({ ...row, held: true }).held, true);
+  for (const v of [undefined, 'true', 1, null, false]) assert.equal(normalizeOwnerReview({ ...row, held: v }).held, false);
+  const dialog = source('../components/reviews/ReviewDialog.tsx');
+  assert.match(dialog, /review\.held && \(/);
+  assert.match(dialog, /actions\.clearHold\(review\)/);
+  const manager = source('../components/reviews/ReviewsManager.tsx');
+  assert.match(manager, /clearReviewHold\(token, review\.id\)/);
+  assert.match(manager, /afterChange\(t\('toasts\.holdCleared'\), updated\)/);
+  assert.match(manager, /r\.held && \(/);
+});
+
+test('the delivery log knows the two M183 review events', () => {
+  const table = source('../components/mail/EmailLogTable.tsx');
+  assert.match(table, /'review_request',/);
+  assert.match(table, /'review_pending_owner',/);
+});
+
 test('isOrderNotEligible: only that code', () => {
   assert.equal(isOrderNotEligible({ code: 'REVIEW_ORDER_NOT_ELIGIBLE' }), true);
   assert.equal(isOrderNotEligible(Object.assign(new Error('x'), { code: 'REVIEW_ORDER_NOT_ELIGIBLE' })), true);
@@ -339,9 +513,24 @@ const apiCode = source('./reviews.api.ts').replace(/\/\*[\s\S]*?\*\//g, '').repl
 test('the API client only calls /stores/my/reviews routes and takes the store from the session', () => {
   assert.match(apiCode, /const BASE = '\/stores\/my\/reviews';/);
   const endpoints = [...apiCode.matchAll(/api<unknown>\(`([^`]*)`/g)].map((m) => m[1]);
-  assert.equal(endpoints.length, 7);
+  assert.equal(endpoints.length, 8);
   for (const endpoint of endpoints) assert.ok(endpoint.startsWith('${BASE}'), endpoint);
   assert.doesNotMatch(apiCode, /store_id|storeId|slug/);
+});
+
+test('clearReviewHold is the only M183 route: DELETE /:id/hold without a body', () => {
+  assert.match(apiCode, /api<unknown>\(`\$\{BASE\}\/\$\{id\(reviewId\)\}\/hold`, \{ method: 'DELETE', token \}\)/);
+  const endpoints = [...apiCode.matchAll(/api<unknown>\(`([^`]*)`/g)].map((m) => m[1]).sort();
+  assert.deepEqual(endpoints, [
+    '${BASE}${query}',
+    '${BASE}/${id(reviewId)}',
+    '${BASE}/${id(reviewId)}/hold',
+    '${BASE}/${id(reviewId)}/reply',
+    '${BASE}/${id(reviewId)}/reply',
+    '${BASE}/${id(reviewId)}/status',
+    '${BASE}/links',
+    '${BASE}/pending-count',
+  ]);
 });
 
 test('the owner cannot create a review or edit rating, title, text or display name', () => {

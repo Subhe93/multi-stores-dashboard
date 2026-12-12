@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getPendingReviewCount } from '@/lib/reviews.api';
+import { acceptsAnswer } from '@/lib/reviews';
 
 // Fired after every moderation action so the sidebar badge follows at once.
 const CHANGE_EVENT = 'ms-reviews-changed';
@@ -21,14 +22,17 @@ export function notifyReviewsChanged() {
 export function useReviewsPendingCount(token: string | null | undefined, active: boolean): number {
   // Keyed by token so another account in the same tab never shows this count.
   const [state, setState] = useState<{ token: string; count: number } | null>(null);
+  // Overlapping requests (focus + change event): only the latest answer counts.
+  const seq = useRef(0);
 
   useEffect(() => {
     if (!token || !active) return;
     let cancelled = false;
     const load = () => {
+      const requestId = ++seq.current;
       getPendingReviewCount(token)
         .then((count) => {
-          if (!cancelled) setState({ token, count });
+          if (acceptsAnswer(requestId, seq.current, cancelled)) setState({ token, count });
         })
         .catch(() => {
           // Best effort: the badge is a hint, never an error surface.

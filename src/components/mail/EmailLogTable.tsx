@@ -62,6 +62,8 @@ const KNOWN_EVENTS = new Set([
   'welcome',
   'account_created',
   'production_new_order',
+  'review_request',
+  'review_pending_owner',
   'test',
 ]);
 

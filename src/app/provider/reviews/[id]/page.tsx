@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useCurrency } from '@/lib/useCurrency';
 import { useTranslations } from 'next-intl';
+import { customProductStatusKey, providerErrorKey } from '@/lib/providerReviews';
 
 const API_BASE = API_ORIGIN;
 function resolveUrl(url?: string | null): string {
@@ -82,6 +83,18 @@ export default function ReviewDetailPage() {
   const { fmt } = useCurrency();
   const t = useTranslations('provider');
   const tc = useTranslations('common');
+  const tErrors = useTranslations('errors');
+  const tStatus = useTranslations('creator.editCustomProduct');
+  // Friendly text of a failed request: a translated API code, else the
+  // page's own fallback. Raw API text is never shown.
+  const describeError = (err: unknown, fallback: string): string => {
+    const key = providerErrorKey(err, (code) => tErrors.has(code));
+    return key ? tErrors(key) : fallback;
+  };
+  const statusLabel = (status: string): string => {
+    const key = customProductStatusKey(status);
+    return key ? tStatus(key) : status;
+  };
 
   const [item, setItem] = useState<CustomProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -96,7 +109,7 @@ export default function ReviewDetailPage() {
     setLoading(true);
     api<CustomProductDetail>(`/custom-products/${id}`, { token })
       .then(setItem)
-      .catch((err) => setError(err?.message || t('failedToLoad')))
+      .catch((err) => setError(describeError(err, t('failedToLoad'))))
       .finally(() => setLoading(false));
   }, [token, id]);
 
@@ -109,7 +122,7 @@ export default function ReviewDetailPage() {
       setSuccess(t('approvedSuccessfully'));
       setTimeout(() => router.push('/provider/reviews'), 1000);
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t('failedToApprove'));
+      setError(describeError(err, t('failedToApprove')));
     } finally {
       setActionLoading(false);
     }
@@ -129,7 +142,7 @@ export default function ReviewDetailPage() {
       setSuccess(t('rejectedWithFeedback'));
       setTimeout(() => router.push('/provider/reviews'), 1000);
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t('failedToReject'));
+      setError(describeError(err, t('failedToReject')));
     } finally {
       setActionLoading(false);
     }
@@ -192,7 +205,7 @@ export default function ReviewDetailPage() {
             {t('byCreatorAndBase', { name: item.creator.display_name, base: baseTitle || '—' })}
           </p>
         </div>
-        <Badge variant="outline" className="text-xs">{item.status}</Badge>
+        <Badge variant="outline" className="text-xs">{statusLabel(item.status)}</Badge>
       </div>
 
       {success && (

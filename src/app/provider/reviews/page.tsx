@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckSquare, Clock, Package } from 'lucide-react';
+import { AlertCircle, CheckSquare, Clock, Package } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { api, API_ORIGIN } from '@/lib/api';
 import { Card, CardContent } from '@/components/ui/card';
-import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatProviderDate } from '@/lib/providerReviews';
 
 const API_BASE = API_ORIGIN;
 function resolveUrl(url?: string | null): string {
@@ -38,25 +40,37 @@ export default function ProviderReviewsPage() {
   const t = useTranslations('provider');
   const tc = useTranslations('common');
   const [items, setItems] = useState<PendingCustomProduct[]>([]);
+  const locale = useLocale();
   const [loading, setLoading] = useState(true);
+  // A failed load shows an error with retry, never the "all up to date" state.
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  // The first load starts in the loading state; a retry resets it here, not in the effect.
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(false);
+    setReloadKey((k) => k + 1);
+  }, []);
 
   useEffect(() => {
     if (!token) return;
-    setLoading(true);
+    let cancelled = false;
     api<{ data: PendingCustomProduct[] }>('/custom-products/pending-reviews', { token })
-      .then((res) => setItems(res?.data ?? []))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [token]);
+      .then((res) => {
+        if (!cancelled) setItems(res?.data ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, reloadKey]);
 
-  const formatDate = (s?: string | null) => {
-    if (!s) return '—';
-    return new Date(s).toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
+  const formatDate = (s?: string | null) => formatProviderDate(s, locale);
 
   return (
     <div className="space-y-6">
@@ -69,6 +83,16 @@ export default function ProviderReviewsPage() {
 
       {loading ? (
         <p className="text-sm text-muted-foreground py-12 text-center">{tc('loading')}</p>
+      ) : error ? (
+        <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-500">
+            <AlertCircle className="size-6" />
+          </div>
+          <p className="text-sm text-destructive">{t('reviewsLoadError')}</p>
+          <Button variant="outline" size="sm" onClick={retry}>
+            {tc('retry')}
+          </Button>
+        </div>
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-400">

@@ -57,6 +57,11 @@ export interface OwnerReview {
   product: ReviewProduct | null;
   order: { id: string; order_number: string } | null;
   customer: { id: string; name: string } | null;
+  /**
+   * Moderation hold (M183 D1): the owner deleted an earlier review of this
+   * buyer for this product, so new ones always wait for approval.
+   */
+  held: boolean;
 }
 
 export interface ReviewCounts {
@@ -232,6 +237,7 @@ export function normalizeOwnerReview(raw: unknown): OwnerReview | null {
     product: normalizeProduct(raw.product),
     order,
     customer,
+    held: raw.held === true,
   };
 }
 
@@ -283,12 +289,30 @@ export function normalizeReviewLinks(raw: unknown): ReviewLink[] {
 
 // ─── Display helpers ────────────────────────────────────────────────────────
 
-/** Characters the API counts for a reply (trimmed). */
-export function replyLength(text: string): number {
-  return text.trim().length;
+// Mirrors the API's `normalizeReviewText(value, { multiline: true })`
+// (review-text.ts), so the counter matches what the server stores and checks.
+const CONTROL_CHARS_RE = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g;
+const INVISIBLE_CHARS_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+
+/** The reply text as the API normalises it before counting and storing. */
+export function normalizeReplyText(text: string): string {
+  return String(text ?? '')
+    .normalize('NFC')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\t/g, ' ')
+    .replace(CONTROL_CHARS_RE, '')
+    .replace(INVISIBLE_CHARS_RE, '')
+    .replace(/[ \u00A0]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
-/** A reply may be saved when it has 1..1000 characters after trimming. */
+/** Characters the API counts for a reply: code points after normalisation. */
+export function replyLength(text: string): number {
+  return [...normalizeReplyText(text)].length;
+}
+
+/** A reply may be saved when it has 1..1000 characters after normalisation. */
 export function isReplyValid(text: string): boolean {
   const n = replyLength(text);
   return n >= 1 && n <= REVIEW_REPLY_MAX;
@@ -307,14 +331,63 @@ export function reviewProductHref(product: Pick<ReviewProduct, 'id' | 'kind'>): 
 
 // ─── Settings (store app `reviews`) ─────────────────────────────────────────
 
+/** Settings object of the `reviews` app (M183 contract 2.1; PUT replaces it whole). */
 export interface ReviewsSettings {
   /** Publish a submitted review at once instead of waiting for moderation. */
   auto_publish: boolean;
+  /** Email the buyer a review request after the order is delivered. */
+  request_email: boolean;
+  /** Days after delivery before the request email goes out (1..60). */
+  request_delay_days: number;
+  /** Email the owner (at most hourly) when new reviews wait for approval. */
+  notify_owner: boolean;
 }
 
-/** Lenient read: anything but `auto_publish: true` is moderation first. */
+export const REVIEW_REQUEST_DELAY_DEFAULT = 7;
+export const REVIEW_REQUEST_DELAY_MIN = 1;
+export const REVIEW_REQUEST_DELAY_MAX = 60;
+/** Delay choices of the settings card (a stored value outside the list is added). */
+export const REVIEW_REQUEST_DELAY_OPTIONS: readonly number[] = [1, 3, 5, 7, 10, 14, 21, 30];
+
+function isDelay(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= REVIEW_REQUEST_DELAY_MIN &&
+    value <= REVIEW_REQUEST_DELAY_MAX
+  );
+}
+
+/**
+ * Lenient read of the stored settings: only a real `true` switches
+ * auto_publish / request_email on, only a real `false` switches notify_owner
+ * off, and a delay that is not an integer 1..60 is the default 7.
+ */
 export function normalizeReviewsSettings(raw: unknown): ReviewsSettings {
-  return { auto_publish: isRecord(raw) && raw.auto_publish === true };
+  const r = isRecord(raw) ? raw : {};
+  return {
+    auto_publish: r.auto_publish === true,
+    request_email: r.request_email === true,
+    request_delay_days: isDelay(r.request_delay_days) ? r.request_delay_days : REVIEW_REQUEST_DELAY_DEFAULT,
+    notify_owner: r.notify_owner !== false,
+  };
+}
+
+/**
+ * Body of `PUT /stores/my/apps/reviews` `settings`: the current settings with
+ * a patch applied, always all four keys (the API replaces the whole object,
+ * so a partial body would reset the other keys).
+ */
+export function reviewsSettingsBody(current: unknown, patch: Partial<ReviewsSettings>): ReviewsSettings {
+  const base = normalizeReviewsSettings(current);
+  return normalizeReviewsSettings({ ...base, ...patch });
+}
+
+/** Delay options of the select; a stored value outside the list is kept as an extra option. */
+export function reviewRequestDelayOptions(current: number): number[] {
+  const list = [...REVIEW_REQUEST_DELAY_OPTIONS];
+  if (isDelay(current) && !list.includes(current)) list.push(current);
+  return list.sort((a, b) => a - b);
 }
 
 // ─── Product filter options ─────────────────────────────────────────────────
@@ -393,6 +466,46 @@ export function isReviewChanged(err: unknown): boolean {
  */
 export function refreshedReview(rows: readonly OwnerReview[], reviewId: string): OwnerReview | null {
   return rows.find((row) => row.id === reviewId) ?? null;
+}
+
+/** True when the review no longer exists (deleted by the buyer or elsewhere). */
+export function isReviewNotFound(err: unknown): boolean {
+  return (isRecord(err) || err instanceof Error) && (err as { code?: unknown }).code === 'REVIEW_NOT_FOUND';
+}
+
+/**
+ * Pending-count requests may overlap (focus + change event): an answer is
+ * applied only when it belongs to the latest request of a mounted hook.
+ */
+export function acceptsAnswer(requestId: number, latestId: number, cancelled = false): boolean {
+  return !cancelled && requestId === latestId;
+}
+
+/** True when the buyer's part of the review (rating, title, text) differs. */
+export function reviewContentChanged(
+  prev: Pick<OwnerReview, 'rating' | 'title' | 'body'>,
+  next: Pick<OwnerReview, 'rating' | 'title' | 'body'>,
+): boolean {
+  return prev.rating !== next.rating || (prev.title ?? '') !== (next.title ?? '') || prev.body !== next.body;
+}
+
+/**
+ * Reply draft after a fresh row of the same review arrived (C1). The draft
+ * follows the new stored reply when it was untouched (equals the reply it
+ * started from) or already says the same (a successful save). Otherwise the
+ * owner's text is kept; `notice` is true when the buyer changed the review
+ * meanwhile, so the owner reads the new text before saving.
+ */
+export function reseedReplyDraft(
+  draft: string,
+  draftBase: string,
+  nextStoredReply: string,
+  contentChanged: boolean,
+): { draft: string; base: string; notice: boolean } {
+  if (draft === draftBase || normalizeReplyText(draft) === normalizeReplyText(nextStoredReply)) {
+    return { draft: nextStoredReply, base: nextStoredReply, notice: false };
+  }
+  return { draft, base: nextStoredReply, notice: contentChanged };
 }
 
 /** True for the "order is not a real, paid purchase" answer (shown inline, not as an error). */

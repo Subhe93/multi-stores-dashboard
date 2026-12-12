@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { BadgeCheck, Check, Lock, Trash2, X } from 'lucide-react';
+import { BadgeCheck, Check, Lock, PauseCircle, Trash2, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,7 +12,10 @@ import { useDateFormatter } from '@/components/customers/shared';
 import {
   REVIEW_REPLY_MAX,
   isReplyValid,
+  normalizeReplyText,
   replyLength,
+  reseedReplyDraft,
+  reviewContentChanged,
   reviewProductHref,
   reviewSourceKey,
   type OwnerReview,
@@ -26,6 +29,8 @@ export interface ReviewActions {
   saveReply: (review: OwnerReview, body: string) => Promise<string | null>;
   removeReply: (review: OwnerReview) => Promise<string | null>;
   remove: (review: OwnerReview) => Promise<string | null>;
+  /** Lifts the buyer's moderation hold for this product (M183 D1). */
+  clearHold: (review: OwnerReview) => Promise<string | null>;
 }
 
 interface ReviewDialogProps {
@@ -51,8 +56,8 @@ export function ReviewDialog({ review, actions, onClose }: ReviewDialogProps) {
             {t('dialog.readOnlyHint')}
           </DialogDescription>
         </DialogHeader>
-        {/* Keyed so the reply box is re-seeded when another review (or a new reply) is shown. */}
-        {review && <ReviewDialogBody key={`${review.id}:${review.reply?.body ?? ''}`} review={review} actions={actions} onClose={onClose} />}
+        {/* Keyed on the review only: a fresh row of the same review keeps the reply draft and the error. */}
+        {review && <ReviewDialogBody key={review.id} review={review} actions={actions} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   );
@@ -62,14 +67,32 @@ function ReviewDialogBody({ review, actions, onClose }: { review: OwnerReview; a
   const t = useTranslations('creator.reviews');
   const fmtDate = useDateFormatter();
   const [reply, setReply] = useState(review.reply?.body ?? '');
-  const [busy, setBusy] = useState<'status' | 'reply' | 'delete' | null>(null);
+  // Stored reply the draft started from (decides whether a fresh row reseeds it).
+  const [draftBase, setDraftBase] = useState(review.reply?.body ?? '');
+  const [shown, setShown] = useState(review);
+  const [changedNotice, setChangedNotice] = useState(false);
+  const [busy, setBusy] = useState<'status' | 'reply' | 'delete' | 'hold' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const run = async (kind: 'status' | 'reply' | 'delete', fn: () => Promise<string | null>): Promise<boolean> => {
+  // A fresh row of the same review (after a save or a REVIEW_CHANGED reload):
+  // adjust the draft during render instead of remounting, so the owner's
+  // unsaved reply survives.
+  if (shown !== review) {
+    setShown(review);
+    if (shown.updated_at !== review.updated_at || (shown.reply?.body ?? '') !== (review.reply?.body ?? '')) {
+      const next = reseedReplyDraft(reply, draftBase, review.reply?.body ?? '', reviewContentChanged(shown, review));
+      setReply(next.draft);
+      setDraftBase(next.base);
+      if (next.notice) setChangedNotice(true);
+    }
+  }
+
+  const run = async (kind: 'status' | 'reply' | 'delete' | 'hold', fn: () => Promise<string | null>): Promise<boolean> => {
     if (busy) return false;
     setBusy(kind);
     setError(null);
+    setChangedNotice(false);
     const failure = await fn();
     setBusy(null);
     if (failure) setError(failure);
@@ -78,7 +101,7 @@ function ReviewDialogBody({ review, actions, onClose }: { review: OwnerReview; a
 
   const sourceKey = reviewSourceKey(review.source);
   const length = replyLength(reply);
-  const replyChanged = reply.trim() !== (review.reply?.body ?? '');
+  const replyChanged = normalizeReplyText(reply) !== normalizeReplyText(review.reply?.body ?? '');
   const product = review.product;
 
   return (
@@ -102,6 +125,25 @@ function ReviewDialogBody({ review, actions, onClose }: { review: OwnerReview; a
         </div>
         <p dir="auto" className="text-xs text-muted-foreground">{review.display_name}</p>
       </div>
+
+      {review.held && (
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <p className="flex min-w-0 flex-1 items-start gap-1.5">
+            <PauseCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <span>{t('dialog.heldHint')}</span>
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs"
+            disabled={busy !== null}
+            onClick={() => void run('hold', () => actions.clearHold(review))}
+          >
+            {t('actions.clearHold')}
+          </Button>
+        </div>
+      )}
 
       <dl className="grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
         <Detail label={t('columns.product')}>
@@ -185,6 +227,12 @@ function ReviewDialogBody({ review, actions, onClose }: { review: OwnerReview; a
           </div>
         </div>
       </div>
+
+      {changedNotice && (
+        <div role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          {t('dialog.changedNotice')}
+        </div>
+      )}
 
       {error && (
         <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">

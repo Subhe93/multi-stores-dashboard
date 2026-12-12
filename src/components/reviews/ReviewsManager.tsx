@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { BadgeCheck, Check, Eye, MessageSquare, Star, X } from 'lucide-react';
+import { BadgeCheck, Check, Eye, MessageSquare, PauseCircle, Star, X } from 'lucide-react';
 import { DataTable } from '@/components/common/DataTable';
 import { ListEmptyState } from '@/components/common/ListEmptyState';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
@@ -30,9 +30,17 @@ import {
   type ReviewProductOption,
   type ReviewTab,
   isReviewChanged,
+  isReviewNotFound,
   refreshedReview,
 } from '@/lib/reviews';
-import { deleteReview, listReviews, removeReviewReply, saveReviewReply, setReviewStatus } from '@/lib/reviews.api';
+import {
+  clearReviewHold,
+  deleteReview,
+  listReviews,
+  removeReviewReply,
+  saveReviewReply,
+  setReviewStatus,
+} from '@/lib/reviews.api';
 import { ReviewDialog, type ReviewActions } from './ReviewDialog';
 import { ReviewStars } from './ReviewStars';
 import { ReviewStatusBadge } from './ReviewStatusBadge';
@@ -138,13 +146,28 @@ export function ReviewsManager({ token }: { token: string }) {
     notifyReviewsChanged();
   };
 
-  const guarded = async (review: OwnerReview, fn: () => Promise<void>): Promise<string | null> => {
+  const guarded = async (
+    review: OwnerReview,
+    fn: () => Promise<void>,
+    opts: { goneIsSuccess?: boolean } = {},
+  ): Promise<string | null> => {
     setBusyId(review.id);
     try {
       await fn();
       return null;
     } catch (err) {
       const text = describeError(err);
+      if (isReviewNotFound(err)) {
+        // The review no longer exists (the buyer deleted it, or another tab
+        // did): drop the ghost row, close its dialog, refresh counts + badge.
+        setRows((prev) => prev.filter((r) => r.id !== review.id));
+        setSelected((prev) => (prev && prev.id === review.id ? null : prev));
+        setNotice({ tone: opts.goneIsSuccess ? 'success' : 'error', text: opts.goneIsSuccess ? t('toasts.deleted') : t('notices.gone') });
+        reload();
+        notifyReviewsChanged();
+        // A delete reached its goal either way; other actions report the notice.
+        return opts.goneIsSuccess ? null : t('notices.gone');
+      }
       if (isReviewChanged(err)) {
         // Nothing was applied. Load the current text, so the owner decides
         // on what the customer wrote now; the page notice stays readable
@@ -177,9 +200,18 @@ export function ReviewsManager({ token }: { token: string }) {
         afterChange(t('toasts.replyRemoved'), updated);
       }),
     remove: (review) =>
+      guarded(
+        review,
+        async () => {
+          await deleteReview(token, review.id);
+          afterChange(t('toasts.deleted'), null, review.id);
+        },
+        { goneIsSuccess: true },
+      ),
+    clearHold: (review) =>
       guarded(review, async () => {
-        await deleteReview(token, review.id);
-        afterChange(t('toasts.deleted'), null, review.id);
+        const updated = await clearReviewHold(token, review.id);
+        afterChange(t('toasts.holdCleared'), updated);
       }),
   };
 
@@ -284,6 +316,12 @@ export function ReviewsManager({ token }: { token: string }) {
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
               <BadgeCheck aria-hidden className="size-3" />
               {t('verified')}
+            </span>
+          )}
+          {r.held && (
+            <span className="mt-0.5 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-1.5 text-[11px] font-medium text-amber-800">
+              <PauseCircle aria-hidden className="size-3" />
+              {t('held')}
             </span>
           )}
         </div>

@@ -1561,7 +1561,8 @@
       "linesLoadError": "Die Bestellpositionen konnten nicht geladen werden. Bitte versuche es erneut.",
       "payoutsLoadError": "Die Auszahlungen konnten nicht geladen werden. Bitte versuche es erneut.",
       "csvTruncated": "Der Export wurde nach {count} Zeilen abgeschnitten. Grenze den Zeitraum ein, um alles zu exportieren."
-    }
+    },
+    "reviewsLoadError": "Die Produkte, die auf Prüfung warten, konnten nicht geladen werden."
   },
   "creator": {
     "overview": {
@@ -6095,7 +6096,8 @@
         "reply": "Antworten",
         "saveReply": "Antwort speichern",
         "removeReply": "Antwort entfernen",
-        "view": "Ansehen"
+        "view": "Ansehen",
+        "clearHold": "Zurückhaltung aufheben"
       },
       "confirmDelete": {
         "title": "Diese Bewertung löschen?",
@@ -6108,7 +6110,9 @@
         "customer": "Kunde",
         "written": "Geschrieben",
         "published": "Veröffentlicht",
-        "readOnlyHint": "Sterne und Text stammen vom Käufer und können nicht bearbeitet werden."
+        "readOnlyHint": "Sterne und Text stammen vom Käufer und können nicht bearbeitet werden.",
+        "heldHint": "Sie haben eine frühere Bewertung dieses Käufers zu diesem Produkt gelöscht. Seine Bewertungen dazu warten daher immer auf Ihre Freigabe, auch bei automatischer Veröffentlichung.",
+        "changedNotice": "Der Käufer hat diese Bewertung geändert, während Sie geantwortet haben. Ihr Entwurf bleibt erhalten: Lesen Sie den neuen Text, bevor Sie speichern."
       },
       "reply": {
         "label": "Ihre Antwort",
@@ -6119,7 +6123,14 @@
         "title": "Einstellungen",
         "autoPublish": "Bewertungen automatisch veröffentlichen",
         "autoPublishHint": "Neue Bewertungen erscheinen sofort im Shop, ohne auf Ihre Freigabe zu warten. Sie können sie danach weiterhin ablehnen oder löschen.",
-        "policyNote": "Nur verifizierte Käufer können eine Bewertung schreiben; Sie selbst können keine Bewertungen schreiben oder bearbeiten. Google verlangt echte Bewertungen: Blenden Sie Bewertungen nicht nur aus, weil sie negativ sind."
+        "policyNote": "Nur verifizierte Käufer können eine Bewertung schreiben; Sie selbst können keine Bewertungen schreiben oder bearbeiten. Google verlangt echte Bewertungen: Blenden Sie Bewertungen nicht nur aus, weil sie negativ sind.",
+        "requestEmail": "Käufer per E-Mail um eine Bewertung bitten",
+        "requestEmailHint": "Eine E-Mail pro Bestellung, nachdem die Bestellung als zugestellt markiert wurde, mit einem persönlichen Bewertungslink für jedes Produkt, das der Käufer noch nicht bewertet hat.",
+        "requestDelay": "Senden nach",
+        "requestDelayOption": "{days, plural, one {# Tag} other {# Tagen}}",
+        "requestEmailNote": "Testbestellungen, gelöschte Bestellungen sowie stornierte, erstattete oder zurückgesendete Bestellungen erhalten diese E-Mail nie. Wenn Sie die Funktion einschalten, können auch Bestellungen der letzten Tage sie noch erhalten.",
+        "notifyOwner": "Mich per E-Mail über neue Bewertungen informieren",
+        "notifyOwnerHint": "Höchstens eine E-Mail pro Stunde an die Benachrichtigungsadresse Ihres Shops, solange neue Bewertungen auf Ihre Freigabe warten."
       },
       "empty": {
         "pending": "Keine Bewertungen warten auf Freigabe",
@@ -6135,7 +6146,12 @@
         "deleted": "Bewertung gelöscht.",
         "replySaved": "Antwort gespeichert.",
         "replyRemoved": "Antwort entfernt.",
-        "settingsSaved": "Einstellungen gespeichert."
+        "settingsSaved": "Einstellungen gespeichert.",
+        "holdCleared": "Zurückhaltung aufgehoben."
+      },
+      "held": "Zurückgehalten",
+      "notices": {
+        "gone": "Diese Bewertung existiert nicht mehr und wurde aus der Liste entfernt."
       }
     },
     "abTesting": {
@@ -6929,7 +6945,8 @@
     "SUPPLIER_TRANSLATION_LANG_INVALID": "Die Sprachen passen nicht zusammen. Die geschriebene Sprache muss die Hauptsprache des Shops sein, beide müssen Sprachen der Verbindung sein und sie müssen sich unterscheiden.",
     "SUPPLIER_LIST_SHORT": "Die Modellliste des Lieferanten ist kleiner als die Hälfte des letzten vollständigen Abrufs, daher wurde nichts geschrieben. Prüfen Sie es mit dem Lieferanten; ist der Katalog wirklich kleiner geworden, bestätigen Sie die kürzere Liste über den Support.",
     "SUPPLIER_LIST_EMPTY": "Der Lieferant hat eine leere Modellliste gesendet, daher wurde nichts geschrieben. Versuchen Sie es später erneut.",
-    "SUPPLIER_CATALOG_HOLLOW": "Der Lieferant hat für die meisten Modelle keine Katalogdaten gesendet, daher wurde der Lauf gestoppt. Versuchen Sie es später erneut."
+    "SUPPLIER_CATALOG_HOLLOW": "Der Lieferant hat für die meisten Modelle keine Katalogdaten gesendet, daher wurde der Lauf gestoppt. Versuchen Sie es später erneut.",
+    "CUSTOM_PRODUCT_NOT_PENDING_REVIEW": "Dieses Produkt wartet nicht mehr auf Prüfung. Laden Sie die Seite neu."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -8443,7 +8460,9 @@
       "welcome": "Willkommen",
       "account_created": "Konto erstellt (Passwort + Anmeldelink)",
       "production_new_order": "Neuer Produktionsauftrag (Produktionsteam)",
-      "test": "Test-E-Mail"
+      "test": "Test-E-Mail",
+      "review_request": "Bewertungsanfrage (Käufer)",
+      "review_pending_owner": "Neue Bewertungen warten (Shop-Inhaber)"
     },
     "notificationTitle": "Bestellbenachrichtigungen",
     "notificationHint": "E-Mails zu neuen Bestellungen gehen an diese Adresse. Leer lassen, um Ihre Login-E-Mail zu verwenden.",

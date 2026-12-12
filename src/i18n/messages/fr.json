@@ -1561,7 +1561,8 @@
       "linesLoadError": "Impossible de charger les lignes de commande. Veuillez réessayer.",
       "payoutsLoadError": "Impossible de charger les virements. Veuillez réessayer.",
       "csvTruncated": "L'export a été coupé à {count} lignes. Réduisez la période pour tout exporter."
-    }
+    },
+    "reviewsLoadError": "Impossible de charger les produits en attente de vérification."
   },
   "creator": {
     "overview": {
@@ -6095,7 +6096,8 @@
         "reply": "Répondre",
         "saveReply": "Enregistrer la réponse",
         "removeReply": "Retirer la réponse",
-        "view": "Voir"
+        "view": "Voir",
+        "clearHold": "Lever la mise en attente"
       },
       "confirmDelete": {
         "title": "Supprimer cet avis ?",
@@ -6108,7 +6110,9 @@
         "customer": "Client",
         "written": "Rédigé le",
         "published": "Publié le",
-        "readOnlyHint": "La note et le texte viennent de l'acheteur et ne peuvent pas être modifiés."
+        "readOnlyHint": "La note et le texte viennent de l'acheteur et ne peuvent pas être modifiés.",
+        "heldHint": "Vous avez supprimé un avis précédent de cet acheteur sur ce produit : ses avis sur ce produit attendent donc toujours votre validation, même avec la publication automatique.",
+        "changedNotice": "L'acheteur a modifié cet avis pendant que vous répondiez. Votre brouillon est conservé : lisez le nouveau texte avant d'enregistrer."
       },
       "reply": {
         "label": "Votre réponse",
@@ -6119,7 +6123,14 @@
         "title": "Paramètres",
         "autoPublish": "Publier les avis automatiquement",
         "autoPublishHint": "Les nouveaux avis apparaissent aussitôt dans votre boutique, sans attendre votre approbation. Vous pouvez toujours les refuser ou les supprimer ensuite.",
-        "policyNote": "Seuls les acheteurs vérifiés peuvent rédiger un avis, et vous ne pouvez ni écrire ni modifier des avis vous-même. Google exige des avis authentiques : ne masquez pas un avis uniquement parce qu'il est négatif."
+        "policyNote": "Seuls les acheteurs vérifiés peuvent rédiger un avis, et vous ne pouvez ni écrire ni modifier des avis vous-même. Google exige des avis authentiques : ne masquez pas un avis uniquement parce qu'il est négatif.",
+        "requestEmail": "Demander un avis aux acheteurs par e-mail",
+        "requestEmailHint": "Un e-mail par commande, envoyé une fois la commande marquée comme livrée, avec un lien d'avis personnel pour chaque produit que l'acheteur n'a pas encore évalué.",
+        "requestDelay": "Envoyer après",
+        "requestDelayOption": "{days, plural, one {# jour} other {# jours}}",
+        "requestEmailNote": "Les commandes de test, les commandes supprimées et les commandes annulées, remboursées ou retournées ne reçoivent jamais cet e-mail. Lorsque vous l'activez, les commandes livrées ces derniers jours peuvent encore le recevoir.",
+        "notifyOwner": "M'avertir par e-mail des nouveaux avis",
+        "notifyOwnerHint": "Au plus un e-mail par heure à l'adresse de notification de votre boutique tant que de nouveaux avis attendent votre validation."
       },
       "empty": {
         "pending": "Aucun avis en attente d'approbation",
@@ -6135,7 +6146,12 @@
         "deleted": "Avis supprimé.",
         "replySaved": "Réponse enregistrée.",
         "replyRemoved": "Réponse retirée.",
-        "settingsSaved": "Paramètres enregistrés."
+        "settingsSaved": "Paramètres enregistrés.",
+        "holdCleared": "Mise en attente levée."
+      },
+      "held": "En attente forcée",
+      "notices": {
+        "gone": "Cet avis n'existe plus et a été retiré de la liste."
       }
     },
     "abTesting": {
@@ -6929,7 +6945,8 @@
     "SUPPLIER_TRANSLATION_LANG_INVALID": "Ces langues ne vont pas ensemble. La langue écrite doit être la langue principale de la boutique, les deux doivent être des langues de la connexion et elles doivent différer.",
     "SUPPLIER_LIST_SHORT": "La liste de modèles du fournisseur fait moins de la moitié de la dernière lecture complète : rien n'a été écrit. Vérifiez avec le fournisseur ; si le catalogue a vraiment diminué, contactez le support pour confirmer la liste plus courte.",
     "SUPPLIER_LIST_EMPTY": "Le fournisseur a envoyé une liste de modèles vide : rien n'a été écrit. Réessayez plus tard.",
-    "SUPPLIER_CATALOG_HOLLOW": "Le fournisseur n'a envoyé aucune donnée de catalogue pour la plupart des modèles : l'exécution s'est arrêtée. Réessayez plus tard."
+    "SUPPLIER_CATALOG_HOLLOW": "Le fournisseur n'a envoyé aucune donnée de catalogue pour la plupart des modèles : l'exécution s'est arrêtée. Réessayez plus tard.",
+    "CUSTOM_PRODUCT_NOT_PENDING_REVIEW": "Ce produit n'attend plus de vérification. Rechargez la page."
   },
   "builder": {
     "failedToLoadPage": "Échec du chargement de la page",
@@ -8443,7 +8460,9 @@
       "welcome": "Bienvenue",
       "account_created": "Compte créé (mot de passe + lien de connexion)",
       "production_new_order": "Nouvelle commande à produire (équipe de production)",
-      "test": "E-mail de test"
+      "test": "E-mail de test",
+      "review_request": "Demande d'avis (acheteur)",
+      "review_pending_owner": "Nouveaux avis en attente (propriétaire de la boutique)"
     },
     "notificationTitle": "Notifications de commande",
     "notificationHint": "Les e-mails de nouvelle commande sont envoyés à cette adresse. Laissez vide pour utiliser votre e-mail de connexion.",

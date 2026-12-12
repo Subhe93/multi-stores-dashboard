@@ -29,6 +29,19 @@ const SINGLE_KEYS = [
   'errors.REVIEW_REPLY_INVALID',
   'errors.REVIEW_ORDER_NOT_ELIGIBLE',
   'errors.REVIEW_CHANGED',
+  // M183.
+  'emailLog.events.review_request',
+  'emailLog.events.review_pending_owner',
+  'errors.CUSTOM_PRODUCT_NOT_PENDING_REVIEW',
+  'provider.reviewsLoadError',
+  'provider.failedToLoad',
+  'provider.failedToApprove',
+  'provider.failedToReject',
+  'creator.editCustomProduct.status_DRAFT',
+  'creator.editCustomProduct.status_PENDING_REVIEW',
+  'creator.editCustomProduct.status_REJECTED',
+  'creator.editCustomProduct.status_PUBLISHED',
+  'creator.editCustomProduct.status_ARCHIVED',
   // Reused by the reviews UI.
   'errors.generic',
   'errors.ORDER_NOT_FOUND',
@@ -54,6 +67,10 @@ const DESIGN_KEYS = {
     'settings.title', 'settings.autoPublish', 'settings.autoPublishHint', 'settings.policyNote',
     'empty.pending', 'empty.approved', 'empty.rejected', 'empty.all',
     'toasts.approved', 'toasts.rejected', 'toasts.deleted', 'toasts.replySaved', 'toasts.replyRemoved', 'toasts.settingsSaved',
+    // M183 follow-ups.
+    'settings.requestEmail', 'settings.requestEmailHint', 'settings.requestDelay', 'settings.requestDelayOption',
+    'settings.requestEmailNote', 'settings.notifyOwner', 'settings.notifyOwnerHint',
+    'held', 'dialog.heldHint', 'actions.clearHold', 'toasts.holdCleared', 'dialog.changedNotice', 'notices.gone',
   ],
   'creator.orders.reviewLinks': ['title', 'description', 'buyerOnlyNote', 'create', 'copy', 'copied', 'validUntil', 'notEligible', 'alreadyReviewed'],
   'creator.apps.items.reviews': ['name', 'description'],
@@ -95,6 +112,29 @@ test('every locale keeps the same placeholders as English', () => {
   }
 });
 
+// Single keys added by M183: same placeholders as English and translated.
+const M183_SINGLE_KEYS = [
+  'emailLog.events.review_request',
+  'emailLog.events.review_pending_owner',
+  'errors.CUSTOM_PRODUCT_NOT_PENDING_REVIEW',
+  'provider.reviewsLoadError',
+];
+
+test('M183 single keys: translated in every locale, not English copies', () => {
+  const en = messages('en');
+  for (const locale of UI_LOCALES.filter((l) => l !== 'en')) {
+    for (const key of M183_SINGLE_KEYS) assert.notEqual(get(messages(locale), key), get(en, key), `${locale}: ${key}`);
+  }
+});
+
+test('the delay option is an ICU plural over {days} in every locale', () => {
+  for (const locale of UI_LOCALES) {
+    const text = get(messages(locale), 'creator.reviews.settings.requestDelayOption');
+    assert.match(text, /^\{days, plural, /, locale);
+    assert.match(text, /other \{/, locale);
+  }
+});
+
 test('the other locales are translated, not copies of the English text', () => {
   const en = messages('en');
   // Words that are legitimately the same in several languages.
@@ -116,6 +156,8 @@ const COMPONENTS = [
   ['../app/creator/reviews/page.tsx', 'creator.reviews'],
   ['../components/reviews/ReviewSettingsCard.tsx', 'creator.reviews.settings'],
   ['../components/orders/OrderReviewLinks.tsx', 'creator.orders.reviewLinks'],
+  ['../app/provider/reviews/page.tsx', 'provider'],
+  ['../app/provider/reviews/[id]/page.tsx', 'provider'],
 ];
 
 test('every static key the review components use exists in English', () => {

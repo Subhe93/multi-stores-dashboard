@@ -1561,7 +1561,8 @@
       "linesLoadError": "Sipariş satırları yüklenemedi. Lütfen tekrar dene.",
       "payoutsLoadError": "Ödemeler yüklenemedi. Lütfen tekrar dene.",
       "csvTruncated": "Dışa aktarma {count} satırda kesildi. Tümünü dışa aktarmak için tarih aralığını daralt."
-    }
+    },
+    "reviewsLoadError": "İncelemeyi bekleyen ürünler yüklenemedi."
   },
   "creator": {
     "overview": {
@@ -6095,7 +6096,8 @@
         "reply": "Yanıtla",
         "saveReply": "Yanıtı kaydet",
         "removeReply": "Yanıtı kaldır",
-        "view": "Görüntüle"
+        "view": "Görüntüle",
+        "clearHold": "Beklemeyi kaldır"
       },
       "confirmDelete": {
         "title": "Bu yorum silinsin mi?",
@@ -6108,7 +6110,9 @@
         "customer": "Müşteri",
         "written": "Yazıldı",
         "published": "Yayınlandı",
-        "readOnlyHint": "Puan ve metin alıcıya aittir ve düzenlenemez."
+        "readOnlyHint": "Puan ve metin alıcıya aittir ve düzenlenemez.",
+        "heldHint": "Bu alıcının bu ürüne ait önceki bir değerlendirmesini sildiniz; bu yüzden bu ürüne yaptığı değerlendirmeler, otomatik yayınlama açık olsa bile her zaman onayınızı bekler.",
+        "changedNotice": "Siz yanıt yazarken alıcı bu değerlendirmeyi değiştirdi. Taslağınız korundu: kaydetmeden önce yeni metni okuyun."
       },
       "reply": {
         "label": "Yanıtınız",
@@ -6119,7 +6123,14 @@
         "title": "Ayarlar",
         "autoPublish": "Yorumları otomatik yayınla",
         "autoPublishHint": "Yeni yorumlar onayınızı beklemeden mağazanızda hemen görünür. Sonradan yine reddedebilir veya silebilirsiniz.",
-        "policyNote": "Yalnızca doğrulanmış alıcılar yorum yazabilir; siz yorum yazamaz veya düzenleyemezsiniz. Google yorumların gerçek olmasını ister: yorumları yalnızca olumsuz oldukları için gizlemeyin."
+        "policyNote": "Yalnızca doğrulanmış alıcılar yorum yazabilir; siz yorum yazamaz veya düzenleyemezsiniz. Google yorumların gerçek olmasını ister: yorumları yalnızca olumsuz oldukları için gizlemeyin.",
+        "requestEmail": "Alıcılardan e-postayla değerlendirme iste",
+        "requestEmailHint": "Sipariş teslim edildi olarak işaretlendikten sonra sipariş başına bir e-posta gönderilir; alıcının henüz değerlendirmediği her ürün için kişisel bir değerlendirme bağlantısı içerir.",
+        "requestDelay": "Gönderim zamanı",
+        "requestDelayOption": "{days, plural, one {# gün sonra} other {# gün sonra}}",
+        "requestEmailNote": "Test siparişleri, silinmiş siparişler ve iptal edilen, iade edilen ya da geri gönderilen siparişler bu e-postayı asla almaz. Açtığınızda son birkaç günde teslim edilen siparişler de bu e-postayı alabilir.",
+        "notifyOwner": "Yeni değerlendirmeler için bana e-posta gönder",
+        "notifyOwnerHint": "Yeni değerlendirmeler onayınızı beklerken mağazanızın bildirim adresine saatte en fazla bir e-posta."
       },
       "empty": {
         "pending": "Onay bekleyen yorum yok",
@@ -6135,7 +6146,12 @@
         "deleted": "Yorum silindi.",
         "replySaved": "Yanıt kaydedildi.",
         "replyRemoved": "Yanıt kaldırıldı.",
-        "settingsSaved": "Ayarlar kaydedildi."
+        "settingsSaved": "Ayarlar kaydedildi.",
+        "holdCleared": "Bekleme kaldırıldı."
+      },
+      "held": "Beklemede",
+      "notices": {
+        "gone": "Bu değerlendirme artık mevcut değil ve listeden kaldırıldı."
       }
     },
     "abTesting": {
@@ -6929,7 +6945,8 @@
     "SUPPLIER_TRANSLATION_LANG_INVALID": "Bu diller uyumlu değil. Yazılan dil mağazanın ana dili olmalı, ikisi de bağlantının dilleri olmalı ve birbirinden farklı olmalı.",
     "SUPPLIER_LIST_SHORT": "Tedarikçinin model listesi son tam okumanın yarısından az, bu yüzden hiçbir şey yazılmadı. Tedarikçiyle kontrol edin; katalog gerçekten küçüldüyse daha kısa listeyi onaylamak için destekle iletişime geçin.",
     "SUPPLIER_LIST_EMPTY": "Tedarikçi boş bir model listesi gönderdi, bu yüzden hiçbir şey yazılmadı. Daha sonra tekrar deneyin.",
-    "SUPPLIER_CATALOG_HOLLOW": "Tedarikçi çoğu model için katalog verisi göndermedi, bu yüzden çalıştırma durduruldu. Daha sonra tekrar deneyin."
+    "SUPPLIER_CATALOG_HOLLOW": "Tedarikçi çoğu model için katalog verisi göndermedi, bu yüzden çalıştırma durduruldu. Daha sonra tekrar deneyin.",
+    "CUSTOM_PRODUCT_NOT_PENDING_REVIEW": "Bu ürün artık incelemeyi beklemiyor. Sayfayı yeniden yükleyin."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -8443,7 +8460,9 @@
       "welcome": "Hoş geldiniz",
       "account_created": "Hesap oluşturuldu (şifre + giriş bağlantısı)",
       "production_new_order": "Üretilecek yeni sipariş (üretim ekibi)",
-      "test": "Test e-postası"
+      "test": "Test e-postası",
+      "review_request": "Değerlendirme isteği (alıcı)",
+      "review_pending_owner": "Bekleyen yeni değerlendirmeler (mağaza sahibi)"
     },
     "notificationTitle": "Sipariş bildirimleri",
     "notificationHint": "Yeni sipariş e-postaları bu adrese gönderilir. Giriş e-postanızı kullanmak için boş bırakın.",

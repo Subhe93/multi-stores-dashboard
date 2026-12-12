@@ -70,6 +70,14 @@ export async function removeReviewReply(token: string, reviewId: string): Promis
   return ownerReview(await api<unknown>(`${BASE}/${id(reviewId)}/reply`, { method: 'DELETE', token }));
 }
 
+/**
+ * Lifts the moderation hold of the review's buyer for its product (M183 D1),
+ * so later reviews follow the auto-publish setting again. Idempotent.
+ */
+export async function clearReviewHold(token: string, reviewId: string): Promise<OwnerReview> {
+  return ownerReview(await api<unknown>(`${BASE}/${id(reviewId)}/hold`, { method: 'DELETE', token }));
+}
+
 export async function deleteReview(token: string, reviewId: string): Promise<void> {
   await api<unknown>(`${BASE}/${id(reviewId)}`, { method: 'DELETE', token });
 }
