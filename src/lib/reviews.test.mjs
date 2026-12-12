@@ -20,6 +20,7 @@ import {
   isOrderNotEligible,
   isReviewChanged,
   refreshedReview,
+  reviewLookupQuery,
   isReplyValid,
   isReviewListFiltered,
   normalizeOwnerReview,
@@ -395,6 +396,23 @@ test('REVIEW_CHANGED reloads the list and refreshes the open dialog', () => {
   const manager = source('../components/reviews/ReviewsManager.tsx');
   assert.match(manager, /if \(isReviewChanged\(err\)\) \{[\s\S]*?refreshId\.current = review\.id;[\s\S]*?reload\(\);/);
   assert.match(manager, /refreshedReview\(page\.items, changedId\)/);
+});
+
+test('reviewLookupQuery: the review\'s product over every status and rating, or null', () => {
+  const q = reviewLookupQuery({ product: { id: 'p-1', kind: 'product', title: 'T', slug: 's', image_url: null } });
+  const sp = new URLSearchParams(q.slice(1));
+  assert.equal(q[0], '?');
+  assert.equal(sp.get('product_id'), 'p-1');
+  assert.equal(sp.get('limit'), '100');
+  assert.equal(sp.get('status'), null);
+  assert.equal(sp.get('rating'), null);
+  assert.equal(reviewLookupQuery({ product: null }), null);
+});
+
+test('REVIEW_CHANGED: a review that left the tab is looked up by product, so the dialog and draft stay', () => {
+  const manager = source('../components/reviews/ReviewsManager.tsx');
+  assert.match(manager, /refreshLookup\.current = reviewLookupQuery\(review\);/);
+  assert.match(manager, /if \(fresh \|\| !lookup\)[\s\S]*?listReviews\(token, lookup\)[\s\S]*?refreshedReview\(found\.items, changedId\)/);
 });
 
 test('isReviewNotFound: only that code', () => {

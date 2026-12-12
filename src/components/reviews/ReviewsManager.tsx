@@ -32,6 +32,7 @@ import {
   isReviewChanged,
   isReviewNotFound,
   refreshedReview,
+  reviewLookupQuery,
 } from '@/lib/reviews';
 import {
   clearReviewHold,
@@ -84,6 +85,8 @@ export function ReviewsManager({ token }: { token: string }) {
   // Review whose open dialog must show the fresh row after the next load
   // (the API answered REVIEW_CHANGED: the customer edited it meanwhile).
   const refreshId = useRef<string | null>(null);
+  // Fallback query of that review when it left the current tab / filter.
+  const refreshLookup = useRef<string | null>(null);
 
   const updateParams = useCallback(
     (patch: Record<string, string>) => {
@@ -104,9 +107,27 @@ export function ReviewsManager({ token }: { token: string }) {
         setMeta(page.meta);
         setCounts(page.counts);
         const changedId = refreshId.current;
+        const lookup = refreshLookup.current;
         if (changedId) {
           refreshId.current = null;
-          setSelected((prev) => (prev && prev.id === changedId ? refreshedReview(page.items, changedId) : prev));
+          refreshLookup.current = null;
+          const fresh = refreshedReview(page.items, changedId);
+          if (fresh || !lookup) {
+            setSelected((prev) => (prev && prev.id === changedId ? fresh : prev));
+          } else {
+            // The edit moved the review out of this tab / filter (an edited
+            // APPROVED review goes back to PENDING): find it by its product,
+            // so the open dialog and the owner's reply draft survive.
+            listReviews(token, lookup)
+              .then((found) => {
+                if (cancelled) return;
+                const row = refreshedReview(found.items, changedId);
+                setSelected((prev) => (prev && prev.id === changedId ? row : prev));
+              })
+              .catch(() => {
+                if (!cancelled) setSelected((prev) => (prev && prev.id === changedId ? null : prev));
+              });
+          }
         }
       })
       .catch((err) => {
@@ -173,6 +194,7 @@ export function ReviewsManager({ token }: { token: string }) {
         // on what the customer wrote now; the page notice stays readable
         // when the dialog has to close.
         refreshId.current = review.id;
+        refreshLookup.current = reviewLookupQuery(review);
         setNotice({ tone: 'error', text });
         reload();
         notifyReviewsChanged();

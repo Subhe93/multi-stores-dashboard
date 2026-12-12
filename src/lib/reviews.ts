@@ -468,6 +468,23 @@ export function refreshedReview(rows: readonly OwnerReview[], reviewId: string):
   return rows.find((row) => row.id === reviewId) ?? null;
 }
 
+/**
+ * List query that finds a review again after a REVIEW_CHANGED reload when
+ * the edit moved it out of the current tab or rating filter (C1): its
+ * product only, every status and rating, the largest page. The list is
+ * ordered by creation, which an edit does not change. `null` without a
+ * product.
+ */
+export function reviewLookupQuery(review: Pick<OwnerReview, 'product'>): string | null {
+  const productId = review.product?.id;
+  if (!productId) return null;
+  const sp = new URLSearchParams();
+  sp.set('page', '1');
+  sp.set('limit', '100');
+  sp.set('product_id', productId);
+  return `?${sp.toString()}`;
+}
+
 /** True when the review no longer exists (deleted by the buyer or elsewhere). */
 export function isReviewNotFound(err: unknown): boolean {
   return (isRecord(err) || err instanceof Error) && (err as { code?: unknown }).code === 'REVIEW_NOT_FOUND';
