@@ -726,6 +726,48 @@ export function postFormFromOwner(post: OwnerPost, locales: readonly string[], p
   return form;
 }
 
+const POST_FORM_FIELDS = ['category_id', 'cover_url', 'author_name', 'is_featured', 'tags', 'products'] as const;
+const TRANSLATION_EDIT_FIELDS = ['title', 'excerpt', 'body', 'cover_alt', 'meta_title', 'meta_desc', 'is_published'] as const;
+const sameValue = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Form after a save the owner kept typing through: `server` is the form of
+ * the stored post, `base` the form the save sent, `current` the form now.
+ * Every field the owner changed since the save started keeps the owner's
+ * value; every other field takes the stored one (server slugs, new tag ids).
+ * Without this, rebuilding the form from the saved post would drop those
+ * edits silently.
+ */
+export function mergeEditedDuringSave(server: BlogPostForm, base: BlogPostForm, current: BlogPostForm): BlogPostForm {
+  const out: BlogPostForm = { ...server, translations: { ...server.translations } };
+  const mutable = out as unknown as Record<string, unknown>;
+  for (const key of POST_FORM_FIELDS) {
+    if (!sameValue(current[key], base[key])) mutable[key] = current[key];
+  }
+  const locales = new Set([...Object.keys(server.translations), ...Object.keys(current.translations)]);
+  for (const locale of locales) {
+    const cur = current.translations[locale];
+    if (!cur) continue;
+    const before = base.translations[locale];
+    const stored = server.translations[locale];
+    if (!stored) {
+      // Not stored (nothing written when the save started): the owner's tab as is.
+      out.translations[locale] = cur;
+      continue;
+    }
+    const merged: BlogTranslationForm = { ...stored };
+    for (const key of TRANSLATION_EDIT_FIELDS) {
+      if (!before || !sameValue(cur[key], before[key])) (merged as unknown as Record<string, unknown>)[key] = cur[key];
+    }
+    if (!before || cur.slug !== before.slug || cur.slugTouched !== before.slugTouched) {
+      merged.slug = cur.slug;
+      merged.slugTouched = cur.slugTouched;
+    }
+    out.translations[locale] = merged;
+  }
+  return out;
+}
+
 /** A translation counts as written when it has a title, text or an excerpt. */
 export function isTranslationWritten(t: BlogTranslationForm | undefined): boolean {
   if (!t) return false;

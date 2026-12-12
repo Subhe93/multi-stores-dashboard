@@ -314,3 +314,36 @@ test('related product options from both catalogues', () => {
     ['custom_product:c1', 'c1', '/b.jpg'],
   ]);
 });
+
+test('M184 review: edits typed while a save is in flight survive the rebuild from the stored post', () => {
+  const base = B.emptyPostForm(['en', 'sv'], 'en');
+  base.translations.en.title = 'Hello';
+  base.translations.en.body = '<p>One</p>';
+  base.tags = [{ kind: 'new', new_name: 'shoes', locale: 'en' }];
+  // The owner kept typing: a longer body, a Swedish title and the author.
+  const current = structuredClone(base);
+  current.translations.en.body = '<p>One two</p>';
+  current.translations.sv.title = 'Hej';
+  current.author_name = 'Ann';
+  // The stored post: server slug and the created tag id.
+  const server = structuredClone(base);
+  server.translations.en.slug = 'hello';
+  server.translations.en.slugTouched = true;
+  server.translations.en.reading_minutes = 2;
+  server.translations.sv.is_published = false;
+  server.tags = [{ kind: 'existing', id: U(9), translations: [{ locale: 'en', name: 'shoes', slug: 'shoes' }] }];
+
+  const merged = B.mergeEditedDuringSave(server, base, current);
+  assert.equal(merged.translations.en.body, '<p>One two</p>');
+  assert.equal(merged.translations.en.title, 'Hello');
+  assert.equal(merged.translations.en.slug, 'hello');
+  assert.equal(merged.translations.en.slugTouched, true);
+  assert.equal(merged.translations.en.reading_minutes, 2);
+  assert.equal(merged.translations.sv.title, 'Hej');
+  assert.equal(merged.translations.sv.is_published, false);
+  assert.equal(merged.author_name, 'Ann');
+  assert.equal(merged.tags[0].kind, 'existing');
+
+  // Nothing typed meanwhile: the stored post as is.
+  assert.deepEqual(B.mergeEditedDuringSave(server, base, structuredClone(base)), server);
+});

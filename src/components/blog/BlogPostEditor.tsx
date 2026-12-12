@@ -32,6 +32,7 @@ import {
   formLocales,
   isBlogChanged,
   isTranslationWritten,
+  mergeEditedDuringSave,
   postFormFromOwner,
   postWriteBody,
   timeZoneDiffers,
@@ -103,6 +104,11 @@ export function BlogPostEditor({ token, postId, readOnly }: { token: string; pos
   const [categoryBusy, setCategoryBusy] = useState(false);
   const [coverBusy, setCoverBusy] = useState(false);
   const canon = useRef(createHtmlCanon());
+  // Latest form and schedule (read after an await), and what a save that the
+  // owner kept typing through must keep when the form is rebuilt from it.
+  const formRef = useRef<BlogPostForm | null>(null);
+  const scheduleRef = useRef('');
+  const keepEditsRef = useRef<{ form: BlogPostForm; schedule: string } | null>(null);
 
   // ── Load ──────────────────────────────────────────────────────────────────
   const loadPost = useCallback(() => {
@@ -125,12 +131,23 @@ export function BlogPostEditor({ token, postId, readOnly }: { token: string; pos
     listBlogCategories(token).then(setCategories).catch(() => setCategories([]));
   }, [token]);
 
+  useEffect(() => {
+    formRef.current = form;
+    scheduleRef.current = scheduleInput;
+  });
+
   // The form is (re)built once the store locales and the post are known.
   useEffect(() => {
     if (!storeReady) return;
     if (postId && !post) return;
-    setForm(post ? postFormFromOwner(post, locales, primaryLocale) : emptyPostForm(locales, primaryLocale));
-    setScheduleInput(post?.published_at ? utcToZonedInput(post.published_at, timeZone) : '');
+    const fresh = post ? postFormFromOwner(post, locales, primaryLocale) : emptyPostForm(locales, primaryLocale);
+    const freshSchedule = post?.published_at ? utcToZonedInput(post.published_at, timeZone) : '';
+    // A save the owner kept typing through: their newer edits stay.
+    const keep = keepEditsRef.current;
+    keepEditsRef.current = null;
+    const current = formRef.current;
+    setForm(keep && current ? mergeEditedDuringSave(fresh, keep.form, current) : fresh);
+    setScheduleInput(keep && scheduleRef.current !== keep.schedule ? scheduleRef.current : freshSchedule);
     setActiveLocale((l) => (locales.includes(l) ? l : primaryLocale));
     // locales is rebuilt each render; its content is keyed by the store.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -222,6 +239,8 @@ export function BlogPostEditor({ token, postId, readOnly }: { token: string; pos
     setNotice(null);
     const token0 = saveToken();
     const savedSnapshot = snapshot;
+    const sentForm = form;
+    const sentSchedule = scheduleInput;
     try {
       let next = await persist();
       const wasNew = !post;
@@ -249,6 +268,8 @@ export function BlogPostEditor({ token, postId, readOnly }: { token: string; pos
           break;
       }
       markSaved(savedSnapshot, token0);
+      // Typed while the request was in flight: keep it over the stored post.
+      if (saveToken() !== token0) keepEditsRef.current = { form: sentForm, schedule: sentSchedule };
       setPost(next);
       setNotice(t(`done.${action}`));
       setUnpublishOpen(false);
