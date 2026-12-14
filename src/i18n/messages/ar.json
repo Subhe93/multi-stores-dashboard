@@ -3171,6 +3171,26 @@
         "recipientDiffers": "اشتراه {buyer} ويُشحن إلى {recipient}. تحقق من العنوان قبل الشحن.",
         "customerNote": "ملاحظة الزبون",
         "latestStatusNote": "آخر ملاحظة ({status})"
+      },
+      "internalNote": {
+        "title": "ملاحظة داخلية",
+        "add": "إضافة ملاحظة داخلية",
+        "edit": "تعديل",
+        "save": "حفظ",
+        "saving": "جارٍ الحفظ…",
+        "cancel": "إلغاء",
+        "placeholder": "مثال: الوزن 5 كغ و150 غ",
+        "hint": "تظهر للموظفين فقط. الزبون لا يرى هذه الملاحظة أبداً.",
+        "shortcut": "Ctrl+Enter للحفظ · Esc للإلغاء",
+        "counter": "{count}/{max}",
+        "updatedBy": "حدّثها {name} · {date}",
+        "updatedAt": "حُدّثت {date}",
+        "errorChanged": "عدّل شخص آخر هذه الملاحظة أثناء تعديلك. أعد التحميل لرؤية نسخته ثم عدّل من جديد.",
+        "errorTooLong": "الملاحظة طويلة جداً. اجعلها أقل من 2000 حرف.",
+        "errorNotFound": "تعذّر العثور على هذا الطلب. ربما حُذف.",
+        "failed": "تعذّر حفظ الملاحظة. حاول مرة أخرى.",
+        "reload": "إعادة التحميل",
+        "listIcon": "فيه ملاحظة داخلية"
       }
     },
     "orderStatus": {
@@ -7012,7 +7032,9 @@
     "BLOG_AUTHOR_SLUG_TAKEN": "كاتب آخر يستخدم هذا العنوان. غيّر المعرّف في الرابط.",
     "BLOG_AUTHOR_LINK_INVALID": "أدخل عنواناً كاملاً يبدأ بـ https:// لهذا الرابط.",
     "BLOG_AUTHOR_AVATAR_INVALID": "اختر الصورة من مكتبة الوسائط.",
-    "BLOG_AUTHOR_LIMIT": "وصلت إلى الحد الأقصى وهو 200 كاتب."
+    "BLOG_AUTHOR_LIMIT": "وصلت إلى الحد الأقصى وهو 200 كاتب.",
+    "ORDER_NOTE_TOO_LONG": "الملاحظة الداخلية طويلة جداً. اجعلها أقل من 2000 حرف.",
+    "ORDER_NOTE_CHANGED": "عدّل شخص آخر هذه الملاحظة في الأثناء. أعد التحميل لرؤية أحدث نسخة."
   },
   "builder": {
     "failedToLoadPage": "تعذّر تحميل الصفحة",
@@ -9074,7 +9096,10 @@
     "STOCK_RETAKEN": "خُصم المخزون مجدداً",
     "TRANSFER_REVERSAL_DUE": "استرجاع تحويلات مستحق",
     "TRANSFER_REVERSED": "استُرجع التحويل",
-    "TRANSFER_REVERSAL_FAILED": "فشل استرجاع التحويل"
+    "TRANSFER_REVERSAL_FAILED": "فشل استرجاع التحويل",
+    "INTERNAL_NOTE": "ملاحظة داخلية",
+    "internalNoteUpdated": "تم تحديث الملاحظة الداخلية",
+    "internalNoteCleared": "تمت إزالة الملاحظة الداخلية"
   },
   "testOrder": {
     "badge": "تجريبي",

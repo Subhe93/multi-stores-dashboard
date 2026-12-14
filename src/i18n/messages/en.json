@@ -3171,6 +3171,26 @@
         "recipientDiffers": "Bought by {buyer}, shipped to {recipient}. Check the address before shipping.",
         "customerNote": "Customer note",
         "latestStatusNote": "Latest note ({status})"
+      },
+      "internalNote": {
+        "title": "Internal note",
+        "add": "Add internal note",
+        "edit": "Edit",
+        "save": "Save",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "placeholder": "e.g. Weight 5 kg, 150 g",
+        "hint": "Only visible to staff. The customer never sees this note.",
+        "shortcut": "Ctrl+Enter to save · Esc to cancel",
+        "counter": "{count}/{max}",
+        "updatedBy": "Updated by {name} · {date}",
+        "updatedAt": "Updated {date}",
+        "errorChanged": "Someone else changed this note while you were editing. Reload to see their version, then edit again.",
+        "errorTooLong": "The note is too long. Keep it under 2,000 characters.",
+        "errorNotFound": "This order could not be found. It may have been removed.",
+        "failed": "The note could not be saved. Please try again.",
+        "reload": "Reload",
+        "listIcon": "Has an internal note"
       }
     },
     "orderStatus": {
@@ -7012,7 +7032,9 @@
     "BLOG_AUTHOR_SLUG_TAKEN": "Another author already uses this address. Change the slug.",
     "BLOG_AUTHOR_LINK_INVALID": "Enter a full web address starting with https:// for this link.",
     "BLOG_AUTHOR_AVATAR_INVALID": "Choose the photo from your media library.",
-    "BLOG_AUTHOR_LIMIT": "You have reached the limit of 200 authors."
+    "BLOG_AUTHOR_LIMIT": "You have reached the limit of 200 authors.",
+    "ORDER_NOTE_TOO_LONG": "The internal note is too long. Keep it under 2,000 characters.",
+    "ORDER_NOTE_CHANGED": "Someone else changed this note in the meantime. Reload to see the latest version."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -9074,7 +9096,10 @@
     "STOCK_RETAKEN": "Stock taken again",
     "TRANSFER_REVERSAL_DUE": "Payout reversal due",
     "TRANSFER_REVERSED": "Payout reversed",
-    "TRANSFER_REVERSAL_FAILED": "Payout reversal failed"
+    "TRANSFER_REVERSAL_FAILED": "Payout reversal failed",
+    "INTERNAL_NOTE": "Internal note",
+    "internalNoteUpdated": "Internal note updated",
+    "internalNoteCleared": "Internal note removed"
   },
   "testOrder": {
     "badge": "Test",

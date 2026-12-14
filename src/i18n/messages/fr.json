@@ -3171,6 +3171,26 @@
         "recipientDiffers": "Acheté par {buyer}, expédié à {recipient}. Vérifiez l’adresse avant l’expédition.",
         "customerNote": "Note du client",
         "latestStatusNote": "Dernière note ({status})"
+      },
+      "internalNote": {
+        "title": "Note interne",
+        "add": "Ajouter une note interne",
+        "edit": "Modifier",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "cancel": "Annuler",
+        "placeholder": "ex. Poids 5 kg, 150 g",
+        "hint": "Visible uniquement par l’équipe. Le client ne voit jamais cette note.",
+        "shortcut": "Ctrl+Entrée pour enregistrer · Échap pour annuler",
+        "counter": "{count}/{max}",
+        "updatedBy": "Mise à jour par {name} · {date}",
+        "updatedAt": "Mise à jour {date}",
+        "errorChanged": "Quelqu’un d’autre a modifié cette note pendant votre saisie. Rechargez pour voir sa version, puis modifiez à nouveau.",
+        "errorTooLong": "La note est trop longue. Restez sous 2 000 caractères.",
+        "errorNotFound": "Cette commande est introuvable. Elle a peut-être été supprimée.",
+        "failed": "La note n’a pas pu être enregistrée. Veuillez réessayer.",
+        "reload": "Recharger",
+        "listIcon": "A une note interne"
       }
     },
     "orderStatus": {
@@ -7012,7 +7032,9 @@
     "BLOG_AUTHOR_SLUG_TAKEN": "Un autre auteur utilise déjà cette adresse. Modifiez le slug.",
     "BLOG_AUTHOR_LINK_INVALID": "Saisissez une adresse web complète commençant par https:// pour ce lien.",
     "BLOG_AUTHOR_AVATAR_INVALID": "Choisissez la photo dans votre médiathèque.",
-    "BLOG_AUTHOR_LIMIT": "Vous avez atteint la limite de 200 auteurs."
+    "BLOG_AUTHOR_LIMIT": "Vous avez atteint la limite de 200 auteurs.",
+    "ORDER_NOTE_TOO_LONG": "La note interne est trop longue. Restez sous 2 000 caractères.",
+    "ORDER_NOTE_CHANGED": "Quelqu’un d’autre a modifié cette note entre-temps. Rechargez pour voir la dernière version."
   },
   "builder": {
     "failedToLoadPage": "Échec du chargement de la page",
@@ -9074,7 +9096,10 @@
     "STOCK_RETAKEN": "Stock prélevé à nouveau",
     "TRANSFER_REVERSAL_DUE": "Annulation du versement à effectuer",
     "TRANSFER_REVERSED": "Versement annulé",
-    "TRANSFER_REVERSAL_FAILED": "Échec de l’annulation du versement"
+    "TRANSFER_REVERSAL_FAILED": "Échec de l’annulation du versement",
+    "INTERNAL_NOTE": "Note interne",
+    "internalNoteUpdated": "Note interne mise à jour",
+    "internalNoteCleared": "Note interne supprimée"
   },
   "testOrder": {
     "badge": "Test",

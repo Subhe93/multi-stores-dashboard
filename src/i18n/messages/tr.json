@@ -3171,6 +3171,26 @@
         "recipientDiffers": "{buyer} tarafından satın alındı, {recipient} adresine gönderiliyor. Göndermeden önce adresi kontrol edin.",
         "customerNote": "Müşteri notu",
         "latestStatusNote": "Son not ({status})"
+      },
+      "internalNote": {
+        "title": "Dahili not",
+        "add": "Dahili not ekle",
+        "edit": "Düzenle",
+        "save": "Kaydet",
+        "saving": "Kaydediliyor…",
+        "cancel": "İptal",
+        "placeholder": "ör. Ağırlık 5 kg, 150 g",
+        "hint": "Yalnızca personel görür. Müşteri bu notu asla görmez.",
+        "shortcut": "Kaydetmek için Ctrl+Enter · İptal için Esc",
+        "counter": "{count}/{max}",
+        "updatedBy": "{name} güncelledi · {date}",
+        "updatedAt": "Güncellendi {date}",
+        "errorChanged": "Siz düzenlerken bu notu başka biri değiştirdi. Onun sürümünü görmek için yeniden yükleyin, sonra tekrar düzenleyin.",
+        "errorTooLong": "Not çok uzun. 2.000 karakterin altında tutun.",
+        "errorNotFound": "Bu sipariş bulunamadı. Kaldırılmış olabilir.",
+        "failed": "Not kaydedilemedi. Lütfen tekrar deneyin.",
+        "reload": "Yeniden yükle",
+        "listIcon": "Dahili notu var"
       }
     },
     "orderStatus": {
@@ -7012,7 +7032,9 @@
     "BLOG_AUTHOR_SLUG_TAKEN": "Bu adresi başka bir yazar kullanıyor. Kısa adı değiştirin.",
     "BLOG_AUTHOR_LINK_INVALID": "Bu bağlantı için https:// ile başlayan tam bir web adresi girin.",
     "BLOG_AUTHOR_AVATAR_INVALID": "Fotoğrafı medya kitaplığınızdan seçin.",
-    "BLOG_AUTHOR_LIMIT": "200 yazar sınırına ulaştınız."
+    "BLOG_AUTHOR_LIMIT": "200 yazar sınırına ulaştınız.",
+    "ORDER_NOTE_TOO_LONG": "Dahili not çok uzun. 2.000 karakterin altında tutun.",
+    "ORDER_NOTE_CHANGED": "Bu notu bu sırada başka biri değiştirdi. En son sürümü görmek için yeniden yükleyin."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -9074,7 +9096,10 @@
     "STOCK_RETAKEN": "Stok yeniden düşüldü",
     "TRANSFER_REVERSAL_DUE": "Ödeme aktarımı geri alınmalı",
     "TRANSFER_REVERSED": "Ödeme aktarımı geri alındı",
-    "TRANSFER_REVERSAL_FAILED": "Ödeme aktarımı geri alınamadı"
+    "TRANSFER_REVERSAL_FAILED": "Ödeme aktarımı geri alınamadı",
+    "INTERNAL_NOTE": "Dahili not",
+    "internalNoteUpdated": "Dahili not güncellendi",
+    "internalNoteCleared": "Dahili not kaldırıldı"
   },
   "testOrder": {
     "badge": "Test",

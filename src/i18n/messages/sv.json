@@ -3171,6 +3171,26 @@
         "recipientDiffers": "Köpt av {buyer}, skickas till {recipient}. Kontrollera adressen innan du skickar.",
         "customerNote": "Kundens meddelande",
         "latestStatusNote": "Senaste anteckning ({status})"
+      },
+      "internalNote": {
+        "title": "Intern anteckning",
+        "add": "Lägg till intern anteckning",
+        "edit": "Redigera",
+        "save": "Spara",
+        "saving": "Sparar…",
+        "cancel": "Avbryt",
+        "placeholder": "t.ex. Vikt 5 kg, 150 g",
+        "hint": "Syns bara för personalen. Kunden ser aldrig den här anteckningen.",
+        "shortcut": "Ctrl+Enter för att spara · Esc för att avbryta",
+        "counter": "{count}/{max}",
+        "updatedBy": "Uppdaterad av {name} · {date}",
+        "updatedAt": "Uppdaterad {date}",
+        "errorChanged": "Någon annan ändrade anteckningen medan du redigerade. Ladda om för att se deras version och redigera sedan igen.",
+        "errorTooLong": "Anteckningen är för lång. Håll den under 2 000 tecken.",
+        "errorNotFound": "Ordern kunde inte hittas. Den kan ha tagits bort.",
+        "failed": "Anteckningen kunde inte sparas. Försök igen.",
+        "reload": "Ladda om",
+        "listIcon": "Har en intern anteckning"
       }
     },
     "orderStatus": {
@@ -7012,7 +7032,9 @@
     "BLOG_AUTHOR_SLUG_TAKEN": "En annan skribent använder redan den här adressen. Ändra slug.",
     "BLOG_AUTHOR_LINK_INVALID": "Ange en fullständig webbadress som börjar med https:// för den här länken.",
     "BLOG_AUTHOR_AVATAR_INVALID": "Välj fotot från ditt mediebibliotek.",
-    "BLOG_AUTHOR_LIMIT": "Du har nått gränsen på 200 skribenter."
+    "BLOG_AUTHOR_LIMIT": "Du har nått gränsen på 200 skribenter.",
+    "ORDER_NOTE_TOO_LONG": "Den interna anteckningen är för lång. Håll den under 2 000 tecken.",
+    "ORDER_NOTE_CHANGED": "Någon annan har ändrat anteckningen under tiden. Ladda om för att se den senaste versionen."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -9074,7 +9096,10 @@
     "STOCK_RETAKEN": "Lagret draget igen",
     "TRANSFER_REVERSAL_DUE": "Utbetalning ska återföras",
     "TRANSFER_REVERSED": "Utbetalning återförd",
-    "TRANSFER_REVERSAL_FAILED": "Återföring av utbetalning misslyckades"
+    "TRANSFER_REVERSAL_FAILED": "Återföring av utbetalning misslyckades",
+    "INTERNAL_NOTE": "Intern anteckning",
+    "internalNoteUpdated": "Intern anteckning uppdaterad",
+    "internalNoteCleared": "Intern anteckning borttagen"
   },
   "testOrder": {
     "badge": "Test",

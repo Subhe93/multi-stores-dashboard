@@ -19,6 +19,7 @@ import {
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Badge } from '@/components/ui/badge';
 import { TestOrderBadge } from '@/components/orders/TestOrderBadge';
+import { InternalNoteIcon } from '@/components/orders/OrderInternalNote';
 import { DeletedOrderBadge } from '@/components/orders/DeletedOrderBadge';
 import { ArchivedOrdersTab, type ArchivedOrdersSummary } from '@/components/orders/ArchivedOrdersTab';
 import { Button } from '@/components/ui/button';
@@ -68,6 +69,8 @@ type Translator = ReturnType<typeof useTranslations>;
 // Order list row — the subset of the API order payload the table renders.
 interface OrderRow {
   id: string;
+  // M187: the order carries an internal staff note.
+  has_internal_note?: boolean | null;
   order_number: string;
   status: string;
   // False when no line required shipping at purchase time (service / digital).
@@ -334,6 +337,7 @@ export default function CreatorOrdersPage() {
           </Link>
           <TestOrderBadge isTest={item.is_test} />
           <DeletedOrderBadge deletedAt={item.deleted_at} />
+          <InternalNoteIcon row={item} />
         </span>
       ),
     },

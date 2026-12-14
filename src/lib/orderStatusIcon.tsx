@@ -11,6 +11,7 @@ import {
   PackageCheck,
   PackageX,
   ShieldCheck,
+  StickyNote,
   Truck,
   Undo2,
   type LucideIcon,
@@ -32,6 +33,8 @@ const ORDER_STATUS_ICONS: Record<string, LucideIcon> = {
   INVOICE_ISSUED: FileText,
   CREDIT_NOTE_ISSUED: FileMinus,
   PRODUCTION_COMPLETED: ListChecks,
+  // Internal staff note (M187).
+  INTERNAL_NOTE: StickyNote,
 };
 
 /** Icon of a status; unknown statuses fall back to a clock. */

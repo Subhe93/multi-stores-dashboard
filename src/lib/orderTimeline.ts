@@ -31,12 +31,19 @@ export const PAYMENT_TIMELINE_STATUSES = [
   'TRANSFER_REVERSAL_DUE',
   'TRANSFER_REVERSED',
   'TRANSFER_REVERSAL_FAILED',
+  // Internal staff note set / changed / cleared (M187, staff pages only).
+  'INTERNAL_NOTE',
 ] as const;
 
 export type PaymentTimelineStatus = (typeof PAYMENT_TIMELINE_STATUSES)[number];
 
 /** Every key of the `orderTimeline` namespace this module reads. */
-export type OrderTimelineKey = PaymentTimelineStatus | 'ORDER_PLACED' | 'noteChangedByAdmin';
+export type OrderTimelineKey =
+  | PaymentTimelineStatus
+  | 'ORDER_PLACED'
+  | 'noteChangedByAdmin'
+  | 'internalNoteUpdated'
+  | 'internalNoteCleared';
 
 const STATUS_SET: ReadonlySet<string> = new Set(PAYMENT_TIMELINE_STATUSES);
 
@@ -62,6 +69,11 @@ export function humanizeStatus(status: string): string {
 // translated label (or dropped when the label already says it).
 const ORDER_CREATED_NOTE = 'Order created';
 const ADMIN_STATUS_NOTE = /^Status changed to [A-Z_]+ by admin$/;
+// Internal note rows (M187): the API never copies the note text here.
+const INTERNAL_NOTE_NOTES: Record<string, OrderTimelineKey> = {
+  'Internal note updated': 'internalNoteUpdated',
+  'Internal note cleared': 'internalNoteCleared',
+};
 
 export interface TimelineEntryText {
   label: string;
@@ -87,6 +99,11 @@ export function timelineEntryText(
   const own = isPaymentTimelineStatus(status) ? t(status) : null;
   const fromPage = own ?? statusLabel(status);
   const label = fromPage && fromPage !== status ? fromPage : humanizeStatus(status);
-  const text = cleanNote && ADMIN_STATUS_NOTE.test(cleanNote) ? t('noteChangedByAdmin') : cleanNote;
+  const internalKey = status === 'INTERNAL_NOTE' && cleanNote ? INTERNAL_NOTE_NOTES[cleanNote] : undefined;
+  const text = internalKey
+    ? t(internalKey)
+    : cleanNote && ADMIN_STATUS_NOTE.test(cleanNote)
+      ? t('noteChangedByAdmin')
+      : cleanNote;
   return { label, note: text };
 }

@@ -17,6 +17,7 @@ import { OrderTaxLines } from '@/components/common/OrderTaxLines';
 import { OrderCompanyLines } from '@/components/common/OrderCompanyLines';
 import { OrderCustomerCard } from '@/components/orders/OrderCustomerCard';
 import { OrderShippingPanel } from '@/components/orders/OrderShippingPanel';
+import { OrderInternalNote } from '@/components/orders/OrderInternalNote';
 import { OrderStatusIcon } from '@/lib/orderStatusIcon';
 import { useStoreType } from '@/lib/useStoreType';
 import { PAYOUT_BADGE_CLASS, PAYOUT_BADGE_LABEL_KEY, payoutBadgeKind } from '@/lib/payoutStatus';
@@ -166,6 +167,10 @@ interface Order extends KustomOrderFields, OrderB2bSnapshot, OrderTaxExemptionFi
   buyer_name?: string | null;
   // Customer's note from checkout.
   notes?: string | null;
+  // Internal staff note (M187): never shown to the customer.
+  internal_note?: string | null;
+  internal_note_updated_at?: string | null;
+  internal_note_updated_by?: string | null;
   id: string;
   customer_id?: string | null;
   order_number: string;
@@ -557,6 +562,9 @@ export default function CreatorOrderDetailPage() {
       </div>
 
       <DeletedOrderBanner order={order} token={token} onRestored={fetchOrder} />
+
+      {/* Internal staff note (M187), pinned above everything so the packer reads it first. */}
+      <OrderInternalNote order={order} token={token} readOnly={isDeleted} onReload={fetchOrder} />
 
       {/* Ship to (shipping orders): PostNord-ordered rows with copy buttons,
           recipient alert, hitta.se lookup and the customer's checkout note. */}

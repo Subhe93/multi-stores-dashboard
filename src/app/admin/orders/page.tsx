@@ -14,6 +14,7 @@ import {
 } from '@/components/orders/OrderBulkActions';
 import { Badge } from '@/components/ui/badge';
 import { TestOrderBadge } from '@/components/orders/TestOrderBadge';
+import { InternalNoteIcon } from '@/components/orders/OrderInternalNote';
 import { DeletedOrderBadge } from '@/components/orders/DeletedOrderBadge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth';
@@ -23,6 +24,8 @@ import { useCurrency } from '@/lib/useCurrency';
 // Order row as returned by GET /orders (only the fields this table reads).
 interface AdminOrderRow {
   id: string;
+  // M187: the order carries an internal staff note.
+  has_internal_note?: boolean | null;
   order_number: string;
   status: string;
   // False when no line required shipping at purchase time (service / digital).
@@ -160,6 +163,7 @@ export default function AdminOrders() {
               </Link>
               <TestOrderBadge isTest={item.is_test} />
               <DeletedOrderBadge deletedAt={item.deleted_at} />
+              <InternalNoteIcon row={item} />
             </span>
           )},
           { key: 'customer', label: t('customer'), render: (item: AdminOrderRow) => (

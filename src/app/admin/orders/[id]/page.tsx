@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { careOfValue, isRecipientDifferent } from '@/lib/orderRecipient';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Clock, Package, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Package, ExternalLink } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { PAYOUT_BADGE_CLASS, PAYOUT_BADGE_LABEL_KEY, payoutBadgeKind } from '@/lib/payoutStatus';
 import { api, API_ORIGIN } from '@/lib/api';
@@ -24,9 +24,11 @@ import { OrderInvoiceCard } from '@/components/invoices/OrderInvoiceCard';
 import { GroupedOrderFieldValues } from '@/components/apps/personalization/GroupedOrderFieldValues';
 import type { OrderFieldValueRow } from '@/lib/customFields';
 import { timelineEntryText } from '@/lib/orderTimeline';
+import { OrderStatusIcon } from '@/lib/orderStatusIcon';
 import { countryName } from '@/lib/taxCountries';
 import { TestOrderBadge } from '@/components/orders/TestOrderBadge';
 import { DeletedOrderBadge } from '@/components/orders/DeletedOrderBadge';
+import { OrderInternalNote } from '@/components/orders/OrderInternalNote';
 import { DeleteOrderButton, DeletedOrderBanner, TestFlagButton } from '@/components/orders/OrderTrashControls';
 import Link from 'next/link';
 import {
@@ -84,6 +86,10 @@ interface TimelineEntry {
 interface AdminOrder extends KustomOrderFields, OrderB2bSnapshot, OrderTaxExemptionFields {
   // M175: who bought this order (Kustom billing name); null without one.
   buyer_name?: string | null;
+  // Internal staff note (M187): never shown to the customer.
+  internal_note?: string | null;
+  internal_note_updated_at?: string | null;
+  internal_note_updated_by?: string | null;
   id: string;
   order_number: string;
   status: string;
@@ -326,6 +332,9 @@ export default function OrderDetailPage() {
       </div>
 
       <DeletedOrderBanner order={order} token={token} onRestored={fetchOrder} />
+
+      {/* Internal staff note (M187), pinned at the top for whoever ships. */}
+      <OrderInternalNote order={order} token={token} readOnly={isDeleted} onReload={fetchOrder} />
 
       {/* Status actions (hidden on a soft-deleted order: API answers 409 ORDER_DELETED) */}
       {!isDeleted && !['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(order.status) && (
@@ -611,7 +620,7 @@ export default function OrderDetailPage() {
                 const text = timelineEntryText(tTimeline, entry.status, entry.note, statusLabel);
                 return (
                   <div key={entry.id} className="flex items-start gap-3">
-                    <Clock className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+                    <OrderStatusIcon status={entry.status} className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div>
                       <p className="text-sm font-medium">{text.label}</p>
                       <p className="text-[11px] text-muted-foreground">{new Date(entry.created_at).toLocaleString()}{text.note && ` — ${text.note}`}</p>

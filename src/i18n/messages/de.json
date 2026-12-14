@@ -3171,6 +3171,26 @@
         "recipientDiffers": "Gekauft von {buyer}, versendet an {recipient}. Prüfe die Adresse vor dem Versand.",
         "customerNote": "Kundennotiz",
         "latestStatusNote": "Letzte Notiz ({status})"
+      },
+      "internalNote": {
+        "title": "Interne Notiz",
+        "add": "Interne Notiz hinzufügen",
+        "edit": "Bearbeiten",
+        "save": "Speichern",
+        "saving": "Wird gespeichert…",
+        "cancel": "Abbrechen",
+        "placeholder": "z. B. Gewicht 5 kg, 150 g",
+        "hint": "Nur für Mitarbeitende sichtbar. Der Kunde sieht diese Notiz nie.",
+        "shortcut": "Strg+Enter zum Speichern · Esc zum Abbrechen",
+        "counter": "{count}/{max}",
+        "updatedBy": "Aktualisiert von {name} · {date}",
+        "updatedAt": "Aktualisiert {date}",
+        "errorChanged": "Jemand anderes hat diese Notiz während Ihrer Bearbeitung geändert. Neu laden, um die andere Version zu sehen, dann erneut bearbeiten.",
+        "errorTooLong": "Die Notiz ist zu lang. Bitte unter 2.000 Zeichen bleiben.",
+        "errorNotFound": "Diese Bestellung wurde nicht gefunden. Sie wurde eventuell entfernt.",
+        "failed": "Die Notiz konnte nicht gespeichert werden. Bitte erneut versuchen.",
+        "reload": "Neu laden",
+        "listIcon": "Hat eine interne Notiz"
       }
     },
     "orderStatus": {
@@ -7012,7 +7032,9 @@
     "BLOG_AUTHOR_SLUG_TAKEN": "Ein anderer Autor verwendet diese Adresse bereits. Ändere den Slug.",
     "BLOG_AUTHOR_LINK_INVALID": "Gib für diesen Link eine vollständige Webadresse ein, die mit https:// beginnt.",
     "BLOG_AUTHOR_AVATAR_INVALID": "Wähle das Foto aus deiner Mediathek.",
-    "BLOG_AUTHOR_LIMIT": "Du hast das Limit von 200 Autoren erreicht."
+    "BLOG_AUTHOR_LIMIT": "Du hast das Limit von 200 Autoren erreicht.",
+    "ORDER_NOTE_TOO_LONG": "Die interne Notiz ist zu lang. Bitte unter 2.000 Zeichen bleiben.",
+    "ORDER_NOTE_CHANGED": "Jemand anderes hat diese Notiz inzwischen geändert. Neu laden, um die aktuelle Version zu sehen."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -9074,7 +9096,10 @@
     "STOCK_RETAKEN": "Bestand erneut abgebucht",
     "TRANSFER_REVERSAL_DUE": "Rückbuchung der Auszahlung fällig",
     "TRANSFER_REVERSED": "Auszahlung zurückgebucht",
-    "TRANSFER_REVERSAL_FAILED": "Rückbuchung der Auszahlung fehlgeschlagen"
+    "TRANSFER_REVERSAL_FAILED": "Rückbuchung der Auszahlung fehlgeschlagen",
+    "INTERNAL_NOTE": "Interne Notiz",
+    "internalNoteUpdated": "Interne Notiz aktualisiert",
+    "internalNoteCleared": "Interne Notiz entfernt"
   },
   "testOrder": {
     "badge": "Test",

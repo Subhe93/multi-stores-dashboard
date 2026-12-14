@@ -30,3 +30,13 @@ test('unknown status (page returns raw or nothing) is humanized', () => {
   assert.equal(timelineEntryText(t, 'OTHER', undefined, () => undefined).label, 'Other');
   assert.equal(humanizeStatus(''), '—');
 });
+
+test('internal note rows: own label, translated note, never raw text', () => {
+  assert.deepEqual(timelineEntryText(t, 'INTERNAL_NOTE', 'Internal note updated', statusLabel), {
+    label: 't:INTERNAL_NOTE',
+    note: 't:internalNoteUpdated',
+  });
+  assert.equal(timelineEntryText(t, 'INTERNAL_NOTE', 'Internal note cleared', statusLabel).note, 't:internalNoteCleared');
+  // The same English text on another status is left alone.
+  assert.equal(timelineEntryText(t, 'SHIPPED', 'Internal note updated', statusLabel).note, 'Internal note updated');
+});
