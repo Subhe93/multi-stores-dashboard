@@ -171,7 +171,7 @@ test('embed ids: mirrors the web body regex, lower-case, deduplicated, document 
   assert.deepEqual(blogBodyEmbedIds(''), []);
 });
 
-test('product ids: embeds first, then own related products, at most 12', () => {
+test('product ids: embeds first, then related products and custom products, at most 12', () => {
   const embed = (id) => `<figure class="ms-product-embed"><a href="product:${id}">P</a></figure>`;
   const post = {
     body_html: `${embed(uuid(1))}${embed(uuid(2))}`,
@@ -182,7 +182,7 @@ test('product ids: embeds first, then own related products, at most 12', () => {
       { kind: 'product' },
     ],
   };
-  assert.deepEqual(blogSampleProductIds(post), [uuid(1), uuid(2), uuid(3)]);
+  assert.deepEqual(blogSampleProductIds(post), [uuid(1), uuid(2), uuid(9), uuid(3)]);
   const many = { body_html: '', products: Array.from({ length: 20 }, (_, i) => ({ kind: 'product', id: uuid(i + 1) })) };
   assert.equal(BLOG_SAMPLE_MAX_PRODUCTS, 12);
   assert.equal(blogSampleProductIds(many).length, 12);

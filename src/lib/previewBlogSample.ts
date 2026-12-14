@@ -86,7 +86,8 @@ export function blogBodyEmbedIds(html: unknown): string[] {
 
 /**
  * Product ids a post sample needs cards for: the body embeds first, then the
- * owner's related products (`kind: 'product'` only), lower-cased,
+ * owner's related products (`product` and `custom_product`, as the live
+ * post page shows both), lower-cased,
  * deduplicated, at most BLOG_SAMPLE_MAX_PRODUCTS.
  */
 export function blogSampleProductIds(post: Record<string, unknown>): string[] {
@@ -94,7 +95,7 @@ export function blogSampleProductIds(post: Record<string, unknown>): string[] {
   const related = Array.isArray(post.products) ? post.products : [];
   for (const row of related) {
     const r = plain(row);
-    if (!r || r.kind !== 'product' || typeof r.id !== 'string' || !r.id) continue;
+    if (!r || (r.kind !== 'product' && r.kind !== 'custom_product') || typeof r.id !== 'string' || !r.id) continue;
     const id = r.id.toLowerCase();
     if (!out.includes(id)) out.push(id);
   }
