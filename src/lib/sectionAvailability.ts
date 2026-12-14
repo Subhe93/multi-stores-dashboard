@@ -19,7 +19,9 @@ export type BuilderPageType =
   | 'BLOG_INDEX_TEMPLATE'
   | 'BLOG_POST_TEMPLATE'
   | 'BLOG_CATEGORY_TEMPLATE'
-  | 'BLOG_TAG_TEMPLATE';
+  | 'BLOG_TAG_TEMPLATE'
+  // M186: author archive template.
+  | 'BLOG_AUTHOR_TEMPLATE';
 
 /** The availability-related part of a section schema. */
 export interface SectionAvailability {

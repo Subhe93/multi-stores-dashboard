@@ -1257,7 +1257,7 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
     'ABOUT', 'CONTACT',
     'PRIVACY_POLICY', 'TERMS', 'SHIPPING_POLICY', 'RETURN_POLICY',
     'CUSTOM', 'HEADER', 'FOOTER',
-    'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE',
+    'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE',
   ]);
   const pageTypeKey = (page.type || '').toUpperCase();
   const pageTitle =

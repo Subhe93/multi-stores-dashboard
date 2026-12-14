@@ -83,12 +83,24 @@ export interface OwnerPost {
   is_featured: boolean;
   category_id: string | null;
   cover_url: string | null;
+  /** M186: author entity of the post (null = the store is the author). */
+  author_id: string | null;
+  author: OwnerPostAuthor | null;
+  /** M184 typed name; legacy display fallback while `author_id` is null. */
   author_name: string | null;
   tags: OwnerTagRef[];
   products: OwnerPostProduct[];
   translations: OwnerPostTranslation[];
   created_at: string;
   updated_at: string;
+}
+
+/** Author of a post as the owner post read carries it (M186). */
+export interface OwnerPostAuthor {
+  id: string;
+  name: string;
+  slug: string;
+  avatar_url: string | null;
 }
 
 export interface OwnerPostListItem {
@@ -102,6 +114,7 @@ export interface OwnerPostListItem {
   locales: string[];
   category: { id: string; name: string } | null;
   cover_url: string | null;
+  author: { id: string; name: string } | null;
   author_name: string | null;
 }
 
@@ -142,6 +155,8 @@ export interface BlogPostWrite {
   expected_updated_at?: string;
   category_id: string | null;
   cover_url: string | null;
+  /** M186: null = no author entity (the store, or the legacy typed name). */
+  author_id: string | null;
   author_name: string | null;
   is_featured: boolean;
   tags: BlogTagInput[];
@@ -204,6 +219,52 @@ export interface BlogTagWrite {
   translations: { locale: string; name: string; slug: string | null; description: string | null }[];
 }
 
+// ─── Authors (M186, plans/blog/M186-BLOG-AUTHORS-SCHEMA-DESIGN.md 3.2) ─────
+
+/** Profile link keys, in the API's fixed order. */
+export const BLOG_AUTHOR_LINK_KEYS = ['website', 'instagram', 'linkedin', 'x', 'facebook', 'tiktok', 'youtube'] as const;
+export type BlogAuthorLinkKey = (typeof BLOG_AUTHOR_LINK_KEYS)[number];
+export type BlogAuthorLinks = Partial<Record<BlogAuthorLinkKey, string>>;
+
+export interface OwnerAuthorTranslation {
+  locale: string;
+  name: string | null;
+  job_title: string | null;
+  bio: string | null;
+}
+
+export interface OwnerAuthor {
+  id: string;
+  name: string;
+  slug: string;
+  /** `/uploads/...` path. */
+  avatar_url: string | null;
+  links: BlogAuthorLinks;
+  sort_order: number;
+  /** Posts of any status with this author. */
+  post_count: number;
+  /** Locales where the author page exists (>= 1 public post), primary first. */
+  public_locales: string[];
+  updated_at: string;
+  translations: OwnerAuthorTranslation[];
+}
+
+export interface OwnerAuthorList {
+  items: OwnerAuthor[];
+  meta: BlogListMeta;
+}
+
+/** Body of POST / PUT /authors: PUT is a full replace, so every field is sent. */
+export interface BlogAuthorWrite {
+  expected_updated_at?: string;
+  name: string;
+  slug: string | null;
+  avatar_url: string | null;
+  sort_order: number;
+  links: Partial<Record<BlogAuthorLinkKey, string>>;
+  translations: { locale: string; name: string | null; job_title: string | null; bio: string | null }[];
+}
+
 // ─── Limits (3.3) ───────────────────────────────────────────────────────────
 
 export const BLOG_LIMITS = {
@@ -215,6 +276,12 @@ export const BLOG_LIMITS = {
   metaDescGuide: 160,
   coverAlt: 200,
   author: 80,
+  // M186 authors.
+  authorJobTitle: 100,
+  authorBio: 1000,
+  authorLink: 500,
+  authorsPerStore: 200,
+  authorOrderMax: 9999,
   tagsPerPost: 20,
   tagName: 50,
   termDescription: 1000,
@@ -229,6 +296,7 @@ export const BLOG_LIMITS = {
 
 export const BLOG_LIST_LIMIT = 25;
 export const BLOG_TAG_LIST_LIMIT = 50;
+export const BLOG_AUTHOR_LIST_LIMIT = 50;
 
 // ─── Small readers ──────────────────────────────────────────────────────────
 
@@ -257,6 +325,11 @@ function termTranslations(raw: unknown): BlogTermTranslationRef[] {
     .filter((t) => t.locale);
 }
 
+function postAuthorOf(raw: unknown): OwnerPostAuthor | null {
+  if (!isRecord(raw) || !str(raw.id)) return null;
+  return { id: str(raw.id), name: str(raw.name), slug: str(raw.slug), avatar_url: strOrNull(raw.avatar_url) };
+}
+
 export function normalizeOwnerPost(raw: unknown): OwnerPost | null {
   if (!isRecord(raw) || !str(raw.id)) return null;
   return {
@@ -267,6 +340,8 @@ export function normalizeOwnerPost(raw: unknown): OwnerPost | null {
     is_featured: bool(raw.is_featured),
     category_id: strOrNull(raw.category_id),
     cover_url: strOrNull(raw.cover_url),
+    author_id: strOrNull(raw.author_id),
+    author: postAuthorOf(raw.author),
     author_name: strOrNull(raw.author_name),
     tags: arr(raw.tags)
       .filter(isRecord)
@@ -328,6 +403,7 @@ export function normalizeOwnerPostList(raw: unknown): OwnerPostList {
         locales: arr(i.locales).filter((l): l is string => typeof l === 'string'),
         category: isRecord(i.category) && str(i.category.id) ? { id: str(i.category.id), name: str(i.category.name) } : null,
         cover_url: strOrNull(i.cover_url),
+        author: isRecord(i.author) && str(i.author.id) ? { id: str(i.author.id), name: str(i.author.name) } : null,
         author_name: strOrNull(i.author_name),
       }))
       .filter((i) => i.id),
@@ -392,6 +468,52 @@ export function normalizeOwnerTagList(raw: unknown): OwnerTagList {
   };
 }
 
+/** Only http(s) URLs of the known keys, in the fixed key order. */
+function authorLinksOf(raw: unknown): BlogAuthorLinks {
+  const out: BlogAuthorLinks = {};
+  if (!isRecord(raw)) return out;
+  for (const key of BLOG_AUTHOR_LINK_KEYS) {
+    const v = raw[key];
+    if (typeof v === 'string' && v.trim()) out[key] = v.trim();
+  }
+  return out;
+}
+
+export function normaliseOwnerAuthor(raw: unknown): OwnerAuthor | null {
+  if (!isRecord(raw) || !str(raw.id)) return null;
+  return {
+    id: str(raw.id),
+    name: str(raw.name),
+    slug: str(raw.slug),
+    avatar_url: strOrNull(raw.avatar_url),
+    links: authorLinksOf(raw.links),
+    sort_order: int(raw.sort_order),
+    post_count: Math.max(0, int(raw.post_count)),
+    public_locales: arr(raw.public_locales).filter((l): l is string => typeof l === 'string' && l !== ''),
+    updated_at: str(raw.updated_at),
+    translations: arr(raw.translations)
+      .filter(isRecord)
+      .map((t) => ({
+        locale: str(t.locale),
+        name: strOrNull(t.name),
+        job_title: strOrNull(t.job_title),
+        bio: strOrNull(t.bio),
+      }))
+      .filter((t) => t.locale),
+  };
+}
+
+/** The API answers `{ items, total, page, limit }` (3.2). */
+export function normaliseOwnerAuthorList(raw: unknown): OwnerAuthorList {
+  const r = isRecord(raw) ? raw : {};
+  return {
+    items: arr(r.items)
+      .map(normaliseOwnerAuthor)
+      .filter((a): a is OwnerAuthor => a !== null),
+    meta: listMeta(r, BLOG_AUTHOR_LIST_LIMIT),
+  };
+}
+
 // ─── Status shown to the owner ──────────────────────────────────────────────
 
 /**
@@ -421,6 +543,8 @@ export interface BlogListState {
   tab: BlogStatusTab;
   category: string;
   tag: string;
+  /** M186: author id, `none` (posts without an author) or '' (all). */
+  author: string;
   locale: string;
   localeMode: 'has' | 'missing';
   q: string;
@@ -428,6 +552,9 @@ export interface BlogListState {
 }
 
 const LOCALE_RE = /^[a-z]{2}(-[a-z]{2})?$/i;
+
+/** Author filter value of the posts without an author entity (API `author_id=none`). */
+export const BLOG_NO_AUTHOR = 'none';
 
 export function parseBlogListState(params: URLSearchParams): BlogListState {
   const tab = params.get('tab');
@@ -437,6 +564,7 @@ export function parseBlogListState(params: URLSearchParams): BlogListState {
     tab: (BLOG_STATUS_TABS as readonly string[]).includes(tab ?? '') ? (tab as BlogStatusTab) : 'all',
     category: isUuid(params.get('category')) ? String(params.get('category')).toLowerCase() : '',
     tag: isUuid(params.get('tag')) ? String(params.get('tag')).toLowerCase() : '',
+    author: params.get('author') === BLOG_NO_AUTHOR ? BLOG_NO_AUTHOR : isUuid(params.get('author')) ? String(params.get('author')).toLowerCase() : '',
     locale: LOCALE_RE.test(locale) ? locale.toLowerCase() : '',
     localeMode: params.get('missing') === '1' ? 'missing' : 'has',
     q: (params.get('q') ?? '').trim().slice(0, BLOG_LIMITS.search),
@@ -449,6 +577,7 @@ export function serializeBlogListState(state: BlogListState): string {
   if (state.tab !== 'all') p.set('tab', state.tab);
   if (state.category) p.set('category', state.category);
   if (state.tag) p.set('tag', state.tag);
+  if (state.author) p.set('author', state.author);
   if (state.locale) {
     p.set('locale', state.locale);
     if (state.localeMode === 'missing') p.set('missing', '1');
@@ -471,6 +600,7 @@ export function blogPostListQuery(state: BlogListState, limit = BLOG_LIST_LIMIT)
   if (state.tab !== 'all') p.set('status', state.tab.toUpperCase());
   if (state.category) p.set('category_id', state.category);
   if (state.tag) p.set('tag_id', state.tag);
+  if (state.author) p.set('author_id', state.author);
   if (state.locale) p.set(state.localeMode === 'missing' ? 'missing_locale' : 'locale', state.locale);
   if (state.q) p.set('q', state.q);
   p.set('page', String(state.page));
@@ -479,7 +609,7 @@ export function blogPostListQuery(state: BlogListState, limit = BLOG_LIST_LIMIT)
 }
 
 export function isBlogListFiltered(state: BlogListState): boolean {
-  return !!(state.category || state.tag || state.locale || state.q);
+  return !!(state.category || state.tag || state.author || state.locale || state.q);
 }
 
 export function blogTabCount(counts: BlogPostCounts, tab: BlogStatusTab): number {
@@ -495,6 +625,16 @@ export function blogTagListQuery(opts: { q?: string; locale?: string; page?: num
   if (opts.locale && LOCALE_RE.test(opts.locale)) p.set('locale', opts.locale);
   p.set('page', String(Math.max(1, Math.trunc(opts.page ?? 1))));
   p.set('limit', String(Math.min(200, Math.max(1, Math.trunc(opts.limit ?? BLOG_TAG_LIST_LIMIT)))));
+  return `?${p.toString()}`;
+}
+
+/** `GET /stores/my/blog/authors` query (leading `?`). */
+export function blogAuthorListQuery(opts: { q?: string; page?: number; limit?: number }): string {
+  const p = new URLSearchParams();
+  const q = (opts.q ?? '').trim().slice(0, BLOG_LIMITS.search);
+  if (q) p.set('q', q);
+  p.set('page', String(Math.max(1, Math.trunc(opts.page ?? 1))));
+  p.set('limit', String(Math.min(BLOG_LIMITS.authorsPerStore, Math.max(1, Math.trunc(opts.limit ?? BLOG_AUTHOR_LIST_LIMIT)))));
   return `?${p.toString()}`;
 }
 
@@ -568,6 +708,7 @@ export const blogIndexPath = (): string => '/blog';
 export const blogPostPath = (slug: string): string => `/blog/${encodeSlugForUrl(slug)}`;
 export const blogCategoryPath = (slug: string): string => `/blog/category/${encodeSlugForUrl(slug)}`;
 export const blogTagPath = (slug: string): string => `/blog/tag/${encodeSlugForUrl(slug)}`;
+export const blogAuthorPath = (slug: string): string => `/blog/author/${encodeSlugForUrl(slug)}`;
 
 /**
  * Store-relative path in `locale`: the primary locale has no prefix, any
@@ -646,6 +787,9 @@ export interface BlogProductChip {
 export interface BlogPostForm {
   category_id: string | null;
   cover_url: string | null;
+  /** M186: chosen author entity (null = the store). */
+  author_id: string | null;
+  /** M184 typed name, kept untouched while no author is chosen (legacy). */
   author_name: string;
   is_featured: boolean;
   tags: BlogTagChip[];
@@ -682,6 +826,7 @@ export function emptyPostForm(locales: readonly string[], primaryLocale: string)
   return {
     category_id: null,
     cover_url: null,
+    author_id: null,
     author_name: '',
     is_featured: false,
     tags: [],
@@ -719,6 +864,7 @@ export function postFormFromOwner(post: OwnerPost, locales: readonly string[], p
   }
   form.category_id = post.category_id;
   form.cover_url = post.cover_url;
+  form.author_id = post.author_id;
   form.author_name = post.author_name ?? '';
   form.is_featured = post.is_featured;
   form.tags = post.tags.map((t) => ({ kind: 'existing', id: t.id, translations: t.translations }));
@@ -726,7 +872,7 @@ export function postFormFromOwner(post: OwnerPost, locales: readonly string[], p
   return form;
 }
 
-const POST_FORM_FIELDS = ['category_id', 'cover_url', 'author_name', 'is_featured', 'tags', 'products'] as const;
+const POST_FORM_FIELDS = ['category_id', 'cover_url', 'author_id', 'author_name', 'is_featured', 'tags', 'products'] as const;
 const TRANSLATION_EDIT_FIELDS = ['title', 'excerpt', 'body', 'cover_alt', 'meta_title', 'meta_desc', 'is_published'] as const;
 const sameValue = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
@@ -810,7 +956,10 @@ export function postWriteBody(form: BlogPostForm, locales: readonly string[], ex
   const body: BlogPostWrite = {
     category_id: form.category_id,
     cover_url: form.cover_url,
-    author_name: textOrNull(form.author_name),
+    // M186 8.1: choosing an author clears the typed name; otherwise the
+    // legacy name is sent back unchanged.
+    author_id: form.author_id ?? null,
+    author_name: form.author_id ? null : textOrNull(form.author_name),
     is_featured: form.is_featured,
     tags: form.tags.map((t) => (t.kind === 'existing' ? { id: t.id } : { new_name: t.new_name.trim(), locale: t.locale })),
     products: form.products.map((p) => ({ kind: p.kind, id: p.id })),
@@ -910,7 +1059,12 @@ export function blogErrorKey(err: unknown, hasTranslation: (code: string) => boo
 /** The "edited elsewhere" answers (409). */
 export function isBlogChanged(err: unknown): boolean {
   const code = errCode(err);
-  return code === 'BLOG_POST_CHANGED' || code === 'BLOG_CATEGORY_CHANGED' || code === 'BLOG_TAG_CHANGED';
+  return (
+    code === 'BLOG_POST_CHANGED' ||
+    code === 'BLOG_CATEGORY_CHANGED' ||
+    code === 'BLOG_TAG_CHANGED' ||
+    code === 'BLOG_AUTHOR_CHANGED'
+  );
 }
 
 export function isBlogAppOff(err: unknown): boolean {
@@ -967,6 +1121,8 @@ export function blogErrorTarget(err: unknown, primaryLocale: string): { locale: 
       return { locale: null, field: 'cover' };
     case 'BLOG_CATEGORY_NOT_FOUND':
       return { locale: null, field: 'category' };
+    case 'BLOG_AUTHOR_NOT_FOUND':
+      return { locale: null, field: 'author' };
     case 'BLOG_TAG_INVALID':
     case 'BLOG_TOO_MANY_TAGS':
     case 'BLOG_TAG_NOT_FOUND':
@@ -1020,6 +1176,14 @@ export const BLOG_ERROR_CODES = [
   'BLOG_TAG_LIMIT',
   'BLOG_FEATURED_LIMIT',
   'BLOG_REDIRECT_TARGET_INVALID',
+  // M186 authors.
+  'BLOG_AUTHOR_NOT_FOUND',
+  'BLOG_AUTHOR_CHANGED',
+  'BLOG_AUTHOR_NAME_REQUIRED',
+  'BLOG_AUTHOR_SLUG_TAKEN',
+  'BLOG_AUTHOR_LINK_INVALID',
+  'BLOG_AUTHOR_AVATAR_INVALID',
+  'BLOG_AUTHOR_LIMIT',
 ] as const;
 
 // ─── Category tree (D19) ────────────────────────────────────────────────────
@@ -1410,6 +1574,204 @@ export function tagWriteBody(form: Record<string, TermTranslationForm>, expected
 /** True when the dialog has at least one named translation (BLOG_TERM_TRANSLATION_REQUIRED otherwise). */
 export function termFormHasName(form: Record<string, TermTranslationForm>): boolean {
   return writtenTerms(form).length > 0;
+}
+
+// ─── Author dialog, picker and links (M186 8.1 / 8.2) ───────────────────────
+
+export interface AuthorTranslationForm {
+  name: string;
+  job_title: string;
+  bio: string;
+}
+
+export interface BlogAuthorForm {
+  name: string;
+  slug: string;
+  /** True once the owner typed the slug (or the author is stored): it stops following the name. */
+  slugTouched: boolean;
+  avatar_url: string | null;
+  /** Raw input of the order field. */
+  sort_order: string;
+  links: Record<BlogAuthorLinkKey, string>;
+  translations: Record<string, AuthorTranslationForm>;
+}
+
+export const emptyAuthorTranslation = (): AuthorTranslationForm => ({ name: '', job_title: '', bio: '' });
+
+const emptyAuthorLinks = (): Record<BlogAuthorLinkKey, string> =>
+  Object.fromEntries(BLOG_AUTHOR_LINK_KEYS.map((k) => [k, ''])) as Record<BlogAuthorLinkKey, string>;
+
+/** Dialog form of a stored author (null = new author; `name` prefills a new one). */
+export function authorFormFromOwner(author: OwnerAuthor | null, locales: readonly string[], name = ''): BlogAuthorForm {
+  const translations: Record<string, AuthorTranslationForm> = {};
+  for (const l of locales) translations[l] = emptyAuthorTranslation();
+  const links = emptyAuthorLinks();
+  if (!author) return { name, slug: '', slugTouched: false, avatar_url: null, sort_order: '0', links, translations };
+  for (const t of author.translations) {
+    translations[t.locale] = { name: t.name ?? '', job_title: t.job_title ?? '', bio: t.bio ?? '' };
+  }
+  for (const key of BLOG_AUTHOR_LINK_KEYS) links[key] = author.links[key] ?? '';
+  return {
+    name: author.name,
+    slug: author.slug,
+    slugTouched: author.slug !== '',
+    avatar_url: author.avatar_url,
+    sort_order: String(author.sort_order),
+    links,
+    translations,
+  };
+}
+
+/**
+ * A typed profile link made absolute: trimmed; empty -> null; a value
+ * without a scheme that looks like a host path (`instagram.com/anna`)
+ * gets `https://`. Anything else (e.g. `javascript:`) is sent as typed and
+ * refused by the API with BLOG_AUTHOR_LINK_INVALID.
+ */
+export function normaliseAuthorLink(raw: string | null | undefined): string | null {
+  const v = String(raw ?? '').trim();
+  if (!v) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) {
+    // `host:port/...` has no scheme: treat it like a host path.
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+:\d+/i.test(v)) return v;
+  }
+  const bare = v.replace(/^\/\//, '');
+  if (/^(www\.)?[^\s/?#@]+\.[a-z]{2,}([/:?#].*)?$/i.test(bare)) return `https://${bare}`;
+  return v;
+}
+
+const clampOrder = (raw: string): number => {
+  const n = Number(raw.trim());
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(BLOG_LIMITS.authorOrderMax, Math.max(0, Math.trunc(n)));
+};
+
+/**
+ * Body of POST / PUT /authors (full replace: every field sent; empty links
+ * left out). `locales` (the store content locales) drops a stored
+ * translation of a locale the store no longer has: the API would refuse it.
+ */
+export function authorWriteBody(
+  form: BlogAuthorForm,
+  expectedUpdatedAt?: string | null,
+  locales?: readonly string[],
+): BlogAuthorWrite {
+  const links: Partial<Record<BlogAuthorLinkKey, string>> = {};
+  for (const key of BLOG_AUTHOR_LINK_KEYS) {
+    const v = normaliseAuthorLink(form.links[key]);
+    if (v) links[key] = v;
+  }
+  const translations: BlogAuthorWrite['translations'] = [];
+  for (const [locale, t] of Object.entries(form.translations)) {
+    const name = textOrNull(t.name);
+    const job = textOrNull(t.job_title);
+    const bio = textOrNull(t.bio.replace(/\r\n?/g, '\n'));
+    if (!name && !job && !bio) continue;
+    if (locales && !locales.includes(locale)) continue;
+    translations.push({ locale, name, job_title: job, bio });
+  }
+  const body: BlogAuthorWrite = {
+    name: form.name.trim(),
+    slug: form.slugTouched ? textOrNull(form.slug) : null,
+    avatar_url: form.avatar_url || null,
+    sort_order: clampOrder(form.sort_order),
+    links,
+    translations,
+  };
+  if (expectedUpdatedAt) body.expected_updated_at = expectedUpdatedAt;
+  return body;
+}
+
+/** Slug shown under the name: the typed one, else the one the name gives (primary locale rules). */
+export function authorSlugPreview(name: string, locale = '', slugInput = ''): string {
+  return blogSlugFrom(slugInput.trim() ? slugInput : name, locale);
+}
+
+/** Display name of an author in `locale` (translation override, else base name). */
+export function authorDisplayName(author: Pick<OwnerAuthor, 'name' | 'translations'>, locale: string): string {
+  const own = author.translations.find((t) => t.locale === locale)?.name?.trim();
+  return own || author.name;
+}
+
+/** Job title in `locale`, else the primary locale's, else ''. */
+export function authorJobTitle(author: Pick<OwnerAuthor, 'translations'>, locale: string, primaryLocale: string): string {
+  const pick = (l: string) => author.translations.find((t) => t.locale === l)?.job_title?.trim();
+  return pick(locale) || pick(primaryLocale) || '';
+}
+
+/**
+ * The stored author whose base name equals a typed legacy name (trimmed,
+ * case-insensitive in the store's primary locale), first by list order; the
+ * "Create author" button of a legacy post reuses it instead of a duplicate.
+ */
+export function findAuthorByName<T extends Pick<OwnerAuthor, 'name'>>(
+  authors: readonly T[],
+  name: string,
+  locale: string,
+): T | null {
+  const lower = (v: string) => {
+    try {
+      return v.trim().toLocaleLowerCase(locale || undefined);
+    } catch {
+      return v.trim().toLowerCase();
+    }
+  };
+  const key = lower(name);
+  if (!key) return null;
+  return authors.find((a) => lower(a.name) === key) ?? null;
+}
+
+/** Author dialog fields an error can point at (DOM id `blog-author-<field>[-<locale>]`). */
+export type BlogAuthorField =
+  | 'name'
+  | 'slug'
+  | 'avatar'
+  | 'order'
+  | 'locale_name'
+  | 'job_title'
+  | 'bio'
+  | `link-${BlogAuthorLinkKey}`;
+
+export const blogAuthorFieldId = (field: BlogAuthorField, locale?: string | null): string =>
+  `blog-author-${field}${locale ? `-${locale}` : ''}`;
+
+const AUTHOR_TEXT_FIELDS: Record<string, BlogAuthorField> = {
+  name: 'name',
+  locale_name: 'locale_name',
+  job_title: 'job_title',
+  bio: 'bio',
+  slug: 'slug',
+  avatar_url: 'avatar',
+};
+
+/** Where a failed author save points: locale tab (translation fields) and field. */
+export function blogAuthorErrorTarget(err: unknown): { locale: string | null; field: BlogAuthorField | null } {
+  const code = errCode(err);
+  const payload = isRecord(err) && isRecord((err as Rec).payload) ? ((err as Rec).payload as Rec) : null;
+  const params = payload && isRecord(payload.params) ? payload.params : isRecord(err) && isRecord((err as Rec).params) ? ((err as Rec).params as Rec) : {};
+  const locale = typeof params.locale === 'string' && params.locale ? params.locale : null;
+  const field = str(params.field);
+  switch (code) {
+    case 'BLOG_AUTHOR_NAME_REQUIRED':
+      return { locale: null, field: 'name' };
+    case 'BLOG_AUTHOR_SLUG_TAKEN':
+      return { locale: null, field: 'slug' };
+    case 'BLOG_AUTHOR_AVATAR_INVALID':
+      return { locale: null, field: 'avatar' };
+    case 'BLOG_AUTHOR_LINK_INVALID': {
+      const key = field.startsWith('links.') ? field.slice(6) : field;
+      return { locale: null, field: (BLOG_AUTHOR_LINK_KEYS as readonly string[]).includes(key) ? (`link-${key}` as BlogAuthorField) : null };
+    }
+    case 'BLOG_TEXT_TOO_LONG': {
+      const f = AUTHOR_TEXT_FIELDS[field] ?? null;
+      return { locale: f === 'name' || f === 'slug' || f === 'avatar' ? null : locale, field: f };
+    }
+    case 'BLOG_LOCALE_INVALID':
+    case 'BLOG_LOCALE_DUPLICATE':
+      return { locale, field: null };
+    default:
+      return { locale: null, field: null };
+  }
 }
 
 // ─── Related product search ─────────────────────────────────────────────────

@@ -34,6 +34,7 @@ import {
   Sparkles,
   Tag,
   Truck,
+  UserRound,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
@@ -83,6 +84,7 @@ const TYPE_SORT = [
   'BLOG_POST_TEMPLATE',
   'BLOG_CATEGORY_TEMPLATE',
   'BLOG_TAG_TEMPLATE',
+  'BLOG_AUTHOR_TEMPLATE',
   'ABOUT',
   'CONTACT',
   'PRIVACY_POLICY',
@@ -115,6 +117,8 @@ const TYPE_ICON: Record<string, typeof Home> = {
   BLOG_POST_TEMPLATE: ScrollText,
   BLOG_CATEGORY_TEMPLATE: FolderOpen,
   BLOG_TAG_TEMPLATE: Tag,
+  // M186: author archive template.
+  BLOG_AUTHOR_TEMPLATE: UserRound,
   ABOUT: Info,
   CONTACT: Phone,
   PRIVACY_POLICY: ShieldCheck,
@@ -136,7 +140,7 @@ const KNOWN_PAGE_TYPES = new Set([
   'ABOUT', 'CONTACT',
   'PRIVACY_POLICY', 'TERMS', 'SHIPPING_POLICY', 'RETURN_POLICY',
   'CUSTOM', 'HEADER', 'FOOTER',
-  'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE',
+  'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE',
 ]);
 
 function labelOfType(type: string, t: Translator): string {

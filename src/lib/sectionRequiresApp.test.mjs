@@ -241,7 +241,8 @@ test('the blog sections equal the web registry (fields, defaults, page types, ap
 
 // ── blog template sections (M185, M185-BLOG-TEMPLATES-DESIGN.md 4) ────────
 
-const BLOG_LISTING_TYPES = ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'];
+// M186 adds the author archive to the listing types.
+const BLOG_LISTING_TYPES = ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'];
 const BLOG_TYPES = [...BLOG_LISTING_TYPES, 'BLOG_POST_TEMPLATE'];
 
 test('the two blog template sections: content, blog app, page types, no heading field, six locales', () => {
@@ -254,8 +255,13 @@ test('the two blog template sections: content, blog app, page types, no heading 
     assert.deepEqual(schema.translatable, []);
     const keys = schema.schema.map((f) => f.key);
     assert.ok(!keys.includes('heading_level'), `${schema.id} has no heading tag`);
-    // Defaults hold exactly the fields, in field order.
-    assert.deepEqual(Object.keys(schema.defaultSettings), keys, schema.id);
+    // Defaults hold exactly the fields, in field order, except keys added
+    // later, which are appended to the defaults so the older key order stays
+    // a prefix (M186 `show_author_box`, listed after `show_author` among the
+    // fields).
+    const appended = ['show_author_box'];
+    const fieldOrder = [...keys.filter((k) => !appended.includes(k)), ...appended.filter((k) => keys.includes(k))];
+    assert.deepEqual(Object.keys(schema.defaultSettings), fieldOrder, schema.id);
     for (const f of schema.schema) assert.deepEqual(f.defaultValue, schema.defaultSettings[f.key], `${schema.id}.${f.key}`);
     for (const loc of ['en', 'ar', 'tr', 'de', 'fr', 'sv']) {
       assert.ok(schema.label[loc], `${schema.id} label ${loc}`);
@@ -271,7 +277,13 @@ test('the two blog template sections: content, blog app, page types, no heading 
   assert.deepEqual(article.pageTypes, ['BLOG_POST_TEMPLATE']);
   const listingField = (key) => listing.schema.find((f) => f.key === key);
   assert.deepEqual(listingField('show_chips').pageTypes, ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE']);
-  assert.deepEqual(listingField('show_breadcrumb').pageTypes, ['BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']);
+  assert.deepEqual(listingField('show_breadcrumb').pageTypes, ['BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']);
+  // M186: the article's "About the author" box toggle, right after show_author, default on.
+  const articleKeys = article.schema.map((f) => f.key);
+  assert.equal(articleKeys[articleKeys.indexOf('show_author') + 1], 'show_author_box');
+  assert.equal(article.defaultSettings.show_author_box, true);
+  assert.equal(Object.keys(article.defaultSettings).length, 18);
+  assert.equal(Object.keys(article.defaultSettings).at(-1), 'show_author_box');
   assert.deepEqual(listingField('featured_style').pageTypes, ['BLOG_INDEX_TEMPLATE']);
   assert.deepEqual([listingField('columns').min, listingField('columns').max], [2, 4]);
   assert.deepEqual([listingField('columns_tablet').min, listingField('columns_tablet').max], [1, 3]);
@@ -287,7 +299,7 @@ test('blog template defaults equal the web templateDefaults.ts', async (t) => {
   assert.deepEqual(Object.entries(findSectionSchema('blog-article').defaultSettings), Object.entries(web.BLOG_ARTICLE_DEFAULT_SETTINGS));
 });
 
-test('the palette offers blog-listing on the three listing types and blog-article on the post type, only with the app on', () => {
+test('the palette offers blog-listing on the four listing types and blog-article on the post type, only with the app on', () => {
   const listed = (type, apps) =>
     SECTION_SCHEMAS.filter((s) => isAvailableForPageType(s, type, { layoutContainers: true }) && sectionAppAllowed(s, apps)).map((s) => s.id);
   for (const type of BLOG_LISTING_TYPES) {

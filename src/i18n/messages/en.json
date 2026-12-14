@@ -371,7 +371,8 @@
     "quoteRequests": "Quote requests",
     "blog": "Blog",
     "blogCategories": "Categories",
-    "blogTags": "Tags"
+    "blogTags": "Tags",
+    "blogAuthors": "Authors"
   },
   "table": {
     "searchPlaceholder": "Search...",
@@ -7004,7 +7005,14 @@
     "BLOG_FEATURED_LIMIT": "Up to 3 posts can be featured. Switch another one off first.",
     "BLOG_REDIRECT_TARGET_INVALID": "The chosen page for the old address is not available. Choose another one.",
     "BLOG_APP_DISABLED": "The Blog app is switched off. Turn it on under Apps first.",
-    "BLOG_TEMPLATE_USE_ENSURE": "Blog page designs are opened from the blog screen."
+    "BLOG_TEMPLATE_USE_ENSURE": "Blog page designs are opened from the blog screen.",
+    "BLOG_AUTHOR_NOT_FOUND": "This author no longer exists. Reload the page.",
+    "BLOG_AUTHOR_CHANGED": "This author was changed elsewhere. Reload to see the latest version.",
+    "BLOG_AUTHOR_NAME_REQUIRED": "Enter the author's name.",
+    "BLOG_AUTHOR_SLUG_TAKEN": "Another author already uses this address. Change the slug.",
+    "BLOG_AUTHOR_LINK_INVALID": "Enter a full web address starting with https:// for this link.",
+    "BLOG_AUTHOR_AVATAR_INVALID": "Choose the photo from your media library.",
+    "BLOG_AUTHOR_LIMIT": "You have reached the limit of 200 authors."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -7052,7 +7060,8 @@
       "BLOG_INDEX_TEMPLATE": "Blog page",
       "BLOG_POST_TEMPLATE": "Blog post page",
       "BLOG_CATEGORY_TEMPLATE": "Blog category page",
-      "BLOG_TAG_TEMPLATE": "Blog tag page"
+      "BLOG_TAG_TEMPLATE": "Blog tag page",
+      "BLOG_AUTHOR_TEMPLATE": "Blog author page"
     },
     "unknownSectionType": "Unknown section type",
     "tabContent": "Content",
@@ -11281,7 +11290,8 @@
         "status": "Status",
         "category": "Category",
         "languages": "Languages",
-        "updated": "Updated"
+        "updated": "Updated",
+        "author": "Author"
       },
       "tabs": {
         "all": "All",
@@ -11298,7 +11308,10 @@
       "edit": "Edit",
       "viewInStore": "View in store",
       "delete": "Delete",
-      "deleted": "The post was deleted."
+      "deleted": "The post was deleted.",
+      "filterAuthor": "Author",
+      "allAuthors": "All authors",
+      "noAuthor": "No author"
     },
     "status": {
       "DRAFT": "Draft",
@@ -11468,7 +11481,7 @@
       "removeTag": "Remove tag",
       "author": "Author",
       "authorPlaceholder": "Your store",
-      "authorHint": "Empty = the store is shown as the author.",
+      "authorHint": "Empty = your store is shown as the author.",
       "relatedProducts": "Related products",
       "relatedHint": "Up to {max} products, shown as cards under the post.",
       "addRelatedProduct": "Add a product",
@@ -11494,7 +11507,15 @@
       "reload": "Reload",
       "readOnly": "The Blog app is switched off: this post can be read but not changed.",
       "previewNeedsSlug": "Save the post first.",
-      "viewInStore": "View in store"
+      "viewInStore": "View in store",
+      "authorPick": "Choose an author",
+      "authorNone": "Your store (no author)",
+      "authorNew": "New author",
+      "authorManage": "Manage authors",
+      "authorLegacy": "Typed name: {name}",
+      "authorLegacyHint": "This post still uses a typed author name. Pick an author or create one from this name.",
+      "authorFromLegacy": "Create author \"{name}\"",
+      "authorUseExisting": "Use author \"{name}\""
     },
     "design": {
       "title": "Blog design",
@@ -11508,7 +11529,64 @@
       "tag": "Tag page",
       "tagDesc": "The posts with one tag.",
       "edit": "Edit design",
-      "opening": "Opening…"
+      "opening": "Opening…",
+      "author": "Author page",
+      "authorDesc": "An author's profile and posts."
+    },
+    "authors": {
+      "title": "Blog authors",
+      "subtitle": "Each author has a page with their posts, like /blog/author/anna.",
+      "add": "Add author",
+      "edit": "Edit author",
+      "delete": "Delete author",
+      "search": "Search authors",
+      "name": "Name",
+      "nameHint": "As it should appear on posts.",
+      "nameRequired": "Enter the author's name.",
+      "slug": "Slug",
+      "slugHint": "Address of the author page: /blog/author/{slug}",
+      "avatar": "Photo",
+      "avatarPick": "Choose photo",
+      "avatarRemove": "Remove",
+      "avatarHint": "Square, at least 400 × 400 px.",
+      "order": "Order",
+      "orderHint": "Lower numbers come first in lists.",
+      "jobTitle": "Job title",
+      "jobTitlePlaceholder": "e.g. Editor, Stylist",
+      "bio": "Short bio",
+      "bioHint": "Shown on the author page and under each post. Plain text, up to 1000 characters.",
+      "localeTexts": "Texts per language",
+      "localeName": "Name in {locale} (optional)",
+      "localeNameHint": "Leave empty to use the main name.",
+      "links": "Profiles and links",
+      "linksHint": "Full addresses, e.g. https://instagram.com/anna. They help search engines recognise the author.",
+      "link": {
+        "website": "Website",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube"
+      },
+      "languages": "Languages",
+      "posts": "Posts",
+      "viewPage": "View page",
+      "empty": "No authors yet",
+      "emptyHint": "Add an author to show a real person on your posts. Without one, posts show your store as the author.",
+      "emptyFiltered": "No authors match.",
+      "created": "The author was added.",
+      "saved": "The author was saved.",
+      "deleted": "The author was deleted.",
+      "deleteTitle": "Delete this author?",
+      "deleteConfirm": "{count, plural, =0 {No post uses this author.} one {# post will show your store as the author instead.} other {# posts will show your store as the author instead.}} The old author page redirects to the blog.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "reload": "Reload",
+      "discardTitle": "Discard your changes to this author?",
+      "discard": "Discard",
+      "keepEditing": "Keep editing"
     }
   }
 }

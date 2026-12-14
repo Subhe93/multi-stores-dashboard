@@ -46,7 +46,7 @@ test('product_layout is a registered store app without a settings page', () => {
 test('flag is on only for the product template with the app enabled', () => {
   assert.equal(layoutBlocksEnabled('PRODUCT_TEMPLATE', true), true);
   assert.equal(layoutBlocksEnabled('PRODUCT_TEMPLATE', false), false);
-  for (const type of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', null, undefined]) {
+  for (const type of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE', null, undefined]) {
     assert.equal(layoutBlocksEnabled(type, true), false, String(type));
   }
 });

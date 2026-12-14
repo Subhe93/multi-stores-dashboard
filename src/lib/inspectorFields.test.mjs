@@ -21,7 +21,7 @@ import {
 import { isAvailableForPageType } from './sectionAvailability.ts';
 
 const keys = (fields) => fields.map((f) => f.key);
-const OTHER_PAGES = ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'];
+const OTHER_PAGES = ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'];
 
 test('rich-text: source fields only on the product template; html stays for static', () => {
   const schema = findSectionSchema('rich-text');
@@ -135,7 +135,7 @@ test('single-image is a content section available on every page except chrome', 
   const schema = findSectionSchema('single-image');
   assert.equal(schema.category, 'content');
   assert.equal(schema.pageTypes, undefined);
-  for (const page of ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
+  for (const page of ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']) {
     assert.equal(isAvailableForPageType(schema, page), true, page);
   }
   assert.equal(isAvailableForPageType(schema, 'HEADER'), false);
@@ -305,9 +305,9 @@ test('inspector source options equal the web renderer source lists', { skip: !ex
 
 // ── M185: the four blog templates (one H1 from the magic section) ─────────
 
-test('no H1 is offered on the four blog template types', async () => {
+test('no H1 is offered on the five blog template types (M186 author archive included)', async () => {
   const { NO_H1_PAGE_TYPES } = await import('./inspectorFields.ts');
-  const blogTypes = ['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'];
+  const blogTypes = ['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'];
   assert.deepEqual([...NO_H1_PAGE_TYPES].sort(), ['PRODUCT_CONTENT', ...blogTypes].sort());
   for (const id of ['rich-text', 'hero-banner', 'image-with-text']) {
     const schema = findSectionSchema(id);
@@ -343,8 +343,13 @@ test('blog listing fields limited to some blog template types', () => {
   assert.ok(!shown('BLOG_TAG_TEMPLATE').includes('show_chips'));
   assert.ok(shown('BLOG_TAG_TEMPLATE').includes('show_breadcrumb'));
   assert.ok(!shown('BLOG_TAG_TEMPLATE').includes('featured_style'));
-  // Every other field shows on all three listing types.
-  for (const page of ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
+  // M186 author archive: breadcrumb yes, chips and featured style no.
+  assert.ok(!shown('BLOG_AUTHOR_TEMPLATE').includes('show_chips'));
+  assert.ok(shown('BLOG_AUTHOR_TEMPLATE').includes('show_breadcrumb'));
+  assert.ok(!shown('BLOG_AUTHOR_TEMPLATE').includes('featured_style'));
+  assert.ok(shown('BLOG_AUTHOR_TEMPLATE').includes('show_description'));
+  // Every other field shows on all four listing types.
+  for (const page of ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']) {
     for (const key of ['header_style', 'card_style', 'columns', 'sidebar', 'extra_sections']) assert.ok(shown(page).includes(key), `${key} ${page}`);
   }
 });

@@ -163,6 +163,62 @@ test('tag: the first tag of the newest post; no tag -> the index; no post -> emp
   assert.equal(await loadPreviewBlogSample(failed.fetcher, 'my-store', 'BLOG_TAG_TEMPLATE', 'sv'), null);
 });
 
+test('M186 author: the first post\'s author; else the first card with one; else the index; no post -> empty', async () => {
+  const anna = { id: 'a1', slug: 'anna-berg', name: 'Anna Berg' };
+  const post = { ...card('hello'), author: anna, tags: [], body_html: '', products: [] };
+  const authorList = list([card('hello', { author: { slug: 'anna-berg', name: 'Anna Berg' } })], { author: { ...anna, links: [] } });
+  const routes = {
+    [`${S}/posts?locale=sv&limit=1`]: list([card('hello')]),
+    [`${S}/posts/hello?locale=sv`]: post,
+    [`${S}/posts?locale=sv&author=anna-berg`]: authorList,
+    [`${S}/categories?locale=sv`]: CATEGORIES,
+    [`${S}/sidebar?locale=sv`]: SIDEBAR,
+  };
+  const { fetcher } = fakeFetcher(routes);
+  assert.deepEqual(await loadPreviewBlogSample(fetcher, 'my-store', 'BLOG_AUTHOR_TEMPLATE', 'sv'), {
+    kind: 'listing',
+    mode: 'author',
+    list: authorList,
+    categories: CATEGORIES,
+    sidebar: SIDEBAR,
+  });
+  // The first post has only a typed name (no slug): scan the newest cards.
+  const fromCards = fakeFetcher({
+    ...routes,
+    [`${S}/posts/hello?locale=sv`]: { ...post, author: null, author_name: 'Typed' },
+    [`${S}/posts?locale=sv&limit=12`]: list([card('hello', { author: { slug: null, name: 'Typed' } }), card('two', { author: { slug: 'sara', name: 'Sara' } })]),
+    [`${S}/posts?locale=sv&author=sara`]: list([card('two')], { author: { slug: 'sara' } }),
+  });
+  const viaCards = await loadPreviewBlogSample(fromCards.fetcher, 'my-store', 'BLOG_AUTHOR_TEMPLATE', 'sv');
+  assert.equal(viaCards.mode, 'author');
+  assert.ok(fromCards.calls.includes(`${S}/posts?locale=sv&author=sara`));
+  // No author anywhere: the index sample.
+  const idx = list([card('hello')]);
+  const none = fakeFetcher({
+    ...routes,
+    [`${S}/posts/hello?locale=sv`]: { ...post, author: null },
+    [`${S}/posts?locale=sv&limit=12`]: list([card('hello', { author: null })]),
+    [`${S}/posts?locale=sv&sticky=1`]: idx,
+  });
+  assert.equal((await loadPreviewBlogSample(none.fetcher, 'my-store', 'BLOG_AUTHOR_TEMPLATE', 'sv')).mode, 'index');
+  // No post in the locale -> empty; failures -> null.
+  const empty = fakeFetcher({ [`${S}/posts?locale=sv&limit=1`]: list([]) });
+  assert.deepEqual(await loadPreviewBlogSample(empty.fetcher, 'my-store', 'BLOG_AUTHOR_TEMPLATE', 'sv'), { kind: 'empty' });
+  const failedPost = fakeFetcher({ ...routes, [`${S}/posts/hello?locale=sv`]: new Error('500') });
+  assert.equal(await loadPreviewBlogSample(failedPost.fetcher, 'my-store', 'BLOG_AUTHOR_TEMPLATE', 'sv'), null);
+  const failedList = fakeFetcher({ ...routes, [`${S}/posts?locale=sv&author=anna-berg`]: new Error('404') });
+  assert.equal(await loadPreviewBlogSample(failedList.fetcher, 'my-store', 'BLOG_AUTHOR_TEMPLATE', 'sv'), null);
+  const failedCards = fakeFetcher({ ...routes, [`${S}/posts/hello?locale=sv`]: { ...post, author: null } });
+  assert.equal(await loadPreviewBlogSample(failedCards.fetcher, 'my-store', 'BLOG_AUTHOR_TEMPLATE', 'sv'), null);
+  // Author slugs are query-encoded.
+  const odd = fakeFetcher({
+    ...routes,
+    [`${S}/posts/hello?locale=sv`]: { ...post, author: { slug: 'åsa lind' } },
+    [`${S}/posts?locale=sv&author=%C3%A5sa+lind`]: authorList,
+  });
+  assert.equal((await loadPreviewBlogSample(odd.fetcher, 'my-store', 'BLOG_AUTHOR_TEMPLATE', 'sv')).mode, 'author');
+});
+
 test('embed ids: mirrors the web body regex, lower-case, deduplicated, document order', () => {
   const embed = (id, label = 'P') => `<figure class="ms-product-embed"><a href="product:${id}">${label}</a></figure>`;
   const html = `<p>a</p>${embed(UUID_A)}<p>b</p>${embed(uuid(2))}${embed(UUID_A.toLowerCase())}<figure class="other"><a href="product:${uuid(3)}">x</a></figure>`;
@@ -261,7 +317,7 @@ test('never throws, even when the fetcher throws synchronously', async () => {
   const fetcher = () => {
     throw new Error('boom');
   };
-  for (const type of ['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
+  for (const type of ['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']) {
     assert.equal(await loadPreviewBlogSample(fetcher, 'my-store', type, 'sv'), null, type);
   }
 });
@@ -339,7 +395,12 @@ test('sample shape per kind equals the web fixture (blogPreviewSample.json)', as
     // `products` is optional on a post sample (absent when none loaded).
     const keys = (o) => Object.keys(o).filter((k) => k !== 'products').sort();
     assert.deepEqual(keys(mine), keys(fixture), fixture.kind);
-    if (fixture.kind === 'listing') assert.ok(['index', 'category', 'tag'].includes(fixture.mode));
+    if (fixture.kind === 'listing') assert.ok(['index', 'category', 'tag', 'author'].includes(fixture.mode));
+    // M186: an author listing carries `list.author` with the slug the loader reads.
+    if (fixture.kind === 'listing' && fixture.mode === 'author') assert.equal(typeof fixture.list?.author?.slug, 'string');
+    if (fixture.kind === 'post' && fixture.post && 'author' in fixture.post && fixture.post.author) {
+      assert.equal(typeof fixture.post.author.slug, 'string', 'post author entity has a slug');
+    }
     if (fixture.kind === 'post' && fixture.products) {
       assert.ok(mine.products, 'own post sample has products');
       for (const id of Object.keys(fixture.products)) assert.equal(id, id.toLowerCase(), 'fixture keys are lower-case ids');

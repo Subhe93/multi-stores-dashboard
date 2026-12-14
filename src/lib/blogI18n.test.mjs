@@ -22,7 +22,9 @@ function leaves(node, prefix = '') {
   if (typeof node === 'string') return [prefix];
   return Object.entries(node ?? {}).flatMap(([k, v]) => leaves(v, prefix ? `${prefix}.${k}` : k));
 }
-const args = (text) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+// An argument is `{name}` or `{name, ...}`; plural branch texts such as
+// `=0 {No post}` are not arguments (M186 deleteConfirm).
+const args = (text) => [...text.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort();
 const filled = (v) => typeof v === 'string' && v.trim().length > 0;
 
 const SINGLE_KEYS = [
@@ -30,12 +32,13 @@ const SINGLE_KEYS = [
   'nav.blog',
   'nav.blogCategories',
   'nav.blogTags',
+  'nav.blogAuthors',
   'creator.apps.items.blog.name',
   'creator.apps.items.blog.description',
   ...['tabBlog', 'blogSearch', 'blogEmpty', 'blogLoadFailed', 'blogNoTranslation', 'blogHint'].map((k) => `components.linkDialog.${k}`),
   ...['button', 'dialogTitle', 'hint', 'remove', 'missing', 'badge'].map((k) => `components.productEmbed.${k}`),
   // M185: blog builder templates.
-  ...['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'].map((k) => `builder.pageType.${k}`),
+  ...['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'].map((k) => `builder.pageType.${k}`),
   ...['reset', 'resetConfirmTitle', 'resetConfirmBody', 'resetDone', 'notCreated'].map((k) => `builder.blogTemplate.${k}`),
   'creator.storePages.blogTemplates',
   'creator.storePages.blogTemplatesDesc',
@@ -119,7 +122,7 @@ test('every static key the blog screens use exists in en', () => {
 });
 
 test('M185: the blog design card keys exist in all six locales', () => {
-  const keys = ['title', 'hint', 'index', 'indexDesc', 'post', 'postDesc', 'category', 'categoryDesc', 'tag', 'tagDesc', 'edit', 'opening'];
+  const keys = ['title', 'hint', 'index', 'indexDesc', 'post', 'postDesc', 'category', 'categoryDesc', 'tag', 'tagDesc', 'author', 'authorDesc', 'edit', 'opening'];
   for (const locale of UI_LOCALES) {
     for (const k of keys) assert.ok(filled(get(messages(locale), `blog.design.${k}`)), `${locale}: blog.design.${k}`);
   }

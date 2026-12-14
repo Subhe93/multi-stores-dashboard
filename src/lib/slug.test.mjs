@@ -113,7 +113,7 @@ test('preview path is readable, href is encoded per segment', () => {
 test('pageTypeHasSlug: only pages served at /<slug>', () => {
   assert.equal(pageTypeHasSlug('STATIC'), true);
   assert.equal(pageTypeHasSlug('landing'), true);
-  for (const t of ['HOME', 'HEADER', 'FOOTER', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', '', null]) {
+  for (const t of ['HOME', 'HEADER', 'FOOTER', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE', '', null]) {
     assert.equal(pageTypeHasSlug(t), false);
   }
 });

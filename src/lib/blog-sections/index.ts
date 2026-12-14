@@ -153,7 +153,7 @@ const latestPosts: SectionSchema = {
 };
 
 // ── Blog templates (M185, plans/blog/M185-BLOG-TEMPLATES-DESIGN.md 4) ──────
-// The two "magic" sections of the four blog builder templates: they render
+// The two "magic" sections of the blog builder templates (five since M186): they render
 // the core content (posts list / the post) from the page context. Defaults
 // equal multi-stores-web/src/components/blog/sections/templateDefaults.ts and
 // the API seed. Field `pageTypes` limits a field to some template types (the
@@ -162,7 +162,8 @@ const latestPosts: SectionSchema = {
 export const BLOG_LISTING_KEY = 'blog-listing';
 export const BLOG_ARTICLE_KEY = 'blog-article';
 
-const LISTING_TYPES = ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'] as SectionSchema['pageTypes'];
+// M186 adds the author archive (listing mode 'author').
+const LISTING_TYPES = ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'] as SectionSchema['pageTypes'];
 
 const showBreadcrumb = L('Show breadcrumb', 'إظهار مسار التنقل', 'İçerik haritasını göster', 'Brotkrümelnavigation anzeigen', 'Afficher le fil d’Ariane', 'Visa brödsmulor');
 const showDate = L('Show date', 'إظهار التاريخ', 'Tarihi göster', 'Datum anzeigen', 'Afficher la date', 'Visa datum');
@@ -267,7 +268,7 @@ const blogListing: SectionSchema = {
       type: 'boolean',
       label: showBreadcrumb,
       defaultValue: true,
-      pageTypes: ['BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'],
+      pageTypes: ['BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'],
     },
     {
       key: 'featured_style',
@@ -489,6 +490,13 @@ const blogArticle: SectionSchema = {
       label: L('Show author', 'إظهار الكاتب', 'Yazarı göster', 'Autor anzeigen', 'Afficher l’auteur', 'Visa författare'),
       defaultValue: true,
     },
+    {
+      // M186: "About the author" box after the body (entity authors only).
+      key: 'show_author_box',
+      type: 'boolean',
+      label: L('Show "About the author" box', 'إظهار صندوق «عن الكاتب»', '"Yazar hakkında" kutusunu göster', 'Box „Über den Autor“ anzeigen', 'Afficher l’encadré « À propos de l’auteur »', 'Visa rutan "Om skribenten"'),
+      defaultValue: true,
+    },
     { key: 'show_date', type: 'boolean', label: showDate, defaultValue: true },
     { key: 'show_reading_time', type: 'boolean', label: showReadingTime, defaultValue: true },
     {
@@ -542,6 +550,8 @@ const blogArticle: SectionSchema = {
     show_related_products: true,
     show_related_posts: true,
     sidebar: 'end',
+    // M186: last key so the M185 key order stays a prefix.
+    show_author_box: true,
   },
   defaultContent: {},
 };

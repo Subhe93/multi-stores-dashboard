@@ -371,7 +371,8 @@
     "quoteRequests": "Angebotsanfragen",
     "blog": "Blog",
     "blogCategories": "Kategorien",
-    "blogTags": "Schlagwörter"
+    "blogTags": "Schlagwörter",
+    "blogAuthors": "Autoren"
   },
   "table": {
     "searchPlaceholder": "Suchen...",
@@ -7004,7 +7005,14 @@
     "BLOG_FEATURED_LIMIT": "Höchstens 3 Beiträge können hervorgehoben werden. Schalten Sie zuerst einen anderen aus.",
     "BLOG_REDIRECT_TARGET_INVALID": "Die gewählte Seite für die alte Adresse ist nicht verfügbar. Wählen Sie eine andere.",
     "BLOG_APP_DISABLED": "Die Blog-App ist ausgeschaltet. Schalten Sie sie zuerst unter Apps ein.",
-    "BLOG_TEMPLATE_USE_ENSURE": "Blogseiten-Designs werden über den Blog-Bildschirm geöffnet."
+    "BLOG_TEMPLATE_USE_ENSURE": "Blogseiten-Designs werden über den Blog-Bildschirm geöffnet.",
+    "BLOG_AUTHOR_NOT_FOUND": "Diesen Autor gibt es nicht mehr. Lade die Seite neu.",
+    "BLOG_AUTHOR_CHANGED": "Dieser Autor wurde an anderer Stelle geändert. Lade neu, um die neueste Version zu sehen.",
+    "BLOG_AUTHOR_NAME_REQUIRED": "Gib den Namen des Autors ein.",
+    "BLOG_AUTHOR_SLUG_TAKEN": "Ein anderer Autor verwendet diese Adresse bereits. Ändere den Slug.",
+    "BLOG_AUTHOR_LINK_INVALID": "Gib für diesen Link eine vollständige Webadresse ein, die mit https:// beginnt.",
+    "BLOG_AUTHOR_AVATAR_INVALID": "Wähle das Foto aus deiner Mediathek.",
+    "BLOG_AUTHOR_LIMIT": "Du hast das Limit von 200 Autoren erreicht."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -7052,7 +7060,8 @@
       "BLOG_INDEX_TEMPLATE": "Blogseite",
       "BLOG_POST_TEMPLATE": "Blogbeitragsseite",
       "BLOG_CATEGORY_TEMPLATE": "Blog-Kategorieseite",
-      "BLOG_TAG_TEMPLATE": "Blog-Schlagwortseite"
+      "BLOG_TAG_TEMPLATE": "Blog-Schlagwortseite",
+      "BLOG_AUTHOR_TEMPLATE": "Blog-Autorenseite"
     },
     "unknownSectionType": "Unbekannter Abschnittstyp",
     "tabContent": "Inhalt",
@@ -11281,7 +11290,8 @@
         "status": "Status",
         "category": "Kategorie",
         "languages": "Sprachen",
-        "updated": "Geändert"
+        "updated": "Geändert",
+        "author": "Autor"
       },
       "tabs": {
         "all": "Alle",
@@ -11298,7 +11308,10 @@
       "edit": "Bearbeiten",
       "viewInStore": "Im Shop ansehen",
       "delete": "Löschen",
-      "deleted": "Der Beitrag wurde gelöscht."
+      "deleted": "Der Beitrag wurde gelöscht.",
+      "filterAuthor": "Autor",
+      "allAuthors": "Alle Autoren",
+      "noAuthor": "Kein Autor"
     },
     "status": {
       "DRAFT": "Entwurf",
@@ -11468,7 +11481,7 @@
       "removeTag": "Schlagwort entfernen",
       "author": "Autor",
       "authorPlaceholder": "Ihr Shop",
-      "authorHint": "Leer = der Shop wird als Autor angezeigt.",
+      "authorHint": "Leer = dein Shop wird als Autor angezeigt.",
       "relatedProducts": "Passende Produkte",
       "relatedHint": "Bis zu {max} Produkte, als Karten unter dem Beitrag.",
       "addRelatedProduct": "Produkt hinzufügen",
@@ -11494,7 +11507,15 @@
       "reload": "Neu laden",
       "readOnly": "Die Blog-App ist ausgeschaltet: Dieser Beitrag kann gelesen, aber nicht geändert werden.",
       "previewNeedsSlug": "Speichern Sie den Beitrag zuerst.",
-      "viewInStore": "Im Shop ansehen"
+      "viewInStore": "Im Shop ansehen",
+      "authorPick": "Autor auswählen",
+      "authorNone": "Dein Shop (kein Autor)",
+      "authorNew": "Neuer Autor",
+      "authorManage": "Autoren verwalten",
+      "authorLegacy": "Eingegebener Name: {name}",
+      "authorLegacyHint": "Dieser Beitrag verwendet noch einen eingegebenen Autorennamen. Wähle einen Autor oder lege einen mit diesem Namen an.",
+      "authorFromLegacy": "Autor „{name}“ anlegen",
+      "authorUseExisting": "Autor „{name}“ verwenden"
     },
     "design": {
       "title": "Blog-Design",
@@ -11508,7 +11529,64 @@
       "tag": "Schlagwortseite",
       "tagDesc": "Die Beiträge mit einem Schlagwort.",
       "edit": "Design bearbeiten",
-      "opening": "Wird geöffnet…"
+      "opening": "Wird geöffnet…",
+      "author": "Autorenseite",
+      "authorDesc": "Profil und Beiträge eines Autors."
+    },
+    "authors": {
+      "title": "Blog-Autoren",
+      "subtitle": "Jeder Autor hat eine Seite mit seinen Beiträgen, z. B. /blog/author/anna.",
+      "add": "Autor hinzufügen",
+      "edit": "Autor bearbeiten",
+      "delete": "Autor löschen",
+      "search": "Autoren suchen",
+      "name": "Name",
+      "nameHint": "So, wie er bei den Beiträgen erscheinen soll.",
+      "nameRequired": "Gib den Namen des Autors ein.",
+      "slug": "Slug",
+      "slugHint": "Adresse der Autorenseite: /blog/author/{slug}",
+      "avatar": "Foto",
+      "avatarPick": "Foto auswählen",
+      "avatarRemove": "Entfernen",
+      "avatarHint": "Quadratisch, mindestens 400 × 400 px.",
+      "order": "Reihenfolge",
+      "orderHint": "Kleinere Zahlen stehen in Listen weiter oben.",
+      "jobTitle": "Berufsbezeichnung",
+      "jobTitlePlaceholder": "z. B. Redakteurin, Stylist",
+      "bio": "Kurzbiografie",
+      "bioHint": "Wird auf der Autorenseite und unter jedem Beitrag angezeigt. Nur Text, bis zu 1000 Zeichen.",
+      "localeTexts": "Texte je Sprache",
+      "localeName": "Name auf {locale} (optional)",
+      "localeNameHint": "Leer lassen, um den Hauptnamen zu verwenden.",
+      "links": "Profile und Links",
+      "linksHint": "Vollständige Adressen, z. B. https://instagram.com/anna. Sie helfen Suchmaschinen, den Autor zu erkennen.",
+      "link": {
+        "website": "Website",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube"
+      },
+      "languages": "Sprachen",
+      "posts": "Beiträge",
+      "viewPage": "Seite ansehen",
+      "empty": "Noch keine Autoren",
+      "emptyHint": "Füge einen Autor hinzu, damit deine Beiträge eine echte Person zeigen. Ohne Autor erscheint dein Shop als Autor.",
+      "emptyFiltered": "Keine passenden Autoren.",
+      "created": "Der Autor wurde hinzugefügt.",
+      "saved": "Der Autor wurde gespeichert.",
+      "deleted": "Der Autor wurde gelöscht.",
+      "deleteTitle": "Diesen Autor löschen?",
+      "deleteConfirm": "{count, plural, =0 {Kein Beitrag verwendet diesen Autor.} one {# Beitrag zeigt stattdessen deinen Shop als Autor.} other {# Beiträge zeigen stattdessen deinen Shop als Autor.}} Die alte Autorenseite leitet zum Blog weiter.",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "reload": "Neu laden",
+      "discardTitle": "Deine Änderungen an diesem Autor verwerfen?",
+      "discard": "Verwerfen",
+      "keepEditing": "Weiter bearbeiten"
     }
   }
 }

@@ -23,8 +23,8 @@ const BLOG = (over = {}) => ({ key: 'blog', available: true, enabled: true, ...o
 const ON = [BLOG()];
 const row = (id, type) => ({ id, type, slug: '', status: 'DRAFT', translations: [] });
 
-test('the four types, in order, and the type guard', () => {
-  assert.deepEqual([...BLOG_TEMPLATE_TYPES], ['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']);
+test('the five types (M186 adds the author archive), in order, and the type guard', () => {
+  assert.deepEqual([...BLOG_TEMPLATE_TYPES], ['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']);
   for (const t of BLOG_TEMPLATE_TYPES) {
     assert.equal(isBlogTemplateType(t), true, t);
     assert.equal(isBlogTemplateType(t.toLowerCase()), true, t);
@@ -40,12 +40,14 @@ test('ensure paths match the API routes (design 2.4); magic key per type', () =>
     BLOG_POST_TEMPLATE: '/v2/pages/mine/blog-post-template/ensure',
     BLOG_CATEGORY_TEMPLATE: '/v2/pages/mine/blog-category-template/ensure',
     BLOG_TAG_TEMPLATE: '/v2/pages/mine/blog-tag-template/ensure',
+    BLOG_AUTHOR_TEMPLATE: '/v2/pages/mine/blog-author-template/ensure',
   });
   assert.deepEqual(BLOG_TEMPLATE_MAGIC_KEY, {
     BLOG_INDEX_TEMPLATE: 'blog-listing',
     BLOG_POST_TEMPLATE: 'blog-article',
     BLOG_CATEGORY_TEMPLATE: 'blog-listing',
     BLOG_TAG_TEMPLATE: 'blog-listing',
+    BLOG_AUTHOR_TEMPLATE: 'blog-listing',
   });
 });
 
@@ -72,7 +74,7 @@ test('filter: blog rows only when allowed, never the current page', () => {
 
 test('switcher: one virtual entry per missing type when allowed; none otherwise', () => {
   const pages = [row('h', 'HOME'), row('b2', 'BLOG_POST_TEMPLATE')];
-  assert.deepEqual(missingBlogTemplateTypes(pages), ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']);
+  assert.deepEqual(missingBlogTemplateTypes(pages), ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']);
   const list = blogSwitcherPages(pages, ON, 'h');
   assert.deepEqual(list.map((p) => p.id), [
     'h',
@@ -80,9 +82,10 @@ test('switcher: one virtual entry per missing type when allowed; none otherwise'
     virtualBlogTemplateId('BLOG_INDEX_TEMPLATE'),
     virtualBlogTemplateId('BLOG_CATEGORY_TEMPLATE'),
     virtualBlogTemplateId('BLOG_TAG_TEMPLATE'),
+    virtualBlogTemplateId('BLOG_AUTHOR_TEMPLATE'),
   ]);
   const virtual = list.filter((p) => p.virtual);
-  assert.equal(virtual.length, 3);
+  assert.equal(virtual.length, 4);
   for (const v of virtual) {
     assert.equal(v.virtual, true);
     assert.equal(v.status, 'DRAFT');
@@ -90,7 +93,7 @@ test('switcher: one virtual entry per missing type when allowed; none otherwise'
     assert.deepEqual(v.translations, []);
     assert.ok(v.id.startsWith('virtual:'));
   }
-  // All four present: no virtual entry.
+  // All five present: no virtual entry.
   const full = BLOG_TEMPLATE_TYPES.map((t, i) => row(`b${i}`, t));
   assert.equal(blogSwitcherPages(full, ON, null).some((p) => p.virtual), false);
   // Apps loading / app off / read-only: neither rows nor virtual entries.
@@ -98,7 +101,7 @@ test('switcher: one virtual entry per missing type when allowed; none otherwise'
     assert.deepEqual(blogSwitcherPages(pages, apps, 'h').map((p) => p.id), ['h'], JSON.stringify(apps));
   }
   // Lower-case stored types count as present.
-  assert.deepEqual(missingBlogTemplateTypes([row('x', 'blog_index_template')]), ['BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']);
+  assert.deepEqual(missingBlogTemplateTypes([row('x', 'blog_index_template')]), ['BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']);
 });
 
 test('palette hides a magic section the page already holds (hidden copies too)', () => {
@@ -136,6 +139,10 @@ test('view path: /blog by default; the sample page when a sample is loaded', () 
   // A category / tag sample without its term falls back to the index.
   assert.equal(blogSamplePath({ kind: 'listing', mode: 'category', list: { category: null } }), '/blog');
   assert.equal(blogSamplePath({ kind: 'post', post: {} }), '/blog');
+  // M186: author archive sample.
+  assert.equal(blogSamplePath({ kind: 'listing', mode: 'author', list: { author: { slug: 'anna-berg' } } }), '/blog/author/anna-berg');
+  assert.equal(blogSamplePath({ kind: 'listing', mode: 'author', list: { author: { slug: 'åsa' } } }), '/blog/author/%c3%a5sa');
+  assert.equal(blogSamplePath({ kind: 'listing', mode: 'author', list: { author: null } }), '/blog');
 });
 
 // ── Wiring (source checks; the components are React and not loaded here) ──
@@ -179,4 +186,28 @@ test('entry points: blog design card (not read-only) and the store pages card (a
   const pages = read('../app/creator/pages/page.tsx');
   assert.match(pages, /blogTemplatesAllowed\(storeApps\)/);
   assert.match(pages, /href="\/creator\/blog#design"/);
+  // M186: the author template row.
+  assert.match(card, /type: 'BLOG_AUTHOR_TEMPLATE', name: 'author', desc: 'authorDesc'/);
+});
+
+test('M186 wiring: author template in every builder list, Authors screen, picker in the editor', () => {
+  const has = (rel, needle) => assert.ok(read(rel).includes(needle), `${rel}: ${needle}`);
+  has('../app/builder/[pageId]/page.tsx', "'BLOG_AUTHOR_TEMPLATE'");
+  has('../components/builder/BuilderLayout.tsx', "'BLOG_AUTHOR_TEMPLATE'");
+  has('../components/builder/PageSwitcher.tsx', 'BLOG_AUTHOR_TEMPLATE: UserRound');
+  has('../app/creator/landing-pages/page.tsx', "'BLOG_AUTHOR_TEMPLATE'");
+  has('../app/creator/templates/page.tsx', "'BLOG_AUTHOR_TEMPLATE'");
+  has('./sectionAvailability.ts', "'BLOG_AUTHOR_TEMPLATE'");
+  has('./section-schemas.ts', "| 'BLOG_AUTHOR_TEMPLATE'");
+  const switcher = read('../components/builder/PageSwitcher.tsx');
+  const sortBlock = switcher.slice(switcher.indexOf('const TYPE_SORT'), switcher.indexOf('];', switcher.indexOf('const TYPE_SORT')));
+  assert.ok(sortBlock.indexOf("'BLOG_AUTHOR_TEMPLATE'") > sortBlock.indexOf("'BLOG_TAG_TEMPLATE'"), 'author sorts after tag');
+  has('../app/creator/layout.tsx', "href: '/creator/blog/authors'");
+  has('../app/creator/blog/authors/page.tsx', '<BlogAuthors token={token} readOnly={readOnly} />');
+  const editor = read('../components/blog/BlogPostEditor.tsx');
+  assert.match(editor, /<BlogAuthorPicker/);
+  assert.ok(!editor.includes('patchForm({ author_name:'), 'the free-text author field is gone');
+  has('../components/blog/BlogAuthorPicker.tsx', 'id="blog-field-author"');
+  has('../components/blog/BlogAuthorDialog.tsx', "source: 'blog-author'");
+  has('../lib/useStorefrontUrl.ts', 'blogAuthorUrl: (slug, locale)');
 });

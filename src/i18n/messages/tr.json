@@ -371,7 +371,8 @@
     "quoteRequests": "Teklif talepleri",
     "blog": "Blog",
     "blogCategories": "Kategoriler",
-    "blogTags": "Etiketler"
+    "blogTags": "Etiketler",
+    "blogAuthors": "Yazarlar"
   },
   "table": {
     "searchPlaceholder": "Ara...",
@@ -7004,7 +7005,14 @@
     "BLOG_FEATURED_LIMIT": "En fazla 3 yazı öne çıkarılabilir. Önce başka birini kapatın.",
     "BLOG_REDIRECT_TARGET_INVALID": "Eski adres için seçilen sayfa kullanılamıyor. Başka birini seçin.",
     "BLOG_APP_DISABLED": "Blog uygulaması kapalı. Önce Uygulamalar bölümünden açın.",
-    "BLOG_TEMPLATE_USE_ENSURE": "Blog sayfası tasarımları blog ekranından açılır."
+    "BLOG_TEMPLATE_USE_ENSURE": "Blog sayfası tasarımları blog ekranından açılır.",
+    "BLOG_AUTHOR_NOT_FOUND": "Bu yazar artık mevcut değil. Sayfayı yeniden yükleyin.",
+    "BLOG_AUTHOR_CHANGED": "Bu yazar başka bir yerde değiştirildi. En son sürümü görmek için yeniden yükleyin.",
+    "BLOG_AUTHOR_NAME_REQUIRED": "Yazarın adını girin.",
+    "BLOG_AUTHOR_SLUG_TAKEN": "Bu adresi başka bir yazar kullanıyor. Kısa adı değiştirin.",
+    "BLOG_AUTHOR_LINK_INVALID": "Bu bağlantı için https:// ile başlayan tam bir web adresi girin.",
+    "BLOG_AUTHOR_AVATAR_INVALID": "Fotoğrafı medya kitaplığınızdan seçin.",
+    "BLOG_AUTHOR_LIMIT": "200 yazar sınırına ulaştınız."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -7052,7 +7060,8 @@
       "BLOG_INDEX_TEMPLATE": "Blog sayfası",
       "BLOG_POST_TEMPLATE": "Blog yazısı sayfası",
       "BLOG_CATEGORY_TEMPLATE": "Blog kategori sayfası",
-      "BLOG_TAG_TEMPLATE": "Blog etiket sayfası"
+      "BLOG_TAG_TEMPLATE": "Blog etiket sayfası",
+      "BLOG_AUTHOR_TEMPLATE": "Blog yazar sayfası"
     },
     "unknownSectionType": "Bilinmeyen bölüm türü",
     "tabContent": "İçerik",
@@ -11281,7 +11290,8 @@
         "status": "Durum",
         "category": "Kategori",
         "languages": "Diller",
-        "updated": "Güncellendi"
+        "updated": "Güncellendi",
+        "author": "Yazar"
       },
       "tabs": {
         "all": "Tümü",
@@ -11298,7 +11308,10 @@
       "edit": "Düzenle",
       "viewInStore": "Mağazada görüntüle",
       "delete": "Sil",
-      "deleted": "Yazı silindi."
+      "deleted": "Yazı silindi.",
+      "filterAuthor": "Yazar",
+      "allAuthors": "Tüm yazarlar",
+      "noAuthor": "Yazar yok"
     },
     "status": {
       "DRAFT": "Taslak",
@@ -11468,7 +11481,7 @@
       "removeTag": "Etiketi kaldır",
       "author": "Yazar",
       "authorPlaceholder": "Mağazanız",
-      "authorHint": "Boş = yazar olarak mağaza gösterilir.",
+      "authorHint": "Boş = yazar olarak mağazanız gösterilir.",
       "relatedProducts": "İlgili ürünler",
       "relatedHint": "En fazla {max} ürün, yazının altında kart olarak gösterilir.",
       "addRelatedProduct": "Ürün ekle",
@@ -11494,7 +11507,15 @@
       "reload": "Yeniden yükle",
       "readOnly": "Blog uygulaması kapalı: bu yazı okunabilir ama değiştirilemez.",
       "previewNeedsSlug": "Önce yazıyı kaydedin.",
-      "viewInStore": "Mağazada görüntüle"
+      "viewInStore": "Mağazada görüntüle",
+      "authorPick": "Bir yazar seçin",
+      "authorNone": "Mağazanız (yazar yok)",
+      "authorNew": "Yeni yazar",
+      "authorManage": "Yazarları yönet",
+      "authorLegacy": "Yazılmış ad: {name}",
+      "authorLegacyHint": "Bu yazı hâlâ elle yazılmış bir yazar adı kullanıyor. Bir yazar seçin veya bu addan bir yazar oluşturun.",
+      "authorFromLegacy": "\"{name}\" yazarını oluştur",
+      "authorUseExisting": "\"{name}\" yazarını kullan"
     },
     "design": {
       "title": "Blog tasarımı",
@@ -11508,7 +11529,64 @@
       "tag": "Etiket sayfası",
       "tagDesc": "Bir etikete sahip yazılar.",
       "edit": "Tasarımı düzenle",
-      "opening": "Açılıyor…"
+      "opening": "Açılıyor…",
+      "author": "Yazar sayfası",
+      "authorDesc": "Bir yazarın profili ve yazıları."
+    },
+    "authors": {
+      "title": "Blog yazarları",
+      "subtitle": "Her yazarın yazılarını gösteren bir sayfası vardır, örneğin /blog/author/anna.",
+      "add": "Yazar ekle",
+      "edit": "Yazarı düzenle",
+      "delete": "Yazarı sil",
+      "search": "Yazar ara",
+      "name": "Ad",
+      "nameHint": "Yazılarda görüneceği şekilde.",
+      "nameRequired": "Yazarın adını girin.",
+      "slug": "Kısa ad (slug)",
+      "slugHint": "Yazar sayfasının adresi: /blog/author/{slug}",
+      "avatar": "Fotoğraf",
+      "avatarPick": "Fotoğraf seç",
+      "avatarRemove": "Kaldır",
+      "avatarHint": "Kare, en az 400 × 400 piksel.",
+      "order": "Sıra",
+      "orderHint": "Küçük sayılar listelerde önce gelir.",
+      "jobTitle": "Unvan",
+      "jobTitlePlaceholder": "örn. Editör, Stilist",
+      "bio": "Kısa biyografi",
+      "bioHint": "Yazar sayfasında ve her yazının altında gösterilir. Düz metin, en fazla 1000 karakter.",
+      "localeTexts": "Dile göre metinler",
+      "localeName": "{locale} dilinde ad (isteğe bağlı)",
+      "localeNameHint": "Ana adı kullanmak için boş bırakın.",
+      "links": "Profiller ve bağlantılar",
+      "linksHint": "Tam adresler, örn. https://instagram.com/anna. Arama motorlarının yazarı tanımasına yardımcı olur.",
+      "link": {
+        "website": "Web sitesi",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube"
+      },
+      "languages": "Diller",
+      "posts": "Yazılar",
+      "viewPage": "Sayfayı görüntüle",
+      "empty": "Henüz yazar yok",
+      "emptyHint": "Yazılarınızda gerçek bir kişi göstermek için bir yazar ekleyin. Yazar yoksa yazılarda yazar olarak mağazanız görünür.",
+      "emptyFiltered": "Eşleşen yazar yok.",
+      "created": "Yazar eklendi.",
+      "saved": "Yazar kaydedildi.",
+      "deleted": "Yazar silindi.",
+      "deleteTitle": "Bu yazar silinsin mi?",
+      "deleteConfirm": "{count, plural, =0 {Bu yazarı kullanan yazı yok.} one {# yazıda yazar olarak mağazanız görünecek.} other {# yazıda yazar olarak mağazanız görünecek.}} Eski yazar sayfası bloga yönlendirilir.",
+      "cancel": "İptal",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "reload": "Yeniden yükle",
+      "discardTitle": "Bu yazardaki değişiklikleriniz atılsın mı?",
+      "discard": "At",
+      "keepEditing": "Düzenlemeye devam et"
     }
   }
 }

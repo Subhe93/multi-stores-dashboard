@@ -371,7 +371,8 @@
     "quoteRequests": "Demandes de devis",
     "blog": "Blog",
     "blogCategories": "Catégories",
-    "blogTags": "Étiquettes"
+    "blogTags": "Étiquettes",
+    "blogAuthors": "Auteurs"
   },
   "table": {
     "searchPlaceholder": "Rechercher...",
@@ -7004,7 +7005,14 @@
     "BLOG_FEATURED_LIMIT": "Au plus 3 articles peuvent être mis en avant. Désactivez-en d’abord un autre.",
     "BLOG_REDIRECT_TARGET_INVALID": "La page choisie pour l’ancienne adresse n’est pas disponible. Choisissez-en une autre.",
     "BLOG_APP_DISABLED": "L’application Blog est désactivée. Activez-la d’abord dans Applications.",
-    "BLOG_TEMPLATE_USE_ENSURE": "Les designs des pages du blog s’ouvrent depuis l’écran du blog."
+    "BLOG_TEMPLATE_USE_ENSURE": "Les designs des pages du blog s’ouvrent depuis l’écran du blog.",
+    "BLOG_AUTHOR_NOT_FOUND": "Cet auteur n’existe plus. Rechargez la page.",
+    "BLOG_AUTHOR_CHANGED": "Cet auteur a été modifié ailleurs. Rechargez pour voir la dernière version.",
+    "BLOG_AUTHOR_NAME_REQUIRED": "Saisissez le nom de l’auteur.",
+    "BLOG_AUTHOR_SLUG_TAKEN": "Un autre auteur utilise déjà cette adresse. Modifiez le slug.",
+    "BLOG_AUTHOR_LINK_INVALID": "Saisissez une adresse web complète commençant par https:// pour ce lien.",
+    "BLOG_AUTHOR_AVATAR_INVALID": "Choisissez la photo dans votre médiathèque.",
+    "BLOG_AUTHOR_LIMIT": "Vous avez atteint la limite de 200 auteurs."
   },
   "builder": {
     "failedToLoadPage": "Échec du chargement de la page",
@@ -7052,7 +7060,8 @@
       "BLOG_INDEX_TEMPLATE": "Page du blog",
       "BLOG_POST_TEMPLATE": "Page d’article",
       "BLOG_CATEGORY_TEMPLATE": "Page de catégorie du blog",
-      "BLOG_TAG_TEMPLATE": "Page d’étiquette du blog"
+      "BLOG_TAG_TEMPLATE": "Page d’étiquette du blog",
+      "BLOG_AUTHOR_TEMPLATE": "Page d’auteur du blog"
     },
     "unknownSectionType": "Type de section inconnu",
     "tabContent": "Contenu",
@@ -11281,7 +11290,8 @@
         "status": "Statut",
         "category": "Catégorie",
         "languages": "Langues",
-        "updated": "Modifié"
+        "updated": "Modifié",
+        "author": "Auteur"
       },
       "tabs": {
         "all": "Tous",
@@ -11298,7 +11308,10 @@
       "edit": "Modifier",
       "viewInStore": "Voir dans la boutique",
       "delete": "Supprimer",
-      "deleted": "L’article a été supprimé."
+      "deleted": "L’article a été supprimé.",
+      "filterAuthor": "Auteur",
+      "allAuthors": "Tous les auteurs",
+      "noAuthor": "Sans auteur"
     },
     "status": {
       "DRAFT": "Brouillon",
@@ -11468,7 +11481,7 @@
       "removeTag": "Retirer l’étiquette",
       "author": "Auteur",
       "authorPlaceholder": "Votre boutique",
-      "authorHint": "Vide = la boutique apparaît comme auteur.",
+      "authorHint": "Vide = votre boutique est affichée comme auteur.",
       "relatedProducts": "Produits associés",
       "relatedHint": "Jusqu’à {max} produits, affichés en fiches sous l’article.",
       "addRelatedProduct": "Ajouter un produit",
@@ -11494,7 +11507,15 @@
       "reload": "Recharger",
       "readOnly": "L’application Blog est désactivée : cet article peut être lu mais pas modifié.",
       "previewNeedsSlug": "Enregistrez d’abord l’article.",
-      "viewInStore": "Voir dans la boutique"
+      "viewInStore": "Voir dans la boutique",
+      "authorPick": "Choisir un auteur",
+      "authorNone": "Votre boutique (sans auteur)",
+      "authorNew": "Nouvel auteur",
+      "authorManage": "Gérer les auteurs",
+      "authorLegacy": "Nom saisi : {name}",
+      "authorLegacyHint": "Cet article utilise encore un nom d’auteur saisi. Choisissez un auteur ou créez-en un avec ce nom.",
+      "authorFromLegacy": "Créer l’auteur « {name} »",
+      "authorUseExisting": "Utiliser l’auteur « {name} »"
     },
     "design": {
       "title": "Design du blog",
@@ -11508,7 +11529,64 @@
       "tag": "Page d’étiquette",
       "tagDesc": "Les articles portant une étiquette.",
       "edit": "Modifier le design",
-      "opening": "Ouverture…"
+      "opening": "Ouverture…",
+      "author": "Page d’auteur",
+      "authorDesc": "Le profil et les articles d’un auteur."
+    },
+    "authors": {
+      "title": "Auteurs du blog",
+      "subtitle": "Chaque auteur a une page avec ses articles, par exemple /blog/author/anna.",
+      "add": "Ajouter un auteur",
+      "edit": "Modifier l’auteur",
+      "delete": "Supprimer l’auteur",
+      "search": "Rechercher un auteur",
+      "name": "Nom",
+      "nameHint": "Tel qu’il doit apparaître sur les articles.",
+      "nameRequired": "Saisissez le nom de l’auteur.",
+      "slug": "Slug",
+      "slugHint": "Adresse de la page d’auteur : /blog/author/{slug}",
+      "avatar": "Photo",
+      "avatarPick": "Choisir une photo",
+      "avatarRemove": "Retirer",
+      "avatarHint": "Carrée, au moins 400 × 400 px.",
+      "order": "Ordre",
+      "orderHint": "Les plus petits nombres apparaissent en premier dans les listes.",
+      "jobTitle": "Fonction",
+      "jobTitlePlaceholder": "p. ex. Rédactrice, Styliste",
+      "bio": "Courte biographie",
+      "bioHint": "Affichée sur la page d’auteur et sous chaque article. Texte simple, 1000 caractères maximum.",
+      "localeTexts": "Textes par langue",
+      "localeName": "Nom en {locale} (facultatif)",
+      "localeNameHint": "Laissez vide pour utiliser le nom principal.",
+      "links": "Profils et liens",
+      "linksHint": "Adresses complètes, p. ex. https://instagram.com/anna. Elles aident les moteurs de recherche à reconnaître l’auteur.",
+      "link": {
+        "website": "Site web",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube"
+      },
+      "languages": "Langues",
+      "posts": "Articles",
+      "viewPage": "Voir la page",
+      "empty": "Aucun auteur pour le moment",
+      "emptyHint": "Ajoutez un auteur pour afficher une vraie personne sur vos articles. Sans auteur, vos articles affichent votre boutique comme auteur.",
+      "emptyFiltered": "Aucun auteur ne correspond.",
+      "created": "L’auteur a été ajouté.",
+      "saved": "L’auteur a été enregistré.",
+      "deleted": "L’auteur a été supprimé.",
+      "deleteTitle": "Supprimer cet auteur ?",
+      "deleteConfirm": "{count, plural, =0 {Aucun article n’utilise cet auteur.} one {# article affichera votre boutique comme auteur à la place.} other {# articles afficheront votre boutique comme auteur à la place.}} L’ancienne page d’auteur redirige vers le blog.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "reload": "Recharger",
+      "discardTitle": "Abandonner vos modifications de cet auteur ?",
+      "discard": "Abandonner",
+      "keepEditing": "Continuer la modification"
     }
   }
 }

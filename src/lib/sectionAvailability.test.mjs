@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { isAvailableForPageType } from './sectionAvailability.ts';
 import { SECTION_SCHEMAS } from './section-schemas.ts';
 
-const CONTENT_PAGES = ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'];
+const CONTENT_PAGES = ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE'];
 const CHROME_PAGES = ['HEADER', 'FOOTER'];
 
 test('a section without pageTypes shows on content pages only', () => {
@@ -110,7 +110,7 @@ test('the product content slot is offered on the product template only', () => {
   assert.equal(slot.gate, undefined);
   assert.equal(isAvailableForPageType(slot, 'PRODUCT_TEMPLATE'), true);
   assert.equal(isAvailableForPageType(slot, 'PRODUCT_TEMPLATE', { layoutContainers: false }), true);
-  for (const type of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'PRODUCT_CONTENT', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
+  for (const type of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'PRODUCT_CONTENT', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE', 'BLOG_AUTHOR_TEMPLATE']) {
     assert.equal(isAvailableForPageType(slot, type), false, type);
   }
   for (const loc of ['en', 'ar', 'tr', 'de', 'fr', 'sv']) {

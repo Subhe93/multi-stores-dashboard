@@ -59,6 +59,7 @@ import { BlogRelatedProducts } from './BlogRelatedProducts';
 import { BlogSeoCard } from './BlogSeoCard';
 import { BlogStatusBadge } from './BlogStatusBadge';
 import { BlogTagInput } from './BlogTagInput';
+import { BlogAuthorPicker } from './BlogAuthorPicker';
 import { RemovalRedirectDialog } from './RemovalRedirectDialog';
 import { useBlogError } from './useBlogError';
 import { useBlogStore } from './useBlogStore';
@@ -664,19 +665,17 @@ export function BlogPostEditor({ token, postId, readOnly }: { token: string; pos
                 />
               </div>
 
-              <label className="block space-y-1">
-                <span className="text-sm font-medium">{t('author')}</span>
-                <Input
-                  id="blog-field-author"
-                  dir="auto"
-                  maxLength={BLOG_LIMITS.author}
-                  value={form.author_name}
-                  placeholder={t('authorPlaceholder')}
-                  disabled={readOnly}
-                  onChange={(e) => patchForm({ author_name: e.target.value })}
-                />
-                <span className="block text-[11px] text-muted-foreground">{t('authorHint')}</span>
-              </label>
+              {/* M186: author entity picker (replaces the M184 free-text name). */}
+              <BlogAuthorPicker
+                token={token}
+                value={form.author_id}
+                current={post?.author ?? null}
+                legacyName={form.author_name}
+                locales={locales}
+                primaryLocale={primaryLocale}
+                disabled={readOnly}
+                onChange={(author_id) => patchForm({ author_id })}
+              />
             </CardContent>
           </Card>
 

@@ -67,7 +67,7 @@ test('status view and publish card actions', () => {
 
 test('list URL state parses, round-trips and builds the API query', () => {
   const s = B.parseBlogListState(new URLSearchParams(`tab=scheduled&category=${U(1).toUpperCase()}&tag=nope&locale=AR&missing=1&q=%20hi%20&page=3`));
-  assert.deepEqual(s, { tab: 'scheduled', category: U(1), tag: '', locale: 'ar', localeMode: 'missing', q: 'hi', page: 3 });
+  assert.deepEqual(s, { tab: 'scheduled', category: U(1), tag: '', author: '', locale: 'ar', localeMode: 'missing', q: 'hi', page: 3 });
   assert.deepEqual(B.parseBlogListState(new URLSearchParams(B.serializeBlogListState(s))), s);
   assert.equal(B.blogPostListQuery(s), `?status=SCHEDULED&category_id=${U(1)}&missing_locale=ar&q=hi&page=3&limit=25`);
   const def = B.parseBlogListState(new URLSearchParams('tab=bad&page=-1'));
@@ -209,7 +209,8 @@ test('errors: friendly key, conflict detection and field target', () => {
   assert.deepEqual(B.blogErrorTarget(err('BLOG_SCHEDULE_INVALID'), 'en'), { locale: null, field: 'schedule' });
   assert.deepEqual(B.blogErrorTarget(err('NOPE'), 'en'), { locale: null, field: null });
   assert.equal(new Set(B.BLOG_ERROR_CODES).size, B.BLOG_ERROR_CODES.length);
-  assert.equal(B.BLOG_ERROR_CODES.length, 33);
+  // 33 codes of M184 + 7 author codes of M186.
+  assert.equal(B.BLOG_ERROR_CODES.length, 40);
 });
 
 test('category tree: order, depth, path, parent choices, sibling moves', () => {
@@ -346,4 +347,192 @@ test('M184 review: edits typed while a save is in flight survive the rebuild fro
 
   // Nothing typed meanwhile: the stored post as is.
   assert.deepEqual(B.mergeEditedDuringSave(server, base, structuredClone(base)), server);
+});
+
+// ── M186: authors (plans/blog/M186-BLOG-AUTHORS-SCHEMA-DESIGN.md 8.1 / 8.2) ──
+
+test('M186 author normaliser: links in key order, http only kept as given, translations, list meta', () => {
+  assert.equal(B.normaliseOwnerAuthor(null), null);
+  assert.equal(B.normaliseOwnerAuthor({ name: 'x' }), null);
+  const a = B.normaliseOwnerAuthor({
+    id: U(1),
+    name: 'Anna',
+    slug: 'anna',
+    avatar_url: '',
+    links: { youtube: 'https://youtube.com/@a', website: ' https://anna.se ', unknown: 'https://x', x: '' },
+    sort_order: '3',
+    post_count: -2,
+    public_locales: ['sv', 4, ''],
+    updated_at: '2026-12-14T00:00:00.000Z',
+    translations: [{ locale: 'ar', name: 'آنا', job_title: '', bio: 'B' }, { name: 'no locale' }],
+  });
+  assert.equal(a.avatar_url, null);
+  assert.deepEqual(Object.keys(a.links), ['website', 'youtube']);
+  assert.equal(a.links.website, 'https://anna.se');
+  assert.equal(a.sort_order, 3);
+  assert.equal(a.post_count, 0);
+  assert.deepEqual(a.public_locales, ['sv']);
+  assert.deepEqual(a.translations, [{ locale: 'ar', name: 'آنا', job_title: null, bio: 'B' }]);
+  const l = B.normaliseOwnerAuthorList({ items: [{ id: U(1), name: 'A' }, {}], total: 120, page: 2, limit: 50 });
+  assert.equal(l.items.length, 1);
+  assert.deepEqual(l.meta, { total: 120, page: 2, limit: 50, totalPages: 3 });
+  assert.equal(B.blogAuthorListQuery({ q: ' an ', limit: 999 }), '?q=an&page=1&limit=200');
+  assert.equal(B.blogAuthorListQuery({}), '?page=1&limit=50');
+});
+
+test('M186 post normaliser and list items carry the author', () => {
+  const p = B.normalizeOwnerPost({ id: 'p', author_id: U(1), author: { id: U(1), name: 'Anna', slug: 'anna', avatar_url: '/uploads/a.webp' }, author_name: 'Old' });
+  assert.equal(p.author_id, U(1));
+  assert.deepEqual(p.author, { id: U(1), name: 'Anna', slug: 'anna', avatar_url: '/uploads/a.webp' });
+  assert.equal(p.author_name, 'Old');
+  const none = B.normalizeOwnerPost({ id: 'p', author: {} });
+  assert.equal(none.author_id, null);
+  assert.equal(none.author, null);
+  const l = B.normalizeOwnerPostList({ items: [{ id: 'a', author: { id: U(2), name: 'B' } }, { id: 'b', author: null, author_name: 'Typed' }] });
+  assert.deepEqual(l.items[0].author, { id: U(2), name: 'B' });
+  assert.equal(l.items[1].author, null);
+  assert.equal(l.items[1].author_name, 'Typed');
+});
+
+test('M186 list state: author filter (uuid or none) in the URL and as author_id', () => {
+  const s = B.parseBlogListState(new URLSearchParams(`author=${U(5).toUpperCase()}`));
+  assert.equal(s.author, U(5));
+  assert.equal(B.serializeBlogListState(s), `author=${U(5)}`);
+  assert.equal(B.blogPostListQuery(s), `?author_id=${U(5)}&page=1&limit=25`);
+  assert.equal(B.isBlogListFiltered(s), true);
+  const none = B.parseBlogListState(new URLSearchParams('author=none'));
+  assert.equal(none.author, B.BLOG_NO_AUTHOR);
+  assert.equal(B.blogPostListQuery(none), '?author_id=none&page=1&limit=25');
+  assert.equal(B.parseBlogListState(new URLSearchParams('author=anna')).author, '');
+});
+
+test('M186 post write body: an author clears the typed name; else the legacy name is kept', () => {
+  const locales = ['sv'];
+  const form = B.emptyPostForm(locales, 'sv');
+  form.translations.sv.title = 'Hej';
+  assert.equal(form.author_id, null);
+  let body = B.postWriteBody(form, locales);
+  assert.equal(body.author_id, null);
+  assert.equal(body.author_name, null);
+  form.author_name = ' Sara ';
+  body = B.postWriteBody(form, locales);
+  assert.equal(body.author_id, null);
+  assert.equal(body.author_name, 'Sara', 'legacy name untouched while no author is chosen');
+  form.author_id = U(7);
+  body = B.postWriteBody(form, locales);
+  assert.equal(body.author_id, U(7));
+  assert.equal(body.author_name, null, 'choosing an author clears the typed name');
+  // From a stored post.
+  const stored = B.normalizeOwnerPost({ id: 'p', author_id: U(8), author_name: null, translations: [{ locale: 'sv', title: 'T', body: '' }] });
+  assert.equal(B.postFormFromOwner(stored, locales, 'sv').author_id, U(8));
+});
+
+test('M186 edits typed during a save keep the chosen author', () => {
+  const locales = ['sv'];
+  const base = B.emptyPostForm(locales, 'sv');
+  const server = B.emptyPostForm(locales, 'sv');
+  const current = { ...B.emptyPostForm(locales, 'sv'), author_id: U(3) };
+  assert.equal(B.mergeEditedDuringSave(server, base, current).author_id, U(3));
+});
+
+test('M186 link normaliser: host paths get https, schemes kept for the API to judge', () => {
+  assert.equal(B.normaliseAuthorLink(''), null);
+  assert.equal(B.normaliseAuthorLink('   '), null);
+  assert.equal(B.normaliseAuthorLink(null), null);
+  assert.equal(B.normaliseAuthorLink('instagram.com/x'), 'https://instagram.com/x');
+  assert.equal(B.normaliseAuthorLink(' www.anna.se '), 'https://www.anna.se');
+  assert.equal(B.normaliseAuthorLink('//linkedin.com/in/a'), 'https://linkedin.com/in/a');
+  assert.equal(B.normaliseAuthorLink('anna.se:8080/blog'), 'https://anna.se:8080/blog');
+  assert.equal(B.normaliseAuthorLink('https://x.com/anna'), 'https://x.com/anna');
+  assert.equal(B.normaliseAuthorLink('http://anna.se'), 'http://anna.se');
+  assert.equal(B.normaliseAuthorLink('javascript:alert(1)'), 'javascript:alert(1)', 'left invalid for the API');
+  assert.equal(B.normaliseAuthorLink('ftp://files.se'), 'ftp://files.se');
+  assert.equal(B.normaliseAuthorLink('@anna'), '@anna', 'not a host: sent as typed');
+});
+
+test('M186 author form and write body: full replace, empty links and translations left out', () => {
+  const locales = ['sv', 'ar'];
+  const empty = B.authorFormFromOwner(null, locales, 'Sara');
+  assert.equal(empty.name, 'Sara');
+  assert.equal(empty.slugTouched, false);
+  assert.deepEqual(Object.keys(empty.links), [...B.BLOG_AUTHOR_LINK_KEYS]);
+  assert.deepEqual(Object.keys(empty.translations), locales);
+  let body = B.authorWriteBody(empty);
+  assert.deepEqual(body, { name: 'Sara', slug: null, avatar_url: null, sort_order: 0, links: {}, translations: [] });
+
+  const stored = B.normaliseOwnerAuthor({
+    id: U(1),
+    name: 'Anna',
+    slug: 'anna',
+    avatar_url: '/uploads/content/a.webp',
+    links: { instagram: 'https://instagram.com/anna' },
+    sort_order: 4,
+    updated_at: 'T1',
+    translations: [{ locale: 'ar', name: 'آنا', job_title: 'محررة', bio: null }, { locale: 'de', name: null, job_title: 'Gone', bio: null }],
+  });
+  const form = B.authorFormFromOwner(stored, locales);
+  assert.equal(form.slugTouched, true, 'a stored slug is sent back, never re-derived');
+  assert.equal(form.sort_order, '4');
+  assert.equal(form.links.instagram, 'https://instagram.com/anna');
+  assert.equal(form.translations.de.job_title, 'Gone');
+  form.links.linkedin = 'linkedin.com/in/anna';
+  form.links.x = '  ';
+  form.translations.sv.bio = 'Rad 1\r\nRad 2 ';
+  form.sort_order = '12000';
+  body = B.authorWriteBody(form, 'T1', locales);
+  assert.equal(body.expected_updated_at, 'T1');
+  assert.equal(body.slug, 'anna');
+  assert.equal(body.avatar_url, '/uploads/content/a.webp');
+  assert.equal(body.sort_order, 9999);
+  assert.deepEqual(body.links, { instagram: 'https://instagram.com/anna', linkedin: 'https://linkedin.com/in/anna' });
+  assert.deepEqual(body.translations, [
+    { locale: 'sv', name: null, job_title: null, bio: 'Rad 1\nRad 2' },
+    { locale: 'ar', name: 'آنا', job_title: 'محررة', bio: null },
+  ], 'a locale the store no longer has is dropped');
+  form.sort_order = 'abc';
+  assert.equal(B.authorWriteBody(form).sort_order, 0);
+  form.sort_order = '-5';
+  assert.equal(B.authorWriteBody(form).sort_order, 0);
+  form.slug = '';
+  assert.equal(B.authorWriteBody(form).slug, null, 'cleared slug = derived by the API');
+});
+
+test('M186 slug preview, path, display name, job title and name matching', () => {
+  assert.equal(B.authorSlugPreview('Anna Berg', 'sv'), 'anna-berg');
+  assert.equal(B.authorSlugPreview('Anna Berg', 'sv', 'redaktion'), 'redaktion');
+  assert.equal(B.blogAuthorPath('anna-berg'), '/blog/author/anna-berg');
+  assert.equal(B.blogAuthorPath('åsa').toLowerCase(), `/blog/author/${encodeURIComponent('åsa')}`.toLowerCase());
+  const a = { name: 'Anna', translations: [{ locale: 'ar', name: 'آنا', job_title: 'محررة', bio: null }, { locale: 'sv', name: null, job_title: 'Redaktör', bio: null }] };
+  assert.equal(B.authorDisplayName(a, 'ar'), 'آنا');
+  assert.equal(B.authorDisplayName(a, 'sv'), 'Anna');
+  assert.equal(B.authorJobTitle(a, 'en', 'sv'), 'Redaktör');
+  assert.equal(B.authorJobTitle(a, 'ar', 'sv'), 'محررة');
+  const list = [{ id: '1', name: 'Bo' }, { id: '2', name: ' anna ' }, { id: '3', name: 'Anna' }];
+  assert.equal(B.findAuthorByName(list, 'ANNA', 'sv').id, '2', 'first match in list order');
+  assert.equal(B.findAuthorByName(list, '  ', 'sv'), null);
+  assert.equal(B.findAuthorByName(list, 'Sara', 'sv'), null);
+  assert.equal(B.findAuthorByName([{ id: 'i', name: 'İlker' }], 'ilker', 'tr')?.id, 'i', 'locale-aware lower case (tr)');
+});
+
+test('M186 error targets: author dialog fields and the post editor picker', () => {
+  const e = (code, params) => Object.assign(new Error(code), { code, payload: { code, params } });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_AUTHOR_LINK_INVALID', { field: 'links.instagram' })), { locale: null, field: 'link-instagram' });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_AUTHOR_LINK_INVALID', { field: 'links.myspace' })), { locale: null, field: null });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_AUTHOR_NAME_REQUIRED')), { locale: null, field: 'name' });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_AUTHOR_SLUG_TAKEN')), { locale: null, field: 'slug' });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_AUTHOR_AVATAR_INVALID')), { locale: null, field: 'avatar' });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_TEXT_TOO_LONG', { field: 'bio', locale: 'ar' })), { locale: 'ar', field: 'bio' });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_TEXT_TOO_LONG', { field: 'job_title', locale: 'sv' })), { locale: 'sv', field: 'job_title' });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_TEXT_TOO_LONG', { field: 'locale_name', locale: 'ar' })), { locale: 'ar', field: 'locale_name' });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_TEXT_TOO_LONG', { field: 'name' })), { locale: null, field: 'name' });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_LOCALE_INVALID', { locale: 'xx' })), { locale: 'xx', field: null });
+  assert.deepEqual(B.blogAuthorErrorTarget(e('BLOG_AUTHOR_LIMIT')), { locale: null, field: null });
+  assert.equal(B.blogAuthorFieldId('link-x'), 'blog-author-link-x');
+  assert.equal(B.blogAuthorFieldId('bio', 'ar'), 'blog-author-bio-ar');
+  assert.deepEqual(B.blogErrorTarget(e('BLOG_AUTHOR_NOT_FOUND'), 'sv'), { locale: null, field: 'author' });
+  assert.equal(B.isBlogChanged(e('BLOG_AUTHOR_CHANGED')), true);
+  for (const code of ['BLOG_AUTHOR_NOT_FOUND', 'BLOG_AUTHOR_CHANGED', 'BLOG_AUTHOR_NAME_REQUIRED', 'BLOG_AUTHOR_SLUG_TAKEN', 'BLOG_AUTHOR_LINK_INVALID', 'BLOG_AUTHOR_AVATAR_INVALID', 'BLOG_AUTHOR_LIMIT']) {
+    assert.ok(B.BLOG_ERROR_CODES.includes(code), code);
+  }
+  assert.deepEqual([...B.BLOG_AUTHOR_LINK_KEYS], ['website', 'instagram', 'linkedin', 'x', 'facebook', 'tiktok', 'youtube']);
 });

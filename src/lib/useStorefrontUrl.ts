@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { api, ApiError } from '@/lib/api';
 import type { GoLiveChecklist, StoreStatus, TraderDetails } from '@/lib/storeStatus';
-import { blogCategoryPath, blogIndexPath, blogPostPath, blogTagPath, localizedStorePath } from '@/lib/blog';
+import { blogAuthorPath, blogCategoryPath, blogIndexPath, blogPostPath, blogTagPath, localizedStorePath } from '@/lib/blog';
 
 const WEB_ORIGIN = process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3003';
 
@@ -148,6 +148,8 @@ export function useStorefrontUrl(): {
   blogPostUrl: (slug: string | null | undefined, locale?: string | null) => string | null;
   blogCategoryUrl: (slug: string | null | undefined, locale?: string | null) => string | null;
   blogTagUrl: (slug: string | null | undefined, locale?: string | null) => string | null;
+  /** M186: author archive `/blog/author/<slug>`. */
+  blogAuthorUrl: (slug: string | null | undefined, locale?: string | null) => string | null;
 } {
   const { token, user } = useAuth();
   // Only creators own a store; other roles would just get an error response.
@@ -176,5 +178,6 @@ export function useStorefrontUrl(): {
     blogPostUrl: (slug, locale) => (slug ? blogLink(blogPostPath(slug), locale) : null),
     blogCategoryUrl: (slug, locale) => (slug ? blogLink(blogCategoryPath(slug), locale) : null),
     blogTagUrl: (slug, locale) => (slug ? blogLink(blogTagPath(slug), locale) : null),
+    blogAuthorUrl: (slug, locale) => (slug ? blogLink(blogAuthorPath(slug), locale) : null),
   };
 }

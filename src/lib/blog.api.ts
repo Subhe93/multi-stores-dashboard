@@ -11,10 +11,15 @@ import {
   normalizeOwnerPostList,
   normalizeOwnerTag,
   normalizeOwnerTagList,
+  normaliseOwnerAuthor,
+  normaliseOwnerAuthorList,
   removalRedirectParam,
+  type BlogAuthorWrite,
   type BlogCategoryWrite,
   type BlogPostWrite,
   type BlogTagWrite,
+  type OwnerAuthor,
+  type OwnerAuthorList,
   type OwnerCategory,
   type OwnerPost,
   type OwnerPostList,
@@ -124,4 +129,30 @@ export async function updateBlogTag(token: string, tagId: string, body: BlogTagW
 
 export async function deleteBlogTag(token: string, tagId: string): Promise<void> {
   await api<unknown>(`${BLOG_API_BASE}/tags/${id(tagId)}`, { method: 'DELETE', token });
+}
+
+// ── Authors (M186) ──────────────────────────────────────────────────────────
+
+/** `query` comes from `blogAuthorListQuery` (leading `?` included). */
+export async function listBlogAuthors(token: string, query: string): Promise<OwnerAuthorList> {
+  return normaliseOwnerAuthorList(await api<unknown>(`${BLOG_API_BASE}/authors${query}`, { token }));
+}
+
+export async function getBlogAuthor(token: string, authorId: string): Promise<OwnerAuthor> {
+  return must(normaliseOwnerAuthor(await api<unknown>(`${BLOG_API_BASE}/authors/${id(authorId)}`, { token })));
+}
+
+export async function createBlogAuthor(token: string, body: BlogAuthorWrite): Promise<OwnerAuthor> {
+  return must(normaliseOwnerAuthor(await api<unknown>(`${BLOG_API_BASE}/authors`, { method: 'POST', token, body: json(body) })));
+}
+
+export async function updateBlogAuthor(token: string, authorId: string, body: BlogAuthorWrite): Promise<OwnerAuthor> {
+  return must(
+    normaliseOwnerAuthor(await api<unknown>(`${BLOG_API_BASE}/authors/${id(authorId)}`, { method: 'PUT', token, body: json(body) })),
+  );
+}
+
+/** Posts fall back to the store; the old author URLs redirect to the blog (D10). */
+export async function deleteBlogAuthor(token: string, authorId: string): Promise<void> {
+  await api<unknown>(`${BLOG_API_BASE}/authors/${id(authorId)}`, { method: 'DELETE', token });
 }

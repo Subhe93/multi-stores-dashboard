@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { FolderOpen, Loader2, Newspaper, ScrollText, Tag } from 'lucide-react';
+import { FolderOpen, Loader2, Newspaper, ScrollText, Tag, UserRound } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
@@ -15,10 +15,13 @@ const ROWS: { type: BlogTemplateType; name: string; desc: string; Icon: typeof N
   { type: 'BLOG_POST_TEMPLATE', name: 'post', desc: 'postDesc', Icon: ScrollText },
   { type: 'BLOG_CATEGORY_TEMPLATE', name: 'category', desc: 'categoryDesc', Icon: FolderOpen },
   { type: 'BLOG_TAG_TEMPLATE', name: 'tag', desc: 'tagDesc', Icon: Tag },
+  // M186: author archive.
+  { type: 'BLOG_AUTHOR_TEMPLATE', name: 'author', desc: 'authorDesc', Icon: UserRound },
 ];
 
 /**
- * "Blog design" (M185): opens the builder templates of the four blog pages.
+ * "Blog design" (M185): opens the builder templates of the blog pages (five
+ * since M186).
  * A click creates the template on first use (ensure endpoint, idempotent)
  * and opens it in the builder. Shown only while the blog app is on.
  * `#design` is the anchor the store pages screen links to.

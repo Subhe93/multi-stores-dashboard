@@ -13,7 +13,10 @@ import { useDateFormatter } from '@/components/customers/shared';
 import { resolveMediaUrl } from '@/lib/media';
 import {
   BLOG_HREF,
+  BLOG_NO_AUTHOR,
   BLOG_STATUS_TABS,
+  authorDisplayName,
+  blogAuthorListQuery,
   blogTabCount,
   blogPostListQuery,
   blogTagListQuery,
@@ -26,12 +29,13 @@ import {
   type BlogListMeta,
   type BlogListState,
   type BlogPostCounts,
+  type OwnerAuthor,
   type OwnerCategory,
   type OwnerPostListItem,
   type OwnerTag,
   type RemovalRedirect,
 } from '@/lib/blog';
-import { deleteBlogPost, getBlogPost, listBlogCategories, listBlogPosts, listBlogTags } from '@/lib/blog.api';
+import { deleteBlogPost, getBlogPost, listBlogAuthors, listBlogCategories, listBlogPosts, listBlogTags } from '@/lib/blog.api';
 import { BlogStatusBadge } from './BlogStatusBadge';
 import { RemovalRedirectDialog } from './RemovalRedirectDialog';
 import { useBlogError } from './useBlogError';
@@ -65,6 +69,7 @@ export function BlogPostList({ token, readOnly }: { token: string; readOnly: boo
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [categories, setCategories] = useState<OwnerCategory[]>([]);
   const [tags, setTags] = useState<OwnerTag[]>([]);
+  const [authors, setAuthors] = useState<OwnerAuthor[]>([]);
   const [tagQuery, setTagQuery] = useState('');
   const [search, setSearch] = useState(state.q);
   const [removing, setRemoving] = useState<OwnerPostListItem | null>(null);
@@ -105,6 +110,13 @@ export function BlogPostList({ token, readOnly }: { token: string; readOnly: boo
 
   useEffect(() => {
     listBlogCategories(token).then(setCategories).catch(() => setCategories([]));
+  }, [token]);
+
+  // M186: authors of the filter (a store has at most 200).
+  useEffect(() => {
+    listBlogAuthors(token, blogAuthorListQuery({ limit: 200 }))
+      .then((list) => setAuthors(list.items))
+      .catch(() => setAuthors([]));
   }, [token]);
 
   useEffect(() => {
@@ -151,6 +163,16 @@ export function BlogPostList({ token, readOnly }: { token: string; readOnly: boo
     if (state.tag && !options.some((o) => o.value === state.tag)) options.push({ value: state.tag, label: t('selectedTag') });
     return options;
   }, [tags, primaryLocale, state.tag, t]);
+
+  const authorOptions = useMemo(() => {
+    const options = [
+      { value: '', label: t('allAuthors') },
+      { value: BLOG_NO_AUTHOR, label: t('noAuthor') },
+      ...authors.map((a) => ({ value: a.id, label: authorDisplayName(a, primaryLocale) || a.slug })),
+    ];
+    if (state.author && !options.some((o) => o.value === state.author)) options.push({ value: state.author, label: t('filterAuthor') });
+    return options;
+  }, [authors, primaryLocale, state.author, t]);
 
   const localeOptions = useMemo(
     () => [
@@ -231,6 +253,17 @@ export function BlogPostList({ token, readOnly }: { token: string; readOnly: boo
       key: 'category',
       label: t('columns.category'),
       render: (r: OwnerPostListItem) => <span className="text-xs text-muted-foreground" dir="auto">{r.category?.name || '—'}</span>,
+    },
+    {
+      key: 'author',
+      label: t('columns.author'),
+      // DataTable applies column classes to the header only, so the column
+      // stays visible at every width (a hidden header would misalign cells).
+      render: (r: OwnerPostListItem) => (
+        <span className="text-xs text-muted-foreground" dir="auto">
+          {r.author?.name || r.author_name || '—'}
+        </span>
+      ),
     },
     {
       key: 'languages',
@@ -357,6 +390,11 @@ export function BlogPostList({ token, readOnly }: { token: string; readOnly: boo
             onSearchChange={setTagQuery}
           />
         </div>
+        {authors.length > 0 && (
+          <div className="w-48">
+            <SearchableSelect value={state.author} onChange={(v) => update({ author: v })} placeholder={t('filterAuthor')} options={authorOptions} />
+          </div>
+        )}
         {locales.length > 1 && (
           <div className="w-52">
             <SearchableSelect
@@ -377,7 +415,7 @@ export function BlogPostList({ token, readOnly }: { token: string; readOnly: boo
             className="h-8 text-xs"
             onClick={() => {
               setSearch('');
-              update({ category: '', tag: '', locale: '', localeMode: 'has', q: '' });
+              update({ category: '', tag: '', author: '', locale: '', localeMode: 'has', q: '' });
             }}
           >
             <X className="me-1 size-3.5" />

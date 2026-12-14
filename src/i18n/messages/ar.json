@@ -371,7 +371,8 @@
     "quoteRequests": "طلبات عروض الأسعار",
     "blog": "المدونة",
     "blogCategories": "التصنيفات",
-    "blogTags": "الوسوم"
+    "blogTags": "الوسوم",
+    "blogAuthors": "الكتّاب"
   },
   "table": {
     "searchPlaceholder": "بحث...",
@@ -7004,7 +7005,14 @@
     "BLOG_FEATURED_LIMIT": "يمكن تمييز 3 مقالات على الأكثر. ألغِ تمييز مقال آخر أولاً.",
     "BLOG_REDIRECT_TARGET_INVALID": "الصفحة المختارة للرابط القديم غير متاحة. اختر صفحة أخرى.",
     "BLOG_APP_DISABLED": "تطبيق المدونة متوقف. فعّله أولاً من صفحة التطبيقات.",
-    "BLOG_TEMPLATE_USE_ENSURE": "تصاميم صفحات المدونة تُفتح من شاشة المدونة."
+    "BLOG_TEMPLATE_USE_ENSURE": "تصاميم صفحات المدونة تُفتح من شاشة المدونة.",
+    "BLOG_AUTHOR_NOT_FOUND": "هذا الكاتب لم يعد موجوداً. أعد تحميل الصفحة.",
+    "BLOG_AUTHOR_CHANGED": "تم تعديل هذا الكاتب من مكان آخر. أعد التحميل لرؤية آخر نسخة.",
+    "BLOG_AUTHOR_NAME_REQUIRED": "أدخل اسم الكاتب.",
+    "BLOG_AUTHOR_SLUG_TAKEN": "كاتب آخر يستخدم هذا العنوان. غيّر المعرّف في الرابط.",
+    "BLOG_AUTHOR_LINK_INVALID": "أدخل عنواناً كاملاً يبدأ بـ https:// لهذا الرابط.",
+    "BLOG_AUTHOR_AVATAR_INVALID": "اختر الصورة من مكتبة الوسائط.",
+    "BLOG_AUTHOR_LIMIT": "وصلت إلى الحد الأقصى وهو 200 كاتب."
   },
   "builder": {
     "failedToLoadPage": "تعذّر تحميل الصفحة",
@@ -7052,7 +7060,8 @@
       "BLOG_INDEX_TEMPLATE": "صفحة المدونة",
       "BLOG_POST_TEMPLATE": "صفحة المقال",
       "BLOG_CATEGORY_TEMPLATE": "صفحة تصنيف المدونة",
-      "BLOG_TAG_TEMPLATE": "صفحة وسم المدونة"
+      "BLOG_TAG_TEMPLATE": "صفحة وسم المدونة",
+      "BLOG_AUTHOR_TEMPLATE": "صفحة كاتب المدونة"
     },
     "unknownSectionType": "نوع قسم غير معروف",
     "tabContent": "المحتوى",
@@ -11281,7 +11290,8 @@
         "status": "الحالة",
         "category": "التصنيف",
         "languages": "اللغات",
-        "updated": "آخر تعديل"
+        "updated": "آخر تعديل",
+        "author": "الكاتب"
       },
       "tabs": {
         "all": "الكل",
@@ -11298,7 +11308,10 @@
       "edit": "تعديل",
       "viewInStore": "عرض في المتجر",
       "delete": "حذف",
-      "deleted": "تم حذف المقال."
+      "deleted": "تم حذف المقال.",
+      "filterAuthor": "الكاتب",
+      "allAuthors": "كل الكتّاب",
+      "noAuthor": "بدون كاتب"
     },
     "status": {
       "DRAFT": "مسودة",
@@ -11468,7 +11481,7 @@
       "removeTag": "إزالة الوسم",
       "author": "الكاتب",
       "authorPlaceholder": "متجرك",
-      "authorHint": "فارغ = يظهر المتجر ككاتب.",
+      "authorHint": "فارغ = يظهر متجرك ككاتب.",
       "relatedProducts": "منتجات مرتبطة",
       "relatedHint": "حتى {max} منتجات، تظهر كبطاقات تحت المقال.",
       "addRelatedProduct": "إضافة منتج",
@@ -11494,7 +11507,15 @@
       "reload": "إعادة التحميل",
       "readOnly": "تطبيق المدونة متوقف: يمكن قراءة هذا المقال دون تعديله.",
       "previewNeedsSlug": "احفظ المقال أولاً.",
-      "viewInStore": "عرض في المتجر"
+      "viewInStore": "عرض في المتجر",
+      "authorPick": "اختر كاتباً",
+      "authorNone": "متجرك (بدون كاتب)",
+      "authorNew": "كاتب جديد",
+      "authorManage": "إدارة الكتّاب",
+      "authorLegacy": "اسم مكتوب: {name}",
+      "authorLegacyHint": "ما زال هذا المقال يستخدم اسم كاتب مكتوباً. اختر كاتباً أو أنشئ كاتباً بهذا الاسم.",
+      "authorFromLegacy": "إنشاء الكاتب «{name}»",
+      "authorUseExisting": "استخدام الكاتب «{name}»"
     },
     "design": {
       "title": "تصميم المدونة",
@@ -11508,7 +11529,64 @@
       "tag": "صفحة الوسم",
       "tagDesc": "المقالات التي تحمل وسماً واحداً.",
       "edit": "تعديل التصميم",
-      "opening": "جارٍ الفتح…"
+      "opening": "جارٍ الفتح…",
+      "author": "صفحة الكاتب",
+      "authorDesc": "ملف الكاتب ومقالاته."
+    },
+    "authors": {
+      "title": "كتّاب المدونة",
+      "subtitle": "لكل كاتب صفحة تعرض مقالاته، مثل ‎/blog/author/anna.",
+      "add": "إضافة كاتب",
+      "edit": "تعديل الكاتب",
+      "delete": "حذف الكاتب",
+      "search": "البحث عن كاتب",
+      "name": "الاسم",
+      "nameHint": "كما يظهر على المقالات.",
+      "nameRequired": "أدخل اسم الكاتب.",
+      "slug": "المعرّف في الرابط",
+      "slugHint": "عنوان صفحة الكاتب: ‎/blog/author/{slug}",
+      "avatar": "الصورة",
+      "avatarPick": "اختيار صورة",
+      "avatarRemove": "إزالة",
+      "avatarHint": "مربعة، 400 × 400 بكسل على الأقل.",
+      "order": "الترتيب",
+      "orderHint": "الأرقام الأصغر تظهر أولاً في القوائم.",
+      "jobTitle": "المسمّى الوظيفي",
+      "jobTitlePlaceholder": "مثال: محرّر، منسّق أزياء",
+      "bio": "نبذة قصيرة",
+      "bioHint": "تظهر في صفحة الكاتب وتحت كل مقال. نص عادي حتى 1000 حرف.",
+      "localeTexts": "النصوص حسب اللغة",
+      "localeName": "الاسم بلغة {locale} (اختياري)",
+      "localeNameHint": "اتركه فارغاً لاستخدام الاسم الأساسي.",
+      "links": "الحسابات والروابط",
+      "linksHint": "عناوين كاملة، مثل https://instagram.com/anna. تساعد محركات البحث على التعرّف على الكاتب.",
+      "link": {
+        "website": "الموقع الإلكتروني",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "x": "X (تويتر)",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube"
+      },
+      "languages": "اللغات",
+      "posts": "المقالات",
+      "viewPage": "عرض الصفحة",
+      "empty": "لا يوجد كتّاب بعد",
+      "emptyHint": "أضف كاتباً ليظهر شخص حقيقي على مقالاتك. بدونه تظهر مقالاتك باسم المتجر.",
+      "emptyFiltered": "لا يوجد كتّاب مطابقون.",
+      "created": "تمت إضافة الكاتب.",
+      "saved": "تم حفظ الكاتب.",
+      "deleted": "تم حذف الكاتب.",
+      "deleteTitle": "حذف هذا الكاتب؟",
+      "deleteConfirm": "{count, plural, =0 {لا يستخدم أي مقال هذا الكاتب.} one {سيظهر مقال واحد باسم المتجر بدلاً منه.} two {سيظهر مقالان باسم المتجر بدلاً منه.} few {ستظهر # مقالات باسم المتجر بدلاً منه.} many {سيظهر # مقالاً باسم المتجر بدلاً منه.} other {سيظهر # مقال باسم المتجر بدلاً منه.}} وتُحوَّل صفحة الكاتب القديمة إلى المدونة.",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "reload": "إعادة التحميل",
+      "discardTitle": "تجاهل تغييراتك على هذا الكاتب؟",
+      "discard": "تجاهل",
+      "keepEditing": "متابعة التعديل"
     }
   }
 }

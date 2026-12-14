@@ -1,5 +1,6 @@
-// Sample data for the builder preview of the four blog templates (M185,
-// plans/blog/M185-BLOG-TEMPLATES-DESIGN.md D6 and 3.6).
+// Sample data for the builder preview of the five blog templates (M185,
+// plans/blog/M185-BLOG-TEMPLATES-DESIGN.md D6 and 3.6; author template M186
+// plans/blog/M186-BLOG-AUTHORS-SCHEMA-DESIGN.md 7.3).
 //
 // The preview route never reads blog samples itself: the builder reads the
 // public blog endpoints with the owner's token (so the DRAFT pilot store
@@ -26,7 +27,7 @@ export type BlogSidebarData = Record<string, unknown>;
 export type BlogPreviewSample =
   | {
       kind: 'listing';
-      mode: 'index' | 'category' | 'tag';
+      mode: 'index' | 'category' | 'tag' | 'author';
       list: PublicPostList;
       categories: PublicCategory[];
       sidebar: BlogSidebarData | null;
@@ -65,6 +66,12 @@ function asPost(value: unknown): PublicPost | null {
 function asCategories(value: unknown): PublicCategory[] | null {
   if (!Array.isArray(value)) return null;
   return value.filter((c): c is PublicCategory => !!plain(c) && typeof (c as { slug?: unknown }).slug === 'string');
+}
+
+/** Slug of an author entity (post `author` / card `author`); '' for a typed name or none. */
+function authorSlugOf(value: unknown): string {
+  const author = plain(value);
+  return author && typeof author.slug === 'string' ? author.slug : '';
 }
 
 /** True when the list holds no post at all (items and sticky posts). */
@@ -180,7 +187,8 @@ export async function loadPreviewBlogSample(
       type !== 'BLOG_INDEX_TEMPLATE' &&
       type !== 'BLOG_POST_TEMPLATE' &&
       type !== 'BLOG_CATEGORY_TEMPLATE' &&
-      type !== 'BLOG_TAG_TEMPLATE'
+      type !== 'BLOG_TAG_TEMPLATE' &&
+      type !== 'BLOG_AUTHOR_TEMPLATE'
     ) {
       return null;
     }
@@ -253,6 +261,32 @@ export async function loadPreviewBlogSample(
       const list = listRes.ok ? asList(listRes.data) : null;
       if (!list) return null;
       return { kind: 'listing', mode: 'tag', list, categories: categories ?? [], sidebar };
+    }
+
+    if (type === 'BLOG_AUTHOR_TEMPLATE') {
+      const post = await firstPost();
+      if (post === null) return null;
+      if (post === undefined) return { kind: 'empty' };
+      let slug = authorSlugOf(post.author);
+      if (!slug) {
+        // The first post has no author entity: the first card that has one.
+        const res = await tryRead(fetcher, postsUrl({ limit: '12' }));
+        const cards = res.ok ? asList(res.data) : null;
+        if (!cards) return null;
+        for (const card of cards.items) {
+          slug = authorSlugOf(plain(card)?.author);
+          if (slug) break;
+        }
+      }
+      if (!slug) return await indexSample();
+      const [listRes, categories, sidebar] = await Promise.all([
+        tryRead(fetcher, postsUrl({ author: slug })),
+        readCategories(),
+        readSidebar(),
+      ]);
+      const list = listRes.ok ? asList(listRes.data) : null;
+      if (!list) return null;
+      return { kind: 'listing', mode: 'author', list, categories: categories ?? [], sidebar };
     }
 
     // BLOG_POST_TEMPLATE

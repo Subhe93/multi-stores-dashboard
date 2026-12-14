@@ -1,8 +1,8 @@
 // Builder templates of the blog pages (M185,
 // plans/blog/M185-BLOG-TEMPLATES-DESIGN.md sections 4.4 and 6.3).
 //
-// Four singleton page types per store: the blog index (and search), the post
-// page, the category archive and the tag archive. Each is created only by an
+// Five singleton page types per store: the blog index (and search), the post
+// page, the category archive, the tag archive and (M186) the author archive. Each is created only by an
 // owner click through its ensure endpoint (never by opening the builder) and
 // holds one fixed "magic" section that renders the core content
 // (`blog-listing` / `blog-article`).
@@ -10,13 +10,15 @@
 // Pure module (no React, no fetch) so the node test runner can load it.
 
 import { sectionAppAllowed, type AppRowForSections } from './sectionRequiresApp.ts';
-import { blogCategoryPath, blogIndexPath, blogPostPath, blogTagPath } from './blog.ts';
+import { blogAuthorPath, blogCategoryPath, blogIndexPath, blogPostPath, blogTagPath } from './blog.ts';
 
 export const BLOG_TEMPLATE_TYPES = [
   'BLOG_INDEX_TEMPLATE',
   'BLOG_POST_TEMPLATE',
   'BLOG_CATEGORY_TEMPLATE',
   'BLOG_TAG_TEMPLATE',
+  // M186: author archive (/blog/author/<slug>).
+  'BLOG_AUTHOR_TEMPLATE',
 ] as const;
 
 export type BlogTemplateType = (typeof BLOG_TEMPLATE_TYPES)[number];
@@ -42,6 +44,7 @@ export const BLOG_TEMPLATE_MAGIC_KEY: Record<BlogTemplateType, string> = {
   BLOG_POST_TEMPLATE: BLOG_ARTICLE_SECTION_KEY,
   BLOG_CATEGORY_TEMPLATE: BLOG_LISTING_SECTION_KEY,
   BLOG_TAG_TEMPLATE: BLOG_LISTING_SECTION_KEY,
+  BLOG_AUTHOR_TEMPLATE: BLOG_LISTING_SECTION_KEY,
 };
 
 /** `POST` ensure endpoint per type (design 2.4). Answers the page row (`id`). */
@@ -50,6 +53,7 @@ export const BLOG_TEMPLATE_ENSURE_PATH: Record<BlogTemplateType, string> = {
   BLOG_POST_TEMPLATE: '/v2/pages/mine/blog-post-template/ensure',
   BLOG_CATEGORY_TEMPLATE: '/v2/pages/mine/blog-category-template/ensure',
   BLOG_TAG_TEMPLATE: '/v2/pages/mine/blog-tag-template/ensure',
+  BLOG_AUTHOR_TEMPLATE: '/v2/pages/mine/blog-author-template/ensure',
 };
 
 /**
@@ -166,7 +170,8 @@ function slugOf(value: unknown): string {
 /**
  * Store-relative path of the page the preview sample shows (without the
  * locale prefix): post -> /blog/<slug>, category -> /blog/category/<slug>,
- * tag -> /blog/tag/<slug>, index (and empty) -> /blog. Null without a sample.
+ * tag -> /blog/tag/<slug>, author -> /blog/author/<slug>, index (and empty)
+ * -> /blog. Null without a sample.
  */
 export function blogSamplePath(sample: SampleForPath): string | null {
   if (!sample) return null;
@@ -175,7 +180,7 @@ export function blogSamplePath(sample: SampleForPath): string | null {
     return slug ? blogPostPath(slug) : blogIndexPath();
   }
   if (sample.kind === 'listing') {
-    const list = sample.list as { category?: unknown; tag?: unknown } | null;
+    const list = sample.list as { category?: unknown; tag?: unknown; author?: unknown } | null;
     if (sample.mode === 'category') {
       const slug = slugOf(list?.category);
       if (slug) return blogCategoryPath(slug);
@@ -183,6 +188,10 @@ export function blogSamplePath(sample: SampleForPath): string | null {
     if (sample.mode === 'tag') {
       const slug = slugOf(list?.tag);
       if (slug) return blogTagPath(slug);
+    }
+    if (sample.mode === 'author') {
+      const slug = slugOf(list?.author);
+      if (slug) return blogAuthorPath(slug);
     }
     return blogIndexPath();
   }

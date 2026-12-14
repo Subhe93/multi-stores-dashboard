@@ -371,7 +371,8 @@
     "quoteRequests": "Offertförfrågningar",
     "blog": "Blogg",
     "blogCategories": "Kategorier",
-    "blogTags": "Taggar"
+    "blogTags": "Taggar",
+    "blogAuthors": "Skribenter"
   },
   "table": {
     "searchPlaceholder": "Sök...",
@@ -7004,7 +7005,14 @@
     "BLOG_FEATURED_LIMIT": "Högst 3 inlägg kan vara utvalda. Slå av ett annat först.",
     "BLOG_REDIRECT_TARGET_INVALID": "Den valda sidan för den gamla adressen är inte tillgänglig. Välj en annan.",
     "BLOG_APP_DISABLED": "Bloggappen är avstängd. Slå på den under Appar först.",
-    "BLOG_TEMPLATE_USE_ENSURE": "Designer för bloggsidor öppnas från bloggskärmen."
+    "BLOG_TEMPLATE_USE_ENSURE": "Designer för bloggsidor öppnas från bloggskärmen.",
+    "BLOG_AUTHOR_NOT_FOUND": "Den här skribenten finns inte längre. Ladda om sidan.",
+    "BLOG_AUTHOR_CHANGED": "Den här skribenten ändrades någon annanstans. Ladda om för att se den senaste versionen.",
+    "BLOG_AUTHOR_NAME_REQUIRED": "Ange skribentens namn.",
+    "BLOG_AUTHOR_SLUG_TAKEN": "En annan skribent använder redan den här adressen. Ändra slug.",
+    "BLOG_AUTHOR_LINK_INVALID": "Ange en fullständig webbadress som börjar med https:// för den här länken.",
+    "BLOG_AUTHOR_AVATAR_INVALID": "Välj fotot från ditt mediebibliotek.",
+    "BLOG_AUTHOR_LIMIT": "Du har nått gränsen på 200 skribenter."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -7052,7 +7060,8 @@
       "BLOG_INDEX_TEMPLATE": "Bloggsida",
       "BLOG_POST_TEMPLATE": "Inläggssida",
       "BLOG_CATEGORY_TEMPLATE": "Bloggens kategorisida",
-      "BLOG_TAG_TEMPLATE": "Bloggens taggsida"
+      "BLOG_TAG_TEMPLATE": "Bloggens taggsida",
+      "BLOG_AUTHOR_TEMPLATE": "Bloggskribentsida"
     },
     "unknownSectionType": "Okänd sektionstyp",
     "tabContent": "Innehåll",
@@ -11281,7 +11290,8 @@
         "status": "Status",
         "category": "Kategori",
         "languages": "Språk",
-        "updated": "Uppdaterad"
+        "updated": "Uppdaterad",
+        "author": "Skribent"
       },
       "tabs": {
         "all": "Alla",
@@ -11298,7 +11308,10 @@
       "edit": "Redigera",
       "viewInStore": "Visa i butiken",
       "delete": "Radera",
-      "deleted": "Inlägget raderades."
+      "deleted": "Inlägget raderades.",
+      "filterAuthor": "Skribent",
+      "allAuthors": "Alla skribenter",
+      "noAuthor": "Ingen skribent"
     },
     "status": {
       "DRAFT": "Utkast",
@@ -11468,7 +11481,7 @@
       "removeTag": "Ta bort taggen",
       "author": "Författare",
       "authorPlaceholder": "Din butik",
-      "authorHint": "Tomt = butiken visas som författare.",
+      "authorHint": "Tomt = din butik visas som skribent.",
       "relatedProducts": "Relaterade produkter",
       "relatedHint": "Högst {max} produkter, visas som kort under inlägget.",
       "addRelatedProduct": "Lägg till en produkt",
@@ -11494,7 +11507,15 @@
       "reload": "Ladda om",
       "readOnly": "Bloggappen är avstängd: inlägget kan läsas men inte ändras.",
       "previewNeedsSlug": "Spara inlägget först.",
-      "viewInStore": "Visa i butiken"
+      "viewInStore": "Visa i butiken",
+      "authorPick": "Välj en skribent",
+      "authorNone": "Din butik (ingen skribent)",
+      "authorNew": "Ny skribent",
+      "authorManage": "Hantera skribenter",
+      "authorLegacy": "Inskrivet namn: {name}",
+      "authorLegacyHint": "Det här inlägget använder fortfarande ett inskrivet skribentnamn. Välj en skribent eller skapa en med det här namnet.",
+      "authorFromLegacy": "Skapa skribenten \"{name}\"",
+      "authorUseExisting": "Använd skribenten \"{name}\""
     },
     "design": {
       "title": "Bloggdesign",
@@ -11508,7 +11529,64 @@
       "tag": "Taggsida",
       "tagDesc": "Inläggen med en tagg.",
       "edit": "Redigera design",
-      "opening": "Öppnar…"
+      "opening": "Öppnar…",
+      "author": "Skribentsida",
+      "authorDesc": "En skribents profil och inlägg."
+    },
+    "authors": {
+      "title": "Bloggens skribenter",
+      "subtitle": "Varje skribent har en sida med sina inlägg, t.ex. /blog/author/anna.",
+      "add": "Lägg till skribent",
+      "edit": "Redigera skribent",
+      "delete": "Ta bort skribent",
+      "search": "Sök skribenter",
+      "name": "Namn",
+      "nameHint": "Så som det ska visas på inläggen.",
+      "nameRequired": "Ange skribentens namn.",
+      "slug": "Slug",
+      "slugHint": "Skribentsidans adress: /blog/author/{slug}",
+      "avatar": "Foto",
+      "avatarPick": "Välj foto",
+      "avatarRemove": "Ta bort",
+      "avatarHint": "Kvadratisk, minst 400 × 400 px.",
+      "order": "Ordning",
+      "orderHint": "Lägre nummer visas först i listor.",
+      "jobTitle": "Titel",
+      "jobTitlePlaceholder": "t.ex. Redaktör, Stylist",
+      "bio": "Kort presentation",
+      "bioHint": "Visas på skribentsidan och under varje inlägg. Ren text, upp till 1000 tecken.",
+      "localeTexts": "Texter per språk",
+      "localeName": "Namn på {locale} (valfritt)",
+      "localeNameHint": "Lämna tomt för att använda huvudnamnet.",
+      "links": "Profiler och länkar",
+      "linksHint": "Fullständiga adresser, t.ex. https://instagram.com/anna. De hjälper sökmotorer att känna igen skribenten.",
+      "link": {
+        "website": "Webbplats",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube"
+      },
+      "languages": "Språk",
+      "posts": "Inlägg",
+      "viewPage": "Visa sidan",
+      "empty": "Inga skribenter ännu",
+      "emptyHint": "Lägg till en skribent för att visa en verklig person på dina inlägg. Utan skribent visas din butik som skribent.",
+      "emptyFiltered": "Inga skribenter matchar.",
+      "created": "Skribenten har lagts till.",
+      "saved": "Skribenten har sparats.",
+      "deleted": "Skribenten har tagits bort.",
+      "deleteTitle": "Ta bort den här skribenten?",
+      "deleteConfirm": "{count, plural, =0 {Inga inlägg använder den här skribenten.} one {# inlägg visar i stället din butik som skribent.} other {# inlägg visar i stället din butik som skribent.}} Den gamla skribentsidan omdirigeras till bloggen.",
+      "cancel": "Avbryt",
+      "save": "Spara",
+      "saving": "Sparar…",
+      "reload": "Ladda om",
+      "discardTitle": "Släng dina ändringar av den här skribenten?",
+      "discard": "Släng",
+      "keepEditing": "Fortsätt redigera"
     }
   }
 }

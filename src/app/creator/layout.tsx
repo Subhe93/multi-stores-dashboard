@@ -210,6 +210,8 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
           children: [
             { label: t('blogCategories'), href: '/creator/blog/categories' },
             { label: t('blogTags'), href: '/creator/blog/tags' },
+            // M186: blog authors (author pages + post bylines).
+            { label: t('blogAuthors'), href: '/creator/blog/authors' },
           ],
         }]
       : []),

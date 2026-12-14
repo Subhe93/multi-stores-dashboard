@@ -69,6 +69,8 @@ const V2_ACCEPTED_TYPES = new Set([
   'HEADER', 'FOOTER',
   // M185: blog builder templates.
   'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE',
+  // M186: author archive template.
+  'BLOG_AUTHOR_TEMPLATE',
 ]);
 
 // Accepted `static_kind` values when `type === 'STATIC'`. The legacy `type`
