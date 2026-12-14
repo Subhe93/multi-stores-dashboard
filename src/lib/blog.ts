@@ -865,7 +865,11 @@ export function postFormFromOwner(post: OwnerPost, locales: readonly string[], p
   form.category_id = post.category_id;
   form.cover_url = post.cover_url;
   form.author_id = post.author_id;
-  form.author_name = post.author_name ?? '';
+  // M186 D9: a post linked to an author keeps its old typed name only as a
+  // server-side fallback. The form drops it, so choosing "Your store (no
+  // author)" sends no name (the API would otherwise still show it) and the
+  // legacy notice stays hidden.
+  form.author_name = post.author_id ? '' : (post.author_name ?? '');
   form.is_featured = post.is_featured;
   form.tags = post.tags.map((t) => ({ kind: 'existing', id: t.id, translations: t.translations }));
   form.products = post.products.map((p) => ({ ...p }));

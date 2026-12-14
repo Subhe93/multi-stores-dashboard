@@ -427,6 +427,20 @@ test('M186 post write body: an author clears the typed name; else the legacy nam
   assert.equal(B.postFormFromOwner(stored, locales, 'sv').author_id, U(8));
 });
 
+test('M186 a converted post set back to "no author" sends no typed name', () => {
+  const locales = ['sv'];
+  const converted = B.normalizeOwnerPost({ id: 'p', author_id: U(9), author_name: 'Anna', translations: [{ locale: 'sv', title: 'T', body: '' }] });
+  const form = B.postFormFromOwner(converted, locales, 'sv');
+  assert.equal(form.author_name, '', 'the kept fallback name stays out of the form (no legacy notice)');
+  form.author_id = null;
+  const body = B.postWriteBody(form, locales);
+  assert.equal(body.author_id, null);
+  assert.equal(body.author_name, null);
+  // A legacy post (typed name, no author) keeps its name.
+  const legacy = B.normalizeOwnerPost({ id: 'q', author_id: null, author_name: 'Sara', translations: [{ locale: 'sv', title: 'T', body: '' }] });
+  assert.equal(B.postFormFromOwner(legacy, locales, 'sv').author_name, 'Sara');
+});
+
 test('M186 edits typed during a save keep the chosen author', () => {
   const locales = ['sv'];
   const base = B.emptyPostForm(locales, 'sv');
