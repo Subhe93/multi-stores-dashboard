@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Pencil, Plus, RotateCw, StickyNote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,14 +49,19 @@ export function OrderInternalNote({ order, token, readOnly, onReload, className 
   const [conflict, setConflict] = useState(false);
 
   // A reloaded order (other actions on the page) replaces the local copy,
-  // unless the user is typing.
+  // unless the user is typing. A reload that arrives while editing is
+  // applied once the editor closes (Cancel), so the next save does not send
+  // a stale stamp. syncedKey remembers the last order copy applied, so
+  // closing the editor after a successful save keeps the saved value.
   const loadedKey = `${order.id}|${order.internal_note ?? ''}|${order.internal_note_updated_at ?? ''}`;
+  const syncedKey = useRef(loadedKey);
   useEffect(() => {
-    if (editing) return;
+    if (editing || syncedKey.current === loadedKey) return;
+    syncedKey.current = loadedKey;
     setState(readInternalNote(order));
     setConflict(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadedKey]);
+  }, [loadedKey, editing]);
 
   const startEdit = () => {
     setDraft(state.internal_note ?? '');
@@ -87,6 +92,9 @@ export function OrderInternalNote({ order, token, readOnly, onReload, className 
         body: JSON.stringify(internalNotePayload(draft, state.internal_note_updated_at)),
       });
       setState(readInternalNote(res));
+      // The server answer is newer than the loaded order copy: do not let
+      // the sync effect replace it when the editor closes.
+      syncedKey.current = loadedKey;
       setEditing(false);
     } catch (err) {
       const key = internalNoteErrorKey(err);
