@@ -7,7 +7,7 @@ import { sectionAppAllowed, sectionRequiredApp } from './sectionRequiresApp.ts';
 import { SECTION_SCHEMAS, findSectionSchema } from './section-schemas.ts';
 
 const CATALOG_KEYS = ['catalog-header', 'catalog-grid', 'catalog-tiers', 'catalog-facts', 'catalog-versions'];
-const BLOG_KEYS = ['blog-latest-posts'];
+const BLOG_KEYS = ['blog-latest-posts', 'blog-listing', 'blog-article'];
 const APP_KEYS = [...CATALOG_KEYS, ...BLOG_KEYS];
 const APP = (over = {}) => ({ key: 'catalog_quote', available: true, enabled: true, ...over });
 
@@ -186,11 +186,16 @@ test('the palette offers the blog section only while the blog app is on', () => 
   for (const type of ['PRODUCT_TEMPLATE', 'HEADER', 'FOOTER']) assert.ok(!listed(type, [BLOG_APP()]).includes('blog-latest-posts'), type);
 });
 
-// Same approach as the catalog registry above; the web file holds one section.
+// Same approach as the catalog registry above. Since M185 the registry imports
+// the template defaults (templateDefaults.ts: plain `export const` objects, no
+// imports, no annotations), so that file is evaluated first. A web checkout
+// from before M185 (no defaults file) is skipped.
 async function loadWebBlogRegistry() {
   const { readFileSync, existsSync } = await import('node:fs');
   const url = new URL('../../../multi-stores-web/src/components/blog/sections/registry.ts', import.meta.url);
-  if (!existsSync(url)) return null;
+  const defaultsUrl = new URL('../../../multi-stores-web/src/components/blog/sections/templateDefaults.ts', import.meta.url);
+  if (!existsSync(url) || !existsSync(defaultsUrl)) return null;
+  const defaults = readFileSync(defaultsUrl, 'utf8').replace(/^export /gm, '');
   const src = readFileSync(url, 'utf8')
     .replace(/^import[^;]*;\s*$/gm, '')
     .replace(/^\s*Component: \w+,\s*$/gm, '')
@@ -199,24 +204,114 @@ async function loadWebBlogRegistry() {
     .replace(/: SectionDefinition/g, '')
     .replace(/ as const/g, '')
     .replace(/^export /gm, '');
-  return new Function(`${src}\nreturn blogSections;`)();
+  return new Function(`${defaults}\n${src}\nreturn blogSections;`)();
 }
 
-test('the blog section equals the web registry (fields, defaults, page types, app)', async (t) => {
+/** The web template defaults alone (null when the web checkout is absent). */
+async function loadWebBlogTemplateDefaults() {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const url = new URL('../../../multi-stores-web/src/components/blog/sections/templateDefaults.ts', import.meta.url);
+  if (!existsSync(url)) return null;
+  const src = readFileSync(url, 'utf8').replace(/^export /gm, '');
+  return new Function(`${src}\nreturn { BLOG_LISTING_DEFAULT_SETTINGS, BLOG_ARTICLE_DEFAULT_SETTINGS };`)();
+}
+
+test('the blog sections equal the web registry (fields, defaults, page types, app)', async (t) => {
   const web = await loadWebBlogRegistry();
-  if (!web) return t.skip('multi-stores-web blog registry not found');
+  if (!web) return t.skip('multi-stores-web blog registry (M185) not found');
   const { BLOG_SECTION_SCHEMAS } = await import('./blog-sections/index.ts');
   assert.deepEqual(Object.keys(web), BLOG_KEYS);
-  const w = web['blog-latest-posts'];
-  // The raw mirror, before section-schemas.ts adds heading_level.
-  const d = BLOG_SECTION_SCHEMAS.find((s) => s.id === 'blog-latest-posts');
-  assert.equal(d.id, w.schema.id);
-  assert.equal(d.category, w.schema.category);
-  assert.equal(d.requiresApp, w.schema.requiresApp);
-  assert.deepEqual(d.pageTypes, w.schema.pageTypes);
-  assert.deepEqual(d.translatable, w.schema.translatable);
-  const fields = (list) => stripTexts(list.filter((f) => f.key !== 'heading_level' && f.key !== 'subheading_tag'));
-  assert.deepEqual(fields(d.schema), fields(w.schema.schema));
-  assert.deepEqual(d.defaultSettings ?? {}, w.defaultSettings ?? {});
-  assert.deepEqual(d.defaultContent ?? {}, w.defaultContent ?? {});
+  assert.deepEqual(BLOG_SECTION_SCHEMAS.map((s) => s.id), BLOG_KEYS);
+  for (const key of BLOG_KEYS) {
+    const w = web[key];
+    // The raw mirror, before section-schemas.ts adds heading_level.
+    const d = BLOG_SECTION_SCHEMAS.find((s) => s.id === key);
+    assert.equal(d.id, w.schema.id, key);
+    assert.equal(d.icon, w.schema.icon, key);
+    assert.equal(d.category, w.schema.category, key);
+    assert.equal(d.requiresApp, w.schema.requiresApp, key);
+    assert.deepEqual(d.pageTypes, w.schema.pageTypes, key);
+    assert.deepEqual(d.translatable, w.schema.translatable, key);
+    const fields = (list) => stripTexts(list.filter((f) => f.key !== 'heading_level' && f.key !== 'subheading_tag'));
+    assert.deepEqual(fields(d.schema), fields(w.schema.schema), key);
+    assert.deepEqual(d.defaultSettings ?? {}, w.defaultSettings ?? {}, key);
+    assert.deepEqual(d.defaultContent ?? {}, w.defaultContent ?? {}, key);
+  }
+});
+
+// ── blog template sections (M185, M185-BLOG-TEMPLATES-DESIGN.md 4) ────────
+
+const BLOG_LISTING_TYPES = ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'];
+const BLOG_TYPES = [...BLOG_LISTING_TYPES, 'BLOG_POST_TEMPLATE'];
+
+test('the two blog template sections: content, blog app, page types, no heading field, six locales', () => {
+  const listing = findSectionSchema('blog-listing');
+  const article = findSectionSchema('blog-article');
+  for (const schema of [listing, article]) {
+    assert.equal(SECTION_SCHEMAS.filter((s) => s.id === schema.id).length, 1, schema.id);
+    assert.equal(schema.requiresApp, 'blog');
+    assert.equal(schema.category, 'content');
+    assert.deepEqual(schema.translatable, []);
+    const keys = schema.schema.map((f) => f.key);
+    assert.ok(!keys.includes('heading_level'), `${schema.id} has no heading tag`);
+    // Defaults hold exactly the fields, in field order.
+    assert.deepEqual(Object.keys(schema.defaultSettings), keys, schema.id);
+    for (const f of schema.schema) assert.deepEqual(f.defaultValue, schema.defaultSettings[f.key], `${schema.id}.${f.key}`);
+    for (const loc of ['en', 'ar', 'tr', 'de', 'fr', 'sv']) {
+      assert.ok(schema.label[loc], `${schema.id} label ${loc}`);
+      assert.ok(schema.description[loc], `${schema.id} description ${loc}`);
+      for (const f of schema.schema) {
+        assert.ok(f.label[loc], `${schema.id}.${f.key} label ${loc}`);
+        if (f.description) assert.ok(f.description[loc], `${schema.id}.${f.key} hint ${loc}`);
+        for (const o of f.options ?? []) assert.ok(o.label[loc], `${schema.id}.${f.key}.${o.value} ${loc}`);
+      }
+    }
+  }
+  assert.deepEqual(listing.pageTypes, BLOG_LISTING_TYPES);
+  assert.deepEqual(article.pageTypes, ['BLOG_POST_TEMPLATE']);
+  const listingField = (key) => listing.schema.find((f) => f.key === key);
+  assert.deepEqual(listingField('show_chips').pageTypes, ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE']);
+  assert.deepEqual(listingField('show_breadcrumb').pageTypes, ['BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']);
+  assert.deepEqual(listingField('featured_style').pageTypes, ['BLOG_INDEX_TEMPLATE']);
+  assert.deepEqual([listingField('columns').min, listingField('columns').max], [2, 4]);
+  assert.deepEqual([listingField('columns_tablet').min, listingField('columns_tablet').max], [1, 3]);
+  assert.deepEqual([listingField('columns_mobile').min, listingField('columns_mobile').max], [1, 2]);
+  assert.ok(listingField('columns').description && listingField('extra_sections').description);
+});
+
+test('blog template defaults equal the web templateDefaults.ts', async (t) => {
+  const web = await loadWebBlogTemplateDefaults();
+  if (!web) return t.skip('multi-stores-web templateDefaults.ts not found');
+  // Same keys in the same order, same values.
+  assert.deepEqual(Object.entries(findSectionSchema('blog-listing').defaultSettings), Object.entries(web.BLOG_LISTING_DEFAULT_SETTINGS));
+  assert.deepEqual(Object.entries(findSectionSchema('blog-article').defaultSettings), Object.entries(web.BLOG_ARTICLE_DEFAULT_SETTINGS));
+});
+
+test('the palette offers blog-listing on the three listing types and blog-article on the post type, only with the app on', () => {
+  const listed = (type, apps) =>
+    SECTION_SCHEMAS.filter((s) => isAvailableForPageType(s, type, { layoutContainers: true }) && sectionAppAllowed(s, apps)).map((s) => s.id);
+  for (const type of BLOG_LISTING_TYPES) {
+    assert.ok(listed(type, [BLOG_APP()]).includes('blog-listing'), type);
+    assert.ok(!listed(type, [BLOG_APP()]).includes('blog-article'), type);
+  }
+  assert.ok(listed('BLOG_POST_TEMPLATE', [BLOG_APP()]).includes('blog-article'));
+  assert.ok(!listed('BLOG_POST_TEMPLATE', [BLOG_APP()]).includes('blog-listing'));
+  for (const apps of [null, [], [BLOG_APP({ enabled: false })], [BLOG_APP({ available: false })]]) {
+    for (const type of BLOG_TYPES) {
+      const ids = listed(type, apps);
+      assert.ok(!ids.includes('blog-listing') && !ids.includes('blog-article'), `${type} ${JSON.stringify(apps)}`);
+    }
+  }
+  // Never on any other page type.
+  for (const type of ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'PRODUCT_CONTENT', 'HEADER', 'FOOTER']) {
+    const ids = listed(type, [BLOG_APP()]);
+    assert.ok(!ids.includes('blog-listing') && !ids.includes('blog-article'), type);
+  }
+  // Blog templates take regular content sections and the whitelisted
+  // newsletter / social sections; never the latest posts section.
+  for (const type of BLOG_TYPES) {
+    const ids = listed(type, [BLOG_APP()]);
+    for (const id of ['rich-text', 'newsletter-signup', 'social-icons']) assert.ok(ids.includes(id), `${type} ${id}`);
+    assert.ok(!ids.includes('blog-latest-posts'), type);
+  }
 });

@@ -8,11 +8,13 @@ import { buttonVariants } from '@/components/ui/button';
 import { BlogAppGate } from '@/components/blog/BlogAppGate';
 import { BlogPostList } from '@/components/blog/BlogPostList';
 import { BlogSettingsCard } from '@/components/blog/BlogSettingsCard';
+import { BlogDesignCard } from '@/components/blog/BlogDesignCard';
 import { useBlogStore } from '@/components/blog/useBlogStore';
 
 /**
- * Blog app (M184): the post list, links to the categories and tags screens
- * and the blog settings card (shown while the app is on).
+ * Blog app (M184): the post list, links to the categories and tags screens,
+ * the blog design card (M185) and the blog settings card (both shown while
+ * the app is on).
  */
 export default function CreatorBlogPage() {
   const t = useTranslations('blog.list');
@@ -46,6 +48,8 @@ export default function CreatorBlogPage() {
           <Suspense>
             <BlogPostList token={token} readOnly={readOnly} />
           </Suspense>
+          {/* M185: builder templates of the blog pages. */}
+          {!readOnly && <BlogDesignCard token={token} />}
           {!readOnly && ready && (
             <BlogSettingsCard key={JSON.stringify(app.settings ?? {})} app={app} token={token} locales={locales} primaryLocale={primaryLocale} />
           )}

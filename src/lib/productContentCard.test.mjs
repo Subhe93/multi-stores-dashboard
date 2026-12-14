@@ -391,7 +391,10 @@ test('the builder treats a content page as a product-owned page', () => {
   assert.match(layout, /contentProduct=\{contentProduct\}/);
   assert.match(layout, /contentBackHref \? router\.push\(contentBackHref\) : history\.back\(\)/);
   const bar = read('../components/builder/PublishBar.tsx');
-  assert.match(bar, /\{!productContent && \(\s*<SeoDialog/);
+  // M185: the SEO dialog follows `hideSeo` (product content and blog templates).
+  assert.match(bar, /hideSeo = productContent,/);
+  assert.match(bar, /\{!hideSeo && \(\s*<SeoDialog/);
+  assert.match(layout, /hideSeo=\{isContentPage \|\| isBlogTemplate\}/);
   assert.match(bar, /single=\{productContent\}/);
   // The legacy-type map of the route is unchanged: a content page is never
   // created through POST /v2/pages.

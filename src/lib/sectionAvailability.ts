@@ -14,7 +14,12 @@ export type BuilderPageType =
   // M180: the content page owned by one product.
   | 'PRODUCT_CONTENT'
   | 'HEADER'
-  | 'FOOTER';
+  | 'FOOTER'
+  // M185: the builder templates of the blog pages (store app `blog`).
+  | 'BLOG_INDEX_TEMPLATE'
+  | 'BLOG_POST_TEMPLATE'
+  | 'BLOG_CATEGORY_TEMPLATE'
+  | 'BLOG_TAG_TEMPLATE';
 
 /** The availability-related part of a section schema. */
 export interface SectionAvailability {

@@ -2376,7 +2376,9 @@
         "pageSubtitle": "Ziyaretçilerin mağazanızda /legal/… altında gördükleri: gizlilik, satış koşulları, iadeler ve kargo."
       },
       "legalBadge": "Yasal sayfa",
-      "deleteLegalNote": "Silindikten sonra ziyaretçiler yeniden standart metni görür."
+      "deleteLegalNote": "Silindikten sonra ziyaretçiler yeniden standart metni görür.",
+      "blogTemplates": "Blog sayfaları",
+      "blogTemplatesDesc": "Blog ana sayfasını, yazı, kategori ve etiket sayfalarını tasarlayın."
     },
     "newPage": {
       "title": "Yeni Sayfa",
@@ -7000,7 +7002,9 @@
     "BLOG_CATEGORY_LIMIT": "Blogunuzda en fazla 100 kategori olabilir.",
     "BLOG_TAG_LIMIT": "Blogunuzda en fazla 2.000 etiket olabilir.",
     "BLOG_FEATURED_LIMIT": "En fazla 3 yazı öne çıkarılabilir. Önce başka birini kapatın.",
-    "BLOG_REDIRECT_TARGET_INVALID": "Eski adres için seçilen sayfa kullanılamıyor. Başka birini seçin."
+    "BLOG_REDIRECT_TARGET_INVALID": "Eski adres için seçilen sayfa kullanılamıyor. Başka birini seçin.",
+    "BLOG_APP_DISABLED": "Blog uygulaması kapalı. Önce Uygulamalar bölümünden açın.",
+    "BLOG_TEMPLATE_USE_ENSURE": "Blog sayfası tasarımları blog ekranından açılır."
   },
   "builder": {
     "failedToLoadPage": "Sayfa yüklenemedi",
@@ -7044,7 +7048,11 @@
       "CUSTOM": "Özel",
       "HEADER": "Üst bilgi",
       "FOOTER": "Alt bilgi",
-      "PRODUCT_CONTENT": "Ürün sayfası içeriği"
+      "PRODUCT_CONTENT": "Ürün sayfası içeriği",
+      "BLOG_INDEX_TEMPLATE": "Blog sayfası",
+      "BLOG_POST_TEMPLATE": "Blog yazısı sayfası",
+      "BLOG_CATEGORY_TEMPLATE": "Blog kategori sayfası",
+      "BLOG_TAG_TEMPLATE": "Blog etiket sayfası"
     },
     "unknownSectionType": "Bilinmeyen bölüm türü",
     "tabContent": "İçerik",
@@ -7486,6 +7494,13 @@
       "emptyTitle": "İlk bölümünüzü ekleyin",
       "emptyHint": "Bu ürünün sayfa içeriğini metin, görsel, video ve daha fazlasıyla oluşturun. Siz yayınlayana kadar mağazada hiçbir şey görünmez.",
       "publishFailed": "İçerik yayınlanamadı. Lütfen tekrar deneyin."
+    },
+    "blogTemplate": {
+      "reset": "Yerleşik tasarıma dön",
+      "resetConfirmTitle": "Yerleşik tasarım kullanılsın mı?",
+      "resetConfirmBody": "Ziyaretçiler yeniden yerleşik blog sayfasını görecek. Bölümleriniz burada taslak olarak kayıtlı kalır.",
+      "resetDone": "Yerleşik tasarım yeniden yayında.",
+      "notCreated": "Henüz tasarlanmadı · başlamak için tıklayın"
     }
   },
   "product": {
@@ -11480,6 +11495,20 @@
       "readOnly": "Blog uygulaması kapalı: bu yazı okunabilir ama değiştirilemez.",
       "previewNeedsSlug": "Önce yazıyı kaydedin.",
       "viewInStore": "Mağazada görüntüle"
+    },
+    "design": {
+      "title": "Blog tasarımı",
+      "hint": "Blog sayfalarınızı düzenleyicide tasarlayın: yazıların çevresine bölümler ekleyin ve düzeni değiştirin. Bir tasarım yayınlayana kadar blog yerleşik görünümünü korur.",
+      "index": "Blog sayfası",
+      "indexDesc": "Tüm yazıların listesi ve arama sonuçları.",
+      "post": "Yazı sayfası",
+      "postDesc": "Her yazının nasıl göründüğü.",
+      "category": "Kategori sayfası",
+      "categoryDesc": "Bir kategorinin yazıları.",
+      "tag": "Etiket sayfası",
+      "tagDesc": "Bir etikete sahip yazılar.",
+      "edit": "Tasarımı düzenle",
+      "opening": "Açılıyor…"
     }
   }
 }

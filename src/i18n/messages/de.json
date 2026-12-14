@@ -2376,7 +2376,9 @@
         "pageSubtitle": "Was Besucher unter /legal/… in deinem Shop sehen: Datenschutz, AGB, Widerruf und Versand."
       },
       "legalBadge": "Rechtliche Seite",
-      "deleteLegalNote": "Nach dem Löschen sehen Besucher wieder den Standardtext."
+      "deleteLegalNote": "Nach dem Löschen sehen Besucher wieder den Standardtext.",
+      "blogTemplates": "Blogseiten",
+      "blogTemplatesDesc": "Gestalten Sie die Blog-Übersicht sowie die Beitrags-, Kategorie- und Schlagwortseiten."
     },
     "newPage": {
       "title": "Neue Seite",
@@ -7000,7 +7002,9 @@
     "BLOG_CATEGORY_LIMIT": "Ihr Blog kann bis zu 100 Kategorien haben.",
     "BLOG_TAG_LIMIT": "Ihr Blog kann bis zu 2.000 Schlagwörter haben.",
     "BLOG_FEATURED_LIMIT": "Höchstens 3 Beiträge können hervorgehoben werden. Schalten Sie zuerst einen anderen aus.",
-    "BLOG_REDIRECT_TARGET_INVALID": "Die gewählte Seite für die alte Adresse ist nicht verfügbar. Wählen Sie eine andere."
+    "BLOG_REDIRECT_TARGET_INVALID": "Die gewählte Seite für die alte Adresse ist nicht verfügbar. Wählen Sie eine andere.",
+    "BLOG_APP_DISABLED": "Die Blog-App ist ausgeschaltet. Schalten Sie sie zuerst unter Apps ein.",
+    "BLOG_TEMPLATE_USE_ENSURE": "Blogseiten-Designs werden über den Blog-Bildschirm geöffnet."
   },
   "builder": {
     "failedToLoadPage": "Seite konnte nicht geladen werden",
@@ -7044,7 +7048,11 @@
       "CUSTOM": "Benutzerdefiniert",
       "HEADER": "Kopfzeile",
       "FOOTER": "Fußzeile",
-      "PRODUCT_CONTENT": "Inhalte der Produktseite"
+      "PRODUCT_CONTENT": "Inhalte der Produktseite",
+      "BLOG_INDEX_TEMPLATE": "Blogseite",
+      "BLOG_POST_TEMPLATE": "Blogbeitragsseite",
+      "BLOG_CATEGORY_TEMPLATE": "Blog-Kategorieseite",
+      "BLOG_TAG_TEMPLATE": "Blog-Schlagwortseite"
     },
     "unknownSectionType": "Unbekannter Abschnittstyp",
     "tabContent": "Inhalt",
@@ -7486,6 +7494,13 @@
       "emptyTitle": "Fügen Sie Ihren ersten Abschnitt hinzu",
       "emptyHint": "Erstellen Sie den Seiteninhalt dieses Produkts aus Text, Bildern, Videos und mehr. Im Shop erscheint nichts, bevor Sie veröffentlichen.",
       "publishFailed": "Der Inhalt konnte nicht veröffentlicht werden. Bitte versuchen Sie es erneut."
+    },
+    "blogTemplate": {
+      "reset": "Zurück zum eingebauten Design",
+      "resetConfirmTitle": "Das eingebaute Design verwenden?",
+      "resetConfirmBody": "Besucher sehen wieder die eingebaute Blogseite. Ihre Abschnitte bleiben hier als Entwurf gespeichert.",
+      "resetDone": "Das eingebaute Design ist wieder live.",
+      "notCreated": "Noch nicht gestaltet · zum Starten klicken"
     }
   },
   "product": {
@@ -11480,6 +11495,20 @@
       "readOnly": "Die Blog-App ist ausgeschaltet: Dieser Beitrag kann gelesen, aber nicht geändert werden.",
       "previewNeedsSlug": "Speichern Sie den Beitrag zuerst.",
       "viewInStore": "Im Shop ansehen"
+    },
+    "design": {
+      "title": "Blog-Design",
+      "hint": "Gestalten Sie Ihre Blogseiten im Editor: Fügen Sie Abschnitte rund um die Beiträge hinzu und ändern Sie das Layout. Bis Sie ein Design veröffentlichen, behält der Blog sein eingebautes Aussehen.",
+      "index": "Blogseite",
+      "indexDesc": "Die Liste aller Beiträge und die Suchergebnisse.",
+      "post": "Beitragsseite",
+      "postDesc": "So sieht jeder Beitrag aus.",
+      "category": "Kategorieseite",
+      "categoryDesc": "Die Beiträge einer Kategorie.",
+      "tag": "Schlagwortseite",
+      "tagDesc": "Die Beiträge mit einem Schlagwort.",
+      "edit": "Design bearbeiten",
+      "opening": "Wird geöffnet…"
     }
   }
 }

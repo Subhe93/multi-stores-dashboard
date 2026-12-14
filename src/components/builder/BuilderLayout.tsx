@@ -54,6 +54,13 @@ import type { BuilderPage, SectionInstance } from './types';
 import { StorefrontEditHandoff } from '@/components/creator/StorefrontEditHandoff';
 import { LegalReviewHint } from '@/components/creator/LegalPagesCard';
 import { legalSlugForKind } from '@/lib/legalPages';
+import {
+  blogSwitcherPages,
+  blogTemplateViewPath,
+  isBlogTemplateType,
+  sectionCannotBeDuplicated,
+} from '@/lib/blogTemplates';
+import { localizedStorePath } from '@/lib/blog';
 
 interface BuilderLayoutProps {
   page: BuilderPage;
@@ -120,7 +127,7 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
   const { token } = useAuth();
   // Per-store beta flag (`product_layout` app): layout containers and the
   // new product blocks. Off (or still loading) keeps the builder as before.
-  const { apps: storeApps } = useStoreApps();
+  const { apps: storeApps, loading: storeAppsLoading } = useStoreApps();
   const layoutContainers = layoutBlocksEnabled(page.type, isAppEnabled(storeApps, 'product_layout'));
   const tBuilder = useTranslations('builder');
   const tRoot = useTranslations();
@@ -129,6 +136,11 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
   // M180: a product's own content page. It has no title, URL or SEO of its
   // own; the product it belongs to names it and is where "back" leads.
   const isContentPage = isProductContentPage(page.type);
+  // M185: one of the four blog templates (index, post, category, tag).
+  const isBlogTemplate = isBlogTemplateType(page.type);
+  // Store-relative path of the page the preview's blog sample shows
+  // (reported by LivePreview), so "View" opens that page.
+  const [blogSamplePath, setBlogSamplePath] = useState<string | null>(null);
   const contentProduct = useMemo(
     () => (isContentPage ? readContentPageProduct(page.product) : null),
     [isContentPage, page.product],
@@ -621,7 +633,10 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
   const duplicateSection = useCallback(
     async (sectionId: string) => {
       if (!token) return;
-      if (!sectionsRef.current.some((s) => s.id === sectionId)) return;
+      const source = sectionsRef.current.find((s) => s.id === sectionId);
+      if (!source) return;
+      // The blog magic sections exist once per template (M185): no copy.
+      if (sectionCannotBeDuplicated(source.section_key)) return;
       recordHistory({ force: true });
       if (flushTimerRef.current) {
         clearTimeout(flushTimerRef.current);
@@ -1074,6 +1089,22 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
     setIsLive(true);
   }, [token, page.id, flushAutosave, tRoot, tBuilder, isContentPage, actionErrorMessage]);
 
+  // M185: "Back to built-in design" of a blog template: takes the published
+  // version offline (draft sections and versions stay), so the live blog
+  // falls back to its built-in page.
+  const resetBlogTemplate = useCallback(async () => {
+    if (!token) return;
+    try {
+      await api(`/v2/pages/${page.id}/unpublish`, { method: 'POST', token, body: JSON.stringify({}) });
+    } catch (err) {
+      setNotice(actionErrorMessage(err));
+      throw err;
+    }
+    setPageStatus('DRAFT');
+    setIsLive(false);
+    setNotice(tBuilder('blogTemplate.resetDone'));
+  }, [token, page.id, actionErrorMessage, tBuilder]);
+
   // Manually clear the storefront cache. Publishing already triggers this on
   // the server, but the button lets creators force a refresh on demand.
   const flushCache = useCallback(async () => {
@@ -1226,6 +1257,7 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
     'ABOUT', 'CONTACT',
     'PRIVACY_POLICY', 'TERMS', 'SHIPPING_POLICY', 'RETURN_POLICY',
     'CUSTOM', 'HEADER', 'FOOTER',
+    'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE',
   ]);
   const pageTypeKey = (page.type || '').toUpperCase();
   const pageTitle =
@@ -1248,7 +1280,13 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
           translations: [{ locale: activeLocale, title: pageTitle }],
         },
       ]
-    : allPages.map((p) => (p.id === page.id && pageSlug ? { ...p, slug: pageSlug } : p));
+    : blogSwitcherPages(
+        allPages.map((p) => (p.id === page.id && pageSlug ? { ...p, slug: pageSlug } : p)),
+        // M185: blog templates (rows and "create" entries) only once the
+        // apps are known and the blog app is on; hidden while loading.
+        storeAppsLoading ? null : storeApps,
+        page.id,
+      );
   // Legal-kind STATIC pages are served at /legal/<slug> on the storefront.
   const legalSlug = page.type === 'STATIC' ? legalSlugForKind(page.static_kind) : null;
   const storeUrl = `${WEB_ORIGIN}/store/${store.slug}`;
@@ -1257,7 +1295,14 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
     ? `${storeUrl}/legal/${legalSlug}`
     : isContentPage && contentProduct?.slug
       ? `${storeUrl}/products/${encodeURIComponent(contentProduct.slug)}`
-      : storeUrl;
+      : isBlogTemplate
+        ? // The page the preview sample shows, in the content locale.
+          `${storeUrl}${localizedStorePath(
+            blogSamplePath ?? blogTemplateViewPath(page.type),
+            activeLocale,
+            store.language_config.primary_locale,
+          )}`
+        : storeUrl;
   // "Back" on a content page returns to the product form (its content card).
   const contentBackHref = contentPageBackHref(contentProduct);
 
@@ -1276,6 +1321,8 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
         status={pageStatus}
         storeUrl={viewUrl}
         productContent={isContentPage}
+        hideSeo={isContentPage || isBlogTemplate}
+        onResetToBuiltIn={isBlogTemplate ? resetBlogTemplate : undefined}
         primaryLocale={store.language_config.primary_locale}
         secondaryLocales={store.language_config.secondary_locales}
         activeLocale={activeLocale}
@@ -1390,6 +1437,7 @@ export function BuilderLayout({ page, initialSections, allPages, store }: Builde
               onSectionAction={handlePreviewSectionAction}
               onInlineEdit={handleInlineEdit}
               token={token}
+              onBlogSamplePath={isBlogTemplate ? setBlogSamplePath : undefined}
             />
           ) : (
             <div className="h-full flex items-center justify-center">

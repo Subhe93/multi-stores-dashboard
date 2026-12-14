@@ -44,6 +44,7 @@ import { AddSectionDialog, type SectionInsertTarget } from './AddSectionDialog';
 import { AddHereRow, SectionRowView, SortableSectionRow, TREE_INDENT_PX } from './SectionTreeRows';
 import type { BuilderPageType, SectionInstance } from './types';
 import { useUiLabel } from './useUiLabel';
+import { sectionCannotBeDuplicated } from '@/lib/blogTemplates';
 
 interface SectionListProps {
   sections: SectionInstance[];
@@ -308,7 +309,10 @@ export function SectionList({
                     onSelect={() => onSelect(item.id)}
                     onToggleCollapse={item.isContainer ? () => toggleCollapsed(item.id) : undefined}
                     onToggleHidden={() => onToggleHidden(item.id, !item.section.is_hidden)}
-                    onDuplicate={() => onDuplicate(item.id)}
+                    onDuplicate={
+                      // The blog magic sections exist once per template (M185).
+                      sectionCannotBeDuplicated(item.section.section_key) ? undefined : () => onDuplicate(item.id)
+                    }
                   />
                 );
               })}

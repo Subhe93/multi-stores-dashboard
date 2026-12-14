@@ -2376,7 +2376,9 @@
         "pageSubtitle": "Det besökarna ser under /legal/… i din butik: integritetspolicy, köpvillkor, returer och leverans."
       },
       "legalBadge": "Juridisk sida",
-      "deleteLegalNote": "Efter borttagning ser besökarna standardtexten igen."
+      "deleteLegalNote": "Efter borttagning ser besökarna standardtexten igen.",
+      "blogTemplates": "Bloggsidor",
+      "blogTemplatesDesc": "Designa bloggens startsida samt inläggs-, kategori- och taggsidorna."
     },
     "newPage": {
       "title": "Ny sida",
@@ -7000,7 +7002,9 @@
     "BLOG_CATEGORY_LIMIT": "Bloggen kan ha högst 100 kategorier.",
     "BLOG_TAG_LIMIT": "Bloggen kan ha högst 2 000 taggar.",
     "BLOG_FEATURED_LIMIT": "Högst 3 inlägg kan vara utvalda. Slå av ett annat först.",
-    "BLOG_REDIRECT_TARGET_INVALID": "Den valda sidan för den gamla adressen är inte tillgänglig. Välj en annan."
+    "BLOG_REDIRECT_TARGET_INVALID": "Den valda sidan för den gamla adressen är inte tillgänglig. Välj en annan.",
+    "BLOG_APP_DISABLED": "Bloggappen är avstängd. Slå på den under Appar först.",
+    "BLOG_TEMPLATE_USE_ENSURE": "Designer för bloggsidor öppnas från bloggskärmen."
   },
   "builder": {
     "failedToLoadPage": "Det gick inte att läsa in sidan",
@@ -7044,7 +7048,11 @@
       "CUSTOM": "Anpassad",
       "HEADER": "Sidhuvud",
       "FOOTER": "Sidfot",
-      "PRODUCT_CONTENT": "Innehåll på produktsidan"
+      "PRODUCT_CONTENT": "Innehåll på produktsidan",
+      "BLOG_INDEX_TEMPLATE": "Bloggsida",
+      "BLOG_POST_TEMPLATE": "Inläggssida",
+      "BLOG_CATEGORY_TEMPLATE": "Bloggens kategorisida",
+      "BLOG_TAG_TEMPLATE": "Bloggens taggsida"
     },
     "unknownSectionType": "Okänd sektionstyp",
     "tabContent": "Innehåll",
@@ -7486,6 +7494,13 @@
       "emptyTitle": "Lägg till din första sektion",
       "emptyHint": "Bygg den här produktens sidinnehåll av text, bilder, video med mera. Inget visas i butiken förrän du publicerar.",
       "publishFailed": "Innehållet kunde inte publiceras. Försök igen."
+    },
+    "blogTemplate": {
+      "reset": "Tillbaka till den inbyggda designen",
+      "resetConfirmTitle": "Använda den inbyggda designen?",
+      "resetConfirmBody": "Besökarna ser den inbyggda bloggsidan igen. Dina sektioner sparas här som utkast.",
+      "resetDone": "Den inbyggda designen är live igen.",
+      "notCreated": "Inte designad än · klicka för att börja"
     }
   },
   "product": {
@@ -11480,6 +11495,20 @@
       "readOnly": "Bloggappen är avstängd: inlägget kan läsas men inte ändras.",
       "previewNeedsSlug": "Spara inlägget först.",
       "viewInStore": "Visa i butiken"
+    },
+    "design": {
+      "title": "Bloggdesign",
+      "hint": "Designa dina bloggsidor i redigeraren: lägg till sektioner runt inläggen och ändra layouten. Tills du publicerar en design behåller bloggen sitt inbyggda utseende.",
+      "index": "Bloggsida",
+      "indexDesc": "Listan över alla inlägg och sökresultaten.",
+      "post": "Inläggssida",
+      "postDesc": "Hur varje inlägg ser ut.",
+      "category": "Kategorisida",
+      "categoryDesc": "Inläggen i en kategori.",
+      "tag": "Taggsida",
+      "tagDesc": "Inläggen med en tagg.",
+      "edit": "Redigera design",
+      "opening": "Öppnar…"
     }
   }
 }

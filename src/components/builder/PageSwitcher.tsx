@@ -13,24 +13,33 @@ import {
   ChevronDown,
   Columns,
   FileText,
+  FolderOpen,
   FolderTree,
   Home,
   LayoutList,
   Info,
   LayoutGrid,
   LayoutPanelTop,
+  Loader2,
+  Newspaper,
   Package,
   Phone,
   Plus,
   ReceiptText,
   RotateCcw,
   Scale,
+  ScrollText,
   Search,
   ShieldCheck,
   Sparkles,
+  Tag,
   Truck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { BLOG_TEMPLATE_ENSURE_PATH, isBlogTemplateType, type BlogTemplateType } from '@/lib/blogTemplates';
+import { useBlogError } from '@/components/blog/useBlogError';
 
 export interface StorePageSummary {
   id: string;
@@ -38,6 +47,11 @@ export interface StorePageSummary {
   status: 'DRAFT' | 'PUBLISHED';
   type: string;
   translations: { locale: string; title: string }[];
+  /**
+   * M185: a blog template that does not exist yet. Clicking it creates the
+   * template (ensure endpoint) and opens it; nothing is created before.
+   */
+  virtual?: boolean;
 }
 
 interface PageSwitcherProps {
@@ -65,6 +79,10 @@ const TYPE_SORT = [
   'PRODUCT_TEMPLATE',
   'CATALOG_TEMPLATE',
   'COLLECTION_TEMPLATE',
+  'BLOG_INDEX_TEMPLATE',
+  'BLOG_POST_TEMPLATE',
+  'BLOG_CATEGORY_TEMPLATE',
+  'BLOG_TAG_TEMPLATE',
   'ABOUT',
   'CONTACT',
   'PRIVACY_POLICY',
@@ -92,6 +110,11 @@ const TYPE_ICON: Record<string, typeof Home> = {
   COLLECTION_TEMPLATE: FolderTree,
   // M180: a product's own content page.
   PRODUCT_CONTENT: LayoutList,
+  // M185: blog templates.
+  BLOG_INDEX_TEMPLATE: Newspaper,
+  BLOG_POST_TEMPLATE: ScrollText,
+  BLOG_CATEGORY_TEMPLATE: FolderOpen,
+  BLOG_TAG_TEMPLATE: Tag,
   ABOUT: Info,
   CONTACT: Phone,
   PRIVACY_POLICY: ShieldCheck,
@@ -113,6 +136,7 @@ const KNOWN_PAGE_TYPES = new Set([
   'ABOUT', 'CONTACT',
   'PRIVACY_POLICY', 'TERMS', 'SHIPPING_POLICY', 'RETURN_POLICY',
   'CUSTOM', 'HEADER', 'FOOTER',
+  'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE',
 ]);
 
 function labelOfType(type: string, t: Translator): string {
@@ -145,7 +169,33 @@ export function PageSwitcher({
 }: PageSwitcherProps) {
   const t = useTranslations('builder');
   const router = useRouter();
+  const { token } = useAuth();
+  const describeError = useBlogError();
   const [open, setOpen] = useState(false);
+  // M185: the virtual blog entry being created, and the last failure.
+  const [creating, setCreating] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  // Creates a missing blog template through its ensure endpoint and opens it.
+  async function openVirtual(type: BlogTemplateType) {
+    if (!token || creating) return;
+    setCreating(type);
+    setCreateError(null);
+    try {
+      const row = await api<{ id?: string }>(BLOG_TEMPLATE_ENSURE_PATH[type], {
+        method: 'POST',
+        token,
+        body: JSON.stringify({}),
+      });
+      if (!row?.id) throw new Error('missing id');
+      setOpen(false);
+      router.push(pageUrlFor({ id: row.id }));
+    } catch (err) {
+      setCreateError(describeError(err));
+    } finally {
+      setCreating(null);
+    }
+  }
   const [query, setQuery] = useState('');
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -175,7 +225,7 @@ export function PageSwitcher({
     const matches = pages.filter((p) => {
       if (!q) return true;
       const title = titleOf(p, locale, primaryLocale, t).toLowerCase();
-      return title.includes(q) || p.slug.toLowerCase().includes(q);
+      return title.includes(q) || (p.slug || '').toLowerCase().includes(q);
     });
     return matches.slice().sort((a, b) => {
       const ia = TYPE_SORT.indexOf(a.type.toUpperCase());
@@ -255,11 +305,20 @@ export function PageSwitcher({
                 const Icon = TYPE_ICON[p.type.toUpperCase()] || FileText;
                 const title = titleOf(p, locale, primaryLocale, t);
                 const isCurrent = p.id === currentPageId;
+                const pType = p.type.toUpperCase();
+                const isVirtual = !!p.virtual && isBlogTemplateType(pType);
+                const isBlog = isBlogTemplateType(pType);
                 return (
                   <button
                     key={p.id}
                     type="button"
+                    disabled={isVirtual && creating !== null}
+                    aria-busy={isVirtual && creating === pType ? true : undefined}
                     onClick={() => {
+                      if (isVirtual) {
+                        void openVirtual(pType as BlogTemplateType);
+                        return;
+                      }
                       setOpen(false);
                       if (!isCurrent) router.push(pageUrlFor(p));
                     }}
@@ -281,8 +340,13 @@ export function PageSwitcher({
                         {title}
                       </div>
                       <div className="text-[10px] text-zinc-400 font-mono truncate leading-tight">
-                        {/* A product's content page has no URL of its own. */}
-                        {p.type.toUpperCase() === 'PRODUCT_CONTENT'
+                        {/* A product's content page has no URL of its own; a
+                            blog template serves every page of its kind. */}
+                        {isVirtual
+                          ? t('blogTemplate.notCreated')
+                          : isBlog
+                          ? `${labelOfType(p.type, t)} · /blog`
+                          : p.type.toUpperCase() === 'PRODUCT_CONTENT'
                           ? labelOfType(p.type, t)
                           : `${labelOfType(p.type, t)} · /${p.slug || (p.type.toUpperCase() === 'HOME' ? '' : '—')}`}
                       </div>
@@ -290,12 +354,21 @@ export function PageSwitcher({
                     {p.status === 'PUBLISHED' && (
                       <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" title={t('published')} />
                     )}
+                    {isVirtual && creating === pType && (
+                      <Loader2 className="size-3.5 text-zinc-400 animate-spin shrink-0" />
+                    )}
                     {isCurrent && <Check className="size-3.5 text-indigo-600 shrink-0" />}
                   </button>
                 );
               })
             )}
           </div>
+
+          {createError && (
+            <div role="alert" className="mx-2 mb-2 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">
+              {createError}
+            </div>
+          )}
 
           {/* Footer action */}
           {!single && (

@@ -15,8 +15,11 @@
 // option leaves every tag select (heading_level, subheading_tag, eyebrow_tag,
 // a block's `level`) and rich text fields are flagged `noH1`. The API stores
 // an `h1` as `h2` on that page type anyway; this keeps the inspector honest.
+// The four blog templates (M185) follow the same rule: their magic section
+// renders the page's only H1 and the storefront demotes the other sections.
 
 import type { FieldDefinition, SectionSchema } from './section-schemas';
+import { BLOG_TEMPLATE_TYPES } from './blogTemplates.ts';
 
 export type InspectorPageType = NonNullable<SectionSchema['pageTypes']>[number];
 
@@ -42,7 +45,8 @@ export function isFieldVisible(
   return true;
 }
 
-const NO_H1_PAGE_TYPE = 'PRODUCT_CONTENT';
+/** Page types whose inspector never offers an H1 (one H1 comes from the page itself). */
+export const NO_H1_PAGE_TYPES: ReadonlySet<string> = new Set<string>(['PRODUCT_CONTENT', ...BLOG_TEMPLATE_TYPES]);
 
 /** Select keys that pick an HTML tag (the API demotes `h1` in exactly these). */
 export function isTagSelectKey(key: string): boolean {
@@ -55,7 +59,7 @@ export function isTagSelectKey(key: string): boolean {
  * rich text gets `noH1`, and repeater children get the same treatment.
  */
 export function fieldForPageType<T extends FieldDefinition>(field: T, pageType: string | null | undefined): T {
-  if ((pageType || '').toUpperCase() !== NO_H1_PAGE_TYPE) return field;
+  if (!NO_H1_PAGE_TYPES.has((pageType || '').toUpperCase())) return field;
   let next: T = field;
   if (field.type === 'select' && isTagSelectKey(field.key) && field.options?.some((o) => o.value === 'h1')) {
     next = {

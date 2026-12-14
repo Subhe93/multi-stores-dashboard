@@ -28,6 +28,7 @@ import { SectionPreview } from './SectionPreviews';
 import { useUiLabel } from './useUiLabel';
 import { isProductContentSlot } from '@/lib/productContentBuilder';
 import type { BuilderPageType, SectionInstance } from './types';
+import { paletteHidesExistingMagic } from '@/lib/blogTemplates';
 
 /** Where a new section goes: under `parentId` (null = page root) at sibling `index`. */
 export interface SectionInsertTarget {
@@ -146,6 +147,8 @@ export function AddSectionDialog({
   const visible = SECTION_SCHEMAS.filter((s) => {
     if (!isAvailableForPageType(s, pageType, { layoutContainers: containersOn })) return false;
     if (!sectionAppAllowed(s, apps)) return false;
+    // A blog template holds its magic section once (M185).
+    if (paletteHidesExistingMagic(s.id, sections)) return false;
     // Product blocks (category 'product') need the product context too.
     if (!isProductTemplate && (MAGIC_SECTION_KEYS.has(s.id) || s.category === 'product')) return false;
     // The product content slot (M180) only sits at the page root.

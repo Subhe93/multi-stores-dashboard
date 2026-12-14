@@ -175,6 +175,7 @@ export function SectionRowView({
       </button>
       {!overlay && (
         <>
+          {onDuplicate && (
           <button
             type="button"
             onClick={onDuplicate}
@@ -184,6 +185,7 @@ export function SectionRowView({
           >
             <Copy className="w-3.5 h-3.5" />
           </button>
+          )}
           <button
             type="button"
             onClick={onToggleHidden}

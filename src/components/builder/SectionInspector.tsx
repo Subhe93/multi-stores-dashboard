@@ -14,6 +14,7 @@ import { StylePanel, type SectionStyle } from './StylePanel';
 import { ConvertToBlocksCard } from './ConvertToBlocksCard';
 import type { SectionInstance } from './types';
 import { useUiLabel } from './useUiLabel';
+import { sectionCannotBeDuplicated } from '@/lib/blogTemplates';
 
 interface SectionInspectorProps {
   section: SectionInstance | null;
@@ -202,6 +203,8 @@ export function SectionInspector({
                     {section.is_hidden ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
                     {section.is_hidden ? t('showSection') : t('hideSection')}
                   </button>
+                  {/* The blog magic sections exist once per template (M185). */}
+                  {!sectionCannotBeDuplicated(section.section_key) && (
                   <button
                     type="button"
                     onMouseDown={(e) => {
@@ -214,6 +217,7 @@ export function SectionInspector({
                     <Copy className="size-3.5" />
                     {t('duplicateSection')}
                   </button>
+                  )}
                   <button
                     type="button"
                     onMouseDown={(e) => {

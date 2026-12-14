@@ -39,7 +39,7 @@ import { useBulkAction } from '@/components/common/useBulkAction';
 
 interface PageRow {
   id: string;
-  type: 'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE' | 'CATALOG_TEMPLATE' | 'COLLECTION_TEMPLATE';
+  type: 'HOME' | 'STATIC' | 'LANDING' | 'PRODUCT_TEMPLATE' | 'CATALOG_TEMPLATE' | 'COLLECTION_TEMPLATE' | 'BLOG_INDEX_TEMPLATE' | 'BLOG_POST_TEMPLATE' | 'BLOG_CATEGORY_TEMPLATE' | 'BLOG_TAG_TEMPLATE';
   slug: string | null;
   status: 'DRAFT' | 'PUBLISHED';
   created_at: string;

@@ -18,6 +18,7 @@ import {
   LayoutPanelTop,
   Columns,
   Type,
+  Newspaper,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,6 +27,8 @@ import { api, ApiError } from '@/lib/api';
 import { DataTable } from '@/components/common/DataTable';
 import { useBulkAction } from '@/components/common/useBulkAction';
 import { legalSlugForKind } from '@/lib/legalPages';
+import { useStoreApps } from '@/lib/useStoreApps';
+import { blogTemplatesAllowed } from '@/lib/blogTemplates';
 import {
   DeleteRedirectField,
   DeleteRedirectLegalNote,
@@ -33,7 +36,7 @@ import {
   type DeleteRedirectPlan,
   type RedirectTargetSuggestion,
 } from '@/components/redirects/DeleteRedirect';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
@@ -125,6 +128,9 @@ export default function CreatorPagesPage() {
   const t = useTranslations('creator');
   const tc = useTranslations('common');
   const tb = useTranslations('bulk');
+  // M185: the blog page designs live on the blog screen (design card).
+  const { apps: storeApps } = useStoreApps();
+  const blogDesignsAllowed = blogTemplatesAllowed(storeApps);
   const tRedirect = useTranslations('creator.redirects.onDelete');
   const bulk = useBulkAction();
   // "Redirect the old address?" option of the delete dialogs.
@@ -689,6 +695,27 @@ export default function CreatorPagesPage() {
             </Button>
           </CardContent>
         </Card>
+
+        {blogDesignsAllowed && (
+          <Card className="shadow-none border-dashed">
+            <CardContent className="flex items-start justify-between gap-4 py-4">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
+                  <Newspaper className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{t('storePages.blogTemplates')}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {t('storePages.blogTemplatesDesc')}
+                  </p>
+                </div>
+              </div>
+              <Link href="/creator/blog#design" className={buttonVariants({ variant: 'outline', size: 'sm', className: 'shrink-0' })}>
+                {t('storePages.editTemplate')}
+              </Link>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="shadow-none border-dashed">
           <CardContent className="flex items-start justify-between gap-4 py-4">

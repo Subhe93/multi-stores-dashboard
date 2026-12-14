@@ -67,6 +67,8 @@ interface LegacyPageResponse {
 const V2_ACCEPTED_TYPES = new Set([
   'HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE',
   'HEADER', 'FOOTER',
+  // M185: blog builder templates.
+  'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE',
 ]);
 
 // Accepted `static_kind` values when `type === 'STATIC'`. The legacy `type`

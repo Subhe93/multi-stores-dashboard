@@ -34,6 +34,14 @@ const SINGLE_KEYS = [
   'creator.apps.items.blog.description',
   ...['tabBlog', 'blogSearch', 'blogEmpty', 'blogLoadFailed', 'blogNoTranslation', 'blogHint'].map((k) => `components.linkDialog.${k}`),
   ...['button', 'dialogTitle', 'hint', 'remove', 'missing', 'badge'].map((k) => `components.productEmbed.${k}`),
+  // M185: blog builder templates.
+  ...['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'].map((k) => `builder.pageType.${k}`),
+  ...['reset', 'resetConfirmTitle', 'resetConfirmBody', 'resetDone', 'notCreated'].map((k) => `builder.blogTemplate.${k}`),
+  'creator.storePages.blogTemplates',
+  'creator.storePages.blogTemplatesDesc',
+  'errors.BLOG_APP_DISABLED',
+  'errors.BLOG_TEMPLATE_USE_ENSURE',
+  'errors.PAGE_UNPUBLISH_NOT_SUPPORTED',
 ];
 const allPaths = () => [...leaves(messages('en').blog, 'blog'), ...SINGLE_KEYS];
 
@@ -108,4 +116,16 @@ test('every static key the blog screens use exists in en', () => {
   }
   assert.ok(checked > 100, `only ${checked} keys found`);
   assert.deepEqual(missing, []);
+});
+
+test('M185: the blog design card keys exist in all six locales', () => {
+  const keys = ['title', 'hint', 'index', 'indexDesc', 'post', 'postDesc', 'category', 'categoryDesc', 'tag', 'tagDesc', 'edit', 'opening'];
+  for (const locale of UI_LOCALES) {
+    for (const k of keys) assert.ok(filled(get(messages(locale), `blog.design.${k}`)), `${locale}: blog.design.${k}`);
+  }
+  // The card reads its row texts through variables: the names it uses exist.
+  const card = read('../components/blog/BlogDesignCard.tsx');
+  for (const m of card.matchAll(/name: '(\w+)', desc: '(\w+)'/g)) {
+    assert.ok(keys.includes(m[1]) && keys.includes(m[2]), m[0]);
+  }
 });

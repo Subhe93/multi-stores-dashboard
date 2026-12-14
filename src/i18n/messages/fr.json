@@ -2376,7 +2376,9 @@
         "pageSubtitle": "Ce que voient les visiteurs sous /legal/… dans votre boutique : confidentialité, conditions de vente, retours et livraison."
       },
       "legalBadge": "Page légale",
-      "deleteLegalNote": "Après la suppression, les visiteurs voient de nouveau le texte standard."
+      "deleteLegalNote": "Après la suppression, les visiteurs voient de nouveau le texte standard.",
+      "blogTemplates": "Pages du blog",
+      "blogTemplatesDesc": "Concevez l’accueil du blog et les pages d’article, de catégorie et d’étiquette."
     },
     "newPage": {
       "title": "Nouvelle page",
@@ -7000,7 +7002,9 @@
     "BLOG_CATEGORY_LIMIT": "Votre blog peut avoir jusqu’à 100 catégories.",
     "BLOG_TAG_LIMIT": "Votre blog peut avoir jusqu’à 2 000 étiquettes.",
     "BLOG_FEATURED_LIMIT": "Au plus 3 articles peuvent être mis en avant. Désactivez-en d’abord un autre.",
-    "BLOG_REDIRECT_TARGET_INVALID": "La page choisie pour l’ancienne adresse n’est pas disponible. Choisissez-en une autre."
+    "BLOG_REDIRECT_TARGET_INVALID": "La page choisie pour l’ancienne adresse n’est pas disponible. Choisissez-en une autre.",
+    "BLOG_APP_DISABLED": "L’application Blog est désactivée. Activez-la d’abord dans Applications.",
+    "BLOG_TEMPLATE_USE_ENSURE": "Les designs des pages du blog s’ouvrent depuis l’écran du blog."
   },
   "builder": {
     "failedToLoadPage": "Échec du chargement de la page",
@@ -7044,7 +7048,11 @@
       "CUSTOM": "Personnalisé",
       "HEADER": "En-tête",
       "FOOTER": "Pied de page",
-      "PRODUCT_CONTENT": "Contenu de page produit"
+      "PRODUCT_CONTENT": "Contenu de page produit",
+      "BLOG_INDEX_TEMPLATE": "Page du blog",
+      "BLOG_POST_TEMPLATE": "Page d’article",
+      "BLOG_CATEGORY_TEMPLATE": "Page de catégorie du blog",
+      "BLOG_TAG_TEMPLATE": "Page d’étiquette du blog"
     },
     "unknownSectionType": "Type de section inconnu",
     "tabContent": "Contenu",
@@ -7486,6 +7494,13 @@
       "emptyTitle": "Ajoutez votre première section",
       "emptyHint": "Composez le contenu de la page de ce produit avec du texte, des images, de la vidéo et plus encore. Rien n’apparaît dans la boutique avant la publication.",
       "publishFailed": "Le contenu n’a pas pu être publié. Veuillez réessayer."
+    },
+    "blogTemplate": {
+      "reset": "Revenir au design intégré",
+      "resetConfirmTitle": "Utiliser le design intégré ?",
+      "resetConfirmBody": "Les visiteurs verront à nouveau la page de blog intégrée. Vos sections restent enregistrées ici comme brouillon.",
+      "resetDone": "Le design intégré est de nouveau en ligne.",
+      "notCreated": "Pas encore conçu · cliquez pour commencer"
     }
   },
   "product": {
@@ -11480,6 +11495,20 @@
       "readOnly": "L’application Blog est désactivée : cet article peut être lu mais pas modifié.",
       "previewNeedsSlug": "Enregistrez d’abord l’article.",
       "viewInStore": "Voir dans la boutique"
+    },
+    "design": {
+      "title": "Design du blog",
+      "hint": "Concevez les pages de votre blog dans l’éditeur : ajoutez des sections autour des articles et changez la mise en page. Tant que vous ne publiez pas de design, le blog garde son apparence intégrée.",
+      "index": "Page du blog",
+      "indexDesc": "La liste de tous les articles et les résultats de recherche.",
+      "post": "Page d’article",
+      "postDesc": "L’apparence de chaque article.",
+      "category": "Page de catégorie",
+      "categoryDesc": "Les articles d’une catégorie.",
+      "tag": "Page d’étiquette",
+      "tagDesc": "Les articles portant une étiquette.",
+      "edit": "Modifier le design",
+      "opening": "Ouverture…"
     }
   }
 }

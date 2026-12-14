@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { AlertCircle, ArrowLeft, Check, ExternalLink, Loader2, RefreshCw, Redo2, Undo2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Check, ExternalLink, Loader2, RefreshCw, Redo2, RotateCcw, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { cn } from '@/lib/utils';
 import type { SaveState } from './BuilderLayout';
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -52,6 +53,16 @@ interface PublishBarProps {
    * this page only.
    */
   productContent?: boolean;
+  /**
+   * Hide the SEO dialog: product content pages and the blog templates
+   * (M185), whose routes build all metadata elsewhere.
+   */
+  hideSeo?: boolean;
+  /**
+   * M185 blog templates: "Back to built-in design" takes the published
+   * version offline (shown only while the page is live).
+   */
+  onResetToBuiltIn?: () => Promise<void>;
 }
 
 export function PublishBar({
@@ -81,12 +92,16 @@ export function PublishBar({
   onSeoSaved,
   onFlushCache,
   productContent = false,
+  hideSeo = productContent,
+  onResetToBuiltIn,
 }: PublishBarProps) {
   const t = useTranslations();
   const [publishing, setPublishing] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
   const [flushing, setFlushing] = useState(false);
   const [justFlushed, setJustFlushed] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   return (
     <div className="flex items-center justify-between px-3 py-2 border-b bg-white">
@@ -172,7 +187,7 @@ export function PublishBar({
           onChange={onLocaleChange}
         />
         {extraActions}
-        {!productContent && (
+        {!hideSeo && (
           <SeoDialog
             pageId={pageId}
             pageType={pageType}
@@ -187,6 +202,34 @@ export function PublishBar({
           />
         )}
         <VersionsDialog pageId={pageId} onRestored={onRestored} />
+        {onResetToBuiltIn && isLive && (
+          <>
+            <Button variant="outline" size="sm" onClick={() => setResetOpen(true)} disabled={resetting}>
+              <RotateCcw className="w-3.5 h-3.5 me-1.5" />
+              {t('builder.blogTemplate.reset')}
+            </Button>
+            <ConfirmDialog
+              open={resetOpen}
+              onOpenChange={setResetOpen}
+              title={t('builder.blogTemplate.resetConfirmTitle')}
+              description={t('builder.blogTemplate.resetConfirmBody')}
+              confirmLabel={t('builder.blogTemplate.reset')}
+              busy={resetting}
+              busyLabel={<Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              onConfirm={async () => {
+                setResetting(true);
+                try {
+                  await onResetToBuiltIn();
+                  setResetOpen(false);
+                } catch {
+                  // The builder shows the reason; the dialog stays open.
+                } finally {
+                  setResetting(false);
+                }
+              }}
+            />
+          </>
+        )}
         {onFlushCache && (
           <Button
             variant="outline"

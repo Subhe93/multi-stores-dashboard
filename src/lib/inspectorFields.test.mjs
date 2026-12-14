@@ -21,7 +21,7 @@ import {
 import { isAvailableForPageType } from './sectionAvailability.ts';
 
 const keys = (fields) => fields.map((f) => f.key);
-const OTHER_PAGES = ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER'];
+const OTHER_PAGES = ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'];
 
 test('rich-text: source fields only on the product template; html stays for static', () => {
   const schema = findSectionSchema('rich-text');
@@ -85,12 +85,16 @@ test('fields without pageTypes / showIf are unaffected on every page', () => {
   }
 });
 
-test('only the dynamic source fields are page-type limited', () => {
+test('only the dynamic source fields (and three blog listing fields) are page-type limited', () => {
   const limited = [];
   for (const schema of SECTION_SCHEMAS) {
     for (const f of schema.schema) if (f.pageTypes) limited.push(`${schema.id}.${f.key}`);
   }
   assert.deepEqual(limited.sort(), [
+    // M185: blog listing fields that apply to some blog template types only.
+    'blog-listing.featured_style',
+    'blog-listing.show_breadcrumb',
+    'blog-listing.show_chips',
     'image-with-text.image_index',
     'image-with-text.image_source',
     'rich-text.attribute_key',
@@ -131,7 +135,7 @@ test('single-image is a content section available on every page except chrome', 
   const schema = findSectionSchema('single-image');
   assert.equal(schema.category, 'content');
   assert.equal(schema.pageTypes, undefined);
-  for (const page of ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE']) {
+  for (const page of ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
     assert.equal(isAvailableForPageType(schema, page), true, page);
   }
   assert.equal(isAvailableForPageType(schema, 'HEADER'), false);
@@ -206,7 +210,8 @@ test('no H1 is offered anywhere on a product content page', async () => {
 
 test('the H1 option stays on every other page type and the schemas are not mutated', () => {
   const schema = findSectionSchema('rich-text');
-  for (const page of ['PRODUCT_TEMPLATE', ...OTHER_PAGES, undefined]) {
+  // The blog templates (M185) drop the H1 too; see the test below.
+  for (const page of ['PRODUCT_TEMPLATE', ...OTHER_PAGES.filter((p) => !p.startsWith('BLOG_')), undefined]) {
     const v = visibleInspectorFields(schema, {}, page);
     const level = v.settingsFields.find((f) => f.key === 'heading_level');
     assert.ok(level, `heading_level on ${page}`);
@@ -296,4 +301,50 @@ test('inspector source options equal the web renderer source lists', { skip: !ex
     fields.find((f) => f.key === key).options.map((o) => o.value).filter((v) => v !== 'static');
   assert.deepEqual(offered(CONTENT_SOURCE_FIELDS, 'content_source'), [...web.CONTENT_SOURCES]);
   assert.deepEqual(offered(IMAGE_SOURCE_FIELDS, 'image_source'), [...web.IMAGE_SOURCES]);
+});
+
+// ── M185: the four blog templates (one H1 from the magic section) ─────────
+
+test('no H1 is offered on the four blog template types', async () => {
+  const { NO_H1_PAGE_TYPES } = await import('./inspectorFields.ts');
+  const blogTypes = ['BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'];
+  assert.deepEqual([...NO_H1_PAGE_TYPES].sort(), ['PRODUCT_CONTENT', ...blogTypes].sort());
+  for (const id of ['rich-text', 'hero-banner', 'image-with-text']) {
+    const schema = findSectionSchema(id);
+    for (const page of blogTypes) {
+      const v = visibleInspectorFields(schema, {}, page);
+      for (const f of [...v.settingsFields, ...v.contentFields]) {
+        if (f.type === 'select' && isTagSelectKey(f.key)) {
+          assert.ok(!(f.options || []).some((o) => o.value === 'h1'), `${id}.${f.key} offers h1 on ${page}`);
+          assert.notEqual(f.defaultValue, 'h1', `${id}.${f.key} defaults to h1 on ${page}`);
+        }
+        if (f.type === 'richtext') assert.equal(f.noH1, true, `${id}.${f.key} on ${page}`);
+      }
+    }
+  }
+  // Lower-case types read the same; the shared schema is not mutated.
+  const level = (page) => visibleInspectorFields(findSectionSchema('rich-text'), {}, page).settingsFields.find((f) => f.key === 'heading_level');
+  assert.ok(!level('blog_post_template').options.some((o) => o.value === 'h1'));
+  assert.ok(findSectionSchema('rich-text').schema.find((f) => f.key === 'heading_level').options.some((o) => o.value === 'h1'));
+});
+
+test('blog listing fields limited to some blog template types', () => {
+  const listing = findSectionSchema('blog-listing');
+  const shown = (page) => {
+    const v = visibleInspectorFields(listing, listing.defaultSettings, page);
+    return [...v.settingsFields, ...v.contentFields].map((f) => f.key);
+  };
+  assert.ok(shown('BLOG_INDEX_TEMPLATE').includes('show_chips'));
+  assert.ok(shown('BLOG_INDEX_TEMPLATE').includes('featured_style'));
+  assert.ok(!shown('BLOG_INDEX_TEMPLATE').includes('show_breadcrumb'));
+  assert.ok(shown('BLOG_CATEGORY_TEMPLATE').includes('show_chips'));
+  assert.ok(shown('BLOG_CATEGORY_TEMPLATE').includes('show_breadcrumb'));
+  assert.ok(!shown('BLOG_CATEGORY_TEMPLATE').includes('featured_style'));
+  assert.ok(!shown('BLOG_TAG_TEMPLATE').includes('show_chips'));
+  assert.ok(shown('BLOG_TAG_TEMPLATE').includes('show_breadcrumb'));
+  assert.ok(!shown('BLOG_TAG_TEMPLATE').includes('featured_style'));
+  // Every other field shows on all three listing types.
+  for (const page of ['BLOG_INDEX_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
+    for (const key of ['header_style', 'card_style', 'columns', 'sidebar', 'extra_sections']) assert.ok(shown(page).includes(key), `${key} ${page}`);
+  }
 });

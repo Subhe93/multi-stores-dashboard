@@ -417,7 +417,7 @@ test('container schemas: keys, product template only, settings', () => {
     assert.equal(isAvailableForPageType(schema, 'PRODUCT_TEMPLATE'), false, `${id} hidden by default`);
     const on = { layoutContainers: true };
     assert.equal(isAvailableForPageType(schema, 'PRODUCT_TEMPLATE', on), true);
-    for (const t of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER']) {
+    for (const t of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
       assert.equal(isAvailableForPageType(schema, t, on), false, `${id} on ${t}`);
     }
   }

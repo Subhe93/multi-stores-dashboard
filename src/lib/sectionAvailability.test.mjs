@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { isAvailableForPageType } from './sectionAvailability.ts';
 import { SECTION_SCHEMAS } from './section-schemas.ts';
 
-const CONTENT_PAGES = ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE'];
+const CONTENT_PAGES = ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'];
 const CHROME_PAGES = ['HEADER', 'FOOTER'];
 
 test('a section without pageTypes shows on content pages only', () => {
@@ -110,7 +110,7 @@ test('the product content slot is offered on the product template only', () => {
   assert.equal(slot.gate, undefined);
   assert.equal(isAvailableForPageType(slot, 'PRODUCT_TEMPLATE'), true);
   assert.equal(isAvailableForPageType(slot, 'PRODUCT_TEMPLATE', { layoutContainers: false }), true);
-  for (const type of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'PRODUCT_CONTENT', 'HEADER', 'FOOTER']) {
+  for (const type of ['HOME', 'STATIC', 'LANDING', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'PRODUCT_CONTENT', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
     assert.equal(isAvailableForPageType(slot, type), false, type);
   }
   for (const loc of ['en', 'ar', 'tr', 'de', 'fr', 'sv']) {
@@ -125,8 +125,12 @@ test('every dashboard section is classified for product content', () => {
   // Sections owned by a store app are not product content (same rule as the
   // web's productContentAllowList test); today only the catalog sections.
   const appOwned = SECTION_SCHEMAS.filter((s) => s.requiresApp).map((s) => s.id);
-  // M184 added the blog's latest posts section.
-  assert.deepEqual(appOwned, ['catalog-header', 'catalog-grid', 'catalog-tiers', 'catalog-facts', 'catalog-versions', 'blog-latest-posts']);
+  // M184 added the blog's latest posts section, M185 the two blog template
+  // sections.
+  assert.deepEqual(appOwned, [
+    'catalog-header', 'catalog-grid', 'catalog-tiers', 'catalog-facts', 'catalog-versions',
+    'blog-latest-posts', 'blog-listing', 'blog-article',
+  ]);
   for (const id of appOwned) assert.ok(!allowed.has(id), `${id} must not be allowed product content`);
   const appOwnedSet = new Set(appOwned);
   const unclassified = SECTION_SCHEMAS.map((s) => s.id).filter(

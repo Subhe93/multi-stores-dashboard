@@ -169,7 +169,7 @@ test('brand-band: offered on HOME, STATIC, LANDING and FOOTER only', () => {
   for (const pageType of ['HOME', 'STATIC', 'LANDING', 'FOOTER']) {
     assert.equal(isAvailableForPageType(band, pageType), true, pageType);
   }
-  for (const pageType of ['HEADER', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE']) {
+  for (const pageType of ['HEADER', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE']) {
     assert.equal(isAvailableForPageType(band, pageType), false, pageType);
   }
 });

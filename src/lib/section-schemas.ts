@@ -93,6 +93,11 @@ export interface SectionSchema {
     | 'PRODUCT_CONTENT'
     | 'HEADER'
     | 'FOOTER'
+    // M185: the builder templates of the blog pages (store app `blog`).
+    | 'BLOG_INDEX_TEMPLATE'
+    | 'BLOG_POST_TEMPLATE'
+    | 'BLOG_CATEGORY_TEMPLATE'
+    | 'BLOG_TAG_TEMPLATE'
   >;
   // Also allowed in the HEADER and FOOTER builders, on top of the page types
   // above (or of the default when `pageTypes` is omitted). Mirrors the web
@@ -1991,7 +1996,7 @@ const BASE_SECTION_SCHEMAS: SectionSchema[] = [
       en: 'Email capture form. Three styles: surface card, plain inline, or gradient banner.',
       ar: 'نموذج بريد إلكتروني. ثلاثة أنماط.',
     },
-    pageTypes: ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'FOOTER'],
+    pageTypes: ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'],
     translatable: ['heading', 'subheading', 'placeholder', 'button_label', 'success_message'],
     schema: [
       {
@@ -2031,7 +2036,7 @@ const BASE_SECTION_SCHEMAS: SectionSchema[] = [
       en: '18 platforms (Instagram, TikTok, X, …) with brand colors or your own palette. Horizontal/vertical/grid layouts, three shapes, hover effects.',
       ar: '18 منصّة (إنستغرام، تيك توك، إكس، …) بألوان كل منصّة أو لوحة ألوانك. تخطيطات أفقي/عمودي/شبكة، ثلاثة أشكال، تأثيرات تمرير.',
     },
-    pageTypes: ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER'],
+    pageTypes: ['HOME', 'STATIC', 'LANDING', 'PRODUCT_TEMPLATE', 'CATALOG_TEMPLATE', 'COLLECTION_TEMPLATE', 'HEADER', 'FOOTER', 'BLOG_INDEX_TEMPLATE', 'BLOG_POST_TEMPLATE', 'BLOG_CATEGORY_TEMPLATE', 'BLOG_TAG_TEMPLATE'],
     translatable: ['heading', 'subheading', 'items'],
     schema: [
       { key: 'heading', type: 'text', label: { en: 'Heading (optional)', ar: 'العنوان (اختياري)' } },

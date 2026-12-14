@@ -163,6 +163,13 @@ export interface PreviewUpdateInput {
   currency?: string | null;
   /** The store's apps and tax settings from the same owner read. */
   store?: PreviewStoreInfo | null;
+  /**
+   * M185: raw blog sample of a blog template page (previewBlogSample.ts),
+   * null / absent until loaded. Sent with `blogKey` (sample key + load
+   * counter) so the preview rebuilds its context only when the sample changed.
+   */
+  blog?: unknown;
+  blogKey?: string | null;
 }
 
 /**
@@ -190,6 +197,12 @@ export function buildPreviewUpdateMessage(input: PreviewUpdateInput): Record<str
   if (input.store) {
     message.apps = input.store.apps;
     message.tax = input.store.tax;
+  }
+  // Blog sample (M185) only once loaded, so the preview keeps its
+  // placeholder (or its last sample) otherwise.
+  if (input.blog !== null && input.blog !== undefined && typeof input.blogKey === 'string' && input.blogKey) {
+    message.blog = input.blog;
+    message.blogKey = input.blogKey;
   }
   return message;
 }

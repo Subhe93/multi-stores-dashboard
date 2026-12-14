@@ -13,6 +13,8 @@ import {
   type PreviewProduct,
   type PreviewStoreInfo,
 } from '@/lib/previewSampleProduct';
+import { blogPreviewSampleKey, loadPreviewBlogSample, type BlogPreviewSample } from '@/lib/previewBlogSample';
+import { blogSamplePath, isBlogTemplateType } from '@/lib/blogTemplates';
 import { DEVICE_WIDTHS, type BuilderPageType, type DevicePreset, type SectionInstance } from './types';
 
 type Translator = ReturnType<typeof useTranslations>;
@@ -49,6 +51,10 @@ interface LivePreviewProps {
   // product with it and posts it to the preview, because the preview route
   // reads it anonymously and a store that is not LIVE refuses that read.
   token?: string | null;
+  // M185: on a blog template, the store-relative path of the page the loaded
+  // sample shows (/blog, /blog/<post>, /blog/category/<slug>, ...), or null
+  // while none is loaded. Drives the builder's "View" link.
+  onBlogSamplePath?: (path: string | null) => void;
 }
 
 export interface LivePreviewHandle {
@@ -80,6 +86,7 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(funct
     onSectionAction,
     onInlineEdit,
     token,
+    onBlogSamplePath,
   },
   ref,
 ) {
@@ -162,6 +169,49 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(funct
     };
   }, [storeInfoKey]);
 
+  // M185: sample posts of a blog template, read with the owner's token (see
+  // previewBlogSample.ts) and keyed by store + type + content locale, so a
+  // locale or page switch never shows stale data. Every finished read bumps
+  // the load counter: `blogKey` tells the preview to rebuild its context
+  // only when a new sample arrived, not on every edit.
+  const [loadedBlog, setLoadedBlog] = useState<{
+    key: string;
+    sample: BlogPreviewSample | null;
+    loadId: number;
+  } | null>(null);
+  const blogLoadsRef = useRef(0);
+  const blogType = token && isBlogTemplateType(pageType) ? (pageType as string) : '';
+  const blogSampleKey = blogType ? blogPreviewSampleKey(storeSlug, blogType, storeLocale) : '';
+  useEffect(() => {
+    if (!blogSampleKey) return;
+    let cancelled = false;
+    loadPreviewBlogSample(
+      (endpoint) => api<unknown>(endpoint, { token: tokenRef.current ?? undefined }),
+      storeSlug,
+      blogType,
+      storeLocale,
+    ).then((sample) => {
+      if (cancelled) return;
+      blogLoadsRef.current += 1;
+      setLoadedBlog({ key: blogSampleKey, sample, loadId: blogLoadsRef.current });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [blogSampleKey, storeSlug, blogType, storeLocale]);
+  const blogCurrent = blogSampleKey && loadedBlog?.key === blogSampleKey ? loadedBlog : null;
+  const blogSample = blogCurrent?.sample ?? null;
+  const blogKey = blogCurrent && blogCurrent.sample ? `${blogCurrent.key}\n${blogCurrent.loadId}` : null;
+
+  // Report the sample page's path for the builder's "View" link.
+  const onBlogSamplePathRef = useRef(onBlogSamplePath);
+  useEffect(() => {
+    onBlogSamplePathRef.current = onBlogSamplePath;
+  }, [onBlogSamplePath]);
+  useEffect(() => {
+    onBlogSamplePathRef.current?.(blogSample ? blogSamplePath(blogSample) : null);
+  }, [blogSample]);
+
   const updateMessage = useMemo(
     () =>
       buildPreviewUpdateMessage({
@@ -173,8 +223,10 @@ export const LivePreview = forwardRef<LivePreviewHandle, LivePreviewProps>(funct
         menus,
         product: sampleProduct,
         store: storeInfo,
+        blog: blogSample,
+        blogKey,
       }),
-    [themeKey, themeCustomizations, previewSections, storeLocale, primaryLocale, menus, sampleProduct, storeInfo],
+    [themeKey, themeCustomizations, previewSections, storeLocale, primaryLocale, menus, sampleProduct, storeInfo, blogSample, blogKey],
   );
   const updateMessageRef = useRef(updateMessage);
   useEffect(() => {

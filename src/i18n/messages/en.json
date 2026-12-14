@@ -2376,7 +2376,9 @@
         "pageSubtitle": "What visitors see at /legal/… on your store: privacy policy, terms of sale, returns and shipping."
       },
       "legalBadge": "Legal page",
-      "deleteLegalNote": "After deleting, visitors see the standard text again."
+      "deleteLegalNote": "After deleting, visitors see the standard text again.",
+      "blogTemplates": "Blog pages",
+      "blogTemplatesDesc": "Design the blog index, post, category and tag pages."
     },
     "newPage": {
       "title": "New Page",
@@ -7000,7 +7002,9 @@
     "BLOG_CATEGORY_LIMIT": "Your blog can have up to 100 categories.",
     "BLOG_TAG_LIMIT": "Your blog can have up to 2,000 tags.",
     "BLOG_FEATURED_LIMIT": "Up to 3 posts can be featured. Switch another one off first.",
-    "BLOG_REDIRECT_TARGET_INVALID": "The chosen page for the old address is not available. Choose another one."
+    "BLOG_REDIRECT_TARGET_INVALID": "The chosen page for the old address is not available. Choose another one.",
+    "BLOG_APP_DISABLED": "The Blog app is switched off. Turn it on under Apps first.",
+    "BLOG_TEMPLATE_USE_ENSURE": "Blog page designs are opened from the blog screen."
   },
   "builder": {
     "failedToLoadPage": "Failed to load page",
@@ -7044,7 +7048,11 @@
       "CUSTOM": "Custom",
       "HEADER": "Header",
       "FOOTER": "Footer",
-      "PRODUCT_CONTENT": "Product page content"
+      "PRODUCT_CONTENT": "Product page content",
+      "BLOG_INDEX_TEMPLATE": "Blog page",
+      "BLOG_POST_TEMPLATE": "Blog post page",
+      "BLOG_CATEGORY_TEMPLATE": "Blog category page",
+      "BLOG_TAG_TEMPLATE": "Blog tag page"
     },
     "unknownSectionType": "Unknown section type",
     "tabContent": "Content",
@@ -7486,6 +7494,13 @@
       "emptyTitle": "Add your first section",
       "emptyHint": "Build this product’s page content from text, images, video and more. Nothing appears on the store until you publish.",
       "publishFailed": "The content could not be published. Please try again."
+    },
+    "blogTemplate": {
+      "reset": "Back to built-in design",
+      "resetConfirmTitle": "Use the built-in design?",
+      "resetConfirmBody": "Visitors will see the built-in blog page again. Your sections stay saved here as a draft.",
+      "resetDone": "The built-in design is live again.",
+      "notCreated": "Not designed yet · click to start"
     }
   },
   "product": {
@@ -11480,6 +11495,20 @@
       "readOnly": "The Blog app is switched off: this post can be read but not changed.",
       "previewNeedsSlug": "Save the post first.",
       "viewInStore": "View in store"
+    },
+    "design": {
+      "title": "Blog design",
+      "hint": "Design your blog pages in the builder: add sections around the posts and change the layout. Until you publish a design, the blog keeps its built-in look.",
+      "index": "Blog page",
+      "indexDesc": "The list of all posts and the search results.",
+      "post": "Post page",
+      "postDesc": "How every post looks.",
+      "category": "Category page",
+      "categoryDesc": "The posts of one category.",
+      "tag": "Tag page",
+      "tagDesc": "The posts with one tag.",
+      "edit": "Edit design",
+      "opening": "Opening…"
     }
   }
 }
