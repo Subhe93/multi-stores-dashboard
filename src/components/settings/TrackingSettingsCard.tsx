@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleSwitch } from '@/components/common/ToggleSwitch';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { useStorefrontUrl } from '@/lib/useStorefrontUrl';
 import {
   MEDIA_VENDOR_LABELS,
   TRACKER_VENDOR_LABELS,
@@ -20,9 +22,16 @@ import {
 import {
   TRACKING_ID_FIELDS,
   TRACKING_ID_RULES,
+  GTM_MODES,
   clarityPatch,
+  gtmPatch,
+  gtmPreviewUrl,
   normalizeTrackingId as normalizeId,
   showClarityConsentWarning,
+  showGtmGa4DoubleWarning,
+  showGtmMissingIdWarning,
+  toGtmMode,
+  type GtmMode,
   type TrackingIdField,
 } from '@/lib/trackingIds';
 
@@ -42,7 +51,10 @@ import {
 // the ids (lib/consentLog `consentSetup`) shows this mapping live.
 //
 // The Clarity id is sent only when the owner changed it, so a parent that does
-// not pass `clarity_project_id` can never clear a stored id by saving.
+// not pass `clarity_project_id` can never clear a stored id by saving. The
+// Google Tag Manager id and mode (M188) follow the same rule (`gtmPatch`).
+// GTM is always gated under Marketing; preview mode loads it only for
+// browsers that opened the store with ?gtm_preview=1.
 //
 // Meta Conversions API: the access token is write-only. The API never returns
 // it, only `meta_capi_token_set`; the field is sent only when the owner typed
@@ -54,6 +66,8 @@ export interface TrackingSettings {
   meta_pixel_id: string | null;
   tiktok_pixel_id: string | null;
   clarity_project_id: string | null;
+  gtm_container_id: string | null;
+  gtm_mode: GtmMode;
   consent_required: boolean;
   meta_capi_token_set: boolean;
   meta_test_event_code: string | null;
@@ -64,6 +78,8 @@ interface TrackingForm {
   meta_pixel_id: string;
   tiktok_pixel_id: string;
   clarity_project_id: string;
+  gtm_container_id: string;
+  gtm_mode: GtmMode;
   consent_required: boolean;
   meta_test_event_code: string;
   // A newly typed token (never the stored one) and the pending "remove".
@@ -91,6 +107,8 @@ function toForm(value: Partial<TrackingSettings> | null | undefined): TrackingFo
     meta_pixel_id: value?.meta_pixel_id ?? '',
     tiktok_pixel_id: value?.tiktok_pixel_id ?? '',
     clarity_project_id: value?.clarity_project_id ?? '',
+    gtm_container_id: value?.gtm_container_id ?? '',
+    gtm_mode: toGtmMode(value?.gtm_mode),
     consent_required: value?.consent_required !== false,
     meta_test_event_code: value?.meta_test_event_code ?? '',
     meta_capi_token: '',
@@ -120,6 +138,8 @@ export function TrackingSettingsCard({ token, value, onSaved }: Props) {
   const t = useTranslations('creator.settings.tracking');
   const tSetup = useTranslations('consentLog.setup');
   const describeError = useApiError();
+  const { baseUrl } = useStorefrontUrl();
+  const [previewCopied, setPreviewCopied] = useState(false);
   const [form, setForm] = useState<TrackingForm>(() => toForm(value));
   const [saved, setSaved] = useState<TrackingForm>(() => toForm(value));
   const [saving, setSaving] = useState(false);
@@ -157,6 +177,7 @@ export function TrackingSettingsCard({ token, value, onSaved }: Props) {
       const field = [...CAPI_FIELDS, ...ID_FIELDS].find((f) => err.errors!.some((m) => m.includes(f)));
       if (field) return t(`invalid.${field}`);
       if (err.errors.some((m) => m.includes('consent_required'))) return t('invalid.consent_required');
+      if (err.errors.some((m) => m.includes('gtm_mode'))) return t('invalid.gtm_mode');
     }
     return describeError(err);
   };
@@ -172,10 +193,13 @@ export function TrackingSettingsCard({ token, value, onSaved }: Props) {
       meta_pixel_id: normalizeId('meta_pixel_id', form.meta_pixel_id) || null,
       tiktok_pixel_id: normalizeId('tiktok_pixel_id', form.tiktok_pixel_id) || null,
       clarity_project_id: normalizeId('clarity_project_id', form.clarity_project_id) || null,
+      gtm_container_id: normalizeId('gtm_container_id', form.gtm_container_id) || null,
+      gtm_mode: form.gtm_mode,
       consent_required: form.consent_required,
     };
-    // Clarity: sent only when changed (see the header comment).
+    // Clarity and GTM: sent only when changed (see the header comment).
     const clarityBody = clarityPatch(form.clarity_project_id, saved.clarity_project_id);
+    const gtmBody = gtmPatch(form.gtm_container_id, saved.gtm_container_id, form.gtm_mode, saved.gtm_mode);
     // Write-only token: sent only when replaced (new value) or removed (null).
     // Absent from the body = the stored token is kept.
     const tokenPatch: { meta_capi_token?: string | null } = newToken
@@ -193,6 +217,7 @@ export function TrackingSettingsCard({ token, value, onSaved }: Props) {
           meta_pixel_id: ids.meta_pixel_id ?? '',
           tiktok_pixel_id: ids.tiktok_pixel_id ?? '',
           ...clarityBody,
+          ...gtmBody,
           consent_required: ids.consent_required,
           meta_test_event_code: testCode,
           ...tokenPatch,
@@ -227,6 +252,19 @@ export function TrackingSettingsCard({ token, value, onSaved }: Props) {
   const anyId = ID_FIELDS.some((f) => form[f].trim() !== '');
   const clarityConsentWarning = showClarityConsentWarning(form.clarity_project_id, form.consent_required);
   const setup = consentSetup(form);
+  const gtmMissingId = showGtmMissingIdWarning(form.gtm_mode, form.gtm_container_id);
+  const gtmGa4Double = showGtmGa4DoubleWarning(form.ga4_measurement_id, form.gtm_container_id, form.gtm_mode);
+  const previewLink = baseUrl ? gtmPreviewUrl(baseUrl) : null;
+  const copyPreviewLink = async () => {
+    if (!previewLink) return;
+    try {
+      await navigator.clipboard.writeText(previewLink);
+      setPreviewCopied(true);
+      window.setTimeout(() => setPreviewCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the link stays selectable in the field.
+    }
+  };
   const vendorList = (vendors: TrackerVendor[]) => vendors.map((v) => TRACKER_VENDOR_LABELS[v]).join(', ');
   const typingToken = form.meta_capi_token.trim() !== '';
   // A stored token that this save keeps (nothing typed, not being removed).
@@ -338,6 +376,56 @@ export function TrackingSettingsCard({ token, value, onSaved }: Props) {
             <p className="text-[11px] text-muted-foreground">{t('clarity_project_id.help')}</p>
             <p className="text-[11px] text-amber-600">{t('clarity_project_id.noCustomCode')}</p>
           </div>
+
+          {/* Google Tag Manager (M188): always gated under Marketing. */}
+          <div className="space-y-3 border-s-2 border-muted ps-3">
+            {idField('gtm_container_id', 'GTM-XXXXXXX')}
+            <div className="space-y-1">
+              <Label htmlFor="tr_gtm_mode">{t('gtm_mode.label')}</Label>
+              <SearchableSelect
+                id="tr_gtm_mode"
+                value={form.gtm_mode}
+                onChange={(v) => update({ gtm_mode: toGtmMode(v) })}
+                options={GTM_MODES.map((m) => ({ value: m, label: t(`gtm_mode.${m}`) }))}
+              />
+              <p className="text-[11px] text-muted-foreground">
+                {form.gtm_mode === 'preview'
+                  ? t('gtm_mode.previewHelp')
+                  : form.gtm_mode === 'live'
+                    ? t('gtm_mode.liveHelp')
+                    : t('gtm_mode.offHelp')}
+              </p>
+            </div>
+            {form.gtm_mode === 'preview' && previewLink && (
+              <div className="space-y-1">
+                <Label htmlFor="tr_gtm_preview_link">{t('gtm.previewLink')}</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="tr_gtm_preview_link"
+                    value={previewLink}
+                    readOnly
+                    dir="ltr"
+                    className="font-mono"
+                    onFocus={(e) => e.currentTarget.select()}
+                  />
+                  <Button type="button" variant="outline" size="sm" onClick={copyPreviewLink}>
+                    {previewCopied ? t('gtm.copied') : t('gtm.copy')}
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">{t('gtm.previewLinkHint')}</p>
+              </div>
+            )}
+            {gtmMissingId && (
+              <p className="text-[11px] text-amber-600" role="status">
+                {t('gtm.missingId')}
+              </p>
+            )}
+            {gtmGa4Double && (
+              <p className="text-[11px] text-amber-600" role="status">
+                {t('gtm.ga4Double')}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Consent v2: categories in the storefront cookie banner and the vendors in each. */}
@@ -375,6 +463,7 @@ export function TrackingSettingsCard({ token, value, onSaved }: Props) {
               </li>
             ))}
           </ul>
+          {setup.previewOnly && <p className="text-[11px] text-muted-foreground">{t('gtm.previewOnlySetup')}</p>}
           {setup.ungated.length > 0 && (
             <p className="text-[11px] text-amber-600">{tSetup('ungated', { vendors: vendorList(setup.ungated) })}</p>
           )}

@@ -3015,6 +3015,28 @@
           "help": "Clarity ne se charge toujours qu’après que le visiteur a accepté les cookies. Dans Clarity, réglez le masquage sur Strict (Settings → Masking) pour que les textes des clients, comme les noms, n’apparaissent jamais dans les enregistrements, et excluez votre propre adresse IP.",
           "noCustomCode": "Ne collez pas le code de suivi Clarity dans une section de code personnalisé ou HTML : le code personnalisé n’attend pas le consentement et enregistrerait les visiteurs avant qu’ils acceptent les cookies."
         },
+        "gtm_container_id": {
+          "label": "ID de conteneur Google Tag Manager",
+          "hint": "Dans Google Tag Manager → Administration → Paramètres du conteneur, par ex. GTM-ABC1234. Chargé uniquement pour les visiteurs qui acceptent les cookies Marketing."
+        },
+        "gtm_mode": {
+          "label": "Mode Google Tag Manager",
+          "off": "Désactivé",
+          "preview": "Aperçu (test)",
+          "live": "En ligne",
+          "offHelp": "Le conteneur n'est pas chargé sur la boutique.",
+          "previewHelp": "Chargé uniquement pour les visiteurs qui ouvrent la boutique avec ?gtm_preview=1, pour tester avec Tag Assistant. Les visiteurs ordinaires ne sont pas concernés.",
+          "liveHelp": "Chargé pour tous les visiteurs qui acceptent les cookies Marketing. Les visiteurs ayant déjà accepté sont sollicités une nouvelle fois, car un nouveau service est ajouté."
+        },
+        "gtm": {
+          "previewLink": "Lien d'aperçu",
+          "previewLinkHint": "Ouvrez ce lien (ou lancez Tag Assistant avec) et acceptez les cookies Marketing. L'aperçu reste actif dans cet onglet jusqu'à sa fermeture ; ?gtm_preview=0 le désactive.",
+          "copy": "Copier",
+          "copied": "Copié",
+          "missingId": "Saisissez l'ID du conteneur, sinon Google Tag Manager reste désactivé.",
+          "ga4Double": "Google Analytics est aussi renseigné ci-dessus. Si votre conteneur contient aussi des balises GA4, les pages vues et les achats sont comptés deux fois : gardez GA4 soit ici, soit dans le conteneur.",
+          "previewOnlySetup": "Google Tag Manager est en mode aperçu : il n'est proposé sous Marketing qu'aux navigateurs ayant ouvert la boutique avec ?gtm_preview=1."
+        },
         "invalid": {
           "ga4_measurement_id": "L'ID de mesure GA4 doit ressembler à G-XXXXXXXXXX.",
           "meta_pixel_id": "L'ID du Meta Pixel ne doit contenir que des chiffres (au moins 5).",
@@ -3022,6 +3044,8 @@
           "meta_test_event_code": "Le code d’événement de test ne peut contenir que des lettres, des chiffres, « _ » et « - » (40 caractères max.).",
           "tiktok_pixel_id": "L'ID du TikTok Pixel ne doit contenir que des lettres et des chiffres (8 à 64 caractères).",
           "clarity_project_id": "L’ID de projet Clarity doit comporter 8 à 12 lettres et chiffres, par ex. abcdefghij (uniquement l’ID, pas le code de suivi).",
+          "gtm_container_id": "L'ID du conteneur doit ressembler à GTM-XXXXXXX (4 à 12 lettres et chiffres après GTM-).",
+          "gtm_mode": "Choisissez Désactivé, Aperçu ou En ligne pour Google Tag Manager.",
           "consent_required": "Le réglage du bandeau cookies doit être activé ou désactivé."
         },
         "consentRequired": "Demander le consentement aux cookies",

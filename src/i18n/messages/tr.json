@@ -3015,6 +3015,28 @@
           "help": "Clarity her zaman yalnızca ziyaretçi çerezleri kabul ettikten sonra yüklenir. Clarity’de maskelemeyi Strict olarak ayarlayın (Settings → Masking), böylece isim gibi müşteri metinleri kayıtlarda asla görünmez; kendi IP adresinizi de hariç tutun.",
           "noCustomCode": "Clarity izleme kodunu özel kod veya HTML bölümüne yapıştırmayın: özel kod onay beklemez ve ziyaretçileri çerezleri kabul etmeden önce kaydeder."
         },
+        "gtm_container_id": {
+          "label": "Google Tag Manager kapsayıcı kimliği",
+          "hint": "Google Tag Manager → Yönetici → Kapsayıcı ayarları bölümünde bulunur, ör. GTM-ABC1234. Yalnızca Pazarlama çerezlerini kabul eden ziyaretçiler için yüklenir."
+        },
+        "gtm_mode": {
+          "label": "Google Tag Manager modu",
+          "off": "Kapalı",
+          "preview": "Önizleme (test)",
+          "live": "Canlı",
+          "offHelp": "Kapsayıcı mağazada yüklenmez.",
+          "previewHelp": "Yalnızca mağazayı ?gtm_preview=1 ile açan ziyaretçiler için yüklenir; Tag Assistant ile test içindir. Normal ziyaretçiler etkilenmez.",
+          "liveHelp": "Pazarlama çerezlerini kabul eden tüm ziyaretçiler için yüklenir. Daha önce kabul eden ziyaretçilere yeni bir hizmet eklendiği için bir kez daha sorulur."
+        },
+        "gtm": {
+          "previewLink": "Önizleme bağlantısı",
+          "previewLinkHint": "Bu bağlantıyı açın (veya Tag Assistant'ı bununla başlatın) ve Pazarlama çerezlerini kabul edin. Önizleme, o tarayıcı sekmesi kapanana kadar açık kalır; ?gtm_preview=0 kapatır.",
+          "copy": "Kopyala",
+          "copied": "Kopyalandı",
+          "missingId": "Kapsayıcı kimliğini girin, aksi halde Google Tag Manager kapalı kalır.",
+          "ga4Double": "Yukarıda Google Analytics de ayarlı. Kapsayıcınız da GA4 etiketleri içeriyorsa sayfa görüntülemeleri ve satın almalar iki kez sayılır: GA4'ü ya burada ya da kapsayıcıda tutun.",
+          "previewOnlySetup": "Google Tag Manager önizleme modunda: Pazarlama altında yalnızca mağazayı ?gtm_preview=1 ile açan tarayıcılara sunulur."
+        },
         "invalid": {
           "ga4_measurement_id": "GA4 ölçüm kimliği G-XXXXXXXXXX biçiminde olmalıdır.",
           "meta_pixel_id": "Meta Pixel kimliği yalnızca rakamlardan oluşmalıdır (en az 5).",
@@ -3022,6 +3044,8 @@
           "meta_test_event_code": "Test olayı kodu yalnızca harf, rakam, \"_\" ve \"-\" içerebilir (en fazla 40 karakter).",
           "tiktok_pixel_id": "TikTok Pixel kimliği yalnızca harf ve rakamlardan oluşmalıdır (8–64 karakter).",
           "clarity_project_id": "Clarity proje kimliği 8–12 harf ve rakamdan oluşmalıdır, ör. abcdefghij (izleme kodu değil, yalnızca kimlik).",
+          "gtm_container_id": "Kapsayıcı kimliği GTM-XXXXXXX biçiminde olmalıdır (GTM- sonrasında 4–12 harf ve rakam).",
+          "gtm_mode": "Google Tag Manager için Kapalı, Önizleme veya Canlı seçin.",
           "consent_required": "Çerez bildirimi ayarı açık veya kapalı olmalıdır."
         },
         "consentRequired": "Çerez onayı iste",

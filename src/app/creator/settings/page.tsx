@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 import { CheckoutSettingsCard } from '@/components/settings/CheckoutSettingsCard';
 import { TrackingSettingsCard, type TrackingSettings } from '@/components/settings/TrackingSettingsCard';
 import { ConsentLogCard } from '@/components/settings/ConsentLogCard';
+import { toGtmMode } from '@/lib/trackingIds';
 import { TwoFactorCard } from '@/components/security/TwoFactorCard';
 import { ChangePasswordCard } from '@/components/security/ChangePasswordCard';
 import { useReauth } from '@/components/security/ReauthDialog';
@@ -74,6 +75,9 @@ interface StoreInfo {
   tiktok_pixel_id?: string | null;
   // Microsoft Clarity project id (always consent-gated on the storefront).
   clarity_project_id?: string | null;
+  // Google Tag Manager (M188): container id + 'off' | 'preview' | 'live'.
+  gtm_container_id?: string | null;
+  gtm_mode?: string | null;
   consent_required?: boolean;
   // Meta Conversions API: the token is write-only (never returned); the API
   // only says whether one is stored.
@@ -1060,6 +1064,8 @@ export default function CreatorSettingsPage() {
               meta_pixel_id: store.meta_pixel_id ?? null,
               tiktok_pixel_id: store.tiktok_pixel_id ?? null,
               clarity_project_id: store.clarity_project_id ?? null,
+              gtm_container_id: store.gtm_container_id ?? null,
+              gtm_mode: toGtmMode(store.gtm_mode),
               consent_required: store.consent_required !== false,
               meta_capi_token_set: store.meta_capi_token_set === true,
               meta_test_event_code: store.meta_test_event_code ?? null,
@@ -1071,9 +1077,13 @@ export default function CreatorSettingsPage() {
         {/* Consent v2 log (proof of cookie consent): only when a tracker is set. */}
         {token &&
           store &&
-          [store.ga4_measurement_id, store.meta_pixel_id, store.tiktok_pixel_id, store.clarity_project_id].some(
-            (id) => typeof id === 'string' && id.trim() !== '',
-          ) && <ConsentLogCard token={token} />}
+          [
+            store.ga4_measurement_id,
+            store.meta_pixel_id,
+            store.tiktok_pixel_id,
+            store.clarity_project_id,
+            store.gtm_container_id,
+          ].some((id) => typeof id === 'string' && id.trim() !== '') && <ConsentLogCard token={token} />}
       </TabsContent>
 
       <TabsContent value="business" className="max-w-2xl space-y-4 pt-4">

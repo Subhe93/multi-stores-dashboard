@@ -153,6 +153,7 @@ test('category overview mirrors the storefront vendor mapping', () => {
     marketing: ['meta', 'tiktok'],
     ungated: [],
     banner: true,
+    previewOnly: false,
   });
   // Consent off: GA4/Meta/TikTok load for everyone, Clarity stays gated.
   assert.deepEqual(consentSetup({ ...all, consent_required: false }), {
@@ -160,18 +161,21 @@ test('category overview mirrors the storefront vendor mapping', () => {
     marketing: [],
     ungated: ['ga4', 'meta', 'tiktok'],
     banner: true,
+    previewOnly: false,
   });
   assert.deepEqual(consentSetup({ ga4_measurement_id: 'G-X', consent_required: false }), {
     analytics: [],
     marketing: [],
     ungated: ['ga4'],
     banner: false,
+    previewOnly: false,
   });
   assert.deepEqual(consentSetup({ ga4_measurement_id: '  ', meta_pixel_id: null }), {
     analytics: [],
     marketing: [],
     ungated: [],
     banner: false,
+    previewOnly: false,
   });
 });
 
@@ -181,4 +185,43 @@ test('Marketing names Google (ad signals) only when GA4 is gated and marketing i
   assert.deepEqual(marketingVendorLabels(consentSetup({ meta_pixel_id: '123' })), ['Meta Pixel']);
   assert.deepEqual(marketingVendorLabels(consentSetup({ ga4_measurement_id: 'G-X' })), []);
   assert.deepEqual(marketingVendorLabels(consentSetup({ ...all, consent_required: false })), []);
+});
+
+// M188: Google Tag Manager is always Marketing-gated; listed only when live.
+test('GTM: live lists it under Marketing (also with consent off), preview only flags it', () => {
+  const gtm = { gtm_container_id: 'GTM-WH48P24B' };
+  assert.deepEqual(consentSetup({ ...gtm, gtm_mode: 'live' }), {
+    analytics: [],
+    marketing: ['gtm'],
+    ungated: [],
+    banner: true,
+    previewOnly: false,
+  });
+  assert.deepEqual(consentSetup({ ...gtm, gtm_mode: 'live', consent_required: false }).marketing, ['gtm']);
+  assert.deepEqual(consentSetup({ ...gtm, gtm_mode: 'preview' }), {
+    analytics: [],
+    marketing: [],
+    ungated: [],
+    banner: false,
+    previewOnly: true,
+  });
+  const off = consentSetup({ ...gtm, gtm_mode: 'off' });
+  assert.equal(off.banner, false);
+  assert.equal(off.previewOnly, false);
+  // A mode without an id is treated as off.
+  assert.deepEqual(consentSetup({ gtm_container_id: '', gtm_mode: 'live' }).marketing, []);
+  assert.equal(consentSetup({ gtm_container_id: null, gtm_mode: 'preview' }).previewOnly, false);
+});
+
+test('Marketing names Google Ads for GTM, once, also next to gated GA4', () => {
+  assert.deepEqual(
+    marketingVendorLabels(consentSetup({ gtm_container_id: 'GTM-WH48P24B', gtm_mode: 'live' })),
+    ['Google Tag Manager', 'Google Ads'],
+  );
+  assert.deepEqual(
+    marketingVendorLabels(
+      consentSetup({ ga4_measurement_id: 'G-X', gtm_container_id: 'GTM-WH48P24B', gtm_mode: 'live' }),
+    ),
+    ['Google Tag Manager', 'Google Ads'],
+  );
 });

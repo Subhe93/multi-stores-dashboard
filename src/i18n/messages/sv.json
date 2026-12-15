@@ -3015,6 +3015,28 @@
           "help": "Clarity laddas alltid först när besökaren har accepterat cookies. Välj maskeringsläget Strict i Clarity (Settings → Masking) så att kundtexter som namn aldrig syns i inspelningarna, och undanta din egen IP-adress.",
           "noCustomCode": "Klistra inte in Claritys spårningskod i en sektion för egen kod eller HTML: egen kod väntar inte på samtycke och skulle spela in besökare innan de har accepterat cookies."
         },
+        "gtm_container_id": {
+          "label": "Google Tag Manager-container-ID",
+          "hint": "Finns i Google Tag Manager → Administratör → Containerinställningar, t.ex. GTM-ABC1234. Laddas bara för besökare som godkänner marknadsföringscookies."
+        },
+        "gtm_mode": {
+          "label": "Läge för Google Tag Manager",
+          "off": "Av",
+          "preview": "Förhandsvisning (test)",
+          "live": "Live",
+          "offHelp": "Containern laddas inte i butiken.",
+          "previewHelp": "Laddas bara för besökare som öppnar butiken med ?gtm_preview=1, för test med Tag Assistant. Vanliga besökare påverkas inte.",
+          "liveHelp": "Laddas för alla besökare som godkänner marknadsföringscookies. Besökare som redan har godkänt tillfrågas en gång till eftersom en ny tjänst läggs till."
+        },
+        "gtm": {
+          "previewLink": "Förhandsvisningslänk",
+          "previewLinkHint": "Öppna länken (eller starta Tag Assistant med den) och godkänn marknadsföringscookies. Förhandsvisningen gäller i den webbläsarfliken tills den stängs; ?gtm_preview=0 stänger av den.",
+          "copy": "Kopiera",
+          "copied": "Kopierad",
+          "missingId": "Ange container-ID, annars förblir Google Tag Manager avstängt.",
+          "ga4Double": "Google Analytics är också angivet ovan. Om containern också innehåller GA4-taggar räknas sidvisningar och köp två gånger: ha GA4 antingen här eller i containern.",
+          "previewOnlySetup": "Google Tag Manager är i förhandsvisningsläge: det erbjuds under Marknadsföring bara för webbläsare som öppnat butiken med ?gtm_preview=1."
+        },
         "invalid": {
           "ga4_measurement_id": "GA4 mät-id måste se ut som G-XXXXXXXXXX.",
           "meta_pixel_id": "Meta Pixel-id får bara innehålla siffror (minst 5).",
@@ -3022,6 +3044,8 @@
           "meta_test_event_code": "Testhändelsekoden får bara innehålla bokstäver, siffror, ”_” och ”-” (högst 40 tecken).",
           "tiktok_pixel_id": "TikTok Pixel-id får bara innehålla bokstäver och siffror (8–64 tecken).",
           "clarity_project_id": "Clarity projekt-id måste vara 8–12 bokstäver och siffror, t.ex. abcdefghij (bara id:t, inte spårningskoden).",
+          "gtm_container_id": "Container-ID måste se ut som GTM-XXXXXXX (4–12 bokstäver och siffror efter GTM-).",
+          "gtm_mode": "Välj Av, Förhandsvisning eller Live för Google Tag Manager.",
           "consent_required": "Inställningen för cookiebannern måste vara på eller av."
         },
         "consentRequired": "Be om samtycke till cookies",

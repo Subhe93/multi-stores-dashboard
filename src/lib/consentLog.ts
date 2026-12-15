@@ -227,7 +227,7 @@ export function exportRangeError(from: string, to: string): 'required' | 'order'
 
 // ── Category overview (contract §2.2) ────────────────────────────────────────
 
-export type TrackerVendor = 'ga4' | 'clarity' | 'meta' | 'tiktok';
+export type TrackerVendor = 'ga4' | 'clarity' | 'meta' | 'tiktok' | 'gtm';
 
 /** Proper names, identical in every locale (same as the storefront labels). */
 export const TRACKER_VENDOR_LABELS: Record<TrackerVendor, string> = {
@@ -235,6 +235,7 @@ export const TRACKER_VENDOR_LABELS: Record<TrackerVendor, string> = {
   clarity: 'Microsoft Clarity',
   meta: 'Meta Pixel',
   tiktok: 'TikTok Pixel',
+  gtm: 'Google Tag Manager',
 };
 
 export const MEDIA_VENDOR_LABELS = ['YouTube', 'Vimeo', 'Google Maps'] as const;
@@ -244,6 +245,8 @@ export interface ConsentSetupInput {
   meta_pixel_id?: string | null;
   tiktok_pixel_id?: string | null;
   clarity_project_id?: string | null;
+  gtm_container_id?: string | null;
+  gtm_mode?: string | null;
   consent_required?: boolean;
 }
 
@@ -256,12 +259,18 @@ export interface ConsentSetup {
   ungated: TrackerVendor[];
   /** Whether the storefront shows the first-layer banner at all. */
   banner: boolean;
+  /**
+   * GTM is in preview mode: it is offered under Marketing only to browsers
+   * that opened the store with ?gtm_preview=1, so it is not listed above.
+   */
+  previewOnly: boolean;
 }
 
 /**
  * The categories the storefront offers for these settings, mirroring the
- * web `storeVendors()`: Clarity is always gated; GA4/Meta/TikTok are gated
- * unless consent is turned off, then they load for everyone.
+ * web `storeVendors()`: Clarity and Google Tag Manager are always gated;
+ * GA4/Meta/TikTok are gated unless consent is turned off, then they load for
+ * everyone. GTM is listed for the public only in live mode.
  */
 export function consentSetup(input: ConsentSetupInput): ConsentSetup {
   const has = (v: string | null | undefined) => typeof v === 'string' && v.trim() !== '';
@@ -273,7 +282,15 @@ export function consentSetup(input: ConsentSetupInput): ConsentSetup {
   if (has(input.clarity_project_id)) analytics.push('clarity');
   if (has(input.meta_pixel_id)) (gated ? marketing : ungated).push('meta');
   if (has(input.tiktok_pixel_id)) (gated ? marketing : ungated).push('tiktok');
-  return { analytics, marketing, ungated, banner: analytics.length + marketing.length > 0 };
+  const gtmId = has(input.gtm_container_id);
+  if (gtmId && input.gtm_mode === 'live') marketing.push('gtm');
+  return {
+    analytics,
+    marketing,
+    ungated,
+    banner: analytics.length + marketing.length > 0,
+    previewOnly: gtmId && input.gtm_mode === 'preview',
+  };
 }
 
 /** Google's ad signals: named under Marketing when GA4 is consent-gated. */
@@ -283,10 +300,12 @@ export const GOOGLE_ADS_LABEL = 'Google Ads';
  * Labels listed under "Marknadsföring", mirroring the web
  * `marketingVendorKeys()`: the gated pixels, plus Google when GA4 is gated,
  * because a marketing grant also sends GA4 the ad_storage / ad_user_data /
- * ad_personalization signals (Consent Mode v2). Empty when not offered.
+ * ad_personalization signals (Consent Mode v2), or when GTM is listed (its
+ * container carries Google Ads conversions). Empty when not offered.
  */
 export function marketingVendorLabels(setup: ConsentSetup): string[] {
   if (setup.marketing.length === 0) return [];
   const labels = setup.marketing.map((v) => TRACKER_VENDOR_LABELS[v]);
-  return setup.analytics.includes('ga4') ? [...labels, GOOGLE_ADS_LABEL] : labels;
+  const google = setup.analytics.includes('ga4') || setup.marketing.includes('gtm');
+  return google ? [...labels, GOOGLE_ADS_LABEL] : labels;
 }
