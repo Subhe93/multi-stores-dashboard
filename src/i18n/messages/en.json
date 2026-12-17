@@ -2907,6 +2907,8 @@
         "noAccountsHint": "No account email after a first order and no \"view your order\" link in order emails or on the confirmation page. Customer details are still saved.",
         "shippingEarly": "Show shipping cost on the product page",
         "shippingEarlyHint": "Adds \"+ shipping\" or \"Free shipping\" to each option and next to the buy button, for the store's default country.",
+        "legalLinks": "Show terms and returns links at checkout",
+        "legalLinksHint": "Adds a line by the pay button with links to your terms of sale, returns policy and privacy policy. Publish your own texts first. Not shown in the Kustom checkout.",
         "heading": {
           "label": "Checkout heading",
           "hint": "Shown above the Kustom payment form.",
@@ -2948,7 +2950,7 @@
           "siteUrl": "Website address",
           "siteUrlHint": "Your own website, starting with https:// (e.g. https://example.se). The checkout logo and \"continue shopping\" links lead here.",
           "returnUrl": "Page after payment (optional)",
-          "returnUrlHint": "A page on the same website, e.g. https://example.se/tack?order={order_number}. {order_number} is replaced with the order number; nothing else is added. Empty = the website address.",
+          "returnUrlHint": "A page on the same website, e.g. https://example.se/tack?order={order_number}. {order_number} is replaced with the order number and {locale} with the customer's language (e.g. en); nothing else is added. Empty = the website address.",
           "returnMode": "After payment",
           "mode": {
             "button": "Show a \"back to website\" button",
@@ -2963,6 +2965,13 @@
           "focus": "Focused storefront",
           "focusHint": "Shows only the logo, a link back to your website and the cart, and sends the home page, collections and other browsing pages to your website. Product pages, cart and checkout stay.",
           "focusNeedsSite": "Enter the website address first.",
+          "focusLayout": {
+            "label": "Product page look",
+            "booking": "Booking",
+            "bookingHint": "One image and a compact page, for courses and services (standard).",
+            "goods": "Goods",
+            "goodsHint": "Image gallery and delivery information, for cards that are shipped: the page says \"Your card\" and \"Personalise your card\"."
+          },
           "reauthNote": "Setting or changing the website address asks for your password. Every change is logged and emailed to you.",
           "reauthDescription": "Confirm your password to change the website customers are sent to after paying.",
           "reasons": {
@@ -2972,7 +2981,7 @@
             "userinfo_not_allowed": "The address may not contain a user name or password.",
             "port_not_allowed": "The address may not contain a port number.",
             "host_not_allowed": "Use a real domain name. The page after payment must be on the website address (or its www. version).",
-            "placeholder_not_allowed": "Only {order_number} may be used, and not in the domain name.",
+            "placeholder_not_allowed": "Only {order_number} and {locale} may be used, and not in the domain name.",
             "external_site_url_required": "Enter the website address first.",
             "store_host_not_allowed": "Use the address of your own website, not this store's address or domain."
           }

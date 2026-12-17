@@ -2907,6 +2907,8 @@
         "noAccountsHint": "Inget kontomejl efter en första beställning och ingen länk \"visa din beställning\" i ordermejl eller på bekräftelsesidan. Kunduppgifterna sparas fortfarande.",
         "shippingEarly": "Visa fraktkostnad på produktsidan",
         "shippingEarlyHint": "Lägger till \"+ frakt\" eller \"Fri frakt\" på varje alternativ och vid köpknappen, för butikens standardland.",
+        "legalLinks": "Visa länkar till villkor och returer i kassan",
+        "legalLinksHint": "Lägger till en rad vid betalknappen med länkar till köpvillkor, returpolicy och integritetspolicy. Publicera dina egna texter först. Visas inte i Kustom-kassan.",
         "heading": {
           "label": "Rubrik i kassan",
           "hint": "Visas ovanför Kustoms betalformulär.",
@@ -2948,7 +2950,7 @@
           "siteUrl": "Webbplatsens adress",
           "siteUrlHint": "Din egen webbplats, som börjar med https:// (t.ex. https://example.se). Logotypen i kassan och länkarna \"fortsätt handla\" leder hit.",
           "returnUrl": "Sida efter betalning (valfritt)",
-          "returnUrlHint": "En sida på samma webbplats, t.ex. https://example.se/tack?order={order_number}. {order_number} ersätts med ordernumret; inget annat läggs till. Tomt = webbplatsens adress.",
+          "returnUrlHint": "En sida på samma webbplats, t.ex. https://example.se/tack?order={order_number}. {order_number} ersätts med ordernumret och {locale} med kundens språk (t.ex. sv); inget annat läggs till. Tomt = webbplatsens adress.",
           "returnMode": "Efter betalning",
           "mode": {
             "button": "Visa en knapp \"tillbaka till webbplatsen\"",
@@ -2963,6 +2965,13 @@
           "focus": "Fokuserad butik",
           "focusHint": "Visar bara logotypen, en länk tillbaka till din webbplats och varukorgen; startsidan, kollektioner och andra sidor för att bläddra leder till din webbplats. Produktsidor, varukorg och kassa finns kvar.",
           "focusNeedsSite": "Ange webbplatsens adress först.",
+          "focusLayout": {
+            "label": "Produktsidans utseende",
+            "booking": "Bokning",
+            "bookingHint": "En bild och en kompakt sida, för kurser och tjänster (standard).",
+            "goods": "Varor",
+            "goodsHint": "Bildgalleri och leveransinformation, för kort som skickas: sidan visar \"Ditt kort\" och \"Anpassa ditt kort\"."
+          },
           "reauthNote": "Att ange eller ändra webbplatsens adress kräver ditt lösenord. Varje ändring loggas och mejlas till dig.",
           "reauthDescription": "Bekräfta ditt lösenord för att ändra webbplatsen som kunderna skickas till efter betalningen.",
           "reasons": {
@@ -2972,7 +2981,7 @@
             "userinfo_not_allowed": "Adressen får inte innehålla användarnamn eller lösenord.",
             "port_not_allowed": "Adressen får inte innehålla ett portnummer.",
             "host_not_allowed": "Använd ett riktigt domännamn. Sidan efter betalning måste ligga på webbplatsens adress (eller dess www.-version).",
-            "placeholder_not_allowed": "Endast {order_number} får användas, och inte i domännamnet.",
+            "placeholder_not_allowed": "Endast {order_number} och {locale} får användas, och inte i domännamnet.",
             "external_site_url_required": "Ange webbplatsens adress först.",
             "store_host_not_allowed": "Använd adressen till din egen webbplats, inte den här butikens adress eller domän."
           }

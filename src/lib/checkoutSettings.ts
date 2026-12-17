@@ -33,12 +33,22 @@ export interface CheckoutSettings {
   // Label of the "return to the website after payment" button per locale.
   // Sent only next to a site; null only to clear a stored one.
   return_label?: Record<string, string> | null;
+  // Look of the focused product page. Sent as 'goods' when chosen, and as
+  // 'booking' only to reset a stored choice (omitted = the API keeps it).
+  focus_product_layout?: FocusProductLayout;
+  // Terms, returns and privacy links at checkout: sent as true when on, and
+  // as false only to turn a stored one off (omitted = the API keeps it).
+  checkout_legal_links?: boolean;
   // Kustom checkout heading logo. Sent as swish / none when chosen, and as
   // 'klarna' only to reset a stored choice (omitted = the API keeps it).
   checkout_badge?: CheckoutBadge;
   // One line under that heading per locale; null only to clear a stored one.
   checkout_note?: Record<string, string> | null;
 }
+
+/** Looks of the focused product page; 'booking' is the standard one. */
+export const FOCUS_PRODUCT_LAYOUTS = ['booking', 'goods'] as const;
+export type FocusProductLayout = (typeof FOCUS_PRODUCT_LAYOUTS)[number];
 
 /** Logo in the heading of the Kustom checkout ("Betala med [logo]"). */
 export const CHECKOUT_BADGES = ['klarna', 'swish', 'none'] as const;
@@ -63,7 +73,8 @@ export interface CheckoutSettingsForm {
   coupon_autoapply: boolean;
   /** The store's own website ('' = none). */
   external_site_url: string;
-  /** After-payment target on that site ('' = the site URL); may hold {order_number}. */
+  /** After-payment target on that site ('' = the site URL); may hold
+   *  {order_number} and {locale}. */
   return_url: string;
   return_mode: ReturnMode;
   /** "Back to site" label per store locale. */
@@ -71,11 +82,16 @@ export interface CheckoutSettingsForm {
   /** Focused storefront: present (true) only when on, so the form of every
    *  store without it is the former one. Needs a website address. */
   external_focus?: boolean;
+  /** Look of the focused product page: present only as 'goods'. Kept while
+   *  the focused storefront is off, so switching it back on restores it. */
+  focus_product_layout?: Exclude<FocusProductLayout, 'booking'>;
   /** Store without customer accounts: present (true) only when on. Does not
    *  need a website address. */
   no_customer_accounts?: boolean;
   /** Shipping cost on the product page: present (true) only when on. */
   show_shipping_early?: boolean;
+  /** Terms, returns and privacy links at checkout: present (true) only when on. */
+  checkout_legal_links?: boolean;
   /** Label of the return button on the paid confirmation page per store
    *  locale: present only while at least one locale has text. */
   return_label?: Record<string, string>;
@@ -129,8 +145,10 @@ export function toCheckoutForm(raw: unknown): CheckoutSettingsForm {
     return_mode: site && s.return_mode === 'auto' ? 'auto' : 'button',
     back_label: site ? labelMap(s.back_label) : {},
     ...(site && s.external_focus === true ? { external_focus: true } : {}),
+    ...(site && s.focus_product_layout === 'goods' ? { focus_product_layout: 'goods' as const } : {}),
     ...(s.no_customer_accounts === true ? { no_customer_accounts: true } : {}),
     ...(s.show_shipping_early === true ? { show_shipping_early: true } : {}),
+    ...(s.checkout_legal_links === true ? { checkout_legal_links: true } : {}),
     ...(site && hasLabelText(returnLabel) ? { return_label: returnLabel } : {}),
     ...headingKeys(
       s.checkout_badge === 'swish' || s.checkout_badge === 'none' ? s.checkout_badge : undefined,
@@ -171,17 +189,34 @@ export function withCheckoutNote(form: CheckoutSettingsForm, locale: string, tex
  */
 function withOptionalKeys(
   form: CheckoutSettingsForm,
-  patch: Pick<CheckoutSettingsForm, 'external_focus' | 'no_customer_accounts' | 'show_shipping_early' | 'return_label'>,
+  patch: Pick<
+    CheckoutSettingsForm,
+    | 'external_focus'
+    | 'focus_product_layout'
+    | 'no_customer_accounts'
+    | 'show_shipping_early'
+    | 'checkout_legal_links'
+    | 'return_label'
+  >,
 ): CheckoutSettingsForm {
-  const { external_focus, no_customer_accounts, show_shipping_early, return_label, checkout_badge, checkout_note, ...rest } = {
-    ...form,
-    ...patch,
-  };
+  const {
+    external_focus,
+    focus_product_layout,
+    no_customer_accounts,
+    show_shipping_early,
+    checkout_legal_links,
+    return_label,
+    checkout_badge,
+    checkout_note,
+    ...rest
+  } = { ...form, ...patch };
   return {
     ...rest,
     ...(external_focus === true ? { external_focus: true } : {}),
+    ...(focus_product_layout === 'goods' ? { focus_product_layout } : {}),
     ...(no_customer_accounts === true ? { no_customer_accounts: true } : {}),
     ...(show_shipping_early === true ? { show_shipping_early: true } : {}),
+    ...(checkout_legal_links === true ? { checkout_legal_links: true } : {}),
     ...(return_label && hasLabelText(return_label) ? { return_label } : {}),
     ...headingKeys(checkout_badge, checkout_note),
   };
@@ -190,6 +225,16 @@ function withOptionalKeys(
 /** The form with the focused storefront switched on or off (off = key absent). */
 export function withExternalFocus(form: CheckoutSettingsForm, on: boolean): CheckoutSettingsForm {
   return withOptionalKeys(form, { external_focus: on });
+}
+
+/** The form with the look of the focused product page set (booking = key absent). */
+export function withFocusProductLayout(form: CheckoutSettingsForm, layout: FocusProductLayout): CheckoutSettingsForm {
+  return withOptionalKeys(form, { focus_product_layout: layout === 'goods' ? 'goods' : undefined });
+}
+
+/** The form with the checkout legal links on or off (off = key absent). */
+export function withCheckoutLegalLinks(form: CheckoutSettingsForm, on: boolean): CheckoutSettingsForm {
+  return withOptionalKeys(form, { checkout_legal_links: on });
 }
 
 /** The form with "store without customer accounts" on or off (off = key absent). */
@@ -302,9 +347,18 @@ export const EXTERNAL_URL_REASONS = [
 export type ExternalUrlReason = (typeof EXTERNAL_URL_REASONS)[number];
 
 export const ORDER_NUMBER_PLACEHOLDER = '{order_number}';
+export const LOCALE_PLACEHOLDER = '{locale}';
 const MAX_EXTERNAL_URL_LENGTH = 500;
-const PLACEHOLDER_SENTINEL = 'zzorderxnumberzz';
+// Stand-ins for the allowed return_url placeholders while the URL is parsed.
+const PLACEHOLDER_SENTINELS: readonly (readonly [string, string])[] = [
+  [ORDER_NUMBER_PLACEHOLDER, 'zzorderxnumberzz'],
+  [LOCALE_PLACEHOLDER, 'zzreturnxlocalezz'],
+];
 const HOST_LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+function toSentinels(value: string): string {
+  return PLACEHOLDER_SENTINELS.reduce((url, [token, sentinel]) => url.split(token).join(sentinel), value);
+}
 
 function isDnsHostName(hostname: string): boolean {
   if (!hostname || hostname.length > 253 || hostname.startsWith('[')) return false;
@@ -324,9 +378,9 @@ export function externalUrlProblem(raw: string, allowPlaceholder: boolean): Exte
   const authority = value.slice('https://'.length).split(/[/?#]/, 1)[0] || '';
   if (/[{}]/.test(authority)) return 'placeholder_not_allowed';
   for (const token of value.match(/\{[^{}]*\}/g) ?? []) {
-    if (!allowPlaceholder || token !== ORDER_NUMBER_PLACEHOLDER) return 'placeholder_not_allowed';
+    if (!allowPlaceholder || !PLACEHOLDER_SENTINELS.some(([known]) => known === token)) return 'placeholder_not_allowed';
   }
-  const swapped = value.split(ORDER_NUMBER_PLACEHOLDER).join(PLACEHOLDER_SENTINEL);
+  const swapped = toSentinels(value);
   if (/[{}]/.test(swapped)) return 'placeholder_not_allowed';
   let url: URL;
   try {
@@ -342,7 +396,7 @@ export function externalUrlProblem(raw: string, allowPlaceholder: boolean): Exte
 
 function hostOf(url: string): string | null {
   try {
-    return new URL(url.trim().split(ORDER_NUMBER_PLACEHOLDER).join(PLACEHOLDER_SENTINEL)).hostname;
+    return new URL(toSentinels(url.trim())).hostname;
   } catch {
     return null;
   }
@@ -416,12 +470,22 @@ function trimmedLabels(map: Record<string, string>): Record<string, string> | nu
  * `had.noCustomerAccounts` / `had.returnLabel`: the stored settings have the
  * option on / a button text. Only then is turning it off sent explicitly
  * (`false` / `null`); a store that never used them sends neither key.
+ * `had.focusProductLayout` / `had.legalLinks` follow the same rule
+ * (`'booking'` / `false`).
  */
 export function toCheckoutBody(
   form: CheckoutSettingsForm,
   hadExternalSite = false,
   hadExternalFocus = false,
-  had: { shippingEarly?: boolean; noCustomerAccounts?: boolean; returnLabel?: boolean; checkoutBadge?: boolean; checkoutNote?: boolean } = {},
+  had: {
+    shippingEarly?: boolean;
+    noCustomerAccounts?: boolean;
+    returnLabel?: boolean;
+    checkoutBadge?: boolean;
+    checkoutNote?: boolean;
+    focusProductLayout?: boolean;
+    legalLinks?: boolean;
+  } = {},
 ): CheckoutSettings | null {
   const params = parseCouponParams(form.coupon_param_text);
   const settings: CheckoutSettings = {
@@ -442,6 +506,8 @@ export function toCheckoutBody(
     else if (had.returnLabel) settings.return_label = null;
     if (form.external_focus === true) settings.external_focus = true;
     else if (hadExternalFocus) settings.external_focus = false;
+    if (form.focus_product_layout) settings.focus_product_layout = form.focus_product_layout;
+    else if (had.focusProductLayout) settings.focus_product_layout = 'booking';
   } else if (hadExternalSite) {
     settings.external_site_url = null;
     settings.return_url = null;
@@ -451,6 +517,8 @@ export function toCheckoutBody(
   else if (had.noCustomerAccounts) settings.no_customer_accounts = false;
   if (form.show_shipping_early === true) settings.show_shipping_early = true;
   else if (had.shippingEarly) settings.show_shipping_early = false;
+  if (form.checkout_legal_links === true) settings.checkout_legal_links = true;
+  else if (had.legalLinks) settings.checkout_legal_links = false;
   // Checkout heading: sent when chosen; a stored choice is reset explicitly.
   if (form.checkout_badge) settings.checkout_badge = form.checkout_badge;
   else if (had.checkoutBadge) settings.checkout_badge = 'klarna';
@@ -470,6 +538,7 @@ export function isDefaultCheckoutSettings(s: CheckoutSettings): boolean {
     !s.external_site_url &&
     s.no_customer_accounts !== true &&
     s.show_shipping_early !== true &&
+    s.checkout_legal_links !== true &&
     (!s.checkout_badge || s.checkout_badge === 'klarna') &&
     !s.checkout_note &&
     s.coupon_param.length === d.coupon_param.length &&

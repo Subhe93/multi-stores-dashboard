@@ -2907,6 +2907,8 @@
         "noAccountsHint": "Aucun e-mail de création de compte après une première commande et aucun lien « Voir votre commande » dans les e-mails de commande ni sur la page de confirmation. Les données des clients restent enregistrées.",
         "shippingEarly": "Afficher les frais de livraison sur la page produit",
         "shippingEarlyHint": "Ajoute « + livraison » ou « Livraison gratuite » à chaque option et près du bouton d'achat, pour le pays par défaut de la boutique.",
+        "legalLinks": "Afficher les liens vers les conditions et les retours au paiement",
+        "legalLinksHint": "Ajoute près du bouton de paiement une ligne avec des liens vers vos conditions de vente, votre politique de retour et votre politique de confidentialité. Publiez d’abord vos propres textes. Non affiché dans le paiement Kustom.",
         "heading": {
           "label": "Titre du paiement",
           "hint": "Affiché au-dessus du formulaire de paiement Kustom.",
@@ -2948,7 +2950,7 @@
           "siteUrl": "Adresse du site",
           "siteUrlHint": "Votre propre site, commençant par https:// (par ex. https://example.se). Le logo du paiement et les liens « Continuer mes achats » y mènent.",
           "returnUrl": "Page après le paiement (facultatif)",
-          "returnUrlHint": "Une page du même site, par ex. https://example.se/tack?order={order_number}. {order_number} est remplacé par le numéro de commande ; rien d’autre n’est ajouté. Vide = l’adresse du site.",
+          "returnUrlHint": "Une page du même site, par ex. https://example.se/tack?order={order_number}. {order_number} est remplacé par le numéro de commande et {locale} par la langue du client (par ex. fr) ; rien d’autre n’est ajouté. Vide = l’adresse du site.",
           "returnMode": "Après le paiement",
           "mode": {
             "button": "Afficher un bouton « Retour au site »",
@@ -2963,6 +2965,13 @@
           "focus": "Boutique épurée",
           "focusHint": "Affiche uniquement le logo, un lien de retour vers votre site et le panier ; la page d’accueil, les collections et les autres pages de navigation renvoient vers votre site. Les pages produit, le panier et le paiement restent.",
           "focusNeedsSite": "Saisissez d’abord l’adresse du site.",
+          "focusLayout": {
+            "label": "Apparence de la page produit",
+            "booking": "Réservation",
+            "bookingHint": "Une image et une page compacte, pour les cours et les services (standard).",
+            "goods": "Articles",
+            "goodsHint": "Galerie d’images et informations de livraison, pour les cartes expédiées : la page affiche « Votre carte » et « Personnalisez votre carte »."
+          },
           "reauthNote": "Définir ou modifier l’adresse du site demande votre mot de passe. Chaque modification est journalisée et vous est envoyée par e-mail.",
           "reauthDescription": "Confirmez votre mot de passe pour modifier le site vers lequel les clients sont renvoyés après le paiement.",
           "reasons": {
@@ -2972,7 +2981,7 @@
             "userinfo_not_allowed": "L’adresse ne peut pas contenir de nom d’utilisateur ni de mot de passe.",
             "port_not_allowed": "L’adresse ne peut pas contenir de numéro de port.",
             "host_not_allowed": "Utilisez un vrai nom de domaine. La page après le paiement doit être sur l’adresse du site (ou sa version www.).",
-            "placeholder_not_allowed": "Seul {order_number} est autorisé, et pas dans le nom de domaine.",
+            "placeholder_not_allowed": "Seuls {order_number} et {locale} sont autorisés, et pas dans le nom de domaine.",
             "external_site_url_required": "Saisissez d’abord l’adresse du site.",
             "store_host_not_allowed": "Utilisez l’adresse de votre propre site, pas l’adresse ni le domaine de cette boutique."
           }

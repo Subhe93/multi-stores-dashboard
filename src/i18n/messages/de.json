@@ -2907,6 +2907,8 @@
         "noAccountsHint": "Keine Konto-E-Mail nach der ersten Bestellung und kein Link „Bestellung ansehen“ in Bestell-E-Mails oder auf der Bestätigungsseite. Kundendaten werden weiterhin gespeichert.",
         "shippingEarly": "Versandkosten auf der Produktseite anzeigen",
         "shippingEarlyHint": "Zeigt \"+ Versand\" oder \"Kostenloser Versand\" bei jeder Option und neben dem Kaufbutton, für das Standardland des Shops.",
+        "legalLinks": "Links zu AGB und Rückgabe an der Kasse anzeigen",
+        "legalLinksHint": "Fügt beim Bezahlbutton eine Zeile mit Links zu deinen Verkaufsbedingungen, der Rückgaberichtlinie und der Datenschutzerklärung hinzu. Veröffentliche zuerst deine eigenen Texte. Wird in der Kustom-Kasse nicht angezeigt.",
         "heading": {
           "label": "Überschrift im Checkout",
           "hint": "Wird über dem Kustom-Zahlungsformular angezeigt.",
@@ -2948,7 +2950,7 @@
           "siteUrl": "Website-Adresse",
           "siteUrlHint": "Deine eigene Website, beginnend mit https:// (z. B. https://example.se). Das Logo im Checkout und die Links „Weiter einkaufen“ führen dorthin.",
           "returnUrl": "Seite nach der Zahlung (optional)",
-          "returnUrlHint": "Eine Seite derselben Website, z. B. https://example.se/tack?order={order_number}. {order_number} wird durch die Bestellnummer ersetzt; sonst wird nichts angehängt. Leer = die Website-Adresse.",
+          "returnUrlHint": "Eine Seite derselben Website, z. B. https://example.se/tack?order={order_number}. {order_number} wird durch die Bestellnummer und {locale} durch die Sprache des Kunden (z. B. de) ersetzt; sonst wird nichts angehängt. Leer = die Website-Adresse.",
           "returnMode": "Nach der Zahlung",
           "mode": {
             "button": "Button „Zurück zur Website“ anzeigen",
@@ -2963,6 +2965,13 @@
           "focus": "Fokussierter Shop",
           "focusHint": "Zeigt nur das Logo, einen Link zurück zu deiner Website und den Warenkorb; Startseite, Kollektionen und andere Seiten zum Stöbern leiten auf deine Website weiter. Produktseiten, Warenkorb und Kasse bleiben.",
           "focusNeedsSite": "Gib zuerst die Website-Adresse ein.",
+          "focusLayout": {
+            "label": "Aussehen der Produktseite",
+            "booking": "Buchung",
+            "bookingHint": "Ein Bild und eine kompakte Seite, für Kurse und Dienstleistungen (Standard).",
+            "goods": "Waren",
+            "goodsHint": "Bildergalerie und Lieferinformationen, für Karten, die versendet werden: Auf der Seite steht „Ihre Karte“ und „Personalisieren Sie Ihre Karte“."
+          },
           "reauthNote": "Das Festlegen oder Ändern der Website-Adresse erfordert dein Passwort. Jede Änderung wird protokolliert und dir per E-Mail gemeldet.",
           "reauthDescription": "Bestätige dein Passwort, um die Website zu ändern, zu der Kunden nach der Zahlung geleitet werden.",
           "reasons": {
@@ -2972,7 +2981,7 @@
             "userinfo_not_allowed": "Die Adresse darf keinen Benutzernamen und kein Passwort enthalten.",
             "port_not_allowed": "Die Adresse darf keine Portnummer enthalten.",
             "host_not_allowed": "Verwende einen echten Domainnamen. Die Seite nach der Zahlung muss auf der Website-Adresse (oder ihrer www.-Version) liegen.",
-            "placeholder_not_allowed": "Nur {order_number} ist erlaubt, und nicht im Domainnamen.",
+            "placeholder_not_allowed": "Nur {order_number} und {locale} sind erlaubt, und nicht im Domainnamen.",
             "external_site_url_required": "Gib zuerst die Website-Adresse ein.",
             "store_host_not_allowed": "Verwende die Adresse deiner eigenen Website, nicht die Adresse oder Domain dieses Shops."
           }

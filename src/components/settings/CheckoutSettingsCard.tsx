@@ -8,6 +8,7 @@ import { useApiError } from '@/lib/useApiError';
 import {
   AFTER_ADD_TO_CART,
   CHECKOUT_BADGES,
+  FOCUS_PRODUCT_LAYOUTS,
   MAX_CHECKOUT_NOTE,
   MAX_PAY_BUTTON_LABEL,
   NAMEZ_RECOMMENDED,
@@ -19,8 +20,10 @@ import {
   toCheckoutForm,
   sameCheckoutForm,
   withCheckoutBadge,
+  withCheckoutLegalLinks,
   withCheckoutNote,
   withExternalFocus,
+  withFocusProductLayout,
   withNoCustomerAccounts,
   withShippingEarly,
   withReturnLabel,
@@ -28,6 +31,7 @@ import {
   type CheckoutSettings,
   type CheckoutSettingsForm,
   type ExternalUrlReason,
+  type FocusProductLayout,
   type ReturnMode,
 } from '@/lib/checkoutSettings';
 import type { ReauthAction } from '@/components/security/ReauthDialog';
@@ -77,9 +81,9 @@ const DEFAULT_BACK_LABEL: Record<string, string> = {
   ar: 'العودة إلى {site}',
 };
 
-// Messages that mention the placeholder render it literally ({order_number}
-// is an ICU argument in the message catalog).
-const ORDER_PLACEHOLDER_VALUES = { order_number: '{order_number}' };
+// Messages that mention the placeholders render them literally ({order_number}
+// and {locale} are ICU arguments in the message catalog).
+const ORDER_PLACEHOLDER_VALUES = { order_number: '{order_number}', locale: '{locale}' };
 
 /** Host shown in the default label preview ("example.se"), '' when unknown. */
 function siteHostForPreview(raw: string): string {
@@ -148,15 +152,24 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
     description: t(`external.mode.${key}Hint`),
   }));
 
+  const focusLayoutOptions = FOCUS_PRODUCT_LAYOUTS.map((key) => ({
+    value: key,
+    label: t(`external.focusLayout.${key}`),
+    description: t(`external.focusLayout.${key}Hint`),
+  }));
+
   const update = (patch: Partial<CheckoutSettingsForm>) => {
     setMsg(null);
     setUrlRejection(null);
     setForm((f) => {
       const next = { ...f, ...patch };
-      // The focused storefront and the after-payment button text need a
-      // website address: emptying the address drops them from the form too.
+      // The focused storefront, its product page look and the after-payment
+      // button text need a website address: emptying it drops them too.
       if (next.external_site_url.trim()) return next;
-      const unfocused = next.external_focus ? withExternalFocus(next, false) : next;
+      const unfocused =
+        next.external_focus || next.focus_product_layout
+          ? withFocusProductLayout(withExternalFocus(next, false), 'booking')
+          : next;
       return unfocused.return_label ? withReturnLabel(unfocused, null) : unfocused;
     });
   };
@@ -167,6 +180,8 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
       noCustomerAccounts: saved.no_customer_accounts === true,
       shippingEarly: saved.show_shipping_early === true,
       returnLabel: Boolean(saved.return_label),
+      focusProductLayout: Boolean(saved.focus_product_layout),
+      legalLinks: saved.checkout_legal_links === true,
       checkoutBadge: Boolean(saved.checkout_badge),
       checkoutNote: Boolean(saved.checkout_note),
     });
@@ -234,8 +249,10 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
       return_mode: f.return_mode,
       back_label: f.back_label,
       ...(f.external_focus ? { external_focus: true } : {}),
+      ...(f.focus_product_layout ? { focus_product_layout: f.focus_product_layout } : {}),
       ...(f.no_customer_accounts ? { no_customer_accounts: true } : {}),
       ...(f.show_shipping_early ? { show_shipping_early: true } : {}),
+      ...(f.checkout_legal_links ? { checkout_legal_links: true } : {}),
       ...(f.return_label ? { return_label: f.return_label } : {}),
       ...(f.checkout_badge ? { checkout_badge: f.checkout_badge } : {}),
       ...(f.checkout_note ? { checkout_note: f.checkout_note } : {}),
@@ -309,6 +326,24 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
               setForm((f) => withShippingEarly(f, checked));
             }}
             label={t('shippingEarly')}
+          />
+        </div>
+
+        {/* Terms, returns and privacy links next to the pay button. */}
+        <div className="flex items-center justify-between gap-4 border-t pt-4">
+          <div className="space-y-0.5">
+            <p className="text-sm font-medium">{t('legalLinks')}</p>
+            <p className="text-[11px] text-muted-foreground">{t('legalLinksHint')}</p>
+          </div>
+          <ToggleSwitch
+            id="ck_checkout_legal_links"
+            checked={form.checkout_legal_links === true}
+            onChange={(checked) => {
+              setMsg(null);
+              setUrlRejection(null);
+              setForm((f) => withCheckoutLegalLinks(f, checked));
+            }}
+            label={t('legalLinks')}
           />
         </div>
 
@@ -523,6 +558,22 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
               label={t('external.focus')}
             />
           </div>
+          {/* Look of the focused product page: only with the focused storefront on. */}
+          {hasSite && form.external_focus === true && (
+            <div className="space-y-1.5">
+              <Label htmlFor="ck_focus_product_layout" className="text-xs">{t('external.focusLayout.label')}</Label>
+              <SearchableSelect
+                id="ck_focus_product_layout"
+                options={focusLayoutOptions}
+                value={form.focus_product_layout ?? 'booking'}
+                onChange={(v) => {
+                  setMsg(null);
+                  setUrlRejection(null);
+                  setForm((f) => withFocusProductLayout(f, v as FocusProductLayout));
+                }}
+              />
+            </div>
+          )}
           {hasSite && (
             <>
               <div className="space-y-1.5">

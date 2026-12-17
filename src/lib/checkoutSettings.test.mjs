@@ -13,7 +13,9 @@ import {
   sameCheckoutForm,
   toCheckoutBody,
   toCheckoutForm,
+  withCheckoutLegalLinks,
   withExternalFocus,
+  withFocusProductLayout,
   withNoCustomerAccounts,
   withReturnLabel,
   withShippingEarly,
@@ -371,4 +373,98 @@ test('sameCheckoutForm: a locale field typed into and emptied again is not a cha
   const blank = toCheckoutForm(null);
   assert.equal(sameCheckoutForm(blank, toCheckoutForm(null)), true);
   assert.equal(sameCheckoutForm({ ...blank, coupon_param_text: 'coupon, x' }, blank), false);
+});
+
+// ── Buyer's language on the return URL ({locale}) ──────────────────────────
+
+test('locale placeholder: allowed in path, query and fragment of return_url only', () => {
+  for (const url of [
+    'https://a.se/?lang={locale}',
+    'https://a.se/{locale}/tack',
+    'https://a.se/tack#{locale}',
+    'https://a.se/tack?order={order_number}&lang={locale}',
+  ]) {
+    assert.equal(externalUrlProblem(url, true), null, url);
+    assert.equal(externalUrlProblem(url, false), 'placeholder_not_allowed', url);
+  }
+  for (const url of ['https://{locale}.a.se/', 'https://a.se/?l={lang}', 'https://a.se/?l={Locale}', 'https://a.se/?l={locale', 'https://a.se/?l={{locale}}']) {
+    assert.equal(externalUrlProblem(url, true), 'placeholder_not_allowed', url);
+  }
+});
+
+test('locale placeholder: the host rule still applies and the body keeps the text', () => {
+  const url = 'https://www.primatrafikskola.se/{locale}/tack?order={order_number}';
+  assert.deepEqual(checkoutFormErrors(withSite({ return_url: url })), {});
+  assert.equal(toCheckoutBody(withSite({ return_url: url })).return_url, url);
+  assert.deepEqual(checkoutFormErrors(withSite({ return_url: 'https://primatrafikskola.se.evil.se/?lang={locale}' })), {
+    return_url: 'host_not_allowed',
+  });
+});
+
+// ── Look of the focused product page (focus_product_layout) ────────────────
+
+test('product look: absent unless goods next to a site; former form and body unchanged', () => {
+  for (const v of [undefined, null, 'booking', 'GOODS', true]) {
+    assert.equal('focus_product_layout' in toCheckoutForm({ external_site_url: SITE, focus_product_layout: v }), false);
+  }
+  assert.equal('focus_product_layout' in toCheckoutForm({ focus_product_layout: 'goods' }), false);
+  const stored = { external_site_url: SITE, return_url: null, return_mode: 'button', back_label: null, external_focus: true };
+  const body = toCheckoutBody(toCheckoutForm(stored), true, true, { focusProductLayout: false, legalLinks: false });
+  assert.deepEqual(body, { ...DEFAULT_CHECKOUT_SETTINGS, ...stored });
+});
+
+test('product look: goods is sent; booking only resets a stored one', () => {
+  const stored = { external_site_url: SITE, external_focus: true, focus_product_layout: 'goods' };
+  const form = toCheckoutForm(stored);
+  assert.equal(form.focus_product_layout, 'goods');
+  assert.equal(toCheckoutBody(form, true, true, { focusProductLayout: true }).focus_product_layout, 'goods');
+  const booking = withFocusProductLayout(form, 'booking');
+  assert.equal('focus_product_layout' in booking, false);
+  assert.equal(toCheckoutBody(booking, true, true, { focusProductLayout: true }).focus_product_layout, 'booking');
+  assert.equal('focus_product_layout' in toCheckoutBody(booking, true, true), false);
+  // Switching the focused storefront off and on keeps the choice.
+  assert.equal(sameCheckoutForm(withExternalFocus(withExternalFocus(form, false), true), form), true);
+  // Clearing the site sends no look: the API clears it with the site.
+  const cleared = toCheckoutBody({ ...form, external_site_url: '', phone_required: true }, true, true, { focusProductLayout: true });
+  assert.equal('focus_product_layout' in cleared, false);
+});
+
+// ── Terms and returns links at checkout (checkout_legal_links) ─────────────
+
+test('legal links: absent unless literally true; on sends the key without a site', () => {
+  for (const v of [undefined, null, false, 'yes', 1]) {
+    assert.equal('checkout_legal_links' in toCheckoutForm({ checkout_legal_links: v }), false);
+  }
+  const on = withCheckoutLegalLinks(toCheckoutForm(null), true);
+  assert.deepEqual(toCheckoutBody(on), { ...DEFAULT_CHECKOUT_SETTINGS, checkout_legal_links: true });
+  assert.equal(toCheckoutForm({ checkout_legal_links: true }).checkout_legal_links, true);
+});
+
+test('legal links: off sends false only when stored, or null when all is default', () => {
+  const off = withCheckoutLegalLinks(toCheckoutForm({ checkout_legal_links: true }), false);
+  assert.equal('checkout_legal_links' in off, false);
+  assert.equal(toCheckoutBody(off, false, false, { legalLinks: true }), null);
+  assert.equal(toCheckoutBody({ ...off, phone_required: true }, false, false, { legalLinks: true }).checkout_legal_links, false);
+  assert.equal('checkout_legal_links' in toCheckoutBody({ ...off, phone_required: true }), false);
+});
+
+test('product look and legal links: toggling any option keeps the saved shape', () => {
+  const full = toCheckoutForm({
+    external_site_url: SITE,
+    external_focus: true,
+    focus_product_layout: 'goods',
+    no_customer_accounts: true,
+    show_shipping_early: true,
+    checkout_legal_links: true,
+    return_label: { sv: 'Tack' },
+    checkout_badge: 'swish',
+    checkout_note: { sv: 'Kort' },
+  });
+  const same = (form) => assert.equal(JSON.stringify(form), JSON.stringify(full));
+  same(withFocusProductLayout(withFocusProductLayout(full, 'booking'), 'goods'));
+  same(withCheckoutLegalLinks(withCheckoutLegalLinks(full, false), true));
+  same(withShippingEarly(withShippingEarly(full, false), true));
+  same(withNoCustomerAccounts(withNoCustomerAccounts(full, false), true));
+  assert.equal(sameCheckoutForm(full, withCheckoutLegalLinks(full, false)), false);
+  assert.equal(sameCheckoutForm(full, withFocusProductLayout(full, 'booking')), false);
 });

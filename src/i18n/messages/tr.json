@@ -2907,6 +2907,8 @@
         "noAccountsHint": "İlk siparişten sonra hesap e-postası gönderilmez; sipariş e-postalarında ve onay sayfasında \"siparişinizi görüntüleyin\" bağlantısı yer almaz. Müşteri bilgileri yine kaydedilir.",
         "shippingEarly": "Kargo ücretini ürün sayfasında göster",
         "shippingEarlyHint": "Her seçeneğe ve satın alma düğmesinin yanına, mağazanın varsayılan ülkesi için \"+ kargo\" veya \"Ücretsiz kargo\" ekler.",
+        "legalLinks": "Ödeme sayfasında koşullar ve iade bağlantılarını göster",
+        "legalLinksHint": "Ödeme düğmesinin yanına satış koşulları, iade politikası ve gizlilik politikası bağlantılarını içeren bir satır ekler. Önce kendi metinlerinizi yayınlayın. Kustom ödeme sayfasında gösterilmez.",
         "heading": {
           "label": "Ödeme sayfası başlığı",
           "hint": "Kustom ödeme formunun üstünde gösterilir.",
@@ -2948,7 +2950,7 @@
           "siteUrl": "Web sitesi adresi",
           "siteUrlHint": "https:// ile başlayan kendi web siteniz (ör. https://example.se). Ödeme sayfasındaki logo ve \"Alışverişe devam et\" bağlantıları buraya gider.",
           "returnUrl": "Ödeme sonrası sayfa (isteğe bağlı)",
-          "returnUrlHint": "Aynı sitede bir sayfa, ör. https://example.se/tack?order={order_number}. {order_number} sipariş numarasıyla değiştirilir; başka hiçbir şey eklenmez. Boş = web sitesi adresi.",
+          "returnUrlHint": "Aynı sitede bir sayfa, ör. https://example.se/tack?order={order_number}. {order_number} sipariş numarasıyla, {locale} ise müşterinin diliyle (ör. tr) değiştirilir; başka hiçbir şey eklenmez. Boş = web sitesi adresi.",
           "returnMode": "Ödemeden sonra",
           "mode": {
             "button": "\"Siteye dön\" düğmesi göster",
@@ -2963,6 +2965,13 @@
           "focus": "Odaklı mağaza",
           "focusHint": "Yalnızca logo, web sitenize dönüş bağlantısı ve sepet görünür; ana sayfa, koleksiyonlar ve diğer gezinme sayfaları web sitenize yönlendirilir. Ürün sayfaları, sepet ve ödeme yerinde kalır.",
           "focusNeedsSite": "Önce web sitesi adresini girin.",
+          "focusLayout": {
+            "label": "Ürün sayfası görünümü",
+            "booking": "Rezervasyon",
+            "bookingHint": "Tek görsel ve sade bir sayfa; kurslar ve hizmetler için (standart).",
+            "goods": "Ürün satışı",
+            "goodsHint": "Görsel galerisi ve teslimat bilgileri; kargoyla gönderilen kartlar için: sayfada “Kartınız” ve “Kartınızı kişiselleştirin” yazar."
+          },
           "reauthNote": "Web sitesi adresini girmek veya değiştirmek şifrenizi gerektirir. Her değişiklik kaydedilir ve size e-postayla bildirilir.",
           "reauthDescription": "Müşterilerin ödemeden sonra gönderileceği web sitesini değiştirmek için şifrenizi onaylayın.",
           "reasons": {
@@ -2972,7 +2981,7 @@
             "userinfo_not_allowed": "Adres kullanıcı adı veya şifre içeremez.",
             "port_not_allowed": "Adres port numarası içeremez.",
             "host_not_allowed": "Gerçek bir alan adı kullanın. Ödeme sonrası sayfa, web sitesi adresinde (veya www. sürümünde) olmalıdır.",
-            "placeholder_not_allowed": "Yalnızca {order_number} kullanılabilir ve alan adında kullanılamaz.",
+            "placeholder_not_allowed": "Yalnızca {order_number} ve {locale} kullanılabilir ve alan adında kullanılamaz.",
             "external_site_url_required": "Önce web sitesi adresini girin.",
             "store_host_not_allowed": "Kendi web sitenizin adresini kullanın; bu mağazanın adresini veya alan adını değil."
           }
