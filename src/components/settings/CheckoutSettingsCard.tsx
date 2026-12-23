@@ -11,11 +11,14 @@ import {
   FOCUS_PRODUCT_LAYOUTS,
   MAX_CHECKOUT_NOTE,
   MAX_PAY_BUTTON_LABEL,
+  MAX_TERMS_URL_LENGTH,
+  MAX_TERMS_VERSION_LENGTH,
   NAMEZ_RECOMMENDED,
   RETURN_MODES,
   checkoutFormErrors,
   externalSiteNeedsReauth,
   externalUrlRejection,
+  termsSettingsRejection,
   toCheckoutBody,
   toCheckoutForm,
   sameCheckoutForm,
@@ -27,12 +30,16 @@ import {
   withNoCustomerAccounts,
   withShippingEarly,
   withReturnLabel,
+  withTermsCheckbox,
+  withTermsField,
   type AfterAddToCart,
   type CheckoutSettings,
   type CheckoutSettingsForm,
   type ExternalUrlReason,
   type FocusProductLayout,
   type ReturnMode,
+  type TermsFieldReason,
+  type TermsTextField,
 } from '@/lib/checkoutSettings';
 import type { ReauthAction } from '@/components/security/ReauthDialog';
 import type { ReauthCredentials } from '@/lib/twoFactor';
@@ -85,6 +92,14 @@ const DEFAULT_BACK_LABEL: Record<string, string> = {
 // and {locale} are ICU arguments in the message catalog).
 const ORDER_PLACEHOLDER_VALUES = { order_number: '{order_number}', locale: '{locale}' };
 
+/** Inputs of the terms checkbox block: field, message key, placeholder. */
+const TERMS_INPUTS: readonly { field: TermsTextField; key: string; placeholder: string; optional?: boolean }[] = [
+  { field: 'terms_url', key: 'termsUrl', placeholder: 'https://example.se/kopvillkor' },
+  { field: 'privacy_url', key: 'privacyUrl', placeholder: 'https://example.se/integritetspolicy' },
+  { field: 'refund_url', key: 'refundUrl', placeholder: '/legal/returns', optional: true },
+  { field: 'terms_version', key: 'version', placeholder: '2026-12' },
+];
+
 /** Host shown in the default label preview ("example.se"), '' when unknown. */
 function siteHostForPreview(raw: string): string {
   try {
@@ -105,6 +120,9 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   // The API refused an external URL (P3): shown under that field.
   const [urlRejection, setUrlRejection] = useState<{ field: 'external_site_url' | 'return_url'; reason: ExternalUrlReason } | null>(null);
+
+  // The API refused a terms checkbox value (M190): shown under that field.
+  const [termsRejection, setTermsRejection] = useState<{ field: TermsTextField; reason: TermsFieldReason } | null>(null);
 
   const dirty = !sameCheckoutForm(form, saved);
 
@@ -174,6 +192,26 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
     });
   };
 
+  /** Friendly text of a terms checkbox problem (links and version differ). */
+  const termsReasonText = (field: TermsTextField, reason: TermsFieldReason): string => {
+    if (field === 'terms_version') {
+      return reason === 'required'
+        ? t('terms.reasons.versionRequired')
+        : t('terms.reasons.versionInvalid', { max: MAX_TERMS_VERSION_LENGTH });
+    }
+    if (reason === 'required') return t('terms.reasons.linkRequired');
+    if (reason === 'https_required') return t('terms.reasons.httpsRequired');
+    if (reason === 'too_long') return t('terms.reasons.linkTooLong', { max: MAX_TERMS_URL_LENGTH });
+    return t('terms.reasons.linkInvalid');
+  };
+
+  /** Edits one terms checkbox field. */
+  const setTermsField = (field: TermsTextField, text: string) => {
+    setMsg(null);
+    setTermsRejection(null);
+    setForm((f) => withTermsField(f, field, text));
+  };
+
   // PUT the form; with credentials when the external site URL changes.
   const persist = async (credentials?: ReauthCredentials) => {
     const body = toCheckoutBody(form, saved.external_site_url.trim() !== '', saved.external_focus === true, {
@@ -182,6 +220,11 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
       returnLabel: Boolean(saved.return_label),
       focusProductLayout: Boolean(saved.focus_product_layout),
       legalLinks: saved.checkout_legal_links === true,
+      termsCheckbox: saved.terms_checkbox === true,
+      termsUrl: Boolean(saved.terms_url),
+      privacyUrl: Boolean(saved.privacy_url),
+      refundUrl: Boolean(saved.refund_url),
+      termsVersion: Boolean(saved.terms_version),
       checkoutBadge: Boolean(saved.checkout_badge),
       checkoutNote: Boolean(saved.checkout_note),
     });
@@ -204,10 +247,20 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
     return true;
   };
 
+  /** A refused terms checkbox value becomes a message under its field; true if handled. */
+  const showTermsRejection = (err: unknown): boolean => {
+    const rejection = termsSettingsRejection(err);
+    if (!rejection) return false;
+    setTermsRejection(rejection);
+    setMsg({ type: 'error', text: termsReasonText(rejection.field, rejection.reason) });
+    return true;
+  };
+
   const handleSave = async () => {
     if (saving || hasErrors) return;
     setMsg(null);
     setUrlRejection(null);
+    setTermsRejection(null);
     if (requestReauth && externalSiteNeedsReauth(form, saved)) {
       // Password errors stay in the dialog; a refused URL closes it and is
       // shown on the field instead.
@@ -216,7 +269,7 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
         try {
           await persist(credentials);
         } catch (err) {
-          if (!showUrlRejection(err)) throw err;
+          if (!showUrlRejection(err) && !showTermsRejection(err)) throw err;
         } finally {
           setSaving(false);
         }
@@ -227,7 +280,7 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
     try {
       await persist();
     } catch (err) {
-      if (!showUrlRejection(err)) setMsg({ type: 'error', text: describeError(err) });
+      if (!showUrlRejection(err) && !showTermsRejection(err)) setMsg({ type: 'error', text: describeError(err) });
     } finally {
       setSaving(false);
     }
@@ -241,7 +294,8 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
   const applyNamez = () => {
     setMsg(null);
     // The Namez preset covers the M5.1 keys only; the external site, the
-    // after-payment button text and the no-accounts option stay.
+    // after-payment button text, the no-accounts option and the terms
+    // checkbox stay.
     setForm((f) => ({
       ...toCheckoutForm(NAMEZ_RECOMMENDED),
       external_site_url: f.external_site_url,
@@ -253,6 +307,11 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
       ...(f.no_customer_accounts ? { no_customer_accounts: true } : {}),
       ...(f.show_shipping_early ? { show_shipping_early: true } : {}),
       ...(f.checkout_legal_links ? { checkout_legal_links: true } : {}),
+      ...(f.terms_checkbox ? { terms_checkbox: true } : {}),
+      ...(f.terms_url ? { terms_url: f.terms_url } : {}),
+      ...(f.privacy_url ? { privacy_url: f.privacy_url } : {}),
+      ...(f.refund_url ? { refund_url: f.refund_url } : {}),
+      ...(f.terms_version ? { terms_version: f.terms_version } : {}),
       ...(f.return_label ? { return_label: f.return_label } : {}),
       ...(f.checkout_badge ? { checkout_badge: f.checkout_badge } : {}),
       ...(f.checkout_note ? { checkout_note: f.checkout_note } : {}),
@@ -345,6 +404,69 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
             }}
             label={t('legalLinks')}
           />
+        </div>
+
+        {/* Mandatory terms checkbox (M190): the shopper must tick it to pay.
+            Its links and version are stored on every order as evidence. */}
+        <div className="space-y-3 border-t pt-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium">{t('terms.toggle')}</p>
+              <p className="text-[11px] text-muted-foreground">{t('terms.toggleHint')}</p>
+            </div>
+            <ToggleSwitch
+              id="ck_terms_checkbox"
+              checked={form.terms_checkbox === true}
+              onChange={(checked) => {
+                setMsg(null);
+                setTermsRejection(null);
+                setForm((f) => withTermsCheckbox(f, checked));
+              }}
+              label={t('terms.toggle')}
+            />
+          </div>
+          {(form.terms_checkbox === true || TERMS_INPUTS.some(({ field }) => form[field] || saved[field])) && (
+            <div className="space-y-3 rounded-md border bg-zinc-50/60 p-3">
+              {TERMS_INPUTS.map(({ field, key, placeholder, optional }) => {
+                const isVersion = field === 'terms_version';
+                const reason = errors[field] ?? (termsRejection?.field === field ? termsRejection.reason : undefined);
+                return (
+                  <div key={field} className="space-y-1">
+                    <Label htmlFor={`ck_${field}`} className="text-xs">
+                      {t(`terms.${key}`)}
+                      {optional && <span className="ms-1 font-normal text-muted-foreground">{t('terms.optional')}</span>}
+                    </Label>
+                    <Input
+                      id={`ck_${field}`}
+                      dir="ltr"
+                      inputMode={isVersion ? undefined : 'url'}
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={form[field] ?? ''}
+                      maxLength={isVersion ? MAX_TERMS_VERSION_LENGTH + 20 : MAX_TERMS_URL_LENGTH + 20}
+                      placeholder={placeholder}
+                      onChange={(e) => setTermsField(field, e.target.value)}
+                      aria-invalid={reason ? true : undefined}
+                      aria-describedby={`ck_${field}_help`}
+                      className={isVersion ? 'sm:max-w-xs' : undefined}
+                    />
+                    <p id={`ck_${field}_help`} className={`text-[11px] ${reason ? 'text-red-600' : 'text-muted-foreground'}`}>
+                      {reason ? termsReasonText(field, reason) : t(`terms.${key}Hint`)}
+                    </p>
+                  </div>
+                );
+              })}
+              {form.terms_checkbox === true ? (
+                <ul className="list-disc space-y-0.5 ps-4 text-[11px] text-muted-foreground">
+                  <li>{t('terms.noticeLegalLine')}</li>
+                  <li>{t('terms.noticeKustom')}</li>
+                  <li>{t('terms.noticeEvidence')}</li>
+                </ul>
+              ) : (
+                <p className="text-[11px] text-muted-foreground">{t('terms.keptWhileOff')}</p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Kustom checkout heading: Klarna logo (default), Swish logo, or the

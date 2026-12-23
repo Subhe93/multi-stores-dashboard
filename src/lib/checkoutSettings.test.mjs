@@ -11,6 +11,12 @@ import {
   externalUrlRejection,
   parseCouponParams,
   sameCheckoutForm,
+  TERMS_TEXT_FIELDS,
+  termsCheckboxIssue,
+  termsFieldProblems,
+  termsLinkProblem,
+  termsSettingsRejection,
+  termsVersionProblem,
   toCheckoutBody,
   toCheckoutForm,
   withCheckoutLegalLinks,
@@ -19,6 +25,8 @@ import {
   withNoCustomerAccounts,
   withReturnLabel,
   withShippingEarly,
+  withTermsCheckbox,
+  withTermsField,
 } from './checkoutSettings.ts';
 
 test('toCheckoutForm: null / garbage → defaults; stored value → form', () => {
@@ -467,4 +475,153 @@ test('product look and legal links: toggling any option keeps the saved shape', 
   same(withNoCustomerAccounts(withNoCustomerAccounts(full, false), true));
   assert.equal(sameCheckoutForm(full, withCheckoutLegalLinks(full, false)), false);
   assert.equal(sameCheckoutForm(full, withFocusProductLayout(full, 'booking')), false);
+});
+
+// ── Mandatory terms checkbox (M190) ────────────────────────────────────────
+
+const TERMS = {
+  terms_checkbox: true,
+  terms_url: 'https://mollstrands.se/kopvillkor',
+  privacy_url: '/legal/privacy',
+  refund_url: 'https://mollstrands.se/retur',
+  terms_version: '2026-12',
+};
+
+test('terms checkbox: a store without it keeps the former form and body', () => {
+  const blank = toCheckoutForm(null);
+  for (const k of ['terms_checkbox', ...TERMS_TEXT_FIELDS]) assert.equal(k in blank, false);
+  assert.equal(toCheckoutBody(blank), null);
+  for (const v of [undefined, null, false, 'yes', 1]) {
+    assert.equal('terms_checkbox' in toCheckoutForm({ terms_checkbox: v }), false);
+  }
+  for (const v of [undefined, null, '', 5, {}]) assert.equal('terms_url' in toCheckoutForm({ terms_url: v }), false);
+  assert.deepEqual(checkoutFormErrors(blank), {});
+  assert.equal(termsCheckboxIssue(blank), null);
+});
+
+test('terms checkbox: stored value → form → body round trip, values trimmed', () => {
+  const form = toCheckoutForm(TERMS);
+  assert.deepEqual(
+    Object.fromEntries(['terms_checkbox', ...TERMS_TEXT_FIELDS].map((k) => [k, form[k]])),
+    TERMS,
+  );
+  assert.deepEqual(toCheckoutBody(form), { ...DEFAULT_CHECKOUT_SETTINGS, ...TERMS });
+  const typed = withTermsField(withTermsField(form, 'terms_url', '  /villkor '), 'terms_version', ' v2 ');
+  const body = toCheckoutBody(typed);
+  assert.equal(body.terms_url, '/villkor');
+  assert.equal(body.terms_version, 'v2');
+  // The client never sends keys of another shape.
+  assert.equal(typeof body.terms_checkbox, 'boolean');
+});
+
+test('terms checkbox: off keeps the links; clearing is sent only when stored', () => {
+  const saved = toCheckoutForm(TERMS);
+  const had = { termsCheckbox: true, termsUrl: true, privacyUrl: true, refundUrl: true, termsVersion: true };
+  const off = withTermsCheckbox(saved, false);
+  assert.equal('terms_checkbox' in off, false);
+  assert.equal(off.terms_url, TERMS.terms_url);
+  const offBody = toCheckoutBody(off, false, false, had);
+  assert.equal(offBody.terms_checkbox, false);
+  assert.equal(offBody.terms_url, TERMS.terms_url);
+  assert.equal(offBody.terms_version, TERMS.terms_version);
+  // Never stored: no explicit false / '' at all.
+  const never = toCheckoutBody({ ...toCheckoutForm(null), phone_required: true });
+  for (const k of ['terms_checkbox', ...TERMS_TEXT_FIELDS]) assert.equal(k in never, false);
+  // Optional returns link emptied: '' clears the stored one.
+  const noRefund = withTermsField(saved, 'refund_url', '');
+  assert.equal('refund_url' in noRefund, false);
+  assert.equal(toCheckoutBody(noRefund, false, false, had).refund_url, '');
+  assert.equal('refund_url' in toCheckoutBody(noRefund), false);
+  // Everything cleared on an otherwise default store: back to "no overrides".
+  let cleared = withTermsCheckbox(saved, false);
+  for (const k of TERMS_TEXT_FIELDS) cleared = withTermsField(cleared, k, '');
+  assert.equal(toCheckoutBody(cleared, false, false, had), null);
+  const clearedBody = toCheckoutBody({ ...cleared, phone_required: true }, false, false, had);
+  assert.equal(clearedBody.terms_checkbox, false);
+  for (const k of TERMS_TEXT_FIELDS) assert.equal(clearedBody[k], '');
+});
+
+test('terms checkbox: links stored with the checkbox off are not "default"', () => {
+  const form = toCheckoutForm({ terms_url: '/legal/terms' });
+  assert.deepEqual(toCheckoutBody(form), { ...DEFAULT_CHECKOUT_SETTINGS, terms_url: '/legal/terms' });
+});
+
+test('terms checkbox: toggling and retyping keeps the saved shape', () => {
+  const full = toCheckoutForm({
+    external_site_url: SITE,
+    external_focus: true,
+    checkout_legal_links: true,
+    ...TERMS,
+    return_label: { sv: 'Tack' },
+    checkout_badge: 'swish',
+    checkout_note: { sv: 'Kort' },
+  });
+  const same = (form) => assert.equal(JSON.stringify(form), JSON.stringify(full));
+  same(withTermsCheckbox(withTermsCheckbox(full, false), true));
+  for (const k of TERMS_TEXT_FIELDS) same(withTermsField(withTermsField(full, k, ''), k, TERMS[k]));
+  same(withCheckoutLegalLinks(withCheckoutLegalLinks(full, false), true));
+  same(withExternalFocus(withExternalFocus(full, false), true));
+  assert.equal(sameCheckoutForm(full, withTermsCheckbox(full, false)), false);
+  assert.equal(sameCheckoutForm(full, withTermsField(full, 'terms_version', '2027-01')), false);
+  // Surrounding spaces are not a change; a space typed into an empty field is none either.
+  assert.equal(sameCheckoutForm(full, withTermsField(full, 'terms_version', ' 2026-12 ')), true);
+  const blank = toCheckoutForm(null);
+  assert.equal(sameCheckoutForm(blank, withTermsField(blank, 'refund_url', ' ')), true);
+});
+
+test('terms checkbox: link rule mirrors the API', () => {
+  for (const ok of ['https://mollstrands.se/kopvillkor', 'HTTPS://example.se', '/legal/terms', '/kopvillkor', '/a/b_c.d~e-f']) {
+    assert.equal(termsLinkProblem(ok), null, ok);
+  }
+  assert.equal(termsLinkProblem('http://example.se/villkor'), 'https_required');
+  for (const bad of [
+    '//evil.example/terms',
+    'javascript:alert(1)',
+    'example.se/villkor',
+    'https://user:pw@example.se/',
+    'https://exa mple.se',
+    '/legal/terms?x=1',
+    '/legal/ terms',
+    'https://',
+  ]) {
+    assert.equal(termsLinkProblem(bad), 'invalid_link', bad);
+  }
+  assert.equal(termsLinkProblem(''), 'required');
+  assert.equal(termsLinkProblem(`https://example.se/${'a'.repeat(500)}`), 'too_long');
+  assert.equal(termsVersionProblem('2026-12'), null);
+  assert.equal(termsVersionProblem(' '), 'required');
+  assert.equal(termsVersionProblem('x'.repeat(40)), null);
+  assert.equal(termsVersionProblem('x'.repeat(41)), 'too_long');
+  assert.equal(termsVersionProblem('v\u00011'), 'invalid_version');
+});
+
+test('terms checkbox: on needs both links and a version; returns link stays optional', () => {
+  const on = withTermsCheckbox(toCheckoutForm(null), true);
+  assert.deepEqual(termsFieldProblems(on), { terms_url: 'required', privacy_url: 'required', terms_version: 'required' });
+  assert.deepEqual(termsCheckboxIssue(on), { field: 'terms_url', reason: 'required' });
+  assert.equal(checkoutFormErrors(on).privacy_url, 'required');
+  const filled = toCheckoutForm({ ...TERMS, refund_url: undefined });
+  assert.deepEqual(checkoutFormErrors(filled), {});
+  // A filled field is checked even while the checkbox is off.
+  const offBad = withTermsField(toCheckoutForm(null), 'refund_url', 'http://example.se/retur');
+  assert.deepEqual(termsFieldProblems(offBad), { refund_url: 'https_required' });
+  const offEmpty = withTermsCheckbox(toCheckoutForm(TERMS), false);
+  assert.deepEqual(termsFieldProblems(withTermsField(offEmpty, 'terms_url', '')), {});
+});
+
+test('terms checkbox: API refusal is mapped to its field', () => {
+  const err = (message) => ({ code: 'STORE_CHECKOUT_SETTINGS_INVALID', message });
+  assert.deepEqual(termsSettingsRejection(err('terms_checkbox requires privacy_url')), { field: 'privacy_url', reason: 'required' });
+  assert.deepEqual(
+    termsSettingsRejection(err('refund_url must be an https:// URL or a path starting with "/" (max 500 characters)')),
+    { field: 'refund_url', reason: 'invalid_link' },
+  );
+  assert.deepEqual(termsSettingsRejection(err('terms_version must be 1 to 40 characters')), {
+    field: 'terms_version',
+    reason: 'invalid_version',
+  });
+  assert.equal(termsSettingsRejection(err('terms_checkbox must be a boolean')), null);
+  assert.equal(termsSettingsRejection(err('unknown key "x"')), null);
+  assert.equal(termsSettingsRejection({ code: 'OTHER', message: 'terms_checkbox requires terms_url' }), null);
+  assert.equal(termsSettingsRejection(null), null);
 });

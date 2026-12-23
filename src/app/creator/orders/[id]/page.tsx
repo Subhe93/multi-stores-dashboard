@@ -16,6 +16,8 @@ import { useCurrency } from '@/lib/useCurrency';
 import { OrderTaxLines } from '@/components/common/OrderTaxLines';
 import { OrderCompanyLines } from '@/components/common/OrderCompanyLines';
 import { OrderCustomerCard } from '@/components/orders/OrderCustomerCard';
+import { OrderTermsAcceptanceCard } from '@/components/orders/OrderTermsAcceptanceCard';
+import type { OrderTermsAcceptanceFields } from '@/lib/termsAcceptance';
 import { OrderShippingPanel } from '@/components/orders/OrderShippingPanel';
 import { OrderInternalNote } from '@/components/orders/OrderInternalNote';
 import { OrderStatusIcon } from '@/lib/orderStatusIcon';
@@ -162,7 +164,7 @@ interface OrderAddress {
 
 // OrderB2bSnapshot: the five company columns written by the b2b app;
 // OrderTaxExemptionFields: reverse charge / exemption snapshot (M2.5).
-interface Order extends KustomOrderFields, OrderB2bSnapshot, OrderTaxExemptionFields {
+interface Order extends KustomOrderFields, OrderB2bSnapshot, OrderTaxExemptionFields, OrderTermsAcceptanceFields {
   // M175: who bought this order (Kustom billing name); null without one.
   buyer_name?: string | null;
   // Customer's note from checkout.
@@ -977,6 +979,9 @@ export default function CreatorOrderDetailPage() {
 
           {/* Why this order carries no VAT (VIES evidence / manual exemption). */}
           <OrderTaxExemptionCard order={order} large />
+
+          {/* Terms acceptance evidence (M190); nothing when the order has none. */}
+          <OrderTermsAcceptanceCard order={order} large />
 
           {/* Reviews app: copyable buyer review links (one per product). */}
           {token && reviewsEnabled && <OrderReviewLinks key={id} orderId={id} token={token} />}

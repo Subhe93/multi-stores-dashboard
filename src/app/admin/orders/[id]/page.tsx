@@ -16,6 +16,8 @@ import { useCurrency } from '@/lib/useCurrency';
 import { OrderTaxLines } from '@/components/common/OrderTaxLines';
 import { OrderCompanyLines } from '@/components/common/OrderCompanyLines';
 import { OrderCustomerCard } from '@/components/orders/OrderCustomerCard';
+import { OrderTermsAcceptanceCard } from '@/components/orders/OrderTermsAcceptanceCard';
+import type { OrderTermsAcceptanceFields } from '@/lib/termsAcceptance';
 import { KustomPaymentPanel, type KustomOrderFields } from '@/components/common/KustomPaymentPanel';
 import { deriveNetTotals, formatAmountIn, type TaxLine, type TaxPricingMode } from '@/lib/taxRate';
 import type { CustomerB2bDefaults, OrderB2bSnapshot, OrderTaxExemptionFields } from '@/lib/b2b';
@@ -83,7 +85,7 @@ interface TimelineEntry {
 
 // OrderB2bSnapshot: the five company columns written by the b2b app;
 // OrderTaxExemptionFields: reverse charge / exemption snapshot (M2.5).
-interface AdminOrder extends KustomOrderFields, OrderB2bSnapshot, OrderTaxExemptionFields {
+interface AdminOrder extends KustomOrderFields, OrderB2bSnapshot, OrderTaxExemptionFields, OrderTermsAcceptanceFields {
   // M175: who bought this order (Kustom billing name); null without one.
   buyer_name?: string | null;
   // Internal staff note (M187): never shown to the customer.
@@ -482,6 +484,9 @@ export default function OrderDetailPage() {
 
           {/* Read-only reverse-charge / exemption evidence (b2b app M2.5). */}
           <OrderTaxExemptionCard order={order} />
+
+          {/* Terms acceptance evidence (M190); nothing when the order has none. */}
+          <OrderTermsAcceptanceCard order={order} />
 
           {/* Invoices app (read-only): renders only when the order has documents. */}
           {token && <OrderInvoiceCard orderId={id} token={token} readOnly />}

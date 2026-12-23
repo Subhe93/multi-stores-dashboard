@@ -39,6 +39,15 @@ export interface CheckoutSettings {
   // Terms, returns and privacy links at checkout: sent as true when on, and
   // as false only to turn a stored one off (omitted = the API keeps it).
   checkout_legal_links?: boolean;
+  // Mandatory terms checkbox at checkout (M190): sent as true when on, and as
+  // false only to turn a stored one off (omitted = the API keeps it).
+  terms_checkbox?: boolean;
+  // Its links and version label: sent when filled, and as '' only to clear a
+  // stored one (omitted = the API keeps it). Kept while the checkbox is off.
+  terms_url?: string;
+  privacy_url?: string;
+  refund_url?: string;
+  terms_version?: string;
   // Kustom checkout heading logo. Sent as swish / none when chosen, and as
   // 'klarna' only to reset a stored choice (omitted = the API keeps it).
   checkout_badge?: CheckoutBadge;
@@ -92,6 +101,15 @@ export interface CheckoutSettingsForm {
   show_shipping_early?: boolean;
   /** Terms, returns and privacy links at checkout: present (true) only when on. */
   checkout_legal_links?: boolean;
+  /** Mandatory terms checkbox at checkout: present (true) only when on. */
+  terms_checkbox?: boolean;
+  /** Links and version label of that checkbox, as typed: each present only
+   *  while it has text. Kept while the checkbox is off, so switching it back
+   *  on restores them. */
+  terms_url?: string;
+  privacy_url?: string;
+  refund_url?: string;
+  terms_version?: string;
   /** Label of the return button on the paid confirmation page per store
    *  locale: present only while at least one locale has text. */
   return_label?: Record<string, string>;
@@ -149,11 +167,38 @@ export function toCheckoutForm(raw: unknown): CheckoutSettingsForm {
     ...(s.no_customer_accounts === true ? { no_customer_accounts: true } : {}),
     ...(s.show_shipping_early === true ? { show_shipping_early: true } : {}),
     ...(s.checkout_legal_links === true ? { checkout_legal_links: true } : {}),
+    ...termsKeys({
+      terms_checkbox: s.terms_checkbox === true,
+      terms_url: textOf(s.terms_url),
+      privacy_url: textOf(s.privacy_url),
+      refund_url: textOf(s.refund_url),
+      terms_version: textOf(s.terms_version),
+    }),
     ...(site && hasLabelText(returnLabel) ? { return_label: returnLabel } : {}),
     ...headingKeys(
       s.checkout_badge === 'swish' || s.checkout_badge === 'none' ? s.checkout_badge : undefined,
       labelMap(s.checkout_note),
     ),
+  };
+}
+
+/** The text fields of the terms checkbox (M190). */
+export const TERMS_TEXT_FIELDS = ['terms_url', 'privacy_url', 'refund_url', 'terms_version'] as const;
+export type TermsTextField = (typeof TERMS_TEXT_FIELDS)[number];
+type TermsFormKeys = Pick<CheckoutSettingsForm, 'terms_checkbox' | TermsTextField>;
+
+function textOf(raw: unknown): string | undefined {
+  return typeof raw === 'string' && raw !== '' ? raw : undefined;
+}
+
+/** The terms checkbox keys of the form, in their fixed place and order. */
+function termsKeys(src: TermsFormKeys): TermsFormKeys {
+  return {
+    ...(src.terms_checkbox === true ? { terms_checkbox: true } : {}),
+    ...(src.terms_url ? { terms_url: src.terms_url } : {}),
+    ...(src.privacy_url ? { privacy_url: src.privacy_url } : {}),
+    ...(src.refund_url ? { refund_url: src.refund_url } : {}),
+    ...(src.terms_version ? { terms_version: src.terms_version } : {}),
   };
 }
 
@@ -196,6 +241,8 @@ function withOptionalKeys(
     | 'no_customer_accounts'
     | 'show_shipping_early'
     | 'checkout_legal_links'
+    | 'terms_checkbox'
+    | TermsTextField
     | 'return_label'
   >,
 ): CheckoutSettingsForm {
@@ -205,6 +252,11 @@ function withOptionalKeys(
     no_customer_accounts,
     show_shipping_early,
     checkout_legal_links,
+    terms_checkbox,
+    terms_url,
+    privacy_url,
+    refund_url,
+    terms_version,
     return_label,
     checkout_badge,
     checkout_note,
@@ -217,6 +269,7 @@ function withOptionalKeys(
     ...(no_customer_accounts === true ? { no_customer_accounts: true } : {}),
     ...(show_shipping_early === true ? { show_shipping_early: true } : {}),
     ...(checkout_legal_links === true ? { checkout_legal_links: true } : {}),
+    ...termsKeys({ terms_checkbox, terms_url, privacy_url, refund_url, terms_version }),
     ...(return_label && hasLabelText(return_label) ? { return_label } : {}),
     ...headingKeys(checkout_badge, checkout_note),
   };
@@ -235,6 +288,18 @@ export function withFocusProductLayout(form: CheckoutSettingsForm, layout: Focus
 /** The form with the checkout legal links on or off (off = key absent). */
 export function withCheckoutLegalLinks(form: CheckoutSettingsForm, on: boolean): CheckoutSettingsForm {
   return withOptionalKeys(form, { checkout_legal_links: on });
+}
+
+/** The form with the mandatory terms checkbox on or off (off = key absent;
+ *  its links and version stay in the form). */
+export function withTermsCheckbox(form: CheckoutSettingsForm, on: boolean): CheckoutSettingsForm {
+  return withOptionalKeys(form, { terms_checkbox: on });
+}
+
+/** The form with one link / the version of the terms checkbox set as typed
+ *  (no text = key absent). */
+export function withTermsField(form: CheckoutSettingsForm, key: TermsTextField, value: string): CheckoutSettingsForm {
+  return withOptionalKeys(form, { [key]: value === '' ? undefined : value });
 }
 
 /** The form with "store without customer accounts" on or off (off = key absent). */
@@ -277,6 +342,10 @@ export function sameCheckoutForm(a: CheckoutSettingsForm, b: CheckoutSettingsFor
       pay_button_label: filledLabels(form.pay_button_label),
       back_label: filledLabels(form.back_label),
       ...(form.return_label ? { return_label: filledLabels(form.return_label) } : {}),
+      // Surrounding spaces of a link / version are trimmed before sending.
+      ...Object.fromEntries(
+        TERMS_TEXT_FIELDS.filter((k) => form[k] !== undefined).map((k) => [k, (form[k] ?? '').trim() || undefined]),
+      ),
     });
   return comparable(a) === comparable(b);
 }
@@ -299,6 +368,11 @@ export interface CheckoutFormErrors {
   return_url?: ExternalUrlReason;
   back_label?: string;
   return_label?: string;
+  /** Terms checkbox (M190): reason code per field, see termsFieldProblems. */
+  terms_url?: TermsFieldReason;
+  privacy_url?: TermsFieldReason;
+  refund_url?: TermsFieldReason;
+  terms_version?: TermsFieldReason;
 }
 
 /** Keys of the form that are not valid; empty when the form can be saved. */
@@ -325,7 +399,94 @@ export function checkoutFormErrors(form: CheckoutSettingsForm): CheckoutFormErro
   } else if (ret) {
     errors.return_url = 'external_site_url_required';
   }
+  Object.assign(errors, termsFieldProblems(form));
   return errors;
+}
+
+// ── Mandatory terms checkbox (M190) ────────────────────────────────────────
+// Mirror of the API rules (`parseTermsLink`, `parseTermsVersion` and the
+// "required together" rule in `checkout-settings.ts`); the API stays the
+// authority.
+
+export const TERMS_FIELD_REASONS = ['required', 'invalid_link', 'https_required', 'too_long', 'invalid_version'] as const;
+export type TermsFieldReason = (typeof TERMS_FIELD_REASONS)[number];
+
+export const MAX_TERMS_URL_LENGTH = 500;
+export const MAX_TERMS_VERSION_LENGTH = 40;
+const TERMS_RELATIVE_PATH_RE = /^\/(?!\/)[A-Za-z0-9/_.~-]{1,199}$/;
+const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f-\u009f]/;
+
+/** Why a terms / privacy / returns link would be refused, or null when valid. */
+export function termsLinkProblem(raw: string): TermsFieldReason | null {
+  const value = raw.trim();
+  if (!value) return 'required';
+  if (value.length > MAX_TERMS_URL_LENGTH) return 'too_long';
+  if (CONTROL_CHARS_RE.test(value) || /\s/.test(value)) return 'invalid_link';
+  if (value.startsWith('/')) return TERMS_RELATIVE_PATH_RE.test(value) ? null : 'invalid_link';
+  if (/^http:\/\//i.test(value)) return 'https_required';
+  if (!/^https:\/\//i.test(value)) return 'invalid_link';
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return 'invalid_link';
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || !url.hostname) return 'invalid_link';
+  return null;
+}
+
+/** Why a terms version label would be refused, or null when valid. */
+export function termsVersionProblem(raw: string): TermsFieldReason | null {
+  const value = raw.trim();
+  if (!value) return 'required';
+  if (value.length > MAX_TERMS_VERSION_LENGTH) return 'too_long';
+  return CONTROL_CHARS_RE.test(value) ? 'invalid_version' : null;
+}
+
+/**
+ * The terms checkbox fields that cannot be saved. A filled field is checked
+ * even while the checkbox is off (the API validates what it stores); an empty
+ * one is a problem only for the three fields the switched-on checkbox needs.
+ */
+export function termsFieldProblems(form: CheckoutSettingsForm): Partial<Record<TermsTextField, TermsFieldReason>> {
+  const out: Partial<Record<TermsTextField, TermsFieldReason>> = {};
+  for (const key of TERMS_TEXT_FIELDS) {
+    const value = (form[key] ?? '').trim();
+    if (!value) {
+      if (form.terms_checkbox === true && key !== 'refund_url') out[key] = 'required';
+      continue;
+    }
+    const problem = key === 'terms_version' ? termsVersionProblem(value) : termsLinkProblem(value);
+    if (problem) out[key] = problem;
+  }
+  return out;
+}
+
+/** The first terms checkbox problem of the form, or null when it can be saved. */
+export function termsCheckboxIssue(form: CheckoutSettingsForm): { field: TermsTextField; reason: TermsFieldReason } | null {
+  const problems = termsFieldProblems(form);
+  for (const field of TERMS_TEXT_FIELDS) {
+    const reason = problems[field];
+    if (reason) return { field, reason };
+  }
+  return null;
+}
+
+/**
+ * The field / reason of a STORE_CHECKOUT_SETTINGS_INVALID API error about the
+ * terms checkbox (the API names the key in its message), else null.
+ */
+export function termsSettingsRejection(err: unknown): { field: TermsTextField; reason: TermsFieldReason } | null {
+  const e = err as { code?: unknown; message?: unknown } | null;
+  if (e?.code !== 'STORE_CHECKOUT_SETTINGS_INVALID' || typeof e.message !== 'string') return null;
+  const required = /^terms_checkbox requires (\w+)/.exec(e.message);
+  if (required) {
+    const field = TERMS_TEXT_FIELDS.find((k) => k === required[1]);
+    return field ? { field, reason: 'required' } : null;
+  }
+  const field = TERMS_TEXT_FIELDS.find((k) => (e.message as string).startsWith(`${k} must be `));
+  if (!field) return null;
+  return { field, reason: field === 'terms_version' ? 'invalid_version' : 'invalid_link' };
 }
 
 // ── External site URLs (headless booking P3) ──────────────────────────────
@@ -471,7 +632,9 @@ function trimmedLabels(map: Record<string, string>): Record<string, string> | nu
  * option on / a button text. Only then is turning it off sent explicitly
  * (`false` / `null`); a store that never used them sends neither key.
  * `had.focusProductLayout` / `had.legalLinks` follow the same rule
- * (`'booking'` / `false`).
+ * (`'booking'` / `false`), and so do the terms checkbox keys
+ * (`had.termsCheckbox` → `false`; `had.termsUrl` / `privacyUrl` /
+ * `refundUrl` / `termsVersion` → `''`).
  */
 export function toCheckoutBody(
   form: CheckoutSettingsForm,
@@ -485,6 +648,11 @@ export function toCheckoutBody(
     checkoutNote?: boolean;
     focusProductLayout?: boolean;
     legalLinks?: boolean;
+    termsCheckbox?: boolean;
+    termsUrl?: boolean;
+    privacyUrl?: boolean;
+    refundUrl?: boolean;
+    termsVersion?: boolean;
   } = {},
 ): CheckoutSettings | null {
   const params = parseCouponParams(form.coupon_param_text);
@@ -519,6 +687,21 @@ export function toCheckoutBody(
   else if (had.shippingEarly) settings.show_shipping_early = false;
   if (form.checkout_legal_links === true) settings.checkout_legal_links = true;
   else if (had.legalLinks) settings.checkout_legal_links = false;
+  // Terms checkbox (M190): each key is sent when set, and cleared explicitly
+  // (false / '') only when it was stored.
+  if (form.terms_checkbox === true) settings.terms_checkbox = true;
+  else if (had.termsCheckbox) settings.terms_checkbox = false;
+  const hadTerms: Record<TermsTextField, boolean | undefined> = {
+    terms_url: had.termsUrl,
+    privacy_url: had.privacyUrl,
+    refund_url: had.refundUrl,
+    terms_version: had.termsVersion,
+  };
+  for (const key of TERMS_TEXT_FIELDS) {
+    const value = (form[key] ?? '').trim();
+    if (value) settings[key] = value;
+    else if (hadTerms[key]) settings[key] = '';
+  }
   // Checkout heading: sent when chosen; a stored choice is reset explicitly.
   if (form.checkout_badge) settings.checkout_badge = form.checkout_badge;
   else if (had.checkoutBadge) settings.checkout_badge = 'klarna';
@@ -539,6 +722,8 @@ export function isDefaultCheckoutSettings(s: CheckoutSettings): boolean {
     s.no_customer_accounts !== true &&
     s.show_shipping_early !== true &&
     s.checkout_legal_links !== true &&
+    s.terms_checkbox !== true &&
+    TERMS_TEXT_FIELDS.every((k) => !s[k]) &&
     (!s.checkout_badge || s.checkout_badge === 'klarna') &&
     !s.checkout_note &&
     s.coupon_param.length === d.coupon_param.length &&
