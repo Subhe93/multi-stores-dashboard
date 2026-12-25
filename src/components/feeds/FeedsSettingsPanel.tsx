@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleSwitch } from '@/components/common/ToggleSwitch';
+import { TagInput } from '@/components/common/TagInput';
 import { AppSettingsFooter } from '@/components/apps/AppSettingsFooter';
 import { useStoreAppSettingsForm } from '@/components/apps/useStoreAppSettingsForm';
 import { ConfirmDialog } from '@/components/importer/ImporterBits';
@@ -16,6 +17,13 @@ import { useApiError } from '@/lib/useApiError';
 import { useTransientFlag } from '@/lib/useTransientFlag';
 import { setCachedStoreApps, useStoreApps } from '@/lib/useStoreApps';
 import type { MyStoreAppView } from '@/lib/storeApps.registry';
+import {
+  SINGLE_UNIT_LIMITS,
+  isSingleUnitSelected,
+  normalizeSingleUnitOptions,
+  singleUnitChoices,
+  toggleSingleUnitOption,
+} from '@/lib/feedsSingleUnit';
 import {
   FEEDS_LIMITS,
   feedsApi,
@@ -119,7 +127,8 @@ export function FeedsSettingsPanel({ app, token }: FeedsSettingsPanelProps) {
   // know it, without marking the form dirty.
   const adopt = useCallback(
     (next: MyFeedsView) => {
-      setView(next);
+      // A token rotation answers without the option names: keep the loaded ones.
+      setView((prev) => ({ ...next, option_names: next.option_names ?? prev?.option_names }));
       if (apps) {
         setCachedStoreApps(apps.map((a) => (a.key === 'feeds' ? { ...a, settings: { ...next.settings } } : a)));
       }
@@ -173,6 +182,12 @@ export function FeedsSettingsPanel({ app, token }: FeedsSettingsPanelProps) {
 
   const markets = view?.urls ?? [];
   const issues = report ? report.missing_gtin.length + report.missing_brand.length : 0;
+  // Pack-quantity picker: the store's own option names when the API lists
+  // them, a typed list otherwise.
+  const optionNames = view?.option_names ?? [];
+  const unitChoices = singleUnitChoices(optionNames, form.single_unit_options);
+  const unitFull = form.single_unit_options.length >= SINGLE_UNIT_LIMITS.count;
+  const shippingIssues = report ? (report.missing_shipping_price ?? 0) + (report.missing_delivery_time ?? 0) : 0;
 
   return (
     <div className="space-y-5">
@@ -203,6 +218,47 @@ export function FeedsSettingsPanel({ app, token }: FeedsSettingsPanelProps) {
             </div>
             <ToggleSwitch id={`${uid}-variants`} checked={form.include_variants} onChange={(v) => update('include_variants', v)} />
           </div>
+          {form.include_variants && (
+            <div className="space-y-1.5">
+              <Label id={`${uid}-unit-label`} htmlFor={optionNames.length === 0 ? `${uid}-unit` : undefined} className="text-xs">
+                {t('settings.singleUnit')}
+              </Label>
+              {optionNames.length > 0 ? (
+                <div role="group" aria-labelledby={`${uid}-unit-label`} className="flex flex-wrap gap-1.5">
+                  {unitChoices.map((name) => {
+                    const on = isSingleUnitSelected(form.single_unit_options, name);
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        aria-pressed={on}
+                        disabled={!on && unitFull}
+                        onClick={() => update('single_unit_options', toggleSingleUnitOption(form.single_unit_options, name))}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                          on ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                        }`}
+                      >
+                        {on && <Check className="size-3" />}
+                        <span dir="auto">{name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <TagInput
+                  id={`${uid}-unit`}
+                  tags={form.single_unit_options}
+                  onChange={(tags) => update('single_unit_options', normalizeSingleUnitOptions(tags))}
+                  placeholder={t('settings.singleUnitPlaceholder')}
+                />
+              )}
+              <p className="text-[10px] text-muted-foreground">
+                {t('settings.singleUnitHint')}
+                {optionNames.length === 0 && <> {t('settings.singleUnitTypedHint')}</>}
+                {unitFull && <> {t('settings.singleUnitMax', { max: SINGLE_UNIT_LIMITS.count })}</>}
+              </p>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor={`${uid}-brand`} className="text-xs">{t('settings.defaultBrand')}</Label>
@@ -324,6 +380,30 @@ export function FeedsSettingsPanel({ app, token }: FeedsSettingsPanelProps) {
                   </>
                 )}
               </p>
+              {report.missing_shipping_price !== undefined && (
+                <p className="flex items-start gap-1.5 text-start text-xs">
+                  {shippingIssues === 0 ? (
+                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+                  ) : (
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
+                  )}
+                  <span>
+                    {shippingIssues === 0
+                      ? t('validate.shippingOk')
+                      : t('validate.shippingIssues', {
+                          price: report.missing_shipping_price ?? 0,
+                          time: report.missing_delivery_time ?? 0,
+                        })}
+                    {(report.no_shipping_needed ?? 0) > 0 && <> {t('validate.shippingNotNeeded', { count: report.no_shipping_needed ?? 0 })}</>}
+                  </span>
+                </p>
+              )}
+              {(report.multi_pack_variants ?? 0) > 0 && (
+                <p className="flex items-start gap-1.5 text-start text-xs">
+                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+                  <span>{t('validate.multiPack', { count: report.multi_pack_variants ?? 0 })}</span>
+                </p>
+              )}
               <ProductRefList title={t('validate.missingGtin')} items={report.missing_gtin} />
               <ProductRefList title={t('validate.missingBrand')} items={report.missing_brand} />
               <ProductRefList title={t('validate.excludedList')} items={report.excluded} />

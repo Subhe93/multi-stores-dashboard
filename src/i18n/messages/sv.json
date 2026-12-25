@@ -5555,11 +5555,16 @@
         "facebookHint": "CSV för Facebook- och Instagram-kataloger.",
         "includeVariants": "En artikel per variant",
         "includeVariantsHint": "Varje variant blir en artikel grupperad under sin produkt; av = en artikel per produkt.",
+        "singleUnit": "Alternativ för antal i förpackning",
+        "singleUnitHint": "Välj de alternativ vars värden är ett antal (t.ex. ”1 flaska / 2 flaskor / 3 flaskor”). Bara det minsta antalet av varje produkt skickas, så att annonsplattformarna jämför ditt styckpris. Inget valt = alla varianter skickas.",
+        "singleUnitTypedHint": "Skriv alternativets namn precis som det står på produkten och tryck Enter.",
+        "singleUnitPlaceholder": "t.ex. Antal",
+        "singleUnitMax": "Högst {max} alternativ.",
         "defaultBrand": "Standardvarumärke",
         "defaultBrandHint": "Används för produkter utan eget varumärke (flöden utan varumärke avvisas).",
         "shippingLabel": "Fraktetikett",
         "shippingLabelPlaceholder": "t.ex. Standard",
-        "shippingLabelHint": "Googles frakttjänstnamn som skickas för varje marknadsland; lämna tomt för att ställa in frakt i Merchant Center.",
+        "shippingLabelHint": "Byter bara namn på frakttjänsten som skickas till Google. Fraktkostnad och leveransdagar hämtas från dina fraktmetoder och din hanteringstid; lämna tomt för att skicka fraktmetodens namn.",
         "saved": "Sparat"
       },
       "urls": {
@@ -5589,6 +5594,10 @@
         },
         "ok": "Alla produkter har GTIN och varumärke ({currency}).",
         "issues": "{gtin} utan GTIN, {brand} utan varumärke, {bare} skickas helt utan identifierare.",
+        "shippingOk": "Alla artiklar som behöver frakt har ett fraktpris och en leveranstid.",
+        "shippingIssues": "{price} artiklar utan fraktpris, {time} utan leveranstid (hanterings- och transportdagar).",
+        "shippingNotNeeded": "{count} artiklar behöver ingen frakt.",
+        "multiPack": "{count} varianter utelämnade som flerpack (bara det minsta antalet skickas).",
         "missingGtin": "Produkter utan GTIN",
         "missingBrand": "Produkter utan varumärke",
         "excludedList": "Uteslutna från flöden"

@@ -5555,11 +5555,16 @@
         "facebookHint": "CSV pour les catalogues Facebook et Instagram.",
         "includeVariants": "Un article par variante",
         "includeVariantsHint": "Chaque variante devient un article groupé sous son produit ; désactivé = un article par produit.",
+        "singleUnit": "Options de quantité par lot",
+        "singleUnitHint": "Choisissez les options dont les valeurs sont un nombre de pièces (p. ex. « 1 bouteille / 2 bouteilles / 3 bouteilles »). Seule la plus petite quantité de chaque produit est envoyée, afin que les plateformes publicitaires comparent votre prix à l'unité. Aucune sélection = toutes les variantes sont envoyées.",
+        "singleUnitTypedHint": "Saisissez le nom de l'option exactement comme il figure sur le produit, puis appuyez sur Entrée.",
+        "singleUnitPlaceholder": "p. ex. Quantité",
+        "singleUnitMax": "{max} options au maximum.",
         "defaultBrand": "Marque par défaut",
         "defaultBrandHint": "Utilisée pour les produits sans marque (les flux sans marque sont rejetés).",
         "shippingLabel": "Libellé de livraison",
         "shippingLabelPlaceholder": "ex. Standard",
-        "shippingLabelHint": "Nom du service de livraison Google envoyé pour chaque pays du marché ; laissez vide pour configurer la livraison dans Merchant Center.",
+        "shippingLabelHint": "Renomme seulement le service de livraison envoyé à Google. Le coût et les jours de livraison viennent de vos méthodes de livraison et du délai de préparation ; laissez vide pour envoyer le nom de la méthode de livraison.",
         "saved": "Enregistré"
       },
       "urls": {
@@ -5589,6 +5594,10 @@
         },
         "ok": "Chaque produit a un GTIN et une marque ({currency}).",
         "issues": "{gtin} sans GTIN, {brand} sans marque, {bare} envoyés sans aucun identifiant.",
+        "shippingOk": "Chaque article à expédier a un prix de livraison et un délai de livraison.",
+        "shippingIssues": "{price} articles sans prix de livraison, {time} sans délai de livraison (jours de préparation et de transport).",
+        "shippingNotNeeded": "{count} articles ne nécessitent pas d'expédition.",
+        "multiPack": "{count} variantes écartées comme lots multiples (seule la plus petite quantité est envoyée).",
         "missingGtin": "Produits sans GTIN",
         "missingBrand": "Produits sans marque",
         "excludedList": "Exclus des flux"

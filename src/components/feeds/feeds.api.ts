@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { normalizeSingleUnitOptions, sameSingleUnitOptions } from '@/lib/feedsSingleUnit';
 
 // Client of the feeds app (M5.6): settings shape (mirror of the API's
 // feeds-settings.ts), the creator routes and the form helpers.
@@ -10,6 +11,11 @@ export interface FeedsSettings {
   token: string | null;
   include_variants: boolean;
   shipping_label: string | null;
+  /**
+   * Variant option names that mean pack quantity: only the smallest
+   * quantity of a product is listed. Empty = every variant.
+   */
+  single_unit_options: string[];
 }
 
 export const DEFAULT_FEEDS_SETTINGS: FeedsSettings = {
@@ -19,6 +25,7 @@ export const DEFAULT_FEEDS_SETTINGS: FeedsSettings = {
   token: null,
   include_variants: true,
   shipping_label: null,
+  single_unit_options: [],
 };
 
 export const FEEDS_LIMITS = { default_brand: 70, shipping_label: 100 } as const;
@@ -35,6 +42,11 @@ export interface MyFeedsView {
   store_slug: string;
   settings: FeedsSettings;
   urls: FeedUrls[];
+  /**
+   * Variant option names in use on the store's feed products, most used
+   * first. Absent after a token rotation and on an older API.
+   */
+  option_names?: string[];
 }
 
 export interface FeedProductRef {
@@ -51,6 +63,17 @@ export interface FeedValidationReport {
   missing_gtin: FeedProductRef[];
   missing_brand: FeedProductRef[];
   missing_identifier: number;
+  /**
+   * Items that need shipping but have no shipping price / no full delivery
+   * time (handling + transit days) for a feed country. Absent on an API
+   * that predates the shipping columns: read as 0.
+   */
+  missing_shipping_price?: number;
+  missing_delivery_time?: number;
+  /** Items of products that need no shipping. */
+  no_shipping_needed?: number;
+  /** Variants left out as multi-packs (single_unit_options). Absent on an older API. */
+  multi_pack_variants?: number;
   excluded: FeedProductRef[];
 }
 
@@ -76,6 +99,7 @@ export function normalizeFeedsSettings(raw: unknown): FeedsSettings {
     token: typeof r.token === 'string' && /^[a-f0-9]{32}$/.test(r.token) ? r.token : null,
     include_variants: bool('include_variants', d.include_variants),
     shipping_label: text(r.shipping_label, FEEDS_LIMITS.shipping_label),
+    single_unit_options: normalizeSingleUnitOptions(r.single_unit_options),
   };
 }
 
@@ -86,7 +110,8 @@ export function sameFeedsSettings(a: FeedsSettings, b: FeedsSettings): boolean {
     a.default_brand === b.default_brand &&
     a.token === b.token &&
     a.include_variants === b.include_variants &&
-    a.shipping_label === b.shipping_label
+    a.shipping_label === b.shipping_label &&
+    sameSingleUnitOptions(a.single_unit_options, b.single_unit_options)
   );
 }
 

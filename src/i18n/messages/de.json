@@ -5555,11 +5555,16 @@
         "facebookHint": "CSV für Facebook- und Instagram-Kataloge.",
         "includeVariants": "Ein Artikel je Variante",
         "includeVariantsHint": "Jede Variante wird ein Artikel, gruppiert unter ihrem Produkt; aus = ein Artikel je Produkt.",
+        "singleUnit": "Optionen für die Packungsmenge",
+        "singleUnitHint": "Wähle die Optionen, deren Werte eine Stückzahl sind (z. B. „1 Flasche / 2 Flaschen / 3 Flaschen“). Von jedem Produkt wird nur die kleinste Menge gesendet, damit die Werbeplattformen deinen Einzelstückpreis vergleichen. Nichts gewählt = alle Varianten werden gesendet.",
+        "singleUnitTypedHint": "Gib den Optionsnamen genau so ein, wie er am Produkt steht, und drücke Enter.",
+        "singleUnitPlaceholder": "z. B. Menge",
+        "singleUnitMax": "Höchstens {max} Optionen.",
         "defaultBrand": "Standardmarke",
         "defaultBrandHint": "Für Produkte ohne eigene Marke (Feeds ohne Marke werden abgelehnt).",
         "shippingLabel": "Versandbezeichnung",
         "shippingLabelPlaceholder": "z. B. Standard",
-        "shippingLabelHint": "Google-Versanddienstname für jedes Marktland; leer lassen, um den Versand im Merchant Center zu konfigurieren.",
+        "shippingLabelHint": "Benennt nur den an Google gesendeten Versanddienst um. Versandkosten und Liefertage stammen aus Ihren Versandmethoden und der Bearbeitungszeit; leer lassen, um den Namen der Versandmethode zu senden.",
         "saved": "Gespeichert"
       },
       "urls": {
@@ -5589,6 +5594,10 @@
         },
         "ok": "Jedes Produkt hat eine GTIN und eine Marke ({currency}).",
         "issues": "{gtin} ohne GTIN, {brand} ohne Marke, {bare} ganz ohne Kennung gesendet.",
+        "shippingOk": "Jeder Artikel, der Versand braucht, hat einen Versandpreis und eine Lieferzeit.",
+        "shippingIssues": "{price} Artikel ohne Versandpreis, {time} ohne Lieferzeit (Bearbeitungs- und Transporttage).",
+        "shippingNotNeeded": "{count} Artikel brauchen keinen Versand.",
+        "multiPack": "{count} Varianten als Mehrfachpackungen ausgelassen (nur die kleinste Menge wird gesendet).",
         "missingGtin": "Produkte ohne GTIN",
         "missingBrand": "Produkte ohne Marke",
         "excludedList": "Aus Feeds ausgeschlossen"

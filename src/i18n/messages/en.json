@@ -5555,11 +5555,16 @@
         "facebookHint": "CSV for Facebook and Instagram catalogs.",
         "includeVariants": "One item per variant",
         "includeVariantsHint": "Each variant becomes an item grouped under its product; off = one item per product.",
+        "singleUnit": "Pack-quantity options",
+        "singleUnitHint": "Pick the options whose values are a number of pieces (e.g. “1 bottle / 2 bottles / 3 bottles”). Only the smallest quantity of each product is sent, so ad platforms compare your single-piece price. Nothing picked = every variant is sent.",
+        "singleUnitTypedHint": "Type the option name exactly as it is written on the product, then press Enter.",
+        "singleUnitPlaceholder": "e.g. Quantity",
+        "singleUnitMax": "At most {max} options.",
         "defaultBrand": "Default brand",
         "defaultBrandHint": "Used for products without their own brand (feeds without a brand are rejected).",
         "shippingLabel": "Shipping label",
         "shippingLabelPlaceholder": "e.g. Standard",
-        "shippingLabelHint": "Google shipping service name sent for every market country; leave empty to configure shipping in Merchant Center.",
+        "shippingLabelHint": "Only renames the shipping service sent to Google. The shipping cost and delivery days come from your shipping methods and handling time; leave empty to send the shipping method's name.",
         "saved": "Saved"
       },
       "urls": {
@@ -5589,6 +5594,10 @@
         },
         "ok": "Every product has a GTIN and a brand ({currency}).",
         "issues": "{gtin} without GTIN, {brand} without brand, {bare} sent with no identifier at all.",
+        "shippingOk": "Every item that needs shipping has a shipping price and a delivery time.",
+        "shippingIssues": "{price} items without shipping price, {time} without delivery time (handling and transit days).",
+        "shippingNotNeeded": "{count} items need no shipping.",
+        "multiPack": "{count} variants left out as multi-packs (only the smallest quantity is sent).",
         "missingGtin": "Products without GTIN",
         "missingBrand": "Products without brand",
         "excludedList": "Excluded from feeds"

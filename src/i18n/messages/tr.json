@@ -5555,11 +5555,16 @@
         "facebookHint": "Facebook ve Instagram katalogları için CSV.",
         "includeVariants": "Varyant başına bir öğe",
         "includeVariantsHint": "Her varyant, ürünü altında gruplanan bir öğe olur; kapalıyken ürün başına bir öğe.",
+        "singleUnit": "Paket adedi seçenekleri",
+        "singleUnitHint": "Değerleri bir adet sayısı olan seçenekleri seçin (ör. “1 şişe / 2 şişe / 3 şişe”). Her ürünün yalnızca en küçük adedi gönderilir; böylece reklam platformları tek adet fiyatınızı karşılaştırır. Hiçbiri seçilmezse tüm varyantlar gönderilir.",
+        "singleUnitTypedHint": "Seçenek adını üründe yazdığı şekliyle girin ve Enter'a basın.",
+        "singleUnitPlaceholder": "ör. Adet",
+        "singleUnitMax": "En fazla {max} seçenek.",
         "defaultBrand": "Varsayılan marka",
         "defaultBrandHint": "Kendi markası olmayan ürünler için kullanılır (markasız feed'ler reddedilir).",
         "shippingLabel": "Kargo etiketi",
         "shippingLabelPlaceholder": "örn. Standard",
-        "shippingLabelHint": "Her pazar ülkesi için gönderilen Google kargo hizmeti adı; kargoyu Merchant Center'da ayarlamak için boş bırakın.",
+        "shippingLabelHint": "Yalnızca Google'a gönderilen kargo hizmetinin adını değiştirir. Kargo ücreti ve teslimat günleri kargo yöntemlerinizden ve hazırlık sürenizden gelir; kargo yönteminin adını göndermek için boş bırakın.",
         "saved": "Kaydedildi"
       },
       "urls": {
@@ -5589,6 +5594,10 @@
         },
         "ok": "Her ürünün bir GTIN'i ve markası var ({currency}).",
         "issues": "{gtin} GTIN'siz, {brand} markasız, {bare} hiç tanımlayıcısız gönderiliyor.",
+        "shippingOk": "Kargo gerektiren her ürünün kargo ücreti ve teslimat süresi var.",
+        "shippingIssues": "{price} ürün kargo ücreti olmadan, {time} ürün teslimat süresi olmadan (hazırlık ve taşıma günleri).",
+        "shippingNotNeeded": "{count} ürün kargo gerektirmiyor.",
+        "multiPack": "{count} varyant çoklu paket olduğu için dışarıda bırakıldı (yalnızca en küçük adet gönderilir).",
         "missingGtin": "GTIN'siz ürünler",
         "missingBrand": "Markasız ürünler",
         "excludedList": "Feed'lerden hariç"
