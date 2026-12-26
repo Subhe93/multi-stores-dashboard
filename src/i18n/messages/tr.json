@@ -2976,6 +2976,10 @@
           "siteUrlHint": "https:// ile başlayan kendi web siteniz (ör. https://example.se). Ödeme sayfasındaki logo ve \"Alışverişe devam et\" bağlantıları buraya gider.",
           "returnUrl": "Ödeme sonrası sayfa (isteğe bağlı)",
           "returnUrlHint": "Aynı sitede bir sayfa, ör. https://example.se/tack?order={order_number}. {order_number} sipariş numarasıyla, {locale} ise müşterinin diliyle (ör. tr) değiştirilir; başka hiçbir şey eklenmez. Boş = web sitesi adresi.",
+          "revalidateUrl": "Önbellek bildirim adresi (isteğe bağlı)",
+          "revalidateUrlHint": "Bu mağazanın ürünlerinin kendi kopyasını tutan web siteleri için. Her değişiklikten (ürünler, fiyatlar, stok, çeviriler, yayınlama, ayarlar veya önbelleği temizle düğmesi) yaklaşık bir saniye sonra, web sitesinin hemen yenilenmesi için bu adrese bir POST isteği gönderilir. Adres, web sitesi adresinde (veya www. sürümünde) olmalıdır, ör. https://example.se/api/revalidate. Gizli anahtar gönderilmez, yönlendirmeler izlenmez; başarısız bir deneme en fazla 3 kez yinelenir ve kaydetmeyi asla engellemez. Boş = kapalı.",
+          "revalidateHostNotAllowed": "Bu adres, yukarıdaki web sitesi adresinde (veya www. sürümünde) olmalıdır.",
+          "revalidatePlaceholderNotAllowed": "Bu adres süslü parantez içeremez.",
           "returnMode": "Ödemeden sonra",
           "mode": {
             "button": "\"Siteye dön\" düğmesi göster",

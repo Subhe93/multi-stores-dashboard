@@ -2976,6 +2976,10 @@
           "siteUrlHint": "Din egen webbplats, som börjar med https:// (t.ex. https://example.se). Logotypen i kassan och länkarna \"fortsätt handla\" leder hit.",
           "returnUrl": "Sida efter betalning (valfritt)",
           "returnUrlHint": "En sida på samma webbplats, t.ex. https://example.se/tack?order={order_number}. {order_number} ersätts med ordernumret och {locale} med kundens språk (t.ex. sv); inget annat läggs till. Tomt = webbplatsens adress.",
+          "revalidateUrl": "Adress för cacheavisering (valfritt)",
+          "revalidateUrlHint": "För webbplatser som har en egen kopia av butikens produkter. Ungefär en sekund efter varje ändring (produkter, priser, lager, översättningar, publicering, inställningar eller knappen rensa cache) skickas en POST-förfrågan till den här adressen så att webbplatsen uppdateras direkt. Den måste ligga på webbplatsens adress (eller dess www.-version), t.ex. https://example.se/api/revalidate. Ingen hemlighet skickas, omdirigeringar följs inte, och ett misslyckat försök görs om upp till 3 gånger och hindrar aldrig sparandet. Tomt = av.",
+          "revalidateHostNotAllowed": "Adressen måste ligga på webbplatsens adress ovan (eller dess www.-version).",
+          "revalidatePlaceholderNotAllowed": "Adressen får inte innehålla klammerparenteser.",
           "returnMode": "Efter betalning",
           "mode": {
             "button": "Visa en knapp \"tillbaka till webbplatsen\"",

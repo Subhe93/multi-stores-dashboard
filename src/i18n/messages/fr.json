@@ -2976,6 +2976,10 @@
           "siteUrlHint": "Votre propre site, commençant par https:// (par ex. https://example.se). Le logo du paiement et les liens « Continuer mes achats » y mènent.",
           "returnUrl": "Page après le paiement (facultatif)",
           "returnUrlHint": "Une page du même site, par ex. https://example.se/tack?order={order_number}. {order_number} est remplacé par le numéro de commande et {locale} par la langue du client (par ex. fr) ; rien d’autre n’est ajouté. Vide = l’adresse du site.",
+          "revalidateUrl": "Adresse de notification du cache (facultatif)",
+          "revalidateUrlHint": "Pour les sites qui conservent leur propre copie des produits de cette boutique. Environ une seconde après chaque modification (produits, prix, stock, traductions, publication, réglages ou bouton de vidage du cache), une requête POST est envoyée à cette adresse pour que le site se mette à jour aussitôt. Elle doit être sur l’adresse du site (ou sa version www.), par ex. https://example.se/api/revalidate. Aucun secret n’est envoyé, les redirections ne sont pas suivies, et une tentative échouée est répétée jusqu’à 3 fois sans jamais bloquer l’enregistrement. Vide = désactivé.",
+          "revalidateHostNotAllowed": "Cette adresse doit être sur l’adresse du site ci-dessus (ou sa version www.).",
+          "revalidatePlaceholderNotAllowed": "Cette adresse ne peut pas contenir d’accolades.",
           "returnMode": "Après le paiement",
           "mode": {
             "button": "Afficher un bouton « Retour au site »",

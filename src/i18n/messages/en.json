@@ -2976,6 +2976,10 @@
           "siteUrlHint": "Your own website, starting with https:// (e.g. https://example.se). The checkout logo and \"continue shopping\" links lead here.",
           "returnUrl": "Page after payment (optional)",
           "returnUrlHint": "A page on the same website, e.g. https://example.se/tack?order={order_number}. {order_number} is replaced with the order number and {locale} with the customer's language (e.g. en); nothing else is added. Empty = the website address.",
+          "revalidateUrl": "Cache notification address (optional)",
+          "revalidateUrlHint": "For websites that keep their own copy of this store's products. About a second after any change (products, prices, stock, translations, publishing, settings or the clear cache button), a POST request is sent to this address so the website refreshes at once. It must be on the website address (or its www. version), e.g. https://example.se/api/revalidate. No secret is sent, redirects are not followed, and a failed attempt is retried up to 3 times and never blocks saving. Empty = off.",
+          "revalidateHostNotAllowed": "This address must be on the website address above (or its www. version).",
+          "revalidatePlaceholderNotAllowed": "This address may not contain curly brackets.",
           "returnMode": "After payment",
           "mode": {
             "button": "Show a \"back to website\" button",

@@ -7,6 +7,7 @@ import {
   NAMEZ_RECOMMENDED,
   checkoutFormErrors,
   externalSiteNeedsReauth,
+  externalRevalidateUrlProblem,
   externalUrlProblem,
   externalUrlRejection,
   parseCouponParams,
@@ -21,6 +22,7 @@ import {
   toCheckoutForm,
   withCheckoutLegalLinks,
   withExternalFocus,
+  withExternalRevalidateUrl,
   withFocusProductLayout,
   withNoCustomerAccounts,
   withReturnLabel,
@@ -624,4 +626,120 @@ test('terms checkbox: API refusal is mapped to its field', () => {
   assert.equal(termsSettingsRejection(err('unknown key "x"')), null);
   assert.equal(termsSettingsRejection({ code: 'OTHER', message: 'terms_checkbox requires terms_url' }), null);
   assert.equal(termsSettingsRejection(null), null);
+});
+
+// ── Cache notification address of the external website ─────────────────────
+
+const RV_SITE = 'https://mollstrands.se';
+const RV_ENDPOINT = 'https://mollstrands.se/api/revalidate';
+
+test('external_revalidate_url: absent by default, read only next to a website address', () => {
+  assert.equal('external_revalidate_url' in toCheckoutForm(null), false);
+  assert.equal('external_revalidate_url' in toCheckoutForm({ external_site_url: RV_SITE }), false);
+  assert.equal('external_revalidate_url' in toCheckoutForm({ external_site_url: RV_SITE, external_revalidate_url: '' }), false);
+  assert.equal('external_revalidate_url' in toCheckoutForm({ external_revalidate_url: RV_ENDPOINT }), false);
+  assert.equal(
+    toCheckoutForm({ external_site_url: RV_SITE, external_revalidate_url: RV_ENDPOINT }).external_revalidate_url,
+    RV_ENDPOINT,
+  );
+});
+
+test('withExternalRevalidateUrl: typing and emptying gives the saved shape back', () => {
+  const saved = withCheckoutLegalLinks(toCheckoutForm({ external_site_url: RV_SITE, checkout_badge: 'swish' }), true);
+  const typed = withExternalRevalidateUrl(saved, RV_ENDPOINT);
+  assert.equal(typed.external_revalidate_url, RV_ENDPOINT);
+  assert.equal(sameCheckoutForm(typed, saved), false);
+  const emptied = withExternalRevalidateUrl(typed, '');
+  assert.equal('external_revalidate_url' in emptied, false);
+  assert.equal(JSON.stringify(emptied), JSON.stringify(saved));
+  // Same key order as a form read from the stored value.
+  const stored = toCheckoutForm({ external_site_url: RV_SITE, external_revalidate_url: RV_ENDPOINT, checkout_badge: 'swish' });
+  assert.equal(
+    JSON.stringify(withExternalRevalidateUrl(toCheckoutForm({ external_site_url: RV_SITE, checkout_badge: 'swish' }), RV_ENDPOINT)),
+    JSON.stringify(stored),
+  );
+  // Surrounding spaces are not an unsaved change.
+  assert.equal(sameCheckoutForm(withExternalRevalidateUrl(stored, ` ${RV_ENDPOINT} `), stored), true);
+  // The other option helpers keep it.
+  assert.equal(withExternalFocus(stored, true).external_revalidate_url, RV_ENDPOINT);
+  assert.equal(withNoCustomerAccounts(stored, true).external_revalidate_url, RV_ENDPOINT);
+});
+
+test('externalRevalidateUrlProblem: https only, no credentials, port, IP, placeholder or control character', () => {
+  assert.equal(externalRevalidateUrlProblem(RV_ENDPOINT), null);
+  assert.equal(externalRevalidateUrlProblem('https://www.mollstrands.se/api/revalidate?x=1'), null);
+  assert.equal(externalRevalidateUrlProblem('http://mollstrands.se/api/revalidate'), 'https_required');
+  assert.equal(externalRevalidateUrlProblem('mollstrands.se/api/revalidate'), 'https_required');
+  assert.equal(externalRevalidateUrlProblem('https://user:pw@mollstrands.se/api'), 'userinfo_not_allowed');
+  assert.equal(externalRevalidateUrlProblem('https://mollstrands.se:8443/api'), 'port_not_allowed');
+  assert.equal(externalRevalidateUrlProblem('https://127.0.0.1/api'), 'host_not_allowed');
+  assert.equal(externalRevalidateUrlProblem('https://[::1]/api'), 'host_not_allowed');
+  assert.equal(externalRevalidateUrlProblem('https://localhost/api'), 'host_not_allowed');
+  assert.equal(externalRevalidateUrlProblem('https://mollstrands.se/api?o={order_number}'), 'placeholder_not_allowed');
+  assert.equal(externalRevalidateUrlProblem('https://mollstrands.se/a b'), 'invalid_url');
+  assert.equal(externalRevalidateUrlProblem('https://mollstrands.se/a\\b'), 'invalid_url');
+  assert.equal(externalRevalidateUrlProblem('https://mollstrands.se/a\u0001b'), 'invalid_url');
+  assert.equal(externalRevalidateUrlProblem(`https://mollstrands.se/${'a'.repeat(500)}`), 'too_long');
+});
+
+test('checkoutFormErrors: the notification address must be on the website host', () => {
+  const form = (site, endpoint) => withExternalRevalidateUrl(toCheckoutForm({ external_site_url: site }), endpoint);
+  assert.deepEqual(checkoutFormErrors(form(RV_SITE, RV_ENDPOINT)), {});
+  assert.deepEqual(checkoutFormErrors(form(RV_SITE, 'https://www.mollstrands.se/api/revalidate')), {});
+  assert.deepEqual(checkoutFormErrors(form('https://www.mollstrands.se', RV_ENDPOINT)), {});
+  assert.deepEqual(checkoutFormErrors(form(RV_SITE, 'https://api.mollstrands.se/revalidate')), {
+    external_revalidate_url: 'host_not_allowed',
+  });
+  assert.deepEqual(checkoutFormErrors(form(RV_SITE, 'https://evil.example/api/revalidate')), {
+    external_revalidate_url: 'host_not_allowed',
+  });
+  assert.deepEqual(checkoutFormErrors(form(RV_SITE, 'http://mollstrands.se/api/revalidate')), {
+    external_revalidate_url: 'https_required',
+  });
+  // Without a website address the endpoint cannot be saved.
+  assert.deepEqual(checkoutFormErrors({ ...form(RV_SITE, RV_ENDPOINT), external_site_url: '' }), {
+    external_revalidate_url: 'external_site_url_required',
+  });
+  // An empty field is no error.
+  assert.deepEqual(checkoutFormErrors(form(RV_SITE, '')), {});
+});
+
+test('toCheckoutBody: the notification address is sent when filled and cleared only when stored', () => {
+  const base = toCheckoutForm({ external_site_url: RV_SITE });
+  // A store that never used it keeps the former body.
+  assert.equal('external_revalidate_url' in toCheckoutBody(base, true), false);
+  // Filled → sent trimmed.
+  assert.equal(
+    toCheckoutBody(withExternalRevalidateUrl(base, `  ${RV_ENDPOINT} `), true).external_revalidate_url,
+    RV_ENDPOINT,
+  );
+  // Emptied after it was stored → '' clears it; not stored → no key.
+  assert.equal(toCheckoutBody(base, true, false, { externalRevalidateUrl: true }).external_revalidate_url, '');
+  assert.equal('external_revalidate_url' in toCheckoutBody(base, true, false, { externalRevalidateUrl: false }), false);
+  // Website address cleared: the API clears the endpoint with it; the key is not named.
+  const cleared = toCheckoutBody({ ...base, external_site_url: '', phone_required: true }, true, false, {
+    externalRevalidateUrl: true,
+  });
+  assert.equal(cleared.external_site_url, null);
+  assert.equal('external_revalidate_url' in cleared, false);
+  // The body round-trips through the form.
+  const body = toCheckoutBody(withExternalRevalidateUrl(base, RV_ENDPOINT), true);
+  assert.equal(toCheckoutForm(body).external_revalidate_url, RV_ENDPOINT);
+});
+
+test('externalUrlRejection: names the notification address field', () => {
+  assert.deepEqual(
+    externalUrlRejection({
+      code: 'CHECKOUT_EXTERNAL_URL_NOT_ALLOWED',
+      payload: { field: 'external_revalidate_url', reason: 'host_not_allowed' },
+    }),
+    { field: 'external_revalidate_url', reason: 'host_not_allowed' },
+  );
+  assert.deepEqual(
+    externalUrlRejection({
+      code: 'CHECKOUT_EXTERNAL_URL_NOT_ALLOWED',
+      payload: { field: 'external_revalidate_url', reason: 'external_site_url_required' },
+    }),
+    { field: 'external_revalidate_url', reason: 'external_site_url_required' },
+  );
 });

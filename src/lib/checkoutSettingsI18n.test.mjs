@@ -17,6 +17,11 @@ const KEYS = [
   `${CHECKOUT}.legalLinks`,
   `${CHECKOUT}.legalLinksHint`,
   `${CHECKOUT}.external.focusLayout.label`,
+  // Cache notification address of the external website.
+  `${CHECKOUT}.external.revalidateUrl`,
+  `${CHECKOUT}.external.revalidateUrlHint`,
+  `${CHECKOUT}.external.revalidateHostNotAllowed`,
+  `${CHECKOUT}.external.revalidatePlaceholderNotAllowed`,
   ...FOCUS_PRODUCT_LAYOUTS.flatMap((k) => [`${CHECKOUT}.external.focusLayout.${k}`, `${CHECKOUT}.external.focusLayout.${k}Hint`]),
   // Mandatory terms checkbox (M190): settings block and order card.
   ...[

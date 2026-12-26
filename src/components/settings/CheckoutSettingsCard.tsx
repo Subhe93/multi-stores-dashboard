@@ -26,6 +26,7 @@ import {
   withCheckoutLegalLinks,
   withCheckoutNote,
   withExternalFocus,
+  withExternalRevalidateUrl,
   withFocusProductLayout,
   withNoCustomerAccounts,
   withShippingEarly,
@@ -35,6 +36,7 @@ import {
   type AfterAddToCart,
   type CheckoutSettings,
   type CheckoutSettingsForm,
+  type ExternalUrlField,
   type ExternalUrlReason,
   type FocusProductLayout,
   type ReturnMode,
@@ -119,7 +121,7 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   // The API refused an external URL (P3): shown under that field.
-  const [urlRejection, setUrlRejection] = useState<{ field: 'external_site_url' | 'return_url'; reason: ExternalUrlReason } | null>(null);
+  const [urlRejection, setUrlRejection] = useState<{ field: ExternalUrlField; reason: ExternalUrlReason } | null>(null);
 
   // The API refused a terms checkbox value (M190): shown under that field.
   const [termsRejection, setTermsRejection] = useState<{ field: TermsTextField; reason: TermsFieldReason } | null>(null);
@@ -205,6 +207,14 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
     return t('terms.reasons.linkInvalid');
   };
 
+  /** Friendly text of a cache notification address problem: the host and
+   *  placeholder rules of this field differ from the page after payment. */
+  const revalidateReasonText = (reason: ExternalUrlReason): string => {
+    if (reason === 'host_not_allowed') return t('external.revalidateHostNotAllowed');
+    if (reason === 'placeholder_not_allowed') return t('external.revalidatePlaceholderNotAllowed');
+    return t(`external.reasons.${reason}`, ORDER_PLACEHOLDER_VALUES);
+  };
+
   /** Edits one terms checkbox field. */
   const setTermsField = (field: TermsTextField, text: string) => {
     setMsg(null);
@@ -227,6 +237,7 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
       termsVersion: Boolean(saved.terms_version),
       checkoutBadge: Boolean(saved.checkout_badge),
       checkoutNote: Boolean(saved.checkout_note),
+      externalRevalidateUrl: Boolean(saved.external_revalidate_url),
     });
     await api('/stores/my/store', {
       method: 'PUT',
@@ -243,7 +254,13 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
     const rejection = externalUrlRejection(err);
     if (!rejection) return false;
     setUrlRejection(rejection);
-    setMsg({ type: 'error', text: t(`external.reasons.${rejection.reason}`, ORDER_PLACEHOLDER_VALUES) });
+    setMsg({
+      type: 'error',
+      text:
+        rejection.field === 'external_revalidate_url'
+          ? revalidateReasonText(rejection.reason)
+          : t(`external.reasons.${rejection.reason}`, ORDER_PLACEHOLDER_VALUES),
+    });
     return true;
   };
 
@@ -288,14 +305,16 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
 
   const siteError = errors.external_site_url ?? (urlRejection?.field === 'external_site_url' ? urlRejection.reason : undefined);
   const returnError = errors.return_url ?? (urlRejection?.field === 'return_url' ? urlRejection.reason : undefined);
+  const revalidateError =
+    errors.external_revalidate_url ?? (urlRejection?.field === 'external_revalidate_url' ? urlRejection.reason : undefined);
   const hasSite = form.external_site_url.trim() !== '';
   const previewHost = siteHostForPreview(form.external_site_url) || 'example.se';
 
   const applyNamez = () => {
     setMsg(null);
     // The Namez preset covers the M5.1 keys only; the external site, the
-    // after-payment button text, the no-accounts option and the terms
-    // checkbox stay.
+    // after-payment button text, the cache notification address, the
+    // no-accounts option and the terms checkbox stay.
     setForm((f) => ({
       ...toCheckoutForm(NAMEZ_RECOMMENDED),
       external_site_url: f.external_site_url,
@@ -313,6 +332,7 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
       ...(f.refund_url ? { refund_url: f.refund_url } : {}),
       ...(f.terms_version ? { terms_version: f.terms_version } : {}),
       ...(f.return_label ? { return_label: f.return_label } : {}),
+      ...(f.external_revalidate_url ? { external_revalidate_url: f.external_revalidate_url } : {}),
       ...(f.checkout_badge ? { checkout_badge: f.checkout_badge } : {}),
       ...(f.checkout_note ? { checkout_note: f.checkout_note } : {}),
     }));
@@ -658,6 +678,35 @@ export function CheckoutSettingsCard({ token, value, locales, onSaved, requestRe
             ) : (
               <p className="text-[11px] text-muted-foreground">{t('external.returnUrlHint', ORDER_PLACEHOLDER_VALUES)}</p>
             )}
+          </div>
+          {/* Cache notification address: the platform tells the website to drop
+              its cached store data after every change. Empty = off. */}
+          <div className="space-y-1">
+            <Label htmlFor="ck_external_revalidate" className="text-xs">{t('external.revalidateUrl')}</Label>
+            <Input
+              id="ck_external_revalidate"
+              dir="ltr"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              value={form.external_revalidate_url ?? ''}
+              placeholder="https://example.se/api/revalidate"
+              onChange={(e) => {
+                const text = e.target.value;
+                setMsg(null);
+                setUrlRejection(null);
+                setForm((f) => withExternalRevalidateUrl(f, text));
+              }}
+              aria-invalid={revalidateError ? true : undefined}
+              aria-describedby="ck_external_revalidate_help"
+              disabled={!hasSite && !form.external_revalidate_url}
+            />
+            <p
+              id="ck_external_revalidate_help"
+              className={`text-[11px] ${revalidateError ? 'text-red-600' : 'text-muted-foreground'}`}
+            >
+              {revalidateError ? revalidateReasonText(revalidateError) : t('external.revalidateUrlHint')}
+            </p>
           </div>
           {/* Focused storefront: the store becomes a purchase step of the
               website. Needs a website address; off = today's storefront. */}

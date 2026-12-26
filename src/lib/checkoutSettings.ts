@@ -33,6 +33,10 @@ export interface CheckoutSettings {
   // Label of the "return to the website after payment" button per locale.
   // Sent only next to a site; null only to clear a stored one.
   return_label?: Record<string, string> | null;
+  // Address on the store's own website that is told to drop its cache when
+  // store data changes. Sent when filled, and as '' only to clear a stored
+  // one (omitted = the API keeps it). Never part of the public storefront.
+  external_revalidate_url?: string;
   // Look of the focused product page. Sent as 'goods' when chosen, and as
   // 'booking' only to reset a stored choice (omitted = the API keeps it).
   focus_product_layout?: FocusProductLayout;
@@ -113,6 +117,9 @@ export interface CheckoutSettingsForm {
   /** Label of the return button on the paid confirmation page per store
    *  locale: present only while at least one locale has text. */
   return_label?: Record<string, string>;
+  /** Cache notification address on the store's own website, as typed:
+   *  present only while it has text. Needs a website address. */
+  external_revalidate_url?: string;
   /** Heading logo: present only as swish / none (absent = Klarna). */
   checkout_badge?: Exclude<CheckoutBadge, 'klarna'>;
   /** Line under the heading per store locale: present only with text. */
@@ -175,6 +182,7 @@ export function toCheckoutForm(raw: unknown): CheckoutSettingsForm {
       terms_version: textOf(s.terms_version),
     }),
     ...(site && hasLabelText(returnLabel) ? { return_label: returnLabel } : {}),
+    ...(site && textOf(s.external_revalidate_url) ? { external_revalidate_url: textOf(s.external_revalidate_url) } : {}),
     ...headingKeys(
       s.checkout_badge === 'swish' || s.checkout_badge === 'none' ? s.checkout_badge : undefined,
       labelMap(s.checkout_note),
@@ -244,6 +252,7 @@ function withOptionalKeys(
     | 'terms_checkbox'
     | TermsTextField
     | 'return_label'
+    | 'external_revalidate_url'
   >,
 ): CheckoutSettingsForm {
   const {
@@ -258,6 +267,7 @@ function withOptionalKeys(
     refund_url,
     terms_version,
     return_label,
+    external_revalidate_url,
     checkout_badge,
     checkout_note,
     ...rest
@@ -271,6 +281,7 @@ function withOptionalKeys(
     ...(checkout_legal_links === true ? { checkout_legal_links: true } : {}),
     ...termsKeys({ terms_checkbox, terms_url, privacy_url, refund_url, terms_version }),
     ...(return_label && hasLabelText(return_label) ? { return_label } : {}),
+    ...(external_revalidate_url ? { external_revalidate_url } : {}),
     ...headingKeys(checkout_badge, checkout_note),
   };
 }
@@ -321,6 +332,11 @@ export function withReturnLabel(form: CheckoutSettingsForm, locale: string | nul
   return withOptionalKeys(form, { return_label: { ...(form.return_label ?? {}), [locale]: text } });
 }
 
+/** The form with the cache notification address set as typed (no text = key absent). */
+export function withExternalRevalidateUrl(form: CheckoutSettingsForm, value: string): CheckoutSettingsForm {
+  return withOptionalKeys(form, { external_revalidate_url: value === '' ? undefined : value });
+}
+
 /** A label map without the locales whose text is empty (never sent anyway). */
 function filledLabels(map: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};
@@ -346,6 +362,9 @@ export function sameCheckoutForm(a: CheckoutSettingsForm, b: CheckoutSettingsFor
       ...Object.fromEntries(
         TERMS_TEXT_FIELDS.filter((k) => form[k] !== undefined).map((k) => [k, (form[k] ?? '').trim() || undefined]),
       ),
+      ...(form.external_revalidate_url !== undefined
+        ? { external_revalidate_url: form.external_revalidate_url.trim() || undefined }
+        : {}),
     });
   return comparable(a) === comparable(b);
 }
@@ -366,6 +385,7 @@ export interface CheckoutFormErrors {
   /** Reason code (same names as the API `reason`), see externalUrlProblem. */
   external_site_url?: ExternalUrlReason;
   return_url?: ExternalUrlReason;
+  external_revalidate_url?: ExternalUrlReason;
   back_label?: string;
   return_label?: string;
   /** Terms checkbox (M190): reason code per field, see termsFieldProblems. */
@@ -384,9 +404,15 @@ export function checkoutFormErrors(form: CheckoutSettingsForm): CheckoutFormErro
   if (long) errors.pay_button_label = long[0];
   const site = form.external_site_url.trim();
   const ret = form.return_url.trim();
+  const revalidate = (form.external_revalidate_url ?? '').trim();
   if (site) {
     const siteProblem = externalUrlProblem(site, false);
     if (siteProblem) errors.external_site_url = siteProblem;
+    if (revalidate) {
+      const problem = externalRevalidateUrlProblem(revalidate);
+      if (problem) errors.external_revalidate_url = problem;
+      else if (!siteProblem && !sameSiteHost(revalidate, site)) errors.external_revalidate_url = 'host_not_allowed';
+    }
     if (ret) {
       const retProblem = externalUrlProblem(ret, true);
       if (retProblem) errors.return_url = retProblem;
@@ -396,8 +422,9 @@ export function checkoutFormErrors(form: CheckoutSettingsForm): CheckoutFormErro
     if (longBack) errors.back_label = longBack[0];
     const longReturn = Object.entries(form.return_label ?? {}).find(([, label]) => label.trim().length > MAX_PAY_BUTTON_LABEL);
     if (longReturn) errors.return_label = longReturn[0];
-  } else if (ret) {
-    errors.return_url = 'external_site_url_required';
+  } else {
+    if (ret) errors.return_url = 'external_site_url_required';
+    if (revalidate) errors.external_revalidate_url = 'external_site_url_required';
   }
   Object.assign(errors, termsFieldProblems(form));
   return errors;
@@ -555,6 +582,16 @@ export function externalUrlProblem(raw: string, allowPlaceholder: boolean): Exte
   return null;
 }
 
+/**
+ * Why a cache notification address would be refused, or null when it looks
+ * valid: the external URL rules without placeholders, and no control
+ * characters. The "same host as the website" rule is checked by the caller.
+ */
+export function externalRevalidateUrlProblem(raw: string): ExternalUrlReason | null {
+  if (CONTROL_CHARS_RE.test(raw.trim())) return 'invalid_url';
+  return externalUrlProblem(raw, false);
+}
+
 function hostOf(url: string): string | null {
   try {
     return new URL(toSentinels(url.trim())).hostname;
@@ -592,13 +629,18 @@ export function externalSiteNeedsReauth(form: CheckoutSettingsForm, saved: Check
   return next !== '' && next !== normalizedSite(saved.external_site_url);
 }
 
+/** The fields a CHECKOUT_EXTERNAL_URL_NOT_ALLOWED API error can name. */
+export type ExternalUrlField = 'external_site_url' | 'return_url' | 'external_revalidate_url';
+
 /** The `field` / `reason` of a CHECKOUT_EXTERNAL_URL_NOT_ALLOWED API error. */
 export function externalUrlRejection(
   err: unknown,
-): { field: 'external_site_url' | 'return_url'; reason: ExternalUrlReason } | null {
+): { field: ExternalUrlField; reason: ExternalUrlReason } | null {
   const e = err as { code?: unknown; payload?: Record<string, unknown> } | null;
   if (e?.code !== 'CHECKOUT_EXTERNAL_URL_NOT_ALLOWED') return null;
-  const field = e.payload?.field === 'return_url' ? 'return_url' : 'external_site_url';
+  const named = e.payload?.field;
+  const field: ExternalUrlField =
+    named === 'return_url' || named === 'external_revalidate_url' ? named : 'external_site_url';
   const raw = e.payload?.reason;
   const reason = (EXTERNAL_URL_REASONS as readonly unknown[]).includes(raw) ? (raw as ExternalUrlReason) : 'invalid_url';
   return { field, reason };
@@ -634,7 +676,9 @@ function trimmedLabels(map: Record<string, string>): Record<string, string> | nu
  * `had.focusProductLayout` / `had.legalLinks` follow the same rule
  * (`'booking'` / `false`), and so do the terms checkbox keys
  * (`had.termsCheckbox` → `false`; `had.termsUrl` / `privacyUrl` /
- * `refundUrl` / `termsVersion` → `''`).
+ * `refundUrl` / `termsVersion` → `''`), and the cache notification address
+ * (`had.externalRevalidateUrl` → `''`; clearing the website address clears it
+ * on the API side without naming it).
  */
 export function toCheckoutBody(
   form: CheckoutSettingsForm,
@@ -653,6 +697,7 @@ export function toCheckoutBody(
     privacyUrl?: boolean;
     refundUrl?: boolean;
     termsVersion?: boolean;
+    externalRevalidateUrl?: boolean;
   } = {},
 ): CheckoutSettings | null {
   const params = parseCouponParams(form.coupon_param_text);
@@ -676,6 +721,9 @@ export function toCheckoutBody(
     else if (hadExternalFocus) settings.external_focus = false;
     if (form.focus_product_layout) settings.focus_product_layout = form.focus_product_layout;
     else if (had.focusProductLayout) settings.focus_product_layout = 'booking';
+    const revalidate = (form.external_revalidate_url ?? '').trim();
+    if (revalidate) settings.external_revalidate_url = revalidate;
+    else if (had.externalRevalidateUrl) settings.external_revalidate_url = '';
   } else if (hadExternalSite) {
     settings.external_site_url = null;
     settings.return_url = null;

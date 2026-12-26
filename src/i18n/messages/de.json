@@ -2976,6 +2976,10 @@
           "siteUrlHint": "Deine eigene Website, beginnend mit https:// (z. B. https://example.se). Das Logo im Checkout und die Links „Weiter einkaufen“ führen dorthin.",
           "returnUrl": "Seite nach der Zahlung (optional)",
           "returnUrlHint": "Eine Seite derselben Website, z. B. https://example.se/tack?order={order_number}. {order_number} wird durch die Bestellnummer und {locale} durch die Sprache des Kunden (z. B. de) ersetzt; sonst wird nichts angehängt. Leer = die Website-Adresse.",
+          "revalidateUrl": "Adresse für Cache-Benachrichtigung (optional)",
+          "revalidateUrlHint": "Für Websites, die eine eigene Kopie der Produkte dieses Shops vorhalten. Etwa eine Sekunde nach jeder Änderung (Produkte, Preise, Bestand, Übersetzungen, Veröffentlichung, Einstellungen oder die Schaltfläche zum Leeren des Caches) wird eine POST-Anfrage an diese Adresse gesendet, damit die Website sofort aktualisiert wird. Sie muss auf der Website-Adresse (oder ihrer www.-Version) liegen, z. B. https://example.se/api/revalidate. Es wird kein Geheimnis gesendet, Weiterleitungen wird nicht gefolgt, und ein fehlgeschlagener Versuch wird bis zu 3-mal wiederholt und verhindert nie das Speichern. Leer = aus.",
+          "revalidateHostNotAllowed": "Diese Adresse muss auf der Website-Adresse oben (oder ihrer www.-Version) liegen.",
+          "revalidatePlaceholderNotAllowed": "Diese Adresse darf keine geschweiften Klammern enthalten.",
           "returnMode": "Nach der Zahlung",
           "mode": {
             "button": "Button „Zurück zur Website“ anzeigen",
