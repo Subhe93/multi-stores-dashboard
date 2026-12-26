@@ -16,7 +16,7 @@ test('blog is a registered app for any store type, with its own page', () => {
   assert.equal(BLOG_APP_KEY, 'blog');
   assert.ok(isStoreAppKey('blog'));
   assert.ok(VISIBLE_STORE_APP_KEYS.includes('blog'));
-  assert.equal(STORE_APP_KEYS.at(-1), 'blog');
+  assert.equal(STORE_APP_KEYS.indexOf('blog'), STORE_APP_KEYS.indexOf('catalog_quote') + 1);
   assert.equal(STORE_APPS.blog.key, 'blog');
   assert.equal(STORE_APPS.blog.requiresIndependent, false);
   assert.deepEqual(STORE_APPS.blog.dependsOn, []);

@@ -22,6 +22,7 @@ import {
   PenTool,
   RefreshCw,
   Rss,
+  Search,
   Star,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,6 +36,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleSwitch } from '@/components/common/ToggleSwitch';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { SmartSearchIndexStatus } from '@/components/smart-search/SmartSearchIndexStatus';
 
 const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   markets: Globe,
@@ -53,6 +55,7 @@ const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   supplier_sync: RefreshCw,
   catalog_quote: MessageSquareQuote,
   blog: Newspaper,
+  smart_search: Search,
 };
 
 // Apps that stop the store from taking orders: switching one on asks first
@@ -251,6 +254,8 @@ export default function CreatorAppsPage() {
                   </div>
                   {blocked && <p className="text-[11px] text-amber-700">{blocked}</p>}
                   {error && <p className="text-[11px] text-red-600">{error}</p>}
+                  {/* No settings page: the index status and rebuild live on the card. */}
+                  {app.enabled && app.key === 'smart_search' && token && !isSaving && <SmartSearchIndexStatus token={token} />}
                   {app.enabled && href && (
                     <div className="flex justify-end border-t pt-3">
                       <Link href={href} className={buttonVariants({ size: 'sm' })}>

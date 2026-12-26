@@ -3434,6 +3434,10 @@
         "blog": {
           "name": "Blog",
           "description": "Write blog posts in every store language, with categories, tags, product cards inside the text and a \"Latest posts\" section for your pages. Works like a WordPress blog and is ready for Google."
+        },
+        "smart_search": {
+          "name": "Smart search",
+          "description": "Shoppers find products even with typos or missing accents (mugg, mgug, troja). The search also reads descriptions, collections, tags, colours, sizes, brand and product codes, and shows the best match first."
         }
       },
       "b2b": {
@@ -5540,6 +5544,39 @@
         "colDocuments": "Documents",
         "empty": "No reverse-charge sales in this period.",
         "totalRow": "Total"
+      }
+    },
+    "smartSearch": {
+      "title": "Search index",
+      "phase": {
+        "ready": "Ready",
+        "building": "Building",
+        "queued": "Waiting to build",
+        "failed": "Last build failed",
+        "empty": "Not built yet"
+      },
+      "hint": {
+        "ready": "Your store search uses the index. It updates itself after product changes and every night.",
+        "building": "The first build is running. Until it is done, your store uses the simple search.",
+        "queued": "The first build starts within a minute. Until it is done, your store uses the simple search.",
+        "refreshing": "The index is being updated. Search keeps working with the previous version meanwhile.",
+        "failed": "The last build did not finish. It is retried automatically; you can also start it again now.",
+        "empty": "The index has not been built yet. Your store uses the simple search until it is."
+      },
+      "documents": "Indexed entries",
+      "documentsHint": "One entry per product and language.",
+      "builtAt": "Last built",
+      "neverBuilt": "Never",
+      "rebuild": "Rebuild index",
+      "refresh": "Check again",
+      "retry": "Try again",
+      "rebuildRequested": "Rebuild requested. It starts within a minute.",
+      "stalled": "This is taking longer than usual. Check again in a few minutes.",
+      "errors": {
+        "rateLimited": "You asked for a rebuild several times in a row. Wait a minute and try again.",
+        "notEnabled": "Smart search is not switched on for your store.",
+        "network": "Couldn't reach the server. Check your connection and try again.",
+        "generic": "Couldn't load the search index. Please try again."
       }
     },
     "feeds": {

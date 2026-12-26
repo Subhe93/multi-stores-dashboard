@@ -5,7 +5,7 @@
 // describes each app so the dashboard can render names, badges and
 // dependency hints without an extra request.
 
-export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync', 'catalog_quote', 'blog'] as const;
+export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync', 'catalog_quote', 'blog', 'smart_search'] as const;
 
 export type StoreAppKey = (typeof STORE_APP_KEYS)[number];
 
@@ -157,6 +157,16 @@ export const STORE_APPS: Record<StoreAppKey, StoreAppDefinition> = {
     requiresIndependent: false,
     dependsOn: [],
   },
+  // Smart search (plans/smart-search): storefront product search from a
+  // per-store index with typo tolerance and relevance order. Any store type.
+  // Unavailable and off by default.
+  smart_search: {
+    key: 'smart_search',
+    nameKey: 'creator.apps.items.smart_search.name',
+    descriptionKey: 'creator.apps.items.smart_search.description',
+    requiresIndependent: false,
+    dependsOn: [],
+  },
 };
 
 // Apps not built yet: kept in the registry (the API still returns them) but
@@ -196,6 +206,8 @@ export const STORE_APP_HREFS: Record<StoreAppKey, string | null> = {
   catalog_quote: '/creator/quote-requests?tab=settings',
   // Post list with the blog settings card under it.
   blog: '/creator/blog',
+  // No settings page; index status and rebuild sit on the app card.
+  smart_search: null,
 };
 
 export function isStoreAppKey(value: unknown): value is StoreAppKey {

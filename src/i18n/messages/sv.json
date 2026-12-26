@@ -3434,6 +3434,10 @@
         "blog": {
           "name": "Blogg",
           "description": "Skriv blogginlägg på alla butikens språk, med kategorier, taggar, produktkort i texten och en sektion ”Senaste inläggen” för dina sidor. Fungerar som en WordPress-blogg och är redo för Google."
+        },
+        "smart_search": {
+          "name": "Smart sökning",
+          "description": "Kunderna hittar produkter även med stavfel eller utan å, ä och ö (mugg, mgug, troja). Sökningen läser också beskrivningar, kollektioner, taggar, färger, storlekar, varumärke och artikelnummer, och visar bästa träffen först."
         }
       },
       "b2b": {
@@ -5540,6 +5544,39 @@
         "colDocuments": "Dokument",
         "empty": "Ingen försäljning med omvänd skattskyldighet under perioden.",
         "totalRow": "Totalt"
+      }
+    },
+    "smartSearch": {
+      "title": "Sökindex",
+      "phase": {
+        "ready": "Klart",
+        "building": "Byggs",
+        "queued": "Väntar på att byggas",
+        "failed": "Senaste bygget misslyckades",
+        "empty": "Inte byggt än"
+      },
+      "hint": {
+        "ready": "Butikens sök använder indexet. Det uppdateras av sig självt efter produktändringar och varje natt.",
+        "building": "Det första bygget pågår. Tills det är klart använder butiken den enkla sökningen.",
+        "queued": "Det första bygget startar inom en minut. Tills det är klart använder butiken den enkla sökningen.",
+        "refreshing": "Indexet uppdateras. Sökningen fungerar med den förra versionen under tiden.",
+        "failed": "Det senaste bygget blev inte klart. Det körs om automatiskt; du kan också starta det igen nu.",
+        "empty": "Indexet har inte byggts än. Butiken använder den enkla sökningen tills dess."
+      },
+      "documents": "Indexerade poster",
+      "documentsHint": "En post per produkt och språk.",
+      "builtAt": "Senast byggt",
+      "neverBuilt": "Aldrig",
+      "rebuild": "Bygg om indexet",
+      "refresh": "Kontrollera igen",
+      "retry": "Försök igen",
+      "rebuildRequested": "Ombyggnad begärd. Den startar inom en minut.",
+      "stalled": "Det tar längre tid än vanligt. Kontrollera igen om några minuter.",
+      "errors": {
+        "rateLimited": "Du har begärt ombyggnad flera gånger i rad. Vänta en minut och försök igen.",
+        "notEnabled": "Smart sök är inte påslaget för din butik.",
+        "network": "Det gick inte att nå servern. Kontrollera anslutningen och försök igen.",
+        "generic": "Det gick inte att läsa in sökindexet. Försök igen."
       }
     },
     "feeds": {

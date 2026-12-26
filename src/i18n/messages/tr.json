@@ -3434,6 +3434,10 @@
         "blog": {
           "name": "Blog",
           "description": "Mağazanızın tüm dillerinde blog yazıları yazın; kategoriler, etiketler, metin içinde ürün kartları ve sayfalarınız için \"Son yazılar\" bölümüyle. WordPress blogu gibi çalışır ve Google için hazırdır."
+        },
+        "smart_search": {
+          "name": "Akıllı arama",
+          "description": "Müşteriler yazım hatası yapsa ya da özel harfleri kullanmasa da ürünleri bulur (mugg, mgug, troja). Arama açıklamaları, koleksiyonları, etiketleri, renkleri, bedenleri, markayı ve ürün kodlarını da okur ve en iyi eşleşmeyi önce gösterir."
         }
       },
       "b2b": {
@@ -5540,6 +5544,39 @@
         "colDocuments": "Belgeler",
         "empty": "Bu dönemde ters ifa satışı yok.",
         "totalRow": "Toplam"
+      }
+    },
+    "smartSearch": {
+      "title": "Arama dizini",
+      "phase": {
+        "ready": "Hazır",
+        "building": "Oluşturuluyor",
+        "queued": "Oluşturulmayı bekliyor",
+        "failed": "Son oluşturma başarısız oldu",
+        "empty": "Henüz oluşturulmadı"
+      },
+      "hint": {
+        "ready": "Mağazanızın araması dizini kullanıyor. Ürün değişikliklerinden sonra ve her gece kendiliğinden güncellenir.",
+        "building": "İlk oluşturma sürüyor. Bitene kadar mağazanız basit aramayı kullanır.",
+        "queued": "İlk oluşturma bir dakika içinde başlar. Bitene kadar mağazanız basit aramayı kullanır.",
+        "refreshing": "Dizin güncelleniyor. Arama bu sırada önceki sürümle çalışmaya devam eder.",
+        "failed": "Son oluşturma tamamlanmadı. Otomatik olarak yeniden denenir; şimdi siz de yeniden başlatabilirsiniz.",
+        "empty": "Dizin henüz oluşturulmadı. O zamana kadar mağazanız basit aramayı kullanır."
+      },
+      "documents": "Dizindeki kayıtlar",
+      "documentsHint": "Her ürün ve dil için bir kayıt.",
+      "builtAt": "Son oluşturma",
+      "neverBuilt": "Hiç",
+      "rebuild": "Dizini yeniden oluştur",
+      "refresh": "Yeniden kontrol et",
+      "retry": "Tekrar dene",
+      "rebuildRequested": "Yeniden oluşturma istendi. Bir dakika içinde başlar.",
+      "stalled": "Bu, normalden uzun sürüyor. Birkaç dakika sonra yeniden kontrol edin.",
+      "errors": {
+        "rateLimited": "Art arda birkaç kez yeniden oluşturma istediniz. Bir dakika bekleyip tekrar deneyin.",
+        "notEnabled": "Akıllı arama mağazanız için açık değil.",
+        "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+        "generic": "Arama dizini yüklenemedi. Lütfen tekrar deneyin."
       }
     },
     "feeds": {

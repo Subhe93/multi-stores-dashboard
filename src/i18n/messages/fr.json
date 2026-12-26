@@ -3434,6 +3434,10 @@
         "blog": {
           "name": "Blog",
           "description": "Rédigez des articles de blog dans toutes les langues de votre boutique, avec catégories, étiquettes, fiches produit dans le texte et une section « Derniers articles » pour vos pages. Fonctionne comme un blog WordPress et prêt pour Google."
+        },
+        "smart_search": {
+          "name": "Recherche intelligente",
+          "description": "Les clients trouvent les produits même avec des fautes de frappe ou sans accents (mugg, mgug, troja). La recherche lit aussi les descriptions, les collections, les tags, les couleurs, les tailles, la marque et les références, et affiche le meilleur résultat en premier."
         }
       },
       "b2b": {
@@ -5540,6 +5544,39 @@
         "colDocuments": "Documents",
         "empty": "Aucune vente en autoliquidation sur cette période.",
         "totalRow": "Total"
+      }
+    },
+    "smartSearch": {
+      "title": "Index de recherche",
+      "phase": {
+        "ready": "Prêt",
+        "building": "En construction",
+        "queued": "En attente de construction",
+        "failed": "La dernière construction a échoué",
+        "empty": "Pas encore construit"
+      },
+      "hint": {
+        "ready": "La recherche de votre boutique utilise l'index. Il se met à jour tout seul après les modifications de produits et chaque nuit.",
+        "building": "La première construction est en cours. En attendant, votre boutique utilise la recherche simple.",
+        "queued": "La première construction démarre dans la minute. En attendant, votre boutique utilise la recherche simple.",
+        "refreshing": "L'index est en cours de mise à jour. La recherche continue de fonctionner avec la version précédente.",
+        "failed": "La dernière construction ne s'est pas terminée. Elle est relancée automatiquement ; vous pouvez aussi la relancer maintenant.",
+        "empty": "L'index n'a pas encore été construit. D'ici là, votre boutique utilise la recherche simple."
+      },
+      "documents": "Entrées indexées",
+      "documentsHint": "Une entrée par produit et par langue.",
+      "builtAt": "Dernière construction",
+      "neverBuilt": "Jamais",
+      "rebuild": "Reconstruire l'index",
+      "refresh": "Vérifier à nouveau",
+      "retry": "Réessayer",
+      "rebuildRequested": "Reconstruction demandée. Elle démarre dans la minute.",
+      "stalled": "Cela prend plus de temps que d'habitude. Vérifiez à nouveau dans quelques minutes.",
+      "errors": {
+        "rateLimited": "Vous avez demandé la reconstruction plusieurs fois de suite. Patientez une minute puis réessayez.",
+        "notEnabled": "La recherche intelligente n'est pas activée pour votre boutique.",
+        "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+        "generic": "Impossible de charger l'index de recherche. Veuillez réessayer."
       }
     },
     "feeds": {

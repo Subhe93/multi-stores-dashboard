@@ -3434,6 +3434,10 @@
         "blog": {
           "name": "Blog",
           "description": "Schreiben Sie Blogbeiträge in jeder Sprache Ihres Shops, mit Kategorien, Schlagwörtern, Produktkarten im Text und einem Abschnitt „Neueste Beiträge“ für Ihre Seiten. Funktioniert wie ein WordPress-Blog und ist bereit für Google."
+        },
+        "smart_search": {
+          "name": "Intelligente Suche",
+          "description": "Kunden finden Produkte auch mit Tippfehlern oder ohne Umlaute (mugg, mgug, troja). Die Suche liest auch Beschreibungen, Kollektionen, Tags, Farben, Größen, Marke und Artikelnummern und zeigt den besten Treffer zuerst."
         }
       },
       "b2b": {
@@ -5540,6 +5544,39 @@
         "colDocuments": "Belege",
         "empty": "Keine Umsätze mit Steuerschuldnerschaft des Leistungsempfängers in diesem Zeitraum.",
         "totalRow": "Summe"
+      }
+    },
+    "smartSearch": {
+      "title": "Suchindex",
+      "phase": {
+        "ready": "Bereit",
+        "building": "Wird erstellt",
+        "queued": "Wartet auf die Erstellung",
+        "failed": "Letzte Erstellung fehlgeschlagen",
+        "empty": "Noch nicht erstellt"
+      },
+      "hint": {
+        "ready": "Die Suche Ihres Shops nutzt den Index. Er aktualisiert sich nach Produktänderungen und jede Nacht von selbst.",
+        "building": "Die erste Erstellung läuft. Bis sie fertig ist, nutzt Ihr Shop die einfache Suche.",
+        "queued": "Die erste Erstellung beginnt innerhalb einer Minute. Bis sie fertig ist, nutzt Ihr Shop die einfache Suche.",
+        "refreshing": "Der Index wird aktualisiert. Die Suche arbeitet solange mit der vorherigen Version.",
+        "failed": "Die letzte Erstellung wurde nicht abgeschlossen. Sie wird automatisch wiederholt; Sie können sie auch jetzt neu starten.",
+        "empty": "Der Index wurde noch nicht erstellt. Bis dahin nutzt Ihr Shop die einfache Suche."
+      },
+      "documents": "Indexierte Einträge",
+      "documentsHint": "Ein Eintrag pro Produkt und Sprache.",
+      "builtAt": "Zuletzt erstellt",
+      "neverBuilt": "Nie",
+      "rebuild": "Index neu erstellen",
+      "refresh": "Erneut prüfen",
+      "retry": "Erneut versuchen",
+      "rebuildRequested": "Neuerstellung angefordert. Sie beginnt innerhalb einer Minute.",
+      "stalled": "Das dauert länger als üblich. Prüfen Sie in einigen Minuten erneut.",
+      "errors": {
+        "rateLimited": "Sie haben die Neuerstellung mehrmals hintereinander angefordert. Warten Sie eine Minute und versuchen Sie es erneut.",
+        "notEnabled": "Die smarte Suche ist für Ihren Shop nicht eingeschaltet.",
+        "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "generic": "Der Suchindex konnte nicht geladen werden. Bitte versuchen Sie es erneut."
       }
     },
     "feeds": {
