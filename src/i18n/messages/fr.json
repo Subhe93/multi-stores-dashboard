@@ -5576,6 +5576,32 @@
       "retry": "Réessayer",
       "rebuildRequested": "Reconstruction demandée. Elle démarre dans la minute.",
       "stalled": "Cela prend plus de temps que d'habitude. Vérifiez à nouveau dans quelques minutes.",
+      "semantic": {
+        "title": "Produits associés (IA locale)",
+        "toggleLabel": "Produits associés par le sens",
+        "toggleHint": "Quand une recherche trouve peu ou pas de résultats exacts, elle peut ajouter des produits associés après les résultats exacts, marqués \"Associé\". Tourne sur notre propre serveur : aucun service externe, aucun coût. Environ la moitié peut être à côté, les résultats exacts ne sont jamais réordonnés, et les demandes comme \"cadeau pour papa\" ne sont pas comprises.",
+        "phase": {
+          "off": "Désactivé",
+          "empty": "Pas encore construit",
+          "building": "En construction",
+          "ready": "Prêt",
+          "waiting": "En attente de la fenêtre de nuit",
+          "failed": "Dernière construction échouée",
+          "unavailable": "Indisponible sur ce serveur"
+        },
+        "hint": {
+          "empty": "Les vecteurs des produits n'ont pas encore été construits. Les produits associés apparaîtront ensuite.",
+          "building": "Les vecteurs des produits sont en cours de construction. D'ici là, la recherche n'affiche que les résultats exacts.",
+          "ready": "Des produits associés peuvent compléter les recherches avec peu ou pas de résultats exacts.",
+          "waiting": "Une grosse mise à jour attend les heures calmes de la nuit. D'ici là, la recherche n'affiche que les résultats exacts.",
+          "failed": "La dernière construction ne s'est pas terminée. Elle est relancée automatiquement ; \"Reconstruire l'index\" la relance aussi.",
+          "unavailable": "Ce serveur ne peut pas l'exécuter pour le moment. La recherche continue avec les résultats exacts uniquement."
+        },
+        "vectors": "Produits avec vecteurs",
+        "pending": "Reste à traiter",
+        "builtAt": "Dernière construction",
+        "saveFailed": "Impossible d'enregistrer le réglage. Réessayez."
+      },
       "errors": {
         "rateLimited": "Vous avez demandé la reconstruction plusieurs fois de suite. Patientez une minute puis réessayez.",
         "notEnabled": "La recherche intelligente n'est pas activée pour votre boutique.",

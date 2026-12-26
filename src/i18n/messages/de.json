@@ -5576,6 +5576,32 @@
       "retry": "Erneut versuchen",
       "rebuildRequested": "Neuerstellung angefordert. Sie beginnt innerhalb einer Minute.",
       "stalled": "Das dauert länger als üblich. Prüfen Sie in einigen Minuten erneut.",
+      "semantic": {
+        "title": "Verwandte Produkte (lokale KI)",
+        "toggleLabel": "Verwandte Produkte nach Bedeutung",
+        "toggleHint": "Findet die Suche nur wenige oder keine exakten Treffer, kann sie nach den exakten Treffern verwandte Produkte anhängen, gekennzeichnet als \"Verwandt\". Läuft auf unserem eigenen Server: kein externer Dienst, keine Kosten. Etwa die Hälfte kann danebenliegen, exakte Treffer werden nie umsortiert, und Anfragen wie \"Geschenk für Papa\" versteht es nicht.",
+        "phase": {
+          "off": "Aus",
+          "empty": "Noch nicht erstellt",
+          "building": "Wird erstellt",
+          "ready": "Bereit",
+          "waiting": "Wartet auf das Nachtfenster",
+          "failed": "Letzter Aufbau fehlgeschlagen",
+          "unavailable": "Auf diesem Server nicht verfügbar"
+        },
+        "hint": {
+          "empty": "Die Produktvektoren wurden noch nicht erstellt. Verwandte Produkte erscheinen, sobald sie vorliegen.",
+          "building": "Die Produktvektoren werden erstellt. Bis dahin zeigt die Suche nur exakte Treffer.",
+          "ready": "Verwandte Produkte können Suchen mit wenigen oder keinen exakten Treffern ergänzen.",
+          "waiting": "Ein großes Update wartet auf die ruhigen Nachtstunden. Bis dahin zeigt die Suche nur exakte Treffer.",
+          "failed": "Der letzte Aufbau wurde nicht abgeschlossen. Er wird automatisch wiederholt; \"Index neu erstellen\" startet ihn ebenfalls neu.",
+          "unavailable": "Dieser Server kann es derzeit nicht ausführen. Die Suche funktioniert weiter mit exakten Treffern."
+        },
+        "vectors": "Produkte mit Vektoren",
+        "pending": "Noch zu verarbeiten",
+        "builtAt": "Zuletzt erstellt",
+        "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Bitte erneut versuchen."
+      },
       "errors": {
         "rateLimited": "Sie haben die Neuerstellung mehrmals hintereinander angefordert. Warten Sie eine Minute und versuchen Sie es erneut.",
         "notEnabled": "Die smarte Suche ist für Ihren Shop nicht eingeschaltet.",

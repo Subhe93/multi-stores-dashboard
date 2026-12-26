@@ -98,8 +98,19 @@ export const POLL_MAX_ATTEMPTS = 48;
  * null when no further poll is due: the index is settled, or the card has
  * asked long enough.
  */
-export function nextPollDelay(s: SmartSearchIndexStatus | null, attempt: number): number | null {
-  if (!s || isIndexSettled(s)) return null;
+export function nextPollDelay(
+  s: SmartSearchIndexStatus | null,
+  attempt: number,
+  semanticPending = false,
+): number | null {
+  if (!s) return null;
+  if (isIndexSettled(s)) {
+    // The lexical index is done; keep asking only while the vector index is on its way.
+    if (!semanticPending) return null;
+    if (!Number.isInteger(attempt) || attempt < 0) return POLL_FAST_MS;
+    if (attempt >= POLL_MAX_ATTEMPTS) return null;
+    return attempt < POLL_FAST_ATTEMPTS ? POLL_FAST_MS : POLL_SLOW_MS;
+  }
   // A failed build with nothing running or waiting: polling would only show
   // the same answer (also when the stored state is still BUILDING after a
   // failed first build). While the worker's retry is queued the card keeps
@@ -121,4 +132,108 @@ export function indexErrorKind(err: unknown): SmartSearchErrorKind {
   // rejected fetch (offline, DNS, CORS) carries none.
   if (typeof e.status !== 'number') return 'network';
   return 'generic';
+}
+
+// ---------------------------------------------------------------------------
+// Stage 2: semantic (local embeddings) block of the same card.
+// ---------------------------------------------------------------------------
+
+export type SemanticUnavailableReason = 'disabled' | 'runtime_missing' | 'model_missing';
+export type SemanticIndexState = 'OFF' | 'EMPTY' | 'BUILDING' | 'READY';
+
+/** The `semantic` key of GET /smart-search/my/status and POST .../rebuild. */
+export interface SmartSearchSemanticStatus {
+  /** The store setting. */
+  enabled: boolean;
+  /** This server can run it. */
+  available: boolean;
+  unavailable_reason: SemanticUnavailableReason | null;
+  status: SemanticIndexState;
+  building: boolean;
+  /** Work is pending but waits for the nightly window. */
+  waiting_window: boolean;
+  window_utc: { start_hour: number; end_hour: number } | null;
+  vector_count: number;
+  pending_count: number;
+  built_at: string | null;
+  has_error: boolean;
+  model: string;
+}
+
+export type SemanticPhase = 'unavailable' | 'off' | 'building' | 'failed' | 'waiting' | 'ready' | 'empty';
+
+const SEMANTIC_STATES: readonly SemanticIndexState[] = ['OFF', 'EMPTY', 'BUILDING', 'READY'];
+const UNAVAILABLE_REASONS: readonly SemanticUnavailableReason[] = ['disabled', 'runtime_missing', 'model_missing'];
+
+function hour(v: unknown): number | null {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 24 ? v : null;
+}
+
+/**
+ * Lenient read of the `semantic` key. Null when the key is missing or not an
+ * object (older API): the card then hides the whole block.
+ */
+export function normalizeSemanticStatus(raw: unknown): SmartSearchSemanticStatus | null {
+  if (!isRecord(raw) || !isRecord(raw.semantic)) return null;
+  const s = raw.semantic;
+  const status = SEMANTIC_STATES.find((x) => x === s.status);
+  if (!status) return null;
+  const available = s.available === true;
+  const reason = UNAVAILABLE_REASONS.find((x) => x === s.unavailable_reason) ?? null;
+  const w = isRecord(s.window_utc) ? s.window_utc : null;
+  const start = w ? hour(w.start_hour) : null;
+  const end = w ? hour(w.end_hour) : null;
+  const builtAt = typeof s.built_at === 'string' && !Number.isNaN(new Date(s.built_at).getTime()) ? s.built_at : null;
+  return {
+    enabled: s.enabled === true,
+    available,
+    unavailable_reason: available ? null : reason,
+    status,
+    building: s.building === true,
+    waiting_window: s.waiting_window === true,
+    window_utc: start !== null && end !== null ? { start_hour: start, end_hour: end } : null,
+    vector_count: count(s.vector_count),
+    pending_count: count(s.pending_count),
+    built_at: builtAt,
+    has_error: s.has_error === true,
+    model: typeof s.model === 'string' ? s.model : '',
+  };
+}
+
+/** One phase at a time; order follows the API contract. */
+export function semanticPhase(s: SmartSearchSemanticStatus): SemanticPhase {
+  if (!s.available) return 'unavailable';
+  if (!s.enabled) return 'off';
+  if (s.building) return 'building';
+  if (s.has_error) return 'failed';
+  if (s.waiting_window) return 'waiting';
+  if (s.status === 'READY') return 'ready';
+  if (s.status === 'BUILDING') return 'building';
+  return 'empty';
+}
+
+/** Keep asking while the vector index is on its way; never for 'waiting'. */
+export function semanticNeedsPoll(s: SmartSearchSemanticStatus | null): boolean {
+  if (!s || !s.enabled || !s.available) return false;
+  return s.building || (s.status !== 'READY' && !s.waiting_window);
+}
+
+/**
+ * Current values of the smart_search settings, with the documented defaults.
+ * A stored min_chars outside 2..5 reads as 2, like the API's own lenient
+ * read: sending it back would make the API refuse the whole save.
+ */
+export function readSmartSearchSettings(raw: unknown): { suggest: boolean; min_chars: number; semantic: boolean } {
+  const r = isRecord(raw) ? raw : {};
+  const minChars = r.min_chars;
+  return {
+    suggest: typeof r.suggest === 'boolean' ? r.suggest : true,
+    min_chars: typeof minChars === 'number' && Number.isInteger(minChars) && minChars >= 2 && minChars <= 5 ? minChars : 2,
+    semantic: r.semantic === true,
+  };
+}
+
+/** Full settings object for PUT /stores/my/apps/smart_search (the API replaces it). */
+export function smartSearchSettingsBody(current: unknown, patch: { semantic: boolean }) {
+  return { settings: { ...readSmartSearchSettings(current), ...patch } };
 }

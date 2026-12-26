@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AlertTriangle, CheckCircle2, Clock, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ToggleSwitch } from '@/components/common/ToggleSwitch';
+import { api } from '@/lib/api';
+import { sanitizeStoreApps, setCachedStoreApps } from '@/lib/useStoreApps';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTransientFlag } from '@/lib/useTransientFlag';
 import {
@@ -13,6 +16,12 @@ import {
   isSearchLive,
   nextPollDelay,
   normalizeIndexStatus,
+  normalizeSemanticStatus,
+  semanticNeedsPoll,
+  semanticPhase,
+  smartSearchSettingsBody,
+  type SemanticPhase,
+  type SmartSearchSemanticStatus,
   type SmartSearchIndexPhase,
   type SmartSearchIndexStatus as IndexStatus,
 } from '@/lib/smartSearch';
@@ -20,7 +29,19 @@ import { smartSearchApi } from './smartSearch.api';
 
 interface SmartSearchIndexStatusProps {
   token: string;
+  /** Current `settings` of the smart_search app (MyStoreAppView.settings). */
+  settings: Record<string, unknown>;
 }
+
+const SEMANTIC_STYLES: Record<SemanticPhase, string> = {
+  ready: 'text-emerald-700',
+  building: 'text-sky-700',
+  waiting: 'text-sky-700',
+  failed: 'text-amber-700',
+  unavailable: 'text-amber-700',
+  off: 'text-muted-foreground',
+  empty: 'text-muted-foreground',
+};
 
 const PHASE_STYLES: Record<SmartSearchIndexPhase, string> = {
   ready: 'text-emerald-700',
@@ -44,11 +65,18 @@ function PhaseIcon({ phase }: { phase: SmartSearchIndexPhase }) {
  * 30 seconds), so the block re-asks the status until the index is settled;
  * see nextPollDelay for the pace and the stop.
  */
-export function SmartSearchIndexStatus({ token }: SmartSearchIndexStatusProps) {
+export function SmartSearchIndexStatus({ token, settings }: SmartSearchIndexStatusProps) {
   const t = useTranslations('creator.smartSearch');
   const locale = useLocale();
 
   const [status, setStatus] = useState<IndexStatus | null>(null);
+  const [semantic, setSemantic] = useState<SmartSearchSemanticStatus | null>(null);
+  const [savingSemantic, setSavingSemantic] = useState(false);
+  // The settings as the API last returned them. The prop is the snapshot of
+  // the page load: after a save here it is out of date, and the API replaces
+  // the whole settings object on every PUT.
+  const [savedSettings, setSavedSettings] = useState<Record<string, unknown> | null>(null);
+  const [semanticError, setSemanticError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [rebuilding, setRebuilding] = useState(false);
@@ -64,6 +92,7 @@ export function SmartSearchIndexStatus({ token }: SmartSearchIndexStatusProps) {
     const next = normalizeIndexStatus(raw);
     if (!next) return false;
     setStatus(next);
+    setSemantic(normalizeSemanticStatus(raw));
     return true;
   }, []);
 
@@ -90,7 +119,7 @@ export function SmartSearchIndexStatus({ token }: SmartSearchIndexStatusProps) {
 
   // Background polls while a build runs or waits. A failed poll is silent
   // (the last known state stays on screen) and counts as an attempt.
-  const delay = nextPollDelay(status, attempt);
+  const delay = nextPollDelay(status, attempt, semanticNeedsPoll(semantic));
   useEffect(() => {
     if (delay === null) return;
     let cancelled = false;
@@ -110,6 +139,36 @@ export function SmartSearchIndexStatus({ token }: SmartSearchIndexStatusProps) {
       clearTimeout(timer);
     };
   }, [delay, attempt, token, adopt]);
+
+  const toggleSemantic = async (next: boolean) => {
+    if (savingSemantic) return;
+    setSavingSemantic(true);
+    setSemanticError(null);
+    try {
+      const result = await api<unknown>('/stores/my/apps/smart_search', {
+        method: 'PUT',
+        token,
+        body: JSON.stringify(smartSearchSettingsBody(savedSettings ?? settings, { semantic: next })),
+      });
+      const refreshed = sanitizeStoreApps(result);
+      if (refreshed) {
+        setCachedStoreApps(refreshed);
+        const row = refreshed.find((a) => a.key === 'smart_search');
+        if (row && row.settings && typeof row.settings === 'object') setSavedSettings(row.settings);
+      }
+      // Optimistic local copy until the next status answer.
+      setSemantic((prev) => (prev ? { ...prev, enabled: next } : prev));
+      const fresh = await smartSearchApi.status(token).catch(() => null);
+      if (fresh) {
+        adopt(fresh);
+        setAttempt(0);
+      }
+    } catch {
+      setSemanticError(t('semantic.saveFailed'));
+    } finally {
+      setSavingSemantic(false);
+    }
+  };
 
   const refresh = async () => {
     if (refreshing || rebuilding) return;
@@ -206,6 +265,16 @@ export function SmartSearchIndexStatus({ token }: SmartSearchIndexStatusProps) {
       </dl>
       <p className="text-[11px] text-muted-foreground">{t('documentsHint')}</p>
 
+      {semantic && (
+        <SemanticBlock
+          semantic={semantic}
+          locale={locale}
+          saving={savingSemantic}
+          error={semanticError}
+          onToggle={(next) => void toggleSemantic(next)}
+        />
+      )}
+
       {stalled && <p className="text-[11px] text-amber-700">{t('stalled')}</p>}
       {requested && !actionError && <p className="text-[11px] text-emerald-700">{t('rebuildRequested')}</p>}
       {actionError && (
@@ -224,6 +293,83 @@ export function SmartSearchIndexStatus({ token }: SmartSearchIndexStatusProps) {
           {rebuilding ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />} {t('rebuild')}
         </Button>
       </div>
+    </div>
+  );
+}
+
+function SemanticBlock({
+  semantic,
+  locale,
+  saving,
+  error,
+  onToggle,
+}: {
+  semantic: SmartSearchSemanticStatus;
+  locale: string;
+  saving: boolean;
+  error: string | null;
+  onToggle: (next: boolean) => void;
+}) {
+  const t = useTranslations('creator.smartSearch.semantic');
+  const phase = semanticPhase(semantic);
+  const showDetails = semantic.enabled && semantic.available;
+  const builtAt = semantic.built_at
+    ? new Date(semantic.built_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
+    : null;
+  const hintKey = phase === 'off' ? null : phase;
+
+  return (
+    <div className="space-y-2 border-t pt-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-xs font-semibold">{t('title')}</p>
+          <p className="text-[11px] text-muted-foreground">{t('toggleHint')}</p>
+        </div>
+        <ToggleSwitch
+          checked={semantic.enabled}
+          disabled={saving || (!semantic.available && !semantic.enabled)}
+          onChange={onToggle}
+          label={t('toggleLabel')}
+        />
+      </div>
+      <div className="space-y-1" role="status" aria-live="polite">
+        <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${SEMANTIC_STYLES[phase]}`}>
+          {phase === 'ready' ? (
+            <CheckCircle2 className="size-3.5 shrink-0" />
+          ) : phase === 'building' ? (
+            <Loader2 className="size-3.5 shrink-0 animate-spin" />
+          ) : phase === 'failed' || phase === 'unavailable' ? (
+            <AlertTriangle className="size-3.5 shrink-0" />
+          ) : (
+            <Clock className="size-3.5 shrink-0" />
+          )}{' '}
+          {t(`phase.${phase}`)}
+        </span>
+        {hintKey && <p className="text-[11px] text-muted-foreground">{t(`hint.${hintKey}`)}</p>}
+      </div>
+      {showDetails && (
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+          <div className="min-w-0">
+            <dt className="text-[11px] text-muted-foreground">{t('vectors')}</dt>
+            <dd className="font-medium tabular-nums">{semantic.vector_count.toLocaleString(locale)}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[11px] text-muted-foreground">{t('pending')}</dt>
+            <dd className="font-medium tabular-nums">{semantic.pending_count.toLocaleString(locale)}</dd>
+          </div>
+          {builtAt && (
+            <div className="col-span-2 min-w-0">
+              <dt className="text-[11px] text-muted-foreground">{t('builtAt')}</dt>
+              <dd className="font-medium tabular-nums">{builtAt}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      {error && (
+        <p className="text-[11px] text-red-600" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

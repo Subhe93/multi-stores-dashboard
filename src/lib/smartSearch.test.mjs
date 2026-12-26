@@ -6,6 +6,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  normalizeSemanticStatus,
+  semanticNeedsPoll,
+  semanticPhase,
+  smartSearchSettingsBody,
   POLL_FAST_ATTEMPTS,
   POLL_FAST_MS,
   POLL_MAX_ATTEMPTS,
@@ -175,6 +179,15 @@ test('strings: same keys in all six locales, none empty, every key the card read
     'rebuildRequested',
     'stalled',
     ...['rateLimited', 'notEnabled', 'network', 'generic'].map((k) => `errors.${k}`),
+    'semantic.title',
+    'semantic.toggleLabel',
+    'semantic.toggleHint',
+    ...['off', 'empty', 'building', 'ready', 'waiting', 'failed', 'unavailable'].map((p) => `semantic.phase.${p}`),
+    ...['empty', 'building', 'ready', 'waiting', 'failed', 'unavailable'].map((p) => `semantic.hint.${p}`),
+    'semantic.vectors',
+    'semantic.pending',
+    'semantic.builtAt',
+    'semantic.saveFailed',
   ].sort();
   assert.deepEqual(reference, used);
   for (const locale of UI_LOCALES) {
@@ -200,5 +213,44 @@ test('strings: translations are not copies of English', () => {
     for (const p of ['title', 'rebuild', 'hint.ready', 'errors.rateLimited', 'errors.generic']) {
       assert.notEqual(get(m, p), get(en, p), `${locale}: ${p}`);
     }
+  }
+});
+
+const sem = {
+  enabled: true, available: true, status: 'READY', building: false, waiting_window: false,
+  window_utc: { start_hour: 1, end_hour: 5 }, vector_count: 5, pending_count: 0,
+  built_at: '2026-12-26T10:00:00.000Z', has_error: false, model: 'me5s-q8-v1',
+};
+
+test('semantic: missing key means not offered', () => {
+  assert.equal(normalizeSemanticStatus(base), null);
+  assert.equal(normalizeSemanticStatus({ ...base, semantic: { ...sem, status: 'x' } }), null);
+  assert.equal(normalizeSemanticStatus({ ...base, semantic: sem }).vector_count, 5);
+});
+
+test('semantic: phase rule and polling', () => {
+  const p = (o) => semanticPhase({ ...sem, ...o });
+  assert.equal(p({ available: false, enabled: true }), 'unavailable');
+  assert.equal(p({ enabled: false, status: 'OFF' }), 'off');
+  assert.equal(p({ building: true }), 'building');
+  assert.equal(p({ has_error: true }), 'failed');
+  assert.equal(p({ waiting_window: true, status: 'EMPTY' }), 'waiting');
+  assert.equal(p({}), 'ready');
+  assert.equal(p({ status: 'BUILDING' }), 'building');
+  assert.equal(p({ status: 'EMPTY' }), 'empty');
+  assert.equal(semanticNeedsPoll({ ...sem, status: 'BUILDING' }), true);
+  assert.equal(semanticNeedsPoll({ ...sem, status: 'EMPTY', waiting_window: true }), false);
+  assert.equal(semanticNeedsPoll(sem), false);
+});
+
+test('semantic: settings body always carries all three keys', () => {
+  assert.deepEqual(smartSearchSettingsBody({}, { semantic: true }), { settings: { suggest: true, min_chars: 2, semantic: true } });
+  assert.deepEqual(smartSearchSettingsBody({ suggest: false, min_chars: 3 }, { semantic: false }).settings, { suggest: false, min_chars: 3, semantic: false });
+  // The API only accepts 2..5 on a save: a stored value outside it is sent as the default.
+  for (const stored of [0, 1, 6, 99, -3, 2.5, '3', null]) {
+    assert.equal(smartSearchSettingsBody({ min_chars: stored }, { semantic: true }).settings.min_chars, 2, String(stored));
+  }
+  for (const stored of [2, 3, 4, 5]) {
+    assert.equal(smartSearchSettingsBody({ min_chars: stored }, { semantic: true }).settings.min_chars, stored);
   }
 });

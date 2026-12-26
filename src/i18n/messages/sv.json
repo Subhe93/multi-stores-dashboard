@@ -5576,6 +5576,32 @@
       "retry": "Försök igen",
       "rebuildRequested": "Ombyggnad begärd. Den startar inom en minut.",
       "stalled": "Det tar längre tid än vanligt. Kontrollera igen om några minuter.",
+      "semantic": {
+        "title": "Relaterade produkter (lokal AI)",
+        "toggleLabel": "Relaterade produkter efter betydelse",
+        "toggleHint": "När en sökning ger få eller inga exakta träffar kan den lägga till relaterade produkter efter de exakta, märkta \"Relaterad\". Körs på vår egen server: ingen extern tjänst och ingen kostnad. Ungefär hälften kan vara fel, exakta träffar sorteras aldrig om, och förfrågningar som \"present till pappa\" förstås inte.",
+        "phase": {
+          "off": "Av",
+          "empty": "Inte byggd än",
+          "building": "Byggs",
+          "ready": "Klar",
+          "waiting": "Väntar på nattfönstret",
+          "failed": "Senaste bygget misslyckades",
+          "unavailable": "Inte tillgänglig på den här servern"
+        },
+        "hint": {
+          "empty": "Produktvektorerna har inte byggts än. Relaterade produkter visas när de finns.",
+          "building": "Produktvektorerna byggs. Tills de är klara visar sökningen bara exakta träffar.",
+          "ready": "Relaterade produkter kan läggas till i sökningar med få eller inga exakta träffar.",
+          "waiting": "En stor uppdatering väntar på de lugna nattimmarna. Tills dess visar sökningen bara exakta träffar.",
+          "failed": "Senaste bygget blev inte klart. Det görs om automatiskt; \"Bygg om index\" försöker också igen.",
+          "unavailable": "Servern kan inte köra det just nu. Sökningen fungerar vidare med exakta träffar."
+        },
+        "vectors": "Produkter med vektorer",
+        "pending": "Kvar att bearbeta",
+        "builtAt": "Senast byggd",
+        "saveFailed": "Det gick inte att spara inställningen. Försök igen."
+      },
       "errors": {
         "rateLimited": "Du har begärt ombyggnad flera gånger i rad. Vänta en minut och försök igen.",
         "notEnabled": "Smart sök är inte påslaget för din butik.",

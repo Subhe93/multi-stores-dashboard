@@ -5576,6 +5576,32 @@
       "retry": "Tekrar dene",
       "rebuildRequested": "Yeniden oluşturma istendi. Bir dakika içinde başlar.",
       "stalled": "Bu, normalden uzun sürüyor. Birkaç dakika sonra yeniden kontrol edin.",
+      "semantic": {
+        "title": "İlgili ürünler (yerel yapay zeka)",
+        "toggleLabel": "Anlama göre ilgili ürünler",
+        "toggleHint": "Bir arama az sayıda ya da hiç tam eşleşme bulamadığında, tam eşleşmelerden sonra \"İlgili\" etiketiyle ilgili ürünler ekleyebilir. Kendi sunucumuzda çalışır: harici hizmet yok, ücret yok. Yaklaşık yarısı isabetsiz olabilir, tam eşleşmelerin sırasını asla değiştirmez ve \"babaya hediye\" gibi istekleri anlamaz.",
+        "phase": {
+          "off": "Kapalı",
+          "empty": "Henüz oluşturulmadı",
+          "building": "Oluşturuluyor",
+          "ready": "Hazır",
+          "waiting": "Gece penceresi bekleniyor",
+          "failed": "Son oluşturma başarısız",
+          "unavailable": "Bu sunucuda kullanılamıyor"
+        },
+        "hint": {
+          "empty": "Ürün vektörleri henüz oluşturulmadı. İlgili ürünler oluşturulduktan sonra görünür.",
+          "building": "Ürün vektörleri oluşturuluyor. Bitene kadar arama yalnızca tam eşleşmeleri gösterir.",
+          "ready": "Az sayıda ya da hiç tam eşleşmesi olmayan aramalara ilgili ürünler eklenebilir.",
+          "waiting": "Büyük bir güncelleme sakin gece saatlerini bekliyor. O zamana kadar arama yalnızca tam eşleşmeleri gösterir.",
+          "failed": "Son oluşturma tamamlanmadı. Otomatik olarak yeniden denenir; \"Dizini yeniden oluştur\" da yeniden dener.",
+          "unavailable": "Bu sunucu şu anda çalıştıramıyor. Arama yalnızca tam eşleşmelerle çalışmaya devam eder."
+        },
+        "vectors": "Vektörü olan ürünler",
+        "pending": "İşlenecek",
+        "builtAt": "Son oluşturma",
+        "saveFailed": "Ayar kaydedilemedi. Lütfen tekrar deneyin."
+      },
       "errors": {
         "rateLimited": "Art arda birkaç kez yeniden oluşturma istediniz. Bir dakika bekleyip tekrar deneyin.",
         "notEnabled": "Akıllı arama mağazanız için açık değil.",

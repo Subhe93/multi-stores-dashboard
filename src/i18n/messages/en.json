@@ -5576,6 +5576,32 @@
       "retry": "Try again",
       "rebuildRequested": "Rebuild requested. It starts within a minute.",
       "stalled": "This is taking longer than usual. Check again in a few minutes.",
+      "semantic": {
+        "title": "Related products (local AI)",
+        "toggleLabel": "Related products from meaning",
+        "toggleHint": "When a search finds few or no exact matches, it can add related products after the exact ones, labelled \"Related\". It runs on our own server: no external service and no cost. It can be wrong about half the time, never reorders exact matches, and does not understand requests like \"gift for dad\".",
+        "phase": {
+          "off": "Off",
+          "empty": "Not built yet",
+          "building": "Building",
+          "ready": "Ready",
+          "waiting": "Waiting for the night window",
+          "failed": "Last build failed",
+          "unavailable": "Not available on this server"
+        },
+        "hint": {
+          "empty": "The product vectors have not been built yet. Related products appear once they are.",
+          "building": "Product vectors are being built. Until they are done, search shows exact matches only.",
+          "ready": "Related products can be added to searches with few or no exact matches.",
+          "waiting": "A large update is waiting for the quiet night hours. Search shows exact matches only until then.",
+          "failed": "The last build did not finish. It is retried automatically; Rebuild index also retries it.",
+          "unavailable": "This server cannot run it right now. Search keeps working with exact matches only."
+        },
+        "vectors": "Products with vectors",
+        "pending": "Still to process",
+        "builtAt": "Last built",
+        "saveFailed": "Couldn't save the setting. Please try again."
+      },
       "errors": {
         "rateLimited": "You asked for a rebuild several times in a row. Wait a minute and try again.",
         "notEnabled": "Smart search is not switched on for your store.",

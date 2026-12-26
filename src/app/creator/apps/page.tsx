@@ -255,7 +255,7 @@ export default function CreatorAppsPage() {
                   {blocked && <p className="text-[11px] text-amber-700">{blocked}</p>}
                   {error && <p className="text-[11px] text-red-600">{error}</p>}
                   {/* No settings page: the index status and rebuild live on the card. */}
-                  {app.enabled && app.key === 'smart_search' && token && !isSaving && <SmartSearchIndexStatus token={token} />}
+                  {app.enabled && app.key === 'smart_search' && token && !isSaving && <SmartSearchIndexStatus token={token} settings={app.settings} />}
                   {app.enabled && href && (
                     <div className="flex justify-end border-t pt-3">
                       <Link href={href} className={buttonVariants({ size: 'sm' })}>
