@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { useCurrency } from '@/lib/useCurrency';
 import { pickLocalized, useStorefrontUrl } from '@/lib/useStorefrontUrl';
+import { LinkedAffiliateBadge, useLinkedAffiliates } from '@/components/affiliates/LinkedAffiliateBadge';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -150,6 +151,8 @@ export default function CreatorPromotionsPage() {
   const bulk = useBulkAction();
   const TYPE_LABELS = typeLabels(tt);
   const STATUS_LABELS = statusLabels(tt);
+  // Coupons linked to an affiliate (affiliates app): read-only badge.
+  const linkedAffiliates = useLinkedAffiliates(token);
 
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -258,7 +261,10 @@ export default function CreatorPromotionsPage() {
       label: tt('promotions.colCouponCode'),
       render: (item: Promotion) =>
         item.coupon_code ? (
-          <span className="font-mono text-xs tracking-widest">{item.coupon_code}</span>
+          <div className="flex flex-col items-start gap-1">
+            <span className="font-mono text-xs tracking-widest">{item.coupon_code}</span>
+            <LinkedAffiliateBadge info={linkedAffiliates.get(item.id)} />
+          </div>
         ) : item.type === 'FREE_SHIPPING' ? (
           // A free-shipping promotion without a code is never applied nor shown (M182).
           <span

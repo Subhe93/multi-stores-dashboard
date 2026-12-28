@@ -21,6 +21,7 @@ import { supplierSyncVisible } from '@/lib/supplierSync';
 import { quoteNewBadge, quoteRequestsVisible } from '@/lib/quoteRequests';
 import { useQuoteRequestsNewCount } from '@/lib/useQuoteRequestsNewCount';
 import { blogNavVisible } from '@/lib/blog';
+import { affiliatesNavVisible } from '@/lib/affiliates';
 import { useTranslations } from 'next-intl';
 import {
   Home,
@@ -48,6 +49,7 @@ import {
   RefreshCw,
   MessageSquareQuote,
   Newspaper,
+  Handshake,
 } from 'lucide-react';
 
 export default function CreatorLayout({ children }: { children: React.ReactNode }) {
@@ -111,6 +113,9 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
   // Blog (M184): shown while available or enabled, so existing posts stay
   // listable and deletable after the app is switched off (reviews rule).
   const blogVisible = blogNavVisible(apps);
+  // Affiliates: shown while available or enabled, so balances, payouts and
+  // adjustments stay reachable after the app is switched off (reviews rule).
+  const affiliatesVisible = affiliatesNavVisible(apps);
 
   // Products section: the parent links to the store's own product list.
   // Marketplace-only entries are hidden for independent stores, which get
@@ -214,6 +219,10 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
             { label: t('blogAuthors'), href: '/creator/blog/authors' },
           ],
         }]
+      : []),
+    // Affiliates app: affiliates, commission lines, payouts and settings.
+    ...(affiliatesVisible
+      ? [{ label: t('affiliates'), href: '/creator/affiliates', icon: <Handshake className="w-4 h-4" /> }]
       : []),
     // Zoho Mail app: send the store's emails from its own Zoho mailbox.
     ...(zohoMailEnabled

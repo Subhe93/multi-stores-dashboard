@@ -372,7 +372,8 @@
     "blog": "Blog",
     "blogCategories": "Kategoriler",
     "blogTags": "Etiketler",
-    "blogAuthors": "Yazarlar"
+    "blogAuthors": "Yazarlar",
+    "affiliates": "Satış ortakları"
   },
   "table": {
     "searchPlaceholder": "Ara...",
@@ -3442,6 +3443,13 @@
         "smart_search": {
           "name": "Akıllı arama",
           "description": "Müşteriler yazım hatası yapsa ya da özel harfleri kullanmasa da ürünleri bulur (mugg, mgug, troja). Arama açıklamaları, koleksiyonları, etiketleri, renkleri, bedenleri, markayı ve ürün kodlarını da okur ve en iyi eşleşmeyi önce gösterir."
+        },
+        "affiliates": {
+          "name": "Satış ortakları",
+          "description": "Influencer ve iş ortaklarına kendi kupon kodlarını verin. Kodlarıyla verilen her ödenmiş ve teslim edilmiş sipariş, sizin kendiniz ödediğiniz bir komisyon kazandırır; bakiyelerini müşteri hesaplarından izlerler.",
+          "confirmDisableTitle": "Satış ortakları kapatılsın mı?",
+          "confirmDisableBody": "Bazı ortakların hâlâ bekleyen veya kullanılabilir bakiyesi var. Kapattıktan sonra yeni siparişler komisyon kazandırmaz ve ortaklar sekmelerini görmez, ancak ödemeleri ve düzeltmeleri kaydetmeye devam edebilirsiniz.",
+          "confirmDisableAction": "Kapat"
         }
       },
       "b2b": {
@@ -6368,6 +6376,241 @@
       "confirmStop": {
         "title": "Bu deney durdurulsun mu?",
         "text": "Tüm ziyaretçiler yeniden normal ürün sayfasını görür. Sonuçlar saklanır. Durdurulan deney yeniden başlatılamaz."
+      }
+    },
+    "affiliates": {
+      "title": "Satış ortakları",
+      "subtitle": "Kişilere bağlı kupon kodları, kazandıkları komisyonlar ve kaydettiğiniz ödemeler.",
+      "appOff": "Uygulama kapalı: yeni komisyon kazanılmaz ve yeni kod eklenemez. Bakiyeler, ödemeler ve düzeltmeler çalışmaya devam eder.",
+      "appOffLink": "Uygulamaları aç",
+      "privacyNote": "Platform, ortakların banka veya vergi bilgilerini saklamaz. Onlara platform dışında ödeme yapın ve ödemeyi burada kaydedin.",
+      "addNeedsApp": "Ortak eklemek için uygulamayı açın.",
+      "deletedCustomer": "Silinmiş müşteri",
+      "codeEnded": "Sona erdi",
+      "couponInactive": "Kupon duraklatıldı",
+      "couponDeleted": "Kupon silindi",
+      "stalePending": "{count, plural, one {# satır teslimat olmadan 30 günden uzun süredir bekliyor} other {# satır teslimat olmadan 30 günden uzun süredir bekliyor}}",
+      "missingFx": "{count, plural, one {# satır mağaza para biriminde tutar gerektiriyor} other {# satır mağaza para biriminde tutar gerektiriyor}}",
+      "manualLine": "Manuel düzeltme",
+      "manualLock": "Elle değiştirildi: olduğu gibi kalır",
+      "orderGone": "Sipariş mevcut değil",
+      "missingRate": "Döviz kuru yok",
+      "reversed": "İade kesintisi {amount}",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "tabs": {
+        "affiliates": "Ortaklar",
+        "commissions": "Komisyonlar",
+        "payouts": "Ödemeler"
+      },
+      "columns": {
+        "affiliate": "Ortak",
+        "code": "Kod",
+        "rate": "Komisyon",
+        "orders": "Siparişler",
+        "pending": "Bekleyen",
+        "available": "Kullanılabilir",
+        "paid": "Ödenen",
+        "attention": "İlgi gerekiyor",
+        "date": "Tarih",
+        "order": "Sipariş",
+        "base": "Matrah · oran",
+        "amount": "Komisyon",
+        "status": "Durum",
+        "paidAt": "Ödeme tarihi",
+        "total": "Tutar",
+        "lines": "Satırlar",
+        "recordedAt": "Kaydedildi"
+      },
+      "actions": {
+        "add": "Ortak ekle",
+        "markPaid": "Ödendi olarak işaretle",
+        "adjust": "Düzeltme",
+        "viewLines": "Komisyon satırlarını göster",
+        "copyLink": "Paylaşım bağlantısını kopyala",
+        "edit": "Düzenle",
+        "end": "Kodu sonlandır",
+        "void": "Satırı iptal et",
+        "setStoreAmount": "Tutar gir"
+      },
+      "filters": {
+        "affiliate": "Ortak",
+        "allAffiliates": "Tüm ortaklar",
+        "status": "Durum",
+        "allStatuses": "Tüm durumlar",
+        "from": "Başlangıç",
+        "to": "Bitiş",
+        "clear": "Filtreleri temizle"
+      },
+      "commissionStatus": {
+        "UNPAID": "Ödeme bekleniyor",
+        "PENDING": "Bekleyen",
+        "APPROVED": "Kullanılabilir",
+        "PAID": "Ödendi",
+        "VOID": "İptal"
+      },
+      "voidReasons": {
+        "ORDER_GONE": "Sipariş kaldırıldı",
+        "TEST": "Test siparişi",
+        "TRASHED": "Sipariş çöp kutusunda",
+        "CANCELLED": "Sipariş iptal edildi",
+        "REFUNDED": "Sipariş iade edildi",
+        "RETURNED": "Sipariş geri gönderildi",
+        "ABANDONED": "Hiç ödenmedi",
+        "SELF": "Kendi alışverişi",
+        "MANUAL": "Elle iptal edildi"
+      },
+      "empty": {
+        "title": "Henüz ortak yok",
+        "hint": "Mağazanızdaki bir müşteriyi ortak olarak ekleyin ve paylaşması için bir kupon kodu verin.",
+        "commissions": "Eşleşen komisyon satırı yok.",
+        "payouts": "Henüz kaydedilmiş ödeme yok."
+      },
+      "add": {
+        "title": "Ortak ekle",
+        "description": "Ortak, mağazanızdaki bir müşteri hesabıdır. Kodunu ve bakiyesini hesabında görür.",
+        "customer": "Müşteri",
+        "customerPlaceholder": "Ada veya e-postaya göre müşteri ara",
+        "customerEmpty": "Müşteri bulunamadı",
+        "customerHint": "Henüz müşteri değil mi? Hesabı burada oluşturun; e-postasıyla giriş yapabilir.",
+        "newCustomer": "Yeni müşteri",
+        "label": "Görünen ad",
+        "codeSource": "Kupon kodu",
+        "sourceNew": "Yeni kod",
+        "sourceExisting": "Mevcut kupon",
+        "code": "Kod",
+        "codeChecking": "Kontrol ediliyor…",
+        "codeAvailable": "Kullanılabilir",
+        "codeUnavailable": "Bu kod kullanılamıyor, başka bir yazım deneyin.",
+        "codeCheckFailed": "Şu anda kontrol edilemedi; kaydederken tekrar kontrol edilir.",
+        "discount": "Alıcı indirimi",
+        "discountKind": "İndirim türü",
+        "discountPercent": "Yüzde",
+        "discountFixed": "Tutar ({currency})",
+        "discountHint": "0 kullanılabilir: kod o zaman indirim vermez, yalnızca satışı ortağa yazar.",
+        "existingCoupon": "Kupon",
+        "existingCouponPlaceholder": "Kuponlarınızdan birini seçin",
+        "existingCouponEmpty": "Boşta kupon kodu yok",
+        "existingCouponHint": "Yalnızca henüz kimseye bağlı olmayan kendi kupon kodlarınız.",
+        "rate": "Komisyon oranı",
+        "rateHint": "İndirim sonrası ürün tutarının payı, KDV ve kargo hariç. Mağaza varsayılanıyla doldurulur.",
+        "note": "Not",
+        "submit": "Ortağı ekle",
+        "doneTitle": "Ortak eklendi",
+        "doneText": "Aşağıdaki kodu veya paylaşım bağlantısını iletin.",
+        "shareLink": "Paylaşım bağlantısı",
+        "autoapplyOff": "Ödeme ayarlarında kupon bağlantıları kapalı: bağlantı hiçbir şey yapmaz ve alıcı kodu yazmalıdır.",
+        "autoapplyLink": "Kupon bağlantılarını aç",
+        "issues": {
+          "customerRequired": "Bir müşteri seçin.",
+          "labelRequired": "Bir görünen ad girin.",
+          "labelTooLong": "Ad çok uzun.",
+          "codeRequired": "Bir kod girin.",
+          "codeTaken": "Bu kod kullanılamıyor, başka bir yazım deneyin.",
+          "discountPercent": "0 ile 100 arasında bir yüzde girin.",
+          "discountFixed": "0 veya daha büyük bir tutar girin.",
+          "couponRequired": "Bir kupon seçin.",
+          "rateRange": "%0,01 ile %50 arasında bir oran girin.",
+          "noteTooLong": "Not çok uzun (en fazla 500 karakter)."
+        }
+      },
+      "edit": {
+        "title": "Ortak kodunu düzenle",
+        "description": "Yeni oran değişiklikten sonraki siparişlere uygulanır; önceki satırlar oranlarını korur.",
+        "rateHint": "Yalnızca sonraki siparişlere uygulanır."
+      },
+      "end": {
+        "title": "Bu kod sonlandırılsın mı?",
+        "text": "Bundan sonra {code} ile verilen siparişler komisyon kazandırmaz. Kazanılmış satırlar kalır. Sonlanan kod yeniden açılamaz; bunun yerine yeni bir kod ekleyin.",
+        "disableCoupon": "Kuponu da duraklat",
+        "disableCouponHint": "Alıcılar kodu artık indirim için kullanamaz. İndirimi komisyonsuz sürdürmek için işaretsiz bırakın.",
+        "confirm": "Kodu sonlandır"
+      },
+      "payout": {
+        "title": "Ödendi olarak işaretle",
+        "description": "{name} kişisine platform dışında yaptığınız ödemeyi kaydedin.",
+        "amount": "Tutar",
+        "amountHint": "Her zaman kullanılabilir bakiyenin tamamı.",
+        "date": "Ödeme tarihi",
+        "dateInvalid": "Gelecekte olmayan bir tarih seçin.",
+        "reference": "Referans",
+        "referenceHint": "Örn. banka veya Swish referansı.",
+        "outsideNote": "Platform para aktarmaz: yalnızca ödediğinizi kaydeder.",
+        "confirm": "Ödemeyi kaydet"
+      },
+      "adjust": {
+        "title": "Manuel düzeltme",
+        "description": "Mağaza para biriminde bir tutar ekleyin veya düşün; örneğin platformun görmediği bir iade için. Hemen kullanılabilir olur.",
+        "affiliate": "Ortak",
+        "affiliatePlaceholder": "Bir ortak seçin",
+        "amount": "Tutar ({currency})",
+        "amountHint": "Düşmek için eksi işareti kullanın, örn. -50.",
+        "amountInvalid": "0 dışında bir tutar girin, örn. 50 veya -50.",
+        "amountPreview": "Düzeltme: {amount}",
+        "reason": "Neden",
+        "reasonRequired": "Bir neden girin.",
+        "confirm": "Düzeltmeyi kaydet"
+      },
+      "void": {
+        "title": "Bu satır iptal edilsin mi?",
+        "description": "Satır artık sayılmaz ve bundan sonra olduğu gibi kalır.",
+        "reason": "Neden",
+        "confirm": "Satırı iptal et"
+      },
+      "storeAmount": {
+        "title": "Mağaza para biriminde tutar",
+        "description": "Bu satır {amount} ve döviz kuru yok. {currency} cinsinden değerini girin; o zamana kadar hiçbir toplama girmez.",
+        "amount": "Tutar ({currency})",
+        "invalid": "0'dan büyük bir tutar girin."
+      },
+      "settings": {
+        "title": "Ayarlar",
+        "holdDays": "Teslimattan sonraki gün sayısı",
+        "holdDaysHint": "Komisyon, sipariş teslim edildikten bu kadar gün sonra kullanılabilir olur (iade süresi).",
+        "holdDaysInvalid": "{min} ile {max} arasında bir tam sayı girin.",
+        "defaultRate": "Varsayılan komisyon",
+        "defaultRateHint": "Her yeni ortak için doldurulur; kod başına değiştirilebilir.",
+        "defaultRateInvalid": "%0 ile %50 arasında bir oran girin.",
+        "selfPurchase": "Bir ortak kendi koduyla alışveriş yaptığında",
+        "selfPurchaseVoid": "Yalnızca indirim, komisyon yok (önerilen)",
+        "selfPurchaseCount": "İndirim ve komisyon",
+        "selfPurchaseHint": "Yalnızca müşteri hesabı ve e-postayla tespit edilir; yakınların alışverişleri tespit edilmez."
+      },
+      "toasts": {
+        "created": "Ortak eklendi.",
+        "codeSaved": "Kod kaydedildi.",
+        "codeEnded": "Kod sonlandırıldı.",
+        "paid": "Ödeme kaydedildi.",
+        "adjusted": "Düzeltme kaydedildi.",
+        "voided": "Satır iptal edildi.",
+        "storeAmountSaved": "Tutar kaydedildi.",
+        "settingsSaved": "Ayarlar kaydedildi."
+      },
+      "linked": {
+        "badge": "Ortağa bağlı: {name}",
+        "badgeEnded": "Ortağa bağlıydı: {name}",
+        "hint": "Bu kodla verilen siparişler ortağa komisyon kazandırır. Adını değiştirmek veya duraklatmak bağlantısını değiştirir.",
+        "endedHint": "Bu kodun ortak bağlantısı sona erdi."
+      },
+      "errors": {
+        "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+        "AFFILIATE_INPUT_INVALID": "Bazı bilgiler geçersiz. Alanları kontrol edip tekrar deneyin.",
+        "AFFILIATE_CUSTOMER_NOT_FOUND": "Bu müşteri mağazanızda bulunamadı.",
+        "AFFILIATE_PROMOTION_NOT_FOUND": "Bu kupon bulunamadı.",
+        "AFFILIATE_PROMOTION_NOT_ELIGIBLE": "Yalnızca kendi yüzde veya tutar kuponlarınız bağlanabilir.",
+        "AFFILIATE_PROMOTION_LINKED": "Bu kupon zaten bir ortağa bağlı.",
+        "AFFILIATE_CUSTOMER_HAS_CODE": "Bu müşterinin zaten etkin bir kodu var. Önce onu sonlandırın.",
+        "AFFILIATE_APP_NOT_ENABLED": "Önce uygulamayı açın.",
+        "AFFILIATE_STORE_NOT_INDEPENDENT": "Satış ortakları yalnızca bağımsız mağazalar için kullanılabilir.",
+        "AFFILIATE_CODE_NOT_FOUND": "Bu kod bulunamadı.",
+        "AFFILIATE_CODE_ENDED": "Bu kod sona erdi ve değiştirilemez.",
+        "AFFILIATE_COMMISSION_NOT_FOUND": "Bu satır bulunamadı.",
+        "AFFILIATE_STORE_AMOUNT_SET": "Bu satırın zaten mağaza para biriminde bir tutarı var.",
+        "AFFILIATE_COMMISSION_PAID": "Ödenmiş bir satır iptal edilemez. Bunun yerine düzeltme kullanın.",
+        "AFFILIATE_NOTHING_DUE": "Şu anda ödenecek bir tutar yok.",
+        "AFFILIATE_TOTAL_CHANGED": "Kullanılabilir tutar bu arada değişti. Yeni tutarı kontrol edip tekrar onaylayın.",
+        "PROMOTION_COUPON_CODE_TAKEN": "Bu kod kullanılamıyor, başka bir yazım deneyin.",
+        "PROMOTION_PERCENT_OVER_100": "Yüzde indirimi en fazla 100 olabilir."
       }
     }
   },

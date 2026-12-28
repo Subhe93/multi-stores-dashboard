@@ -31,6 +31,7 @@ import { useStoreType } from '@/lib/useStoreType';
 import { DiscountKindToggle, type DiscountKind } from '@/components/creator/DiscountKindToggle';
 import { CONTENT_LOCALE_LABELS } from '@/lib/contentLocales';
 import { CampaignLinkCard, type CampaignLinkStore } from '@/components/creator/CampaignLinkCard';
+import { LinkedAffiliateBadge, useLinkedAffiliates } from '@/components/affiliates/LinkedAffiliateBadge';
 import {
   campaignLinkInactive,
   normalizeCouponCode,
@@ -129,6 +130,8 @@ function isPercent(type: PromotionType | null, kind: DiscountKind): boolean {
 export default function EditPromotionPage() {
   const { id } = useParams<{ id: string }>();
   const { token } = useAuth();
+  // Affiliate link of this coupon (affiliates app): read-only badge.
+  const linkedAffiliates = useLinkedAffiliates(token);
   const router = useRouter();
   const { currency } = useCurrency();
   const { storeType } = useStoreType();
@@ -370,6 +373,11 @@ export default function EditPromotionPage() {
         <div className="flex-1">
           <h1 className="text-xl font-semibold tracking-tight">{tt('promotionForm.editTitle')}</h1>
           <p className="text-sm text-muted-foreground">{tt('promotionForm.editSubtitle')}</p>
+          {linkedAffiliates.has(id) && (
+            <div className="mt-1.5">
+              <LinkedAffiliateBadge info={linkedAffiliates.get(id)} />
+            </div>
+          )}
         </div>
         {saved && (
           <span className="text-xs text-emerald-600 font-medium">{tt('promotionForm.savedSuccess')}</span>

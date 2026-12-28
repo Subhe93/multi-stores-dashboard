@@ -372,7 +372,8 @@
     "blog": "Blog",
     "blogCategories": "Kategorien",
     "blogTags": "Schlagwörter",
-    "blogAuthors": "Autoren"
+    "blogAuthors": "Autoren",
+    "affiliates": "Affiliate-Partner"
   },
   "table": {
     "searchPlaceholder": "Suchen...",
@@ -3442,6 +3443,13 @@
         "smart_search": {
           "name": "Intelligente Suche",
           "description": "Kunden finden Produkte auch mit Tippfehlern oder ohne Umlaute (mugg, mgug, troja). Die Suche liest auch Beschreibungen, Kollektionen, Tags, Farben, Größen, Marke und Artikelnummern und zeigt den besten Treffer zuerst."
+        },
+        "affiliates": {
+          "name": "Affiliate-Partner",
+          "description": "Gib Influencern und Partnern einen eigenen Gutscheincode. Jede bezahlte, zugestellte Bestellung mit ihrem Code bringt ihnen eine Provision, die du selbst auszahlst; ihr Guthaben sehen sie in ihrem Kundenkonto.",
+          "confirmDisableTitle": "Affiliate-Partner ausschalten?",
+          "confirmDisableBody": "Einige Partner haben noch ausstehende oder verfügbare Guthaben. Nach dem Ausschalten bringen neue Bestellungen nichts mehr und die Partner sehen ihren Bereich nicht mehr, du kannst aber weiterhin Auszahlungen und Korrekturen erfassen.",
+          "confirmDisableAction": "Ausschalten"
         }
       },
       "b2b": {
@@ -6368,6 +6376,241 @@
       "confirmStop": {
         "title": "Diesen Test stoppen?",
         "text": "Alle Besucher sehen wieder die normale Produktseite. Die Ergebnisse bleiben erhalten. Ein gestoppter Test kann nicht erneut gestartet werden."
+      }
+    },
+    "affiliates": {
+      "title": "Affiliate-Partner",
+      "subtitle": "Gutscheincodes, die Personen zugeordnet sind, ihre Provisionen und die Auszahlungen, die du erfasst.",
+      "appOff": "Die App ist ausgeschaltet: Es entstehen keine neuen Provisionen und keine neuen Codes. Guthaben, Auszahlungen und Korrekturen funktionieren weiter.",
+      "appOffLink": "Apps öffnen",
+      "privacyNote": "Die Plattform speichert keine Bank- oder Steuerdaten der Partner. Zahle sie außerhalb der Plattform aus und erfasse die Auszahlung hier.",
+      "addNeedsApp": "Schalte die App ein, um Partner hinzuzufügen.",
+      "deletedCustomer": "Gelöschter Kunde",
+      "codeEnded": "Beendet",
+      "couponInactive": "Gutschein pausiert",
+      "couponDeleted": "Gutschein gelöscht",
+      "stalePending": "{count, plural, one {# Zeile seit über 30 Tagen ausstehend ohne Zustellung} other {# Zeilen seit über 30 Tagen ausstehend ohne Zustellung}}",
+      "missingFx": "{count, plural, one {# Zeile braucht einen Betrag in Shopwährung} other {# Zeilen brauchen einen Betrag in Shopwährung}}",
+      "manualLine": "Manuelle Korrektur",
+      "manualLock": "Von Hand geändert: bleibt so",
+      "orderGone": "Bestellung nicht verfügbar",
+      "missingRate": "Kein Wechselkurs",
+      "reversed": "Erstattungsabzug {amount}",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "tabs": {
+        "affiliates": "Partner",
+        "commissions": "Provisionen",
+        "payouts": "Auszahlungen"
+      },
+      "columns": {
+        "affiliate": "Partner",
+        "code": "Code",
+        "rate": "Provision",
+        "orders": "Bestellungen",
+        "pending": "Ausstehend",
+        "available": "Verfügbar",
+        "paid": "Ausgezahlt",
+        "attention": "Prüfen",
+        "date": "Datum",
+        "order": "Bestellung",
+        "base": "Basis · Satz",
+        "amount": "Provision",
+        "status": "Status",
+        "paidAt": "Bezahlt am",
+        "total": "Betrag",
+        "lines": "Zeilen",
+        "recordedAt": "Erfasst"
+      },
+      "actions": {
+        "add": "Partner hinzufügen",
+        "markPaid": "Als bezahlt markieren",
+        "adjust": "Korrektur",
+        "viewLines": "Provisionszeilen zeigen",
+        "copyLink": "Teilen-Link kopieren",
+        "edit": "Bearbeiten",
+        "end": "Code beenden",
+        "void": "Zeile stornieren",
+        "setStoreAmount": "Betrag eingeben"
+      },
+      "filters": {
+        "affiliate": "Partner",
+        "allAffiliates": "Alle Partner",
+        "status": "Status",
+        "allStatuses": "Alle Status",
+        "from": "Von",
+        "to": "Bis",
+        "clear": "Filter löschen"
+      },
+      "commissionStatus": {
+        "UNPAID": "Wartet auf Zahlung",
+        "PENDING": "Ausstehend",
+        "APPROVED": "Verfügbar",
+        "PAID": "Ausgezahlt",
+        "VOID": "Storniert"
+      },
+      "voidReasons": {
+        "ORDER_GONE": "Bestellung entfernt",
+        "TEST": "Testbestellung",
+        "TRASHED": "Bestellung im Papierkorb",
+        "CANCELLED": "Bestellung storniert",
+        "REFUNDED": "Bestellung erstattet",
+        "RETURNED": "Bestellung retourniert",
+        "ABANDONED": "Nie bezahlt",
+        "SELF": "Eigenkauf",
+        "MANUAL": "Von Hand storniert"
+      },
+      "empty": {
+        "title": "Noch keine Partner",
+        "hint": "Füge einen Kunden deines Shops als Partner hinzu und gib ihm einen Gutscheincode zum Teilen.",
+        "commissions": "Keine passenden Provisionszeilen.",
+        "payouts": "Noch keine Auszahlungen erfasst."
+      },
+      "add": {
+        "title": "Partner hinzufügen",
+        "description": "Der Partner ist ein Kundenkonto deines Shops. Code und Guthaben sieht er in seinem Konto.",
+        "customer": "Kunde",
+        "customerPlaceholder": "Kunden nach Name oder E-Mail suchen",
+        "customerEmpty": "Keine Kunden gefunden",
+        "customerHint": "Noch kein Kunde? Lege das Konto hier an; die Anmeldung erfolgt mit der E-Mail.",
+        "newCustomer": "Neuer Kunde",
+        "label": "Anzeigename",
+        "codeSource": "Gutscheincode",
+        "sourceNew": "Neuer Code",
+        "sourceExisting": "Bestehender Gutschein",
+        "code": "Code",
+        "codeChecking": "Wird geprüft…",
+        "codeAvailable": "Verfügbar",
+        "codeUnavailable": "Dieser Code ist nicht verfügbar, versuche eine andere Schreibweise.",
+        "codeCheckFailed": "Gerade nicht prüfbar; beim Speichern wird erneut geprüft.",
+        "discount": "Rabatt für Käufer",
+        "discountKind": "Rabattart",
+        "discountPercent": "Prozent",
+        "discountFixed": "Betrag ({currency})",
+        "discountHint": "0 ist erlaubt: Der Code gibt dann keinen Rabatt und schreibt nur den Verkauf gut.",
+        "existingCoupon": "Gutschein",
+        "existingCouponPlaceholder": "Einen deiner Gutscheine wählen",
+        "existingCouponEmpty": "Keine freien Gutscheincodes",
+        "existingCouponHint": "Nur eigene Gutscheincodes, die noch niemandem zugeordnet sind.",
+        "rate": "Provisionssatz",
+        "rateHint": "Anteil der Artikel nach Rabatt, ohne MwSt. und Versand. Vorbelegt mit dem Shop-Standard.",
+        "note": "Notiz",
+        "submit": "Partner hinzufügen",
+        "doneTitle": "Partner hinzugefügt",
+        "doneText": "Gib den Code oder den Teilen-Link unten weiter.",
+        "shareLink": "Teilen-Link",
+        "autoapplyOff": "Gutscheinlinks sind in den Checkout-Einstellungen aus: Der Link bewirkt nichts und Käufer müssen den Code eintippen.",
+        "autoapplyLink": "Gutscheinlinks einschalten",
+        "issues": {
+          "customerRequired": "Wähle einen Kunden.",
+          "labelRequired": "Gib einen Anzeigenamen ein.",
+          "labelTooLong": "Der Name ist zu lang.",
+          "codeRequired": "Gib einen Code ein.",
+          "codeTaken": "Dieser Code ist nicht verfügbar, versuche eine andere Schreibweise.",
+          "discountPercent": "Gib einen Prozentsatz von 0 bis 100 ein.",
+          "discountFixed": "Gib einen Betrag von 0 oder mehr ein.",
+          "couponRequired": "Wähle einen Gutschein.",
+          "rateRange": "Gib einen Satz von 0,01 bis 50 % ein.",
+          "noteTooLong": "Die Notiz ist zu lang (höchstens 500 Zeichen)."
+        }
+      },
+      "edit": {
+        "title": "Partnercode bearbeiten",
+        "description": "Ein neuer Satz gilt für Bestellungen nach der Änderung; frühere Zeilen behalten ihren Satz.",
+        "rateHint": "Gilt nur für spätere Bestellungen."
+      },
+      "end": {
+        "title": "Diesen Code beenden?",
+        "text": "Bestellungen mit {code} bringen ab jetzt keine Provision. Bereits verdiente Zeilen bleiben. Ein beendeter Code kann nicht wieder geöffnet werden; lege stattdessen einen neuen an.",
+        "disableCoupon": "Gutschein ebenfalls pausieren",
+        "disableCouponHint": "Käufer können den Code nicht mehr für Rabatt nutzen. Lass es leer, um den Rabatt ohne Provision zu behalten.",
+        "confirm": "Code beenden"
+      },
+      "payout": {
+        "title": "Als bezahlt markieren",
+        "description": "Erfasse eine Auszahlung an {name} außerhalb der Plattform.",
+        "amount": "Betrag",
+        "amountHint": "Immer das gesamte verfügbare Guthaben.",
+        "date": "Bezahlt am",
+        "dateInvalid": "Wähle ein Datum, das nicht in der Zukunft liegt.",
+        "reference": "Referenz",
+        "referenceHint": "z. B. Bank- oder Swish-Referenz.",
+        "outsideNote": "Die Plattform bewegt kein Geld: Sie hält nur fest, dass du bezahlt hast.",
+        "confirm": "Auszahlung erfassen"
+      },
+      "adjust": {
+        "title": "Manuelle Korrektur",
+        "description": "Füge einen Betrag in Shopwährung hinzu oder ziehe ihn ab, z. B. für eine Erstattung, die die Plattform nicht gesehen hat. Er ist sofort verfügbar.",
+        "affiliate": "Partner",
+        "affiliatePlaceholder": "Partner wählen",
+        "amount": "Betrag ({currency})",
+        "amountHint": "Mit Minuszeichen abziehen, z. B. -50.",
+        "amountInvalid": "Gib einen Betrag ungleich 0 ein, z. B. 50 oder -50.",
+        "amountPreview": "Korrektur: {amount}",
+        "reason": "Grund",
+        "reasonRequired": "Gib einen Grund ein.",
+        "confirm": "Korrektur speichern"
+      },
+      "void": {
+        "title": "Diese Zeile stornieren?",
+        "description": "Die Zeile zählt nicht mehr und bleibt ab jetzt so.",
+        "reason": "Grund",
+        "confirm": "Zeile stornieren"
+      },
+      "storeAmount": {
+        "title": "Betrag in Shopwährung",
+        "description": "Diese Zeile beträgt {amount} und hat keinen Wechselkurs. Gib ihren Wert in {currency} ein; bis dahin zählt sie nirgends.",
+        "amount": "Betrag ({currency})",
+        "invalid": "Gib einen Betrag über 0 ein."
+      },
+      "settings": {
+        "title": "Einstellungen",
+        "holdDays": "Tage nach Zustellung",
+        "holdDaysHint": "Eine Provision wird so viele Tage nach der Zustellung verfügbar (Rückgabefrist).",
+        "holdDaysInvalid": "Gib eine ganze Zahl von {min} bis {max} ein.",
+        "defaultRate": "Standardprovision",
+        "defaultRateHint": "Wird für jeden neuen Partner vorbelegt; pro Code änderbar.",
+        "defaultRateInvalid": "Gib einen Satz von 0 bis 50 % ein.",
+        "selfPurchase": "Wenn ein Partner mit dem eigenen Code kauft",
+        "selfPurchaseVoid": "Nur Rabatt, keine Provision (empfohlen)",
+        "selfPurchaseCount": "Rabatt und Provision",
+        "selfPurchaseHint": "Erkannt nur über Kundenkonto und E-Mail; Käufe von Angehörigen werden nicht erkannt."
+      },
+      "toasts": {
+        "created": "Partner hinzugefügt.",
+        "codeSaved": "Code gespeichert.",
+        "codeEnded": "Code beendet.",
+        "paid": "Auszahlung erfasst.",
+        "adjusted": "Korrektur gespeichert.",
+        "voided": "Zeile storniert.",
+        "storeAmountSaved": "Betrag gespeichert.",
+        "settingsSaved": "Einstellungen gespeichert."
+      },
+      "linked": {
+        "badge": "Mit Partner verknüpft: {name}",
+        "badgeEnded": "War mit Partner verknüpft: {name}",
+        "hint": "Bestellungen mit diesem Code bringen dem Partner eine Provision. Umbenennen oder Pausieren ändert seinen Link.",
+        "endedHint": "Die Partner-Verknüpfung dieses Codes ist beendet."
+      },
+      "errors": {
+        "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+        "AFFILIATE_INPUT_INVALID": "Einige Angaben sind ungültig. Prüfe die Felder und versuche es erneut.",
+        "AFFILIATE_CUSTOMER_NOT_FOUND": "Dieser Kunde wurde in deinem Shop nicht gefunden.",
+        "AFFILIATE_PROMOTION_NOT_FOUND": "Dieser Gutschein wurde nicht gefunden.",
+        "AFFILIATE_PROMOTION_NOT_ELIGIBLE": "Nur eigene Prozent- oder Betragsgutscheine können verknüpft werden.",
+        "AFFILIATE_PROMOTION_LINKED": "Dieser Gutschein ist bereits einem Partner zugeordnet.",
+        "AFFILIATE_CUSTOMER_HAS_CODE": "Dieser Kunde hat bereits einen aktiven Code. Beende ihn zuerst.",
+        "AFFILIATE_APP_NOT_ENABLED": "Schalte zuerst die App ein.",
+        "AFFILIATE_STORE_NOT_INDEPENDENT": "Affiliate-Partner gibt es nur für unabhängige Shops.",
+        "AFFILIATE_CODE_NOT_FOUND": "Dieser Code wurde nicht gefunden.",
+        "AFFILIATE_CODE_ENDED": "Dieser Code ist beendet und kann nicht geändert werden.",
+        "AFFILIATE_COMMISSION_NOT_FOUND": "Diese Zeile wurde nicht gefunden.",
+        "AFFILIATE_STORE_AMOUNT_SET": "Diese Zeile hat bereits einen Betrag in Shopwährung.",
+        "AFFILIATE_COMMISSION_PAID": "Eine ausgezahlte Zeile kann nicht storniert werden. Nutze eine Korrektur.",
+        "AFFILIATE_NOTHING_DUE": "Gerade ist nichts zur Auszahlung verfügbar.",
+        "AFFILIATE_TOTAL_CHANGED": "Der verfügbare Betrag hat sich inzwischen geändert. Prüfe den neuen Betrag und bestätige erneut.",
+        "PROMOTION_COUPON_CODE_TAKEN": "Dieser Code ist nicht verfügbar, versuche eine andere Schreibweise.",
+        "PROMOTION_PERCENT_OVER_100": "Ein Prozentrabatt kann höchstens 100 betragen."
       }
     }
   },

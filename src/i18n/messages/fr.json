@@ -372,7 +372,8 @@
     "blog": "Blog",
     "blogCategories": "Catégories",
     "blogTags": "Étiquettes",
-    "blogAuthors": "Auteurs"
+    "blogAuthors": "Auteurs",
+    "affiliates": "Affiliés"
   },
   "table": {
     "searchPlaceholder": "Rechercher...",
@@ -3442,6 +3443,13 @@
         "smart_search": {
           "name": "Recherche intelligente",
           "description": "Les clients trouvent les produits même avec des fautes de frappe ou sans accents (mugg, mgug, troja). La recherche lit aussi les descriptions, les collections, les tags, les couleurs, les tailles, la marque et les références, et affiche le meilleur résultat en premier."
+        },
+        "affiliates": {
+          "name": "Affiliés",
+          "description": "Donnez aux influenceurs et partenaires leur propre code promo. Chaque commande payée et livrée avec leur code leur rapporte une commission que vous versez vous-même ; ils suivent leur solde dans leur compte client.",
+          "confirmDisableTitle": "Désactiver les affiliés ?",
+          "confirmDisableBody": "Certains affiliés ont encore des soldes en attente ou disponibles. Après la désactivation, les nouvelles commandes ne rapportent rien et les affiliés ne voient plus leur onglet, mais vous pouvez toujours enregistrer paiements et ajustements.",
+          "confirmDisableAction": "Désactiver"
         }
       },
       "b2b": {
@@ -6368,6 +6376,241 @@
       "confirmStop": {
         "title": "Arrêter ce test ?",
         "text": "Tous les visiteurs retrouvent la page produit normale. Les résultats sont conservés. Un test arrêté ne peut pas être relancé."
+      }
+    },
+    "affiliates": {
+      "title": "Affiliés",
+      "subtitle": "Codes promo liés à des personnes, leurs commissions et les paiements que vous enregistrez.",
+      "appOff": "L'application Affiliés est désactivée : aucune nouvelle commission ni nouveau code. Soldes, paiements et ajustements fonctionnent toujours.",
+      "appOffLink": "Ouvrir les applications",
+      "privacyNote": "La plateforme ne stocke aucune donnée bancaire ou fiscale des affiliés. Payez-les hors plateforme et enregistrez le paiement ici.",
+      "addNeedsApp": "Activez l'application pour ajouter des affiliés.",
+      "deletedCustomer": "Client supprimé",
+      "codeEnded": "Terminé",
+      "couponInactive": "Code promo en pause",
+      "couponDeleted": "Code promo supprimé",
+      "stalePending": "{count, plural, one {# ligne en attente depuis plus de 30 jours sans livraison} other {# lignes en attente depuis plus de 30 jours sans livraison}}",
+      "missingFx": "{count, plural, one {# ligne nécessite un montant dans la devise de la boutique} other {# lignes nécessitent un montant dans la devise de la boutique}}",
+      "manualLine": "Ajustement manuel",
+      "manualLock": "Modifié à la main : reste tel quel",
+      "orderGone": "Commande indisponible",
+      "missingRate": "Pas de taux de change",
+      "reversed": "Déduction de remboursement {amount}",
+      "copy": "Copier",
+      "copied": "Copié",
+      "tabs": {
+        "affiliates": "Affiliés",
+        "commissions": "Commissions",
+        "payouts": "Paiements"
+      },
+      "columns": {
+        "affiliate": "Affilié",
+        "code": "Code",
+        "rate": "Commission",
+        "orders": "Commandes",
+        "pending": "En attente",
+        "available": "Disponible",
+        "paid": "Payé",
+        "attention": "À vérifier",
+        "date": "Date",
+        "order": "Commande",
+        "base": "Base · taux",
+        "amount": "Commission",
+        "status": "Statut",
+        "paidAt": "Payé le",
+        "total": "Montant",
+        "lines": "Lignes",
+        "recordedAt": "Enregistré"
+      },
+      "actions": {
+        "add": "Ajouter un affilié",
+        "markPaid": "Marquer comme payé",
+        "adjust": "Ajustement",
+        "viewLines": "Voir les lignes de commission",
+        "copyLink": "Copier le lien de partage",
+        "edit": "Modifier",
+        "end": "Terminer le code",
+        "void": "Annuler la ligne",
+        "setStoreAmount": "Saisir le montant"
+      },
+      "filters": {
+        "affiliate": "Affilié",
+        "allAffiliates": "Tous les affiliés",
+        "status": "Statut",
+        "allStatuses": "Tous les statuts",
+        "from": "Du",
+        "to": "Au",
+        "clear": "Effacer les filtres"
+      },
+      "commissionStatus": {
+        "UNPAID": "En attente de paiement",
+        "PENDING": "En attente",
+        "APPROVED": "Disponible",
+        "PAID": "Payé",
+        "VOID": "Annulé"
+      },
+      "voidReasons": {
+        "ORDER_GONE": "Commande supprimée",
+        "TEST": "Commande test",
+        "TRASHED": "Commande à la corbeille",
+        "CANCELLED": "Commande annulée",
+        "REFUNDED": "Commande remboursée",
+        "RETURNED": "Commande retournée",
+        "ABANDONED": "Jamais payée",
+        "SELF": "Achat personnel",
+        "MANUAL": "Annulé à la main"
+      },
+      "empty": {
+        "title": "Pas encore d'affiliés",
+        "hint": "Ajoutez un client de votre boutique comme affilié et donnez-lui un code promo à partager.",
+        "commissions": "Aucune ligne de commission ne correspond.",
+        "payouts": "Aucun paiement enregistré."
+      },
+      "add": {
+        "title": "Ajouter un affilié",
+        "description": "L'affilié est un compte client de votre boutique. Il voit son code et son solde dans son compte.",
+        "customer": "Client",
+        "customerPlaceholder": "Rechercher un client par nom ou e-mail",
+        "customerEmpty": "Aucun client trouvé",
+        "customerHint": "Pas encore client ? Créez le compte ici ; il se connecte avec l'e-mail.",
+        "newCustomer": "Nouveau client",
+        "label": "Nom affiché",
+        "codeSource": "Code promo",
+        "sourceNew": "Nouveau code",
+        "sourceExisting": "Code promo existant",
+        "code": "Code",
+        "codeChecking": "Vérification…",
+        "codeAvailable": "Disponible",
+        "codeUnavailable": "Ce code n'est pas disponible, essayez une autre forme.",
+        "codeCheckFailed": "Vérification impossible pour l'instant ; elle sera refaite à l'enregistrement.",
+        "discount": "Remise de l'acheteur",
+        "discountKind": "Type de remise",
+        "discountPercent": "Pourcentage",
+        "discountFixed": "Montant ({currency})",
+        "discountHint": "0 est autorisé : le code ne donne alors aucune remise et crédite seulement la vente.",
+        "existingCoupon": "Code promo",
+        "existingCouponPlaceholder": "Choisissez un de vos codes promo",
+        "existingCouponEmpty": "Aucun code promo libre",
+        "existingCouponHint": "Uniquement vos propres codes promo, pas encore liés à quelqu’un.",
+        "rate": "Taux de commission",
+        "rateHint": "Part des articles après remise, hors TVA et livraison. Prérempli avec le taux par défaut de la boutique.",
+        "note": "Note",
+        "submit": "Ajouter l'affilié",
+        "doneTitle": "Affilié ajouté",
+        "doneText": "Transmettez le code ou le lien de partage ci-dessous.",
+        "shareLink": "Lien de partage",
+        "autoapplyOff": "Les liens de code promo sont désactivés dans vos réglages de paiement : le lien ne fait rien et l'acheteur doit saisir le code.",
+        "autoapplyLink": "Activer les liens de code promo",
+        "issues": {
+          "customerRequired": "Choisissez un client.",
+          "labelRequired": "Saisissez un nom affiché.",
+          "labelTooLong": "Le nom est trop long.",
+          "codeRequired": "Saisissez un code.",
+          "codeTaken": "Ce code n'est pas disponible, essayez une autre forme.",
+          "discountPercent": "Saisissez un pourcentage de 0 à 100.",
+          "discountFixed": "Saisissez un montant de 0 ou plus.",
+          "couponRequired": "Choisissez un code promo.",
+          "rateRange": "Saisissez un taux de 0,01 à 50 %.",
+          "noteTooLong": "La note est trop longue (500 caractères au maximum)."
+        }
+      },
+      "edit": {
+        "title": "Modifier le code de l'affilié",
+        "description": "Un nouveau taux vaut pour les commandes passées après la modification ; les lignes précédentes gardent leur taux.",
+        "rateHint": "Vaut uniquement pour les commandes suivantes."
+      },
+      "end": {
+        "title": "Terminer ce code ?",
+        "text": "Les commandes passées avec {code} à partir de maintenant ne rapportent aucune commission. Les lignes déjà gagnées restent. Un code terminé ne peut pas être rouvert ; ajoutez plutôt un nouveau code.",
+        "disableCoupon": "Mettre aussi le code promo en pause",
+        "disableCouponHint": "Les acheteurs ne peuvent plus utiliser le code pour une remise. Décochez pour garder la remise sans commission.",
+        "confirm": "Terminer le code"
+      },
+      "payout": {
+        "title": "Marquer comme payé",
+        "description": "Enregistrez un paiement versé à {name} hors plateforme.",
+        "amount": "Montant",
+        "amountHint": "Toujours la totalité du solde disponible.",
+        "date": "Payé le",
+        "dateInvalid": "Choisissez une date qui n'est pas dans le futur.",
+        "reference": "Référence",
+        "referenceHint": "Par ex. la référence du virement ou de Swish.",
+        "outsideNote": "La plateforme ne déplace aucun argent : elle enregistre seulement que vous avez payé.",
+        "confirm": "Enregistrer le paiement"
+      },
+      "adjust": {
+        "title": "Ajustement manuel",
+        "description": "Ajoutez ou déduisez un montant dans la devise de la boutique, par ex. pour un remboursement que la plateforme n'a pas vu. Il est disponible immédiatement.",
+        "affiliate": "Affilié",
+        "affiliatePlaceholder": "Choisissez un affilié",
+        "amount": "Montant ({currency})",
+        "amountHint": "Utilisez un signe moins pour déduire, par ex. -50.",
+        "amountInvalid": "Saisissez un montant différent de 0, par ex. 50 ou -50.",
+        "amountPreview": "Ajustement : {amount}",
+        "reason": "Motif",
+        "reasonRequired": "Saisissez un motif.",
+        "confirm": "Enregistrer l'ajustement"
+      },
+      "void": {
+        "title": "Annuler cette ligne ?",
+        "description": "La ligne ne compte plus et reste telle quelle désormais.",
+        "reason": "Motif",
+        "confirm": "Annuler la ligne"
+      },
+      "storeAmount": {
+        "title": "Montant dans la devise de la boutique",
+        "description": "Cette ligne vaut {amount} et n'a pas de taux de change. Saisissez sa valeur en {currency} ; elle ne compte nulle part d'ici là.",
+        "amount": "Montant ({currency})",
+        "invalid": "Saisissez un montant supérieur à 0."
+      },
+      "settings": {
+        "title": "Réglages",
+        "holdDays": "Jours après livraison",
+        "holdDaysHint": "Une commission devient disponible ce nombre de jours après la livraison de la commande (délai de retour).",
+        "holdDaysInvalid": "Saisissez un nombre entier de {min} à {max}.",
+        "defaultRate": "Commission par défaut",
+        "defaultRateHint": "Préremplie pour chaque nouvel affilié ; modifiable par code.",
+        "defaultRateInvalid": "Saisissez un taux de 0 à 50 %.",
+        "selfPurchase": "Quand un affilié achète avec son propre code",
+        "selfPurchaseVoid": "Remise seulement, sans commission (recommandé)",
+        "selfPurchaseCount": "Remise et commission",
+        "selfPurchaseHint": "Détecté uniquement par le compte client et l'e-mail ; les achats des proches ne sont pas détectés."
+      },
+      "toasts": {
+        "created": "Affilié ajouté.",
+        "codeSaved": "Code enregistré.",
+        "codeEnded": "Code terminé.",
+        "paid": "Paiement enregistré.",
+        "adjusted": "Ajustement enregistré.",
+        "voided": "Ligne annulée.",
+        "storeAmountSaved": "Montant enregistré.",
+        "settingsSaved": "Réglages enregistrés."
+      },
+      "linked": {
+        "badge": "Lié à un affilié : {name}",
+        "badgeEnded": "Était lié à un affilié : {name}",
+        "hint": "Les commandes avec ce code rapportent une commission à l'affilié. Le renommer ou le mettre en pause change son lien.",
+        "endedHint": "Le lien d'affiliation de ce code est terminé."
+      },
+      "errors": {
+        "generic": "Une erreur s'est produite. Veuillez réessayer.",
+        "AFFILIATE_INPUT_INVALID": "Certaines informations ne sont pas valides. Vérifiez les champs et réessayez.",
+        "AFFILIATE_CUSTOMER_NOT_FOUND": "Ce client est introuvable dans votre boutique.",
+        "AFFILIATE_PROMOTION_NOT_FOUND": "Ce code promo est introuvable.",
+        "AFFILIATE_PROMOTION_NOT_ELIGIBLE": "Seuls vos propres codes promo en pourcentage ou en montant peuvent être liés.",
+        "AFFILIATE_PROMOTION_LINKED": "Ce code promo est déjà lié à un affilié.",
+        "AFFILIATE_CUSTOMER_HAS_CODE": "Ce client a déjà un code actif. Terminez-le d'abord.",
+        "AFFILIATE_APP_NOT_ENABLED": "Activez d'abord l'application Affiliés.",
+        "AFFILIATE_STORE_NOT_INDEPENDENT": "Les affiliés ne sont disponibles que pour les boutiques indépendantes.",
+        "AFFILIATE_CODE_NOT_FOUND": "Ce code est introuvable.",
+        "AFFILIATE_CODE_ENDED": "Ce code est terminé et ne peut pas être modifié.",
+        "AFFILIATE_COMMISSION_NOT_FOUND": "Cette ligne est introuvable.",
+        "AFFILIATE_STORE_AMOUNT_SET": "Cette ligne a déjà un montant dans la devise de la boutique.",
+        "AFFILIATE_COMMISSION_PAID": "Une ligne payée ne peut pas être annulée. Utilisez plutôt un ajustement.",
+        "AFFILIATE_NOTHING_DUE": "Rien n'est disponible au paiement pour le moment.",
+        "AFFILIATE_TOTAL_CHANGED": "Le montant disponible a changé entre-temps. Vérifiez le nouveau montant et confirmez à nouveau.",
+        "PROMOTION_COUPON_CODE_TAKEN": "Ce code n'est pas disponible, essayez une autre forme.",
+        "PROMOTION_PERCENT_OVER_100": "Une remise en pourcentage ne peut pas dépasser 100."
       }
     }
   },

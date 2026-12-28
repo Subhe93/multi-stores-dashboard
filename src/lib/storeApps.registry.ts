@@ -5,7 +5,7 @@
 // describes each app so the dashboard can render names, badges and
 // dependency hints without an extra request.
 
-export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync', 'catalog_quote', 'blog', 'smart_search'] as const;
+export const STORE_APP_KEYS = ['markets', 'b2b', 'invoices', 'importer', 'personalization', 'production', 'designer', 'feeds', 'zoho_mail', 'product_layout', 'reviews', 'product_content', 'ab_testing', 'supplier_sync', 'catalog_quote', 'blog', 'smart_search', 'affiliates'] as const;
 
 export type StoreAppKey = (typeof STORE_APP_KEYS)[number];
 
@@ -167,6 +167,17 @@ export const STORE_APPS: Record<StoreAppKey, StoreAppDefinition> = {
     requiresIndependent: false,
     dependsOn: [],
   },
+  // Affiliates (plans/affiliate/PHASE1-PLAN.md): coupons linked to customer
+  // accounts, commissions, manual payouts. Independent-only. Unavailable and
+  // off by default. Screen: /creator/affiliates (affiliates, commissions,
+  // payouts and the settings card).
+  affiliates: {
+    key: 'affiliates',
+    nameKey: 'creator.apps.items.affiliates.name',
+    descriptionKey: 'creator.apps.items.affiliates.description',
+    requiresIndependent: true,
+    dependsOn: [],
+  },
 };
 
 // Apps not built yet: kept in the registry (the API still returns them) but
@@ -208,6 +219,8 @@ export const STORE_APP_HREFS: Record<StoreAppKey, string | null> = {
   blog: '/creator/blog',
   // No settings page; index status and rebuild sit on the app card.
   smart_search: null,
+  // Affiliates, commissions, payouts and the settings card.
+  affiliates: '/creator/affiliates',
 };
 
 export function isStoreAppKey(value: unknown): value is StoreAppKey {

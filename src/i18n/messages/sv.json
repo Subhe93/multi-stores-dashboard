@@ -372,7 +372,8 @@
     "blog": "Blogg",
     "blogCategories": "Kategorier",
     "blogTags": "Taggar",
-    "blogAuthors": "Skribenter"
+    "blogAuthors": "Skribenter",
+    "affiliates": "Affiliatepartner"
   },
   "table": {
     "searchPlaceholder": "Sök...",
@@ -3442,6 +3443,13 @@
         "smart_search": {
           "name": "Smart sökning",
           "description": "Kunderna hittar produkter även med stavfel eller utan å, ä och ö (mugg, mgug, troja). Sökningen läser också beskrivningar, kollektioner, taggar, färger, storlekar, varumärke och artikelnummer, och visar bästa träffen först."
+        },
+        "affiliates": {
+          "name": "Affiliatepartner",
+          "description": "Ge influencers och partner en egen rabattkod. Varje betald och levererad order med deras kod ger dem en provision som du betalar ut själv; de följer sitt saldo i sitt kundkonto.",
+          "confirmDisableTitle": "Stänga av affiliatepartner?",
+          "confirmDisableBody": "Några partner har fortfarande väntande eller tillgängliga saldon. Efter avstängningen ger nya ordrar ingenting och partnerna ser inte längre sin flik, men du kan fortfarande registrera utbetalningar och justeringar.",
+          "confirmDisableAction": "Stäng av"
         }
       },
       "b2b": {
@@ -6368,6 +6376,241 @@
       "confirmStop": {
         "title": "Stoppa det här testet?",
         "text": "Alla besökare får den vanliga produktsidan igen. Resultaten sparas. Ett stoppat test kan inte startas igen."
+      }
+    },
+    "affiliates": {
+      "title": "Affiliatepartner",
+      "subtitle": "Rabattkoder kopplade till personer, provisionerna de tjänar och utbetalningarna du registrerar.",
+      "appOff": "Appen är avstängd: inga nya provisioner tjänas och inga nya koder kan läggas till. Saldon, utbetalningar och justeringar fungerar fortfarande.",
+      "appOffLink": "Öppna appar",
+      "privacyNote": "Plattformen lagrar inga bank- eller skatteuppgifter om partner. Betala dem utanför plattformen och registrera utbetalningen här.",
+      "addNeedsApp": "Slå på appen för att lägga till partner.",
+      "deletedCustomer": "Raderad kund",
+      "codeEnded": "Avslutad",
+      "couponInactive": "Rabattkod pausad",
+      "couponDeleted": "Rabattkod raderad",
+      "stalePending": "{count, plural, one {# rad väntar sedan över 30 dagar utan leverans} other {# rader väntar sedan över 30 dagar utan leverans}}",
+      "missingFx": "{count, plural, one {# rad behöver ett belopp i butikens valuta} other {# rader behöver ett belopp i butikens valuta}}",
+      "manualLine": "Manuell justering",
+      "manualLock": "Ändrad för hand: lämnas som den är",
+      "orderGone": "Ordern är inte tillgänglig",
+      "missingRate": "Ingen växelkurs",
+      "reversed": "Avdrag för återbetalning {amount}",
+      "copy": "Kopiera",
+      "copied": "Kopierad",
+      "tabs": {
+        "affiliates": "Partner",
+        "commissions": "Provisioner",
+        "payouts": "Utbetalningar"
+      },
+      "columns": {
+        "affiliate": "Partner",
+        "code": "Kod",
+        "rate": "Provision",
+        "orders": "Ordrar",
+        "pending": "Väntande",
+        "available": "Tillgängligt",
+        "paid": "Utbetalt",
+        "attention": "Behöver åtgärd",
+        "date": "Datum",
+        "order": "Order",
+        "base": "Underlag · sats",
+        "amount": "Provision",
+        "status": "Status",
+        "paidAt": "Betald",
+        "total": "Belopp",
+        "lines": "Rader",
+        "recordedAt": "Registrerad"
+      },
+      "actions": {
+        "add": "Lägg till partner",
+        "markPaid": "Markera som betald",
+        "adjust": "Justering",
+        "viewLines": "Visa provisionsrader",
+        "copyLink": "Kopiera delningslänk",
+        "edit": "Redigera",
+        "end": "Avsluta kod",
+        "void": "Makulera rad",
+        "setStoreAmount": "Ange belopp"
+      },
+      "filters": {
+        "affiliate": "Partner",
+        "allAffiliates": "Alla partner",
+        "status": "Status",
+        "allStatuses": "Alla statusar",
+        "from": "Från",
+        "to": "Till",
+        "clear": "Rensa filter"
+      },
+      "commissionStatus": {
+        "UNPAID": "Väntar på betalning",
+        "PENDING": "Väntande",
+        "APPROVED": "Tillgänglig",
+        "PAID": "Utbetald",
+        "VOID": "Makulerad"
+      },
+      "voidReasons": {
+        "ORDER_GONE": "Ordern borttagen",
+        "TEST": "Testorder",
+        "TRASHED": "Ordern i papperskorgen",
+        "CANCELLED": "Ordern avbruten",
+        "REFUNDED": "Ordern återbetald",
+        "RETURNED": "Ordern returnerad",
+        "ABANDONED": "Aldrig betald",
+        "SELF": "Eget köp",
+        "MANUAL": "Makulerad för hand"
+      },
+      "empty": {
+        "title": "Inga partner ännu",
+        "hint": "Lägg till en kund i din butik som partner och ge hen en rabattkod att dela.",
+        "commissions": "Inga provisionsrader matchar.",
+        "payouts": "Inga utbetalningar registrerade ännu."
+      },
+      "add": {
+        "title": "Lägg till partner",
+        "description": "Partnern är ett kundkonto i din butik och ser sin kod och sitt saldo i kontot.",
+        "customer": "Kund",
+        "customerPlaceholder": "Sök kund på namn eller e-post",
+        "customerEmpty": "Inga kunder hittades",
+        "customerHint": "Inte kund ännu? Skapa kontot här; inloggning sker med e-postadressen.",
+        "newCustomer": "Ny kund",
+        "label": "Visningsnamn",
+        "codeSource": "Rabattkod",
+        "sourceNew": "Ny kod",
+        "sourceExisting": "Befintlig rabattkod",
+        "code": "Kod",
+        "codeChecking": "Kontrollerar…",
+        "codeAvailable": "Ledig",
+        "codeUnavailable": "Koden är inte tillgänglig, prova en annan variant.",
+        "codeCheckFailed": "Kunde inte kontrollera just nu; den kontrolleras igen när du sparar.",
+        "discount": "Rabatt för köparen",
+        "discountKind": "Rabattyp",
+        "discountPercent": "Procent",
+        "discountFixed": "Belopp ({currency})",
+        "discountHint": "0 är tillåtet: koden ger då ingen rabatt och krediterar bara försäljningen.",
+        "existingCoupon": "Rabattkod",
+        "existingCouponPlaceholder": "Välj en av dina rabattkoder",
+        "existingCouponEmpty": "Inga lediga rabattkoder",
+        "existingCouponHint": "Bara dina egna rabattkoder som inte är kopplade till någon ännu.",
+        "rate": "Provisionssats",
+        "rateHint": "Andel av varorna efter rabatt, utan moms och frakt. Förifylld med butikens standard.",
+        "note": "Anteckning",
+        "submit": "Lägg till partner",
+        "doneTitle": "Partner tillagd",
+        "doneText": "Lämna ut koden eller delningslänken nedan.",
+        "shareLink": "Delningslänk",
+        "autoapplyOff": "Rabattkodslänkar är avstängda i kassainställningarna: länken gör ingenting och köparen måste skriva koden.",
+        "autoapplyLink": "Slå på rabattkodslänkar",
+        "issues": {
+          "customerRequired": "Välj en kund.",
+          "labelRequired": "Ange ett visningsnamn.",
+          "labelTooLong": "Namnet är för långt.",
+          "codeRequired": "Ange en kod.",
+          "codeTaken": "Koden är inte tillgänglig, prova en annan variant.",
+          "discountPercent": "Ange en procentsats från 0 till 100.",
+          "discountFixed": "Ange ett belopp på 0 eller mer.",
+          "couponRequired": "Välj en rabattkod.",
+          "rateRange": "Ange en sats från 0,01 till 50 %.",
+          "noteTooLong": "Anteckningen är för lång (högst 500 tecken)."
+        }
+      },
+      "edit": {
+        "title": "Redigera partnerkod",
+        "description": "En ny sats gäller ordrar efter ändringen; tidigare rader behåller sin sats.",
+        "rateHint": "Gäller bara senare ordrar."
+      },
+      "end": {
+        "title": "Avsluta koden?",
+        "text": "Ordrar med {code} från och med nu ger ingen provision. Redan intjänade rader finns kvar. En avslutad kod kan inte öppnas igen; lägg till en ny kod i stället.",
+        "disableCoupon": "Pausa även rabattkoden",
+        "disableCouponHint": "Köpare kan inte längre använda koden för rabatt. Lämna omarkerad för att behålla rabatten utan provision.",
+        "confirm": "Avsluta kod"
+      },
+      "payout": {
+        "title": "Markera som betald",
+        "description": "Registrera en utbetalning till {name} som du gjort utanför plattformen.",
+        "amount": "Belopp",
+        "amountHint": "Alltid hela det tillgängliga saldot.",
+        "date": "Betald",
+        "dateInvalid": "Välj ett datum som inte ligger i framtiden.",
+        "reference": "Referens",
+        "referenceHint": "T.ex. bank- eller Swish-referensen.",
+        "outsideNote": "Plattformen flyttar inga pengar: den registrerar bara att du har betalat.",
+        "confirm": "Registrera utbetalning"
+      },
+      "adjust": {
+        "title": "Manuell justering",
+        "description": "Lägg till eller dra av ett belopp i butikens valuta, t.ex. för en återbetalning som plattformen inte såg. Det blir tillgängligt direkt.",
+        "affiliate": "Partner",
+        "affiliatePlaceholder": "Välj partner",
+        "amount": "Belopp ({currency})",
+        "amountHint": "Använd minustecken för avdrag, t.ex. -50.",
+        "amountInvalid": "Ange ett belopp som inte är 0, t.ex. 50 eller -50.",
+        "amountPreview": "Justering: {amount}",
+        "reason": "Orsak",
+        "reasonRequired": "Ange en orsak.",
+        "confirm": "Spara justering"
+      },
+      "void": {
+        "title": "Makulera raden?",
+        "description": "Raden räknas inte längre och lämnas som den är från och med nu.",
+        "reason": "Orsak",
+        "confirm": "Makulera rad"
+      },
+      "storeAmount": {
+        "title": "Belopp i butikens valuta",
+        "description": "Raden är {amount} och saknar växelkurs. Ange vad den är värd i {currency}; den räknas ingenstans förrän dess.",
+        "amount": "Belopp ({currency})",
+        "invalid": "Ange ett belopp över 0."
+      },
+      "settings": {
+        "title": "Inställningar",
+        "holdDays": "Dagar efter leverans",
+        "holdDaysHint": "En provision blir tillgänglig så många dagar efter att ordern levererats (returfrist).",
+        "holdDaysInvalid": "Ange ett heltal från {min} till {max}.",
+        "defaultRate": "Standardprovision",
+        "defaultRateHint": "Fylls i för varje ny partner; kan ändras per kod.",
+        "defaultRateInvalid": "Ange en sats från 0 till 50 %.",
+        "selfPurchase": "När en partner köper med sin egen kod",
+        "selfPurchaseVoid": "Bara rabatt, ingen provision (rekommenderas)",
+        "selfPurchaseCount": "Rabatt och provision",
+        "selfPurchaseHint": "Upptäcks bara via kundkonto och e-post; köp av anhöriga upptäcks inte."
+      },
+      "toasts": {
+        "created": "Partner tillagd.",
+        "codeSaved": "Koden sparad.",
+        "codeEnded": "Koden avslutad.",
+        "paid": "Utbetalning registrerad.",
+        "adjusted": "Justering sparad.",
+        "voided": "Raden makulerad.",
+        "storeAmountSaved": "Beloppet sparat.",
+        "settingsSaved": "Inställningar sparade."
+      },
+      "linked": {
+        "badge": "Kopplad till partner: {name}",
+        "badgeEnded": "Var kopplad till partner: {name}",
+        "hint": "Ordrar med den här koden ger partnern provision. Att byta namn på den eller pausa den ändrar partnerns länk.",
+        "endedHint": "Partnerkopplingen för den här koden har avslutats."
+      },
+      "errors": {
+        "generic": "Något gick fel. Försök igen.",
+        "AFFILIATE_INPUT_INVALID": "Vissa uppgifter är ogiltiga. Kontrollera fälten och försök igen.",
+        "AFFILIATE_CUSTOMER_NOT_FOUND": "Kunden hittades inte i din butik.",
+        "AFFILIATE_PROMOTION_NOT_FOUND": "Rabattkoden hittades inte.",
+        "AFFILIATE_PROMOTION_NOT_ELIGIBLE": "Bara dina egna procent- eller beloppsrabattkoder kan kopplas.",
+        "AFFILIATE_PROMOTION_LINKED": "Rabattkoden är redan kopplad till en partner.",
+        "AFFILIATE_CUSTOMER_HAS_CODE": "Kunden har redan en aktiv kod. Avsluta den först.",
+        "AFFILIATE_APP_NOT_ENABLED": "Slå på appen först.",
+        "AFFILIATE_STORE_NOT_INDEPENDENT": "Affiliatepartner finns bara för fristående butiker.",
+        "AFFILIATE_CODE_NOT_FOUND": "Koden hittades inte.",
+        "AFFILIATE_CODE_ENDED": "Koden är avslutad och kan inte ändras.",
+        "AFFILIATE_COMMISSION_NOT_FOUND": "Raden hittades inte.",
+        "AFFILIATE_STORE_AMOUNT_SET": "Raden har redan ett belopp i butikens valuta.",
+        "AFFILIATE_COMMISSION_PAID": "En utbetald rad kan inte makuleras. Använd en justering i stället.",
+        "AFFILIATE_NOTHING_DUE": "Inget är tillgängligt för utbetalning just nu.",
+        "AFFILIATE_TOTAL_CHANGED": "Det tillgängliga beloppet har ändrats under tiden. Kontrollera det nya beloppet och bekräfta igen.",
+        "PROMOTION_COUPON_CODE_TAKEN": "Koden är inte tillgänglig, prova en annan variant.",
+        "PROMOTION_PERCENT_OVER_100": "En procentrabatt kan vara högst 100."
       }
     }
   },

@@ -372,7 +372,8 @@
     "blog": "Blog",
     "blogCategories": "Categories",
     "blogTags": "Tags",
-    "blogAuthors": "Authors"
+    "blogAuthors": "Authors",
+    "affiliates": "Affiliates"
   },
   "table": {
     "searchPlaceholder": "Search...",
@@ -3442,6 +3443,13 @@
         "smart_search": {
           "name": "Smart search",
           "description": "Shoppers find products even with typos or missing accents (mugg, mgug, troja). The search also reads descriptions, collections, tags, colours, sizes, brand and product codes, and shows the best match first."
+        },
+        "affiliates": {
+          "name": "Affiliates",
+          "description": "Give influencers and partners their own coupon code. Every paid, delivered order with their code earns them a commission you pay out yourself; they follow their balance in their customer account.",
+          "confirmDisableTitle": "Switch off Affiliates?",
+          "confirmDisableBody": "Some affiliates still have pending or available balances. After switching off, new orders earn nothing and affiliates no longer see their tab, but you can still record payouts and adjustments on the Affiliates page.",
+          "confirmDisableAction": "Switch off"
         }
       },
       "b2b": {
@@ -6368,6 +6376,241 @@
       "confirmStop": {
         "title": "Stop this experiment?",
         "text": "Every visitor gets the normal product page again. The results are kept. A stopped experiment cannot be started again."
+      }
+    },
+    "affiliates": {
+      "title": "Affiliates",
+      "subtitle": "Coupon codes linked to people, the commissions they earn and the payouts you record.",
+      "appOff": "The Affiliates app is switched off: no new commissions are earned and no new codes can be added. Balances, payouts and adjustments still work.",
+      "appOffLink": "Open apps",
+      "privacyNote": "The platform stores no bank or tax details of affiliates. Pay them outside the platform and record the payout here.",
+      "addNeedsApp": "Switch the app on to add affiliates.",
+      "deletedCustomer": "Deleted customer",
+      "codeEnded": "Ended",
+      "couponInactive": "Coupon paused",
+      "couponDeleted": "Coupon deleted",
+      "stalePending": "{count, plural, one {# line pending over 30 days without delivery} other {# lines pending over 30 days without delivery}}",
+      "missingFx": "{count, plural, one {# line needs an amount in the store currency} other {# lines need an amount in the store currency}}",
+      "manualLine": "Manual adjustment",
+      "manualLock": "Changed by hand: kept as it is",
+      "orderGone": "Order not available",
+      "missingRate": "No exchange rate",
+      "reversed": "Refund deduction {amount}",
+      "copy": "Copy",
+      "copied": "Copied",
+      "tabs": {
+        "affiliates": "Affiliates",
+        "commissions": "Commissions",
+        "payouts": "Payouts"
+      },
+      "columns": {
+        "affiliate": "Affiliate",
+        "code": "Code",
+        "rate": "Commission",
+        "orders": "Orders",
+        "pending": "Pending",
+        "available": "Available",
+        "paid": "Paid",
+        "attention": "Needs attention",
+        "date": "Date",
+        "order": "Order",
+        "base": "Base · rate",
+        "amount": "Commission",
+        "status": "Status",
+        "paidAt": "Paid on",
+        "total": "Amount",
+        "lines": "Lines",
+        "recordedAt": "Recorded"
+      },
+      "actions": {
+        "add": "Add affiliate",
+        "markPaid": "Mark as paid",
+        "adjust": "Adjustment",
+        "viewLines": "Show commission lines",
+        "copyLink": "Copy share link",
+        "edit": "Edit",
+        "end": "End code",
+        "void": "Void line",
+        "setStoreAmount": "Enter amount"
+      },
+      "filters": {
+        "affiliate": "Affiliate",
+        "allAffiliates": "All affiliates",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "from": "From",
+        "to": "To",
+        "clear": "Clear filters"
+      },
+      "commissionStatus": {
+        "UNPAID": "Awaiting payment",
+        "PENDING": "Pending",
+        "APPROVED": "Available",
+        "PAID": "Paid",
+        "VOID": "Void"
+      },
+      "voidReasons": {
+        "ORDER_GONE": "Order removed",
+        "TEST": "Test order",
+        "TRASHED": "Order in trash",
+        "CANCELLED": "Order cancelled",
+        "REFUNDED": "Order refunded",
+        "RETURNED": "Order returned",
+        "ABANDONED": "Never paid",
+        "SELF": "Own purchase",
+        "MANUAL": "Voided by hand"
+      },
+      "empty": {
+        "title": "No affiliates yet",
+        "hint": "Add a customer of your store as an affiliate and give them a coupon code to share.",
+        "commissions": "No commission lines match.",
+        "payouts": "No payouts recorded yet."
+      },
+      "add": {
+        "title": "Add affiliate",
+        "description": "The affiliate is a customer account of your store. They see their code and balance in their account.",
+        "customer": "Customer",
+        "customerPlaceholder": "Search customers by name or email",
+        "customerEmpty": "No customers found",
+        "customerHint": "Not a customer yet? Create the account here; they can sign in with the email.",
+        "newCustomer": "New customer",
+        "label": "Display name",
+        "codeSource": "Coupon code",
+        "sourceNew": "New code",
+        "sourceExisting": "Existing coupon",
+        "code": "Code",
+        "codeChecking": "Checking…",
+        "codeAvailable": "Available",
+        "codeUnavailable": "This code is not available, try another form.",
+        "codeCheckFailed": "Could not check right now; it is checked again on save.",
+        "discount": "Buyer discount",
+        "discountKind": "Discount type",
+        "discountPercent": "Percent",
+        "discountFixed": "Amount ({currency})",
+        "discountHint": "0 is allowed: the code then gives no discount and only credits the sale.",
+        "existingCoupon": "Coupon",
+        "existingCouponPlaceholder": "Choose one of your coupons",
+        "existingCouponEmpty": "No free coupon codes",
+        "existingCouponHint": "Only your own coupon codes that are not linked to anyone yet.",
+        "rate": "Commission rate",
+        "rateHint": "Share of the order items after discount, without VAT and shipping. Filled with your store default.",
+        "note": "Note",
+        "submit": "Add affiliate",
+        "doneTitle": "Affiliate added",
+        "doneText": "Hand out the code or the share link below.",
+        "shareLink": "Share link",
+        "autoapplyOff": "Coupon links are off in your checkout settings: the link does nothing and buyers must type the code.",
+        "autoapplyLink": "Turn on coupon links",
+        "issues": {
+          "customerRequired": "Choose a customer.",
+          "labelRequired": "Enter a display name.",
+          "labelTooLong": "The name is too long.",
+          "codeRequired": "Enter a code.",
+          "codeTaken": "This code is not available, try another form.",
+          "discountPercent": "Enter a percent from 0 to 100.",
+          "discountFixed": "Enter an amount of 0 or more.",
+          "couponRequired": "Choose a coupon.",
+          "rateRange": "Enter a rate from 0.01 to 50 %.",
+          "noteTooLong": "The note is too long (500 characters at most)."
+        }
+      },
+      "edit": {
+        "title": "Edit affiliate code",
+        "description": "A new rate applies to orders placed after the change; earlier lines keep their rate.",
+        "rateHint": "Applies to later orders only."
+      },
+      "end": {
+        "title": "End this code?",
+        "text": "Orders placed with {code} from now on earn no commission. Lines already earned stay. An ended code cannot be reopened; add a new code instead.",
+        "disableCoupon": "Also pause the coupon",
+        "disableCouponHint": "Buyers can no longer use the code for a discount. Leave it unticked to keep the discount without commission.",
+        "confirm": "End code"
+      },
+      "payout": {
+        "title": "Mark as paid",
+        "description": "Record a payout you made to {name} outside the platform.",
+        "amount": "Amount",
+        "amountHint": "Always the full available balance.",
+        "date": "Paid on",
+        "dateInvalid": "Choose a date that is not in the future.",
+        "reference": "Reference",
+        "referenceHint": "E.g. the bank or Swish reference.",
+        "outsideNote": "The platform moves no money: it only records that you paid.",
+        "confirm": "Record payout"
+      },
+      "adjust": {
+        "title": "Manual adjustment",
+        "description": "Add or deduct an amount in the store currency, e.g. for a refund the platform did not see. It counts as available at once.",
+        "affiliate": "Affiliate",
+        "affiliatePlaceholder": "Choose an affiliate",
+        "amount": "Amount ({currency})",
+        "amountHint": "Use a minus sign to deduct, e.g. -50.",
+        "amountInvalid": "Enter an amount other than 0, e.g. 50 or -50.",
+        "amountPreview": "Adjustment: {amount}",
+        "reason": "Reason",
+        "reasonRequired": "Enter a reason.",
+        "confirm": "Save adjustment"
+      },
+      "void": {
+        "title": "Void this line?",
+        "description": "The line no longer counts and stays as it is from now on.",
+        "reason": "Reason",
+        "confirm": "Void line"
+      },
+      "storeAmount": {
+        "title": "Amount in the store currency",
+        "description": "This line is {amount} and has no exchange rate. Enter what it is worth in {currency}; it counts nowhere until then.",
+        "amount": "Amount ({currency})",
+        "invalid": "Enter an amount above 0."
+      },
+      "settings": {
+        "title": "Settings",
+        "holdDays": "Days after delivery",
+        "holdDaysHint": "A commission becomes available this many days after the order is delivered (return window).",
+        "holdDaysInvalid": "Enter a whole number from {min} to {max}.",
+        "defaultRate": "Default commission",
+        "defaultRateHint": "Filled in for each new affiliate; you can change it per code.",
+        "defaultRateInvalid": "Enter a rate from 0 to 50 %.",
+        "selfPurchase": "When an affiliate buys with their own code",
+        "selfPurchaseVoid": "Discount only, no commission (recommended)",
+        "selfPurchaseCount": "Discount and commission",
+        "selfPurchaseHint": "Detected by the customer account and email only; purchases by relatives are not detected."
+      },
+      "toasts": {
+        "created": "Affiliate added.",
+        "codeSaved": "Code saved.",
+        "codeEnded": "Code ended.",
+        "paid": "Payout recorded.",
+        "adjusted": "Adjustment saved.",
+        "voided": "Line voided.",
+        "storeAmountSaved": "Amount saved.",
+        "settingsSaved": "Settings saved."
+      },
+      "linked": {
+        "badge": "Linked to affiliate: {name}",
+        "badgeEnded": "Was linked to affiliate: {name}",
+        "hint": "Orders with this code earn the affiliate a commission. Renaming or pausing it changes their link.",
+        "endedHint": "The affiliate link of this code has ended."
+      },
+      "errors": {
+        "generic": "Something went wrong. Please try again.",
+        "AFFILIATE_INPUT_INVALID": "Some details are not valid. Check the fields and try again.",
+        "AFFILIATE_CUSTOMER_NOT_FOUND": "This customer was not found in your store.",
+        "AFFILIATE_PROMOTION_NOT_FOUND": "This coupon was not found.",
+        "AFFILIATE_PROMOTION_NOT_ELIGIBLE": "Only your own percent or amount coupons can be linked.",
+        "AFFILIATE_PROMOTION_LINKED": "This coupon is already linked to an affiliate.",
+        "AFFILIATE_CUSTOMER_HAS_CODE": "This customer already has an active code. End it first.",
+        "AFFILIATE_APP_NOT_ENABLED": "Switch the Affiliates app on first.",
+        "AFFILIATE_STORE_NOT_INDEPENDENT": "Affiliates are only available for independent stores.",
+        "AFFILIATE_CODE_NOT_FOUND": "This code was not found.",
+        "AFFILIATE_CODE_ENDED": "This code has ended and cannot be changed.",
+        "AFFILIATE_COMMISSION_NOT_FOUND": "This line was not found.",
+        "AFFILIATE_STORE_AMOUNT_SET": "This line already has an amount in the store currency.",
+        "AFFILIATE_COMMISSION_PAID": "A paid line cannot be voided. Use an adjustment instead.",
+        "AFFILIATE_NOTHING_DUE": "Nothing is available to pay right now.",
+        "AFFILIATE_TOTAL_CHANGED": "The available amount changed meanwhile. Check the new amount and confirm again.",
+        "PROMOTION_COUPON_CODE_TAKEN": "This code is not available, try another form.",
+        "PROMOTION_PERCENT_OVER_100": "A percent discount can be 100 at most."
       }
     }
   },

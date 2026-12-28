@@ -13,6 +13,7 @@ import {
   FileText,
   FlaskConical,
   Globe,
+  Handshake,
   LayoutList,
   LayoutTemplate,
   ListChecks,
@@ -37,6 +38,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleSwitch } from '@/components/common/ToggleSwitch';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { SmartSearchIndexStatus } from '@/components/smart-search/SmartSearchIndexStatus';
+import { listAffiliates } from '@/lib/affiliates.api';
 
 const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   markets: Globe,
@@ -56,6 +58,7 @@ const APP_ICONS: Record<StoreAppKey, LucideIcon> = {
   catalog_quote: MessageSquareQuote,
   blog: Newspaper,
   smart_search: Search,
+  affiliates: Handshake,
 };
 
 // Apps that stop the store from taking orders: switching one on asks first
@@ -82,6 +85,8 @@ export default function CreatorAppsPage() {
   const [errors, setErrors] = useState<Partial<Record<StoreAppKey, string>>>({});
   // App waiting for the owner's "yes" before it is switched on.
   const [confirmEnable, setConfirmEnable] = useState<MyStoreAppView | null>(null);
+  // Affiliates app with unpaid balances, waiting for the owner's "yes" before it is switched off.
+  const [confirmDisable, setConfirmDisable] = useState<MyStoreAppView | null>(null);
 
   const describeError = useCallback(
     (err: unknown): string => {
@@ -149,7 +154,25 @@ export default function CreatorAppsPage() {
 
   // An app in CONFIRM_ENABLE_APPS asks before it is switched on; every other
   // toggle goes straight through as before.
+  // Switching the affiliates app off while balances are unpaid warns first;
+  // the data stays reachable, but no new commissions are earned.
+  const confirmAffiliatesOff = async (app: MyStoreAppView) => {
+    if (!token) return;
+    let unpaid = false;
+    try {
+      unpaid = (await listAffiliates(token)).has_unpaid_balance;
+    } catch {
+      unpaid = false;
+    }
+    if (unpaid) setConfirmDisable(app);
+    else void handleToggle(app, false);
+  };
+
   const requestToggle = (app: MyStoreAppView, next: boolean) => {
+    if (!next && app.key === 'affiliates') {
+      void confirmAffiliatesOff(app);
+      return;
+    }
     if (next && CONFIRM_ENABLE_APPS.has(app.key)) setConfirmEnable(app);
     else void handleToggle(app, next);
   };
@@ -269,6 +292,23 @@ export default function CreatorAppsPage() {
             );
           })}
         </div>
+      )}
+      {confirmDisable && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setConfirmDisable(null);
+          }}
+          title={t('items.affiliates.confirmDisableTitle')}
+          description={t('items.affiliates.confirmDisableBody')}
+          confirmLabel={t('items.affiliates.confirmDisableAction')}
+          destructive
+          onConfirm={() => {
+            const app = confirmDisable;
+            setConfirmDisable(null);
+            void handleToggle(app, false);
+          }}
+        />
       )}
       {confirmEnable && (
         <ConfirmDialog
